@@ -4330,17 +4330,18 @@ const LedgerStatementTab = ({ ledgerEntries, customer, onExportExcel, onGenerate
           <table className="w-full table-fixed divide-y divide-neutral-200 text-xs">
             <thead className="border-b border-neutral-300 bg-neutral-100">
               <tr>
-                <th className="w-[14%] px-2 py-2 text-left font-bold text-neutral-700">Date</th>
-                <th className="w-[40%] px-2 py-2 text-left font-bold text-neutral-700">Particulars</th>
-                <th className="w-[18%] px-2 py-2 text-right font-bold text-neutral-700">Amount</th>
-                <th className="w-[16%] px-2 py-2 text-right font-bold text-neutral-700">Balance</th>
-                <th className="w-[12%] px-2 py-2 text-center font-bold text-neutral-700">Action</th>
+                <th className="w-[10%] px-1.5 py-2 text-left font-bold text-neutral-700">Date</th>
+                <th className="w-[34%] px-2 py-2 text-left font-bold text-neutral-700">Particulars</th>
+                <th className="w-[14%] px-1.5 py-2 text-right font-bold text-neutral-700">Debit</th>
+                <th className="w-[14%] px-1.5 py-2 text-right font-bold text-neutral-700">Credit</th>
+                <th className="w-[16%] px-1.5 py-2 text-right font-bold text-neutral-700">Balance</th>
+                <th className="w-[12%] px-1 py-2 text-center font-bold text-neutral-700">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-200 bg-white">
               {displayedEntries.length === 0 ? (
                 <tr>
-                  <td colSpan="5" className="px-4 py-8 text-center text-neutral-500">No transactions found</td>
+                  <td colSpan="6" className="px-4 py-8 text-center text-neutral-500">No transactions found</td>
                 </tr>
               ) : (
                 displayedEntries.map((entry, idx) => {
@@ -4348,7 +4349,8 @@ const LedgerStatementTab = ({ ledgerEntries, customer, onExportExcel, onGenerate
                   const debit = Number(entry.debit) || 0
                   const credit = Number(entry.credit) || 0
                   const bal = Number(entry.balance) || 0
-                  const compactDate = new Date(entry.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })
+                  const compactDate = new Date(entry.date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit' })
+                  const fullDate = new Date(entry.date).toLocaleDateString('en-GB')
                   const statusClass = entryStatus === 'Paid'
                     ? 'bg-emerald-100 text-emerald-800'
                     : entryStatus === 'Unpaid'
@@ -4358,7 +4360,7 @@ const LedgerStatementTab = ({ ledgerEntries, customer, onExportExcel, onGenerate
                         : 'bg-neutral-100 text-neutral-700'
                   return (
                     <tr key={idx} className="h-12 hover:bg-neutral-50">
-                      <td className="px-2 py-1.5 align-middle text-[11px] text-neutral-600">{compactDate}</td>
+                      <td className="px-1.5 py-1.5 align-middle text-[11px] text-neutral-600" title={fullDate}>{compactDate}</td>
                       <td className="px-2 py-1.5 align-middle">
                         <p className="truncate text-xs font-semibold text-neutral-900">
                           {entry.type}{entry.reference ? ` · ${entry.reference}` : ''}
@@ -4370,10 +4372,13 @@ const LedgerStatementTab = ({ ledgerEntries, customer, onExportExcel, onGenerate
                           {entry.paymentMode && <span>{entry.paymentMode}</span>}
                         </div>
                       </td>
-                      <td className={`px-2 py-1.5 text-right align-middle font-bold tabular-nums ${debit > 0 ? 'text-error' : credit > 0 ? 'text-success' : 'text-neutral-900'}`}>
-                        {debit > 0 ? `Dr ${debit.toFixed(2)}` : credit > 0 ? `Cr ${credit.toFixed(2)}` : '—'}
+                      <td className="px-1.5 py-1.5 text-right align-middle font-semibold tabular-nums text-neutral-900">
+                        {debit > 0 ? debit.toFixed(2) : ''}
                       </td>
-                      <td className={`px-2 py-1.5 text-right align-middle font-semibold tabular-nums ${bal < 0 ? 'text-success' : bal > 0 ? 'text-error' : 'text-neutral-800'}`}>
+                      <td className="px-1.5 py-1.5 text-right align-middle font-semibold tabular-nums text-neutral-900">
+                        {credit > 0 ? credit.toFixed(2) : ''}
+                      </td>
+                      <td className={`px-1.5 py-1.5 text-right align-middle font-semibold tabular-nums ${bal < 0 ? 'text-success' : bal > 0 ? 'text-error' : 'text-neutral-800'}`}>
                         {bal === 0 ? '0.00' : `${bal < 0 ? '-' : ''}${Math.abs(bal).toFixed(2)}`}
                       </td>
                       <td className="px-1 py-1.5 text-center align-middle">
@@ -4474,7 +4479,7 @@ const LedgerStatementTab = ({ ledgerEntries, customer, onExportExcel, onGenerate
             {hasMore && (
               <tfoot className="border-t border-neutral-200 bg-neutral-50">
                 <tr>
-                  <td colSpan="5" className="px-4 py-3 text-center">
+                  <td colSpan="6" className="px-4 py-3 text-center">
                     <button
                       onClick={handleLoadMore}
                       className="rounded-md bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700"
@@ -4488,12 +4493,15 @@ const LedgerStatementTab = ({ ledgerEntries, customer, onExportExcel, onGenerate
             )}
             <tfoot className="border-t-2 border-neutral-300 bg-neutral-100">
               <tr>
-                <td colSpan="2" className="px-2 py-2 text-right text-xs font-bold text-neutral-900">Closing</td>
-                <td className="px-2 py-2 text-right text-xs font-bold text-neutral-900">
-                  {formatCurrency((Number(totalDebit) || 0) - (Number(totalCredit) || 0))}
+                <td colSpan="2" className="px-2 py-2 text-right text-xs font-bold text-neutral-900">Closing / totals</td>
+                <td className="px-1.5 py-2 text-right text-xs font-bold tabular-nums text-neutral-900">
+                  {(Number(totalDebit) || 0).toFixed(2)}
                 </td>
-                <td className={`px-2 py-2 text-right text-xs font-bold ${closingBalance < 0 ? 'text-success' : closingBalance > 0 ? 'text-error' : 'text-neutral-900'}`}>
-                  {formatBalance(Number(closingBalance) || 0)}
+                <td className="px-1.5 py-2 text-right text-xs font-bold tabular-nums text-neutral-900">
+                  {(Number(totalCredit) || 0).toFixed(2)}
+                </td>
+                <td className={`px-1.5 py-2 text-right text-xs font-bold tabular-nums ${closingBalance < 0 ? 'text-success' : closingBalance > 0 ? 'text-error' : 'text-neutral-900'}`}>
+                  {Number(closingBalance || 0) === 0 ? '0.00' : `${closingBalance < 0 ? '-' : ''}${Math.abs(Number(closingBalance)).toFixed(2)}`}
                 </td>
                 <td />
               </tr>
