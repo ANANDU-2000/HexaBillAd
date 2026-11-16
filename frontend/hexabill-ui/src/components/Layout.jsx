@@ -448,7 +448,7 @@ const Layout = () => {
             <button
               type="button"
               onClick={() => setAssistantOpen(true)}
-              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-neutral-600 transition-colors hover:bg-neutral-100 active:bg-neutral-200"
+              className="hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-neutral-600 transition-colors hover:bg-neutral-100 active:bg-neutral-200 sm:flex"
               aria-label="Open assistant"
             >
               <Sparkles className="h-5 w-5" strokeWidth={1.75} />
@@ -601,21 +601,24 @@ const Layout = () => {
                 <span>Back</span>
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => setPaletteOpen(true)}
-              className="flex h-touch w-touch shrink-0 items-center justify-center rounded-lg text-neutral-600 transition-colors hover:bg-neutral-100 xl:h-10 xl:w-10"
-              aria-label="Search (Ctrl+K)"
-              title="Search (Ctrl+K)"
-            >
-              <Search className="h-[19px] w-[19px]" strokeWidth={1.75} aria-hidden />
-            </button>
+            <p className="min-w-0 flex-1 truncate px-2 text-sm font-semibold text-neutral-900">
+              {mobilePageTitle || companyName}
+            </p>
             <div className="ml-auto flex shrink-0 items-center gap-1 text-neutral-600">
+              <button
+                type="button"
+                onClick={() => setPaletteOpen(true)}
+                className="flex h-touch w-touch shrink-0 items-center justify-center rounded-lg text-neutral-600 transition-colors hover:bg-neutral-100 xl:h-10 xl:w-10"
+                aria-label="Search (Ctrl+K)"
+                title="Search (Ctrl+K)"
+              >
+                <Search className="h-[19px] w-[19px]" strokeWidth={1.75} aria-hidden />
+              </button>
               {assistantEnabled && (
                 <button
                   type="button"
                   onClick={() => setAssistantOpen(true)}
-                  className="flex h-touch w-touch items-center justify-center rounded-md text-neutral-600 xl:h-10 xl:w-10 transition-colors hover:bg-neutral-100"
+                  className="hidden h-touch w-touch items-center justify-center rounded-md text-neutral-600 transition-colors hover:bg-neutral-100 xl:flex xl:h-10 xl:w-10"
                   aria-label="Open assistant"
                   title="Assistant"
                 >
