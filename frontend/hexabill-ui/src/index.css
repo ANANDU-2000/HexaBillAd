@@ -526,3 +526,9 @@ button, a, select, input, textarea, [role="button"], [role="tab"] {
   [data-comfort="on"] .ledger-bill-row button,
   [data-comfort="on"] .ledger-bill-row [role="button"] { min-height: 38px !important; min-width: 38px !important; }
 }
+
+/* Customer ledger on phones: the customer header is the page header. */
+@media (max-width: 767px) {
+  body[data-customer-focus="on"] header[data-shell-header="mobile"] { display: none !important; }
+  body[data-customer-focus="on"] #main-content { padding-top: env(safe-area-inset-top, 0px) !important; }
+}

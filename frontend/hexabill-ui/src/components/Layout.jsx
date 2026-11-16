@@ -425,7 +425,7 @@ const Layout = () => {
       {/* Mobile top bar — one title per screen. The menu button appears only where the bottom
           navigation (and its More sheet) is hidden, so phones never show two menu entry points. */}
       {(
-      <header className={`tab:hidden absolute left-0 right-0 z-50 border-b border-surface-border bg-white text-text-primary safe-area-top ${userIsSystemAdmin && selectedTenantId ? 'top-10' : 'top-0'}`}>
+      <header data-shell-header="mobile" className={`tab:hidden absolute left-0 right-0 z-50 border-b border-surface-border bg-white text-text-primary safe-area-top ${userIsSystemAdmin && selectedTenantId ? 'top-10' : 'top-0'}`}>
         <div className="flex h-14 items-center gap-1 px-1">
           {!routeShowsBottomNav ? (
           <button

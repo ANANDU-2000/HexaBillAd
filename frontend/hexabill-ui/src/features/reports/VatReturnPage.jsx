@@ -419,6 +419,15 @@ const VatReturnPage = () => {
   }
 
   const [activeTab, setActiveTab] = useState('overview') // overview | transactions | sales | purchases | expenses | creditNotes | validation
+  const vatTabs = [
+    { id: 'overview', label: 'Summary' },
+    { id: 'sales', label: 'Sales' },
+    { id: 'purchases', label: 'Purchases' },
+    { id: 'expenses', label: 'Expenses' },
+    { id: 'creditNotes', label: 'Credit Notes' },
+    { id: 'returnBoxes', label: 'Return boxes' },
+    { id: 'validation', label: 'Checks' }
+  ]
   const v = vatReturn
   const isProfitBasis = String(v?.vatCalculationBasis ?? v?.VatCalculationBasis ?? 'SalesBased') === 'ProfitBased'
   const profitSales = Number(v?.profitSales ?? v?.ProfitSales ?? 0)
@@ -561,7 +570,7 @@ const VatReturnPage = () => {
   }
 
   return (
-    <div className="w-full px-4 sm:px-6 py-6 space-y-4">
+    <div className="w-full space-y-3 px-4 py-4 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <button
@@ -573,12 +582,12 @@ const VatReturnPage = () => {
             <ArrowLeft className="h-5 w-5" />
           </button>
           <div>
-            <h1 className="text-xl font-semibold text-neutral-900">VAT Management Report</h1>
-            <p className="text-sm text-neutral-500">Internal management report</p>
+            <h1 className="text-lg font-semibold text-neutral-900">VAT Management Report</h1>
+            <p className="text-xs text-neutral-500">Internal management report · not an FTA filing</p>
           </div>
         </div>
       </div>
-      <div role="note" className="rounded-sm border border-neutral-200 bg-white px-4 py-3 text-sm font-medium text-neutral-800">
+      <div role="note" className="rounded-md border border-neutral-200 bg-white px-3 py-2 text-xs font-medium text-neutral-700">
         Management report. Not an FTA filing.
       </div>
       {actionAcknowledgement && (
@@ -622,7 +631,7 @@ const VatReturnPage = () => {
       )}
 
       {/* Period selector */}
-      <div className="bg-white rounded-lg border border-neutral-200 p-3">
+      <div className="rounded-lg border border-neutral-200 bg-white p-2.5">
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-2">
             <Calendar className="h-4 w-4 text-neutral-500" />
@@ -693,8 +702,8 @@ const VatReturnPage = () => {
             ))}
           </select>
         </div>
-        <p className="mt-2 text-xs text-neutral-500">
-          Use the Q1–Q4 management period presets (Feb-Apr, May-Jul, Aug-Oct, Nov-Jan) or <strong>This Year</strong>. If values show 0.00, check the selected period and transaction details. Custom range must be a full quarter or full year (e.g. 2025-11-01 to 2026-01-31 for Q4).
+        <p className="mt-1.5 text-[11px] text-neutral-500">
+          Q1–Q4 = Feb–Apr, May–Jul, Aug–Oct, Nov–Jan. Use a full quarter or full year range.
         </p>
         {loadError && (
           <p className="mt-3 text-sm text-error">
@@ -1248,25 +1257,29 @@ const VatReturnPage = () => {
             </div>
           )}
 
-          {/* Tabs navigation */}
-          <div className="mt-4 border-b border-neutral-200">
-            <nav className="-mb-px flex flex-nowrap gap-1 overflow-x-auto text-sm" aria-label="VAT tabs">
-              {[
-                { id: 'overview', label: 'Summary' },
-                { id: 'sales', label: 'Sales' },
-                { id: 'purchases', label: 'Purchases' },
-                { id: 'expenses', label: 'Expenses' },
-                { id: 'creditNotes', label: 'Credit Notes' },
-                { id: 'returnBoxes', label: 'Return boxes (draft)' },
-                { id: 'validation', label: 'Checks' }
-              ].map(tab => (
+          {/* Modern tabs: a compact select on phones, pills from tablet up. */}
+          <div className="mt-3 border-b border-neutral-200 pb-2">
+            <label className="block sm:hidden">
+              <span className="sr-only">VAT section</span>
+              <select
+                value={activeTab}
+                onChange={(event) => setActiveTab(event.target.value)}
+                className="min-h-[40px] w-full rounded-lg border border-neutral-300 bg-white px-3 text-sm font-semibold text-neutral-800"
+              >
+                {vatTabs.map(tab => <option key={tab.id} value={tab.id}>{tab.label}</option>)}
+              </select>
+            </label>
+            <nav className="hidden flex-wrap gap-1.5 sm:flex" aria-label="VAT tabs">
+              {vatTabs.map(tab => (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`min-h-11 flex-none whitespace-nowrap border-b-2 px-3 py-2 ${
- activeTab === tab.id ? 'border-primary-600 text-primary-700 font-medium' : 'border-transparent text-neutral-500 hover:text-neutral-700 hover:border-neutral-300'
- }`}
+                  className={`min-h-[36px] whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    activeTab === tab.id
+                      ? 'bg-primary-600 text-white'
+                      : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
+                  }`}
                 >
                   {tab.label}
                 </button>

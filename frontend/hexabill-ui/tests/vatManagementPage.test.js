@@ -143,25 +143,28 @@ test('ProfitBased tenants still have all statutory detail tabs', async () => {
     profitVatEstimate: 2.5, profitEstimateNotForFiling: true,
     outputLines: [], inputLines: [], creditNoteLines: [], validationIssues: []
   })
-  for (const tab of ['Summary', 'Sales', 'Purchases', 'Expenses', 'Credit Notes', 'Return boxes (draft)', 'Checks']) {
+  for (const tab of ['Summary', 'Sales', 'Purchases', 'Expenses', 'Credit Notes', 'Return boxes', 'Checks']) {
     assert.match(text, new RegExp(tab.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
   }
 })
 
-test('VAT tabs remain horizontally scrollable with 44px non-shrinking touch targets', async () => {
+test('VAT tabs use modern wrapping pills instead of a horizontal scroller', async () => {
   await render({
     periodLabel: 'Q1-2025', standardOutputVat: 0, recoverableInputVat: 0, netVatPayable: 0,
     outputLines: [], inputLines: [], creditNoteLines: [], validationIssues: []
   })
   const tabNav = renderer.root.findAllByType('nav').find(node => node.props['aria-label'] === 'VAT tabs')
   assert.ok(tabNav)
-  assert.match(tabNav.props.className, /overflow-x-auto/)
+  assert.match(tabNav.props.className, /flex-wrap/)
+  assert.doesNotMatch(tabNav.props.className, /overflow-x-auto/)
   const tabButtons = tabNav.findAllByType('button')
   assert.equal(tabButtons.length, 7)
   for (const button of tabButtons) {
-    assert.match(button.props.className, /min-h-11/)
-    assert.match(button.props.className, /flex-none/)
+    assert.match(button.props.className, /min-h-\[36px\]/)
+    assert.match(button.props.className, /rounded-full/)
   }
+  const mobileSelect = renderer.root.findAllByType('select').find(node => node.props.value === 'overview' && node.props.onChange)
+  assert.ok(mobileSelect, 'phone tab select must be present')
 })
 
 test('VAT error panel shows a copyable server correlation ID and a safe retry message', async () => {
