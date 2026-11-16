@@ -237,4 +237,13 @@ Screenshots: `frontend/hexabill-ui/ui-audit/ledger-fix-20261116/` (not committed
 - `npm test`: **470 passed / 0 failed**.
 - `npm run build`: exit 0.
 - `dotnet build backend\HexaBill.Api`: exit 0 (existing warnings only).
-- NOT TESTED: PostgreSQL-only suites (no disposable PG run in this pass); a real browser login against production; live Render/Vercel deployment at the time of writing; real payment POST and PDF download against production data.
+- NOT TESTED: PostgreSQL-only suites (no disposable PG run in this pass); a real browser login against production; real payment POST and PDF download against production data.
+
+### PASS — live deployment verification
+
+- Render deploy `dep-dbt8qqei0phs73f1e1pg` reached **live** for commit `15039db1ba579a9f406be49443ae28c8f048d53a`.
+- `https://hexabill.onrender.com/health` reports `deployVersion 15039db1ba579a9f406be49443ae28c8f048d53a`, database connected.
+- Vercel production deployment `hexabill-l0lvg4ix6` is aliased to `https://*.hexabill.company`; `https://frozenhub.hexabill.company` serves asset `index-CSanMyfu.js` and the ledger chunk contains `Starplus Receipt` and `Generate Combined Receipt`.
+- Unauthenticated probes to the new legacy preview/PDF and modern batch routes return `401`, not `404` (routes are present and still require authorization).
+- Live `ErrorLogs` since the deploy: 0 rows. No new `PaymentReceipts` rows were created by this audit; the existing three remain unchanged.
+- `README`/security note above still stands: rotate the credentials that were pasted into chat.

@@ -1,0 +1,26 @@
+# Vercel uploads: only the frontend source and its lockfile are needed.
+node_modules
+**/node_modules
+backend
+tests
+docs
+scripts
+output
+logs
+tools
+migrations
+VAT
+hexabill_al_uiuimages
+frozhen
+.claude
+.git
+*.md
+frontend/hexabill-ui/dist
+frontend/hexabill-ui/test-results
+frontend/hexabill-ui/e2e/.results
+frontend/hexabill-ui/e2e/.report
+frontend/hexabill-ui/ui-audit
+frontend/hexabill-ui/ui-audit-before
+frontend/hexabill-ui/ui-audit-prev
+frontend/hexabill-ui/ui-shots
+*.log
