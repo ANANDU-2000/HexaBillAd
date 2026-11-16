@@ -448,7 +448,7 @@ const Layout = () => {
             <button
               type="button"
               onClick={() => setAssistantOpen(true)}
-              className="hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-neutral-600 transition-colors hover:bg-neutral-100 active:bg-neutral-200 sm:flex"
+              className="hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-neutral-600 transition-colors hover:bg-neutral-100 active:bg-neutral-200"
               aria-label="Open assistant"
             >
               <Sparkles className="h-5 w-5" strokeWidth={1.75} />
