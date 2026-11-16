@@ -3079,7 +3079,7 @@ const CustomerLedgerPage = () => {
                   activeId={activeTab}
                   onChange={handleLedgerTabChange}
                   tabs={[
-                    { id: 'pending', label: 'Pending & Partial', shortLabel: `Pending (${outstandingInvoices.length})`, icon: Clock },
+                    { id: 'pending', label: 'Unpaid & Partial', shortLabel: `Unpaid (${outstandingInvoices.length})`, icon: Clock },
                     { id: 'invoices', label: 'All Bills', shortLabel: 'Bills', icon: FileText },
                     { id: 'payments', label: 'Payments Received', shortLabel: 'Payments', icon: CreditCard },
                     { id: 'ledger', label: 'Full Statement', shortLabel: 'Ledger', icon: FileText },
@@ -4760,17 +4760,17 @@ const InvoicesTab = ({ invoices, outstandingInvoices, dateRange, onShowAllDates,
     <div className="flex w-full flex-col">
       {/* Invoices Table - Desktop */}
       <div className="hidden w-full bg-white md:block">
-        <div className="w-full overflow-x-auto">
-          <table className="w-full divide-y divide-neutral-200">
+        <div className="w-full">
+          <table className="w-full table-fixed divide-y divide-neutral-200">
             <thead className="bg-neutral-50">
               <tr>
-                <th className="px-3 py-2 text-left text-xs font-medium text-neutral-700 whitespace-nowrap">Date</th>
-                <th className="px-3 py-2 text-left text-xs font-medium text-neutral-700 ">Invoice No</th>
-                <th className="px-3 py-2 text-right text-xs font-medium text-neutral-700 whitespace-nowrap">Amount</th>
-                <th className="hidden px-3 py-2 text-right text-xs font-medium text-neutral-700 whitespace-nowrap lg:table-cell">Paid</th>
-                <th className="px-3 py-2 text-right text-xs font-medium text-neutral-700 whitespace-nowrap">Balance</th>
-                <th className="px-3 py-2 text-center text-xs font-medium text-neutral-700 whitespace-nowrap">Status</th>
-                <th className="w-[12rem] px-3 py-2 text-center text-xs font-medium text-neutral-700 whitespace-nowrap lg:w-[15rem]">Action</th>
+                <th className="w-[10%] px-2 py-2 text-left text-xs font-medium text-neutral-700">Date</th>
+                <th className="w-[11%] px-2 py-2 text-left text-xs font-medium text-neutral-700">Invoice</th>
+                <th className="w-[13%] px-2 py-2 text-right text-xs font-medium text-neutral-700">Amount</th>
+                <th className="hidden w-[9%] px-2 py-2 text-right text-xs font-medium text-neutral-700 lg:table-cell">Paid</th>
+                <th className="w-[13%] px-2 py-2 text-right text-xs font-medium text-neutral-700">Balance</th>
+                <th className="w-[13%] px-2 py-2 text-center text-xs font-medium text-neutral-700">Status</th>
+                <th className="w-[31%] px-2 py-2 text-center text-xs font-medium text-neutral-700">Action</th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-neutral-200">
@@ -4806,15 +4806,15 @@ const InvoicesTab = ({ invoices, outstandingInvoices, dateRange, onShowAllDates,
 
                   return (
                     <tr key={invoice.id} className="ledger-bill-row hover:bg-neutral-50">
-                      <td className="px-3 py-2 whitespace-nowrap text-sm text-neutral-900">
-                        {new Date(invoice.invoiceDate || invoice.date).toLocaleDateString('en-GB')}
+                      <td className="px-2 py-2 text-xs text-neutral-900">
+                        {new Date(invoice.invoiceDate || invoice.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap text-sm font-medium text-neutral-900">
-                        <div className="flex items-center gap-1.5">
-                          <span>{invoice.invoiceNo || `INV-${invoice.id}`}</span>
+                      <td className="px-2 py-2 text-sm font-medium text-neutral-900">
+                        <div className="flex min-w-0 items-center gap-1">
+                          <span className="truncate">{invoice.invoiceNo || `INV-${invoice.id}`}</span>
                           {invoice.isLegacy && (
-                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-semibold bg-warning-bg text-warning-fg border border-warning-border" title="Starplus Historical Bill">
-                              Historical
+                            <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-neutral-100 text-[10px] font-bold text-neutral-600" title="Starplus historical bill">
+                              H
                             </span>
                           )}
                           {invoice.isLocked && (
@@ -4825,24 +4825,23 @@ const InvoicesTab = ({ invoices, outstandingInvoices, dateRange, onShowAllDates,
                           )}
                         </div>
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap text-sm text-right text-neutral-900">
+                      <td className="px-2 py-2 text-right text-xs tabular-nums text-neutral-900">
                         {formatCurrency(invoice.grandTotal || invoice.total || 0)}
                       </td>
-                      <td className="hidden px-3 py-2 whitespace-nowrap text-sm text-right text-neutral-900 lg:table-cell">
+                      <td className="hidden px-2 py-2 text-right text-xs tabular-nums text-neutral-900 lg:table-cell">
                         {formatCurrency(paidAmount)}
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap text-sm text-right text-neutral-900">
+                      <td className="px-2 py-2 text-right text-xs tabular-nums text-neutral-900">
                         <span className={balance > 0 && paidAmount <= 0 ? 'font-bold text-red-600' : balance > 0 ? 'font-semibold text-warning-fg' : ''}>{formatCurrency(balance)}</span>
                       </td>
-                      <td className="px-3 py-2 whitespace-nowrap text-center">
-                        <div className="flex items-center justify-center flex-wrap gap-1">
-                          <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(invoiceStatus)}`}>
+                      <td className="px-1 py-2 text-center">
+                        <div className="flex items-center justify-center">
+                          <span className={`inline-flex items-center px-1.5 py-0.5 rounded-full text-[11px] font-semibold ${getStatusColor(invoiceStatus)}`}>
                             {statusLabel(invoiceStatus)}
                           </span>
-                          {getAgingBadge(getDaysOverdue(invoice))}
                         </div>
                       </td>
-                      <td className="w-[12rem] px-2 py-2 text-center text-sm lg:w-[15rem]">
+                      <td className="px-1 py-2 text-center text-sm">
                         <div className="flex items-center justify-center gap-1.5">
                           {/* Pay stays primary; Edit is always visible on tablets, and repeated in the kebab. */}
                           {balance > 0 && onPayInvoice && (
@@ -5160,7 +5159,7 @@ const PaymentsTab = ({ payments, user, onViewReceipt, onViewLegacyReceipt, onEdi
       </p>
 
       {/* Payments Table - Desktop */}
-      <div className={`hidden md:block overflow-hidden rounded-lg border border-neutral-200 bg-white ${currentSelectedIds.length > 0 ? 'mb-20' : ''}`}>
+      <div className={`hidden overflow-hidden rounded-lg border border-neutral-200 bg-white lg:block ${currentSelectedIds.length > 0 ? 'mb-20' : ''}`}>
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-neutral-200">
             <thead className="bg-neutral-50 sticky top-0">
@@ -5213,8 +5212,7 @@ const PaymentsTab = ({ payments, user, onViewReceipt, onViewLegacyReceipt, onEdi
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap text-sm text-neutral-900">
                       {payment.method || payment.mode || '-'}
-                      {isLegacy(payment) && <span className="ml-2 rounded border border-amber-200 bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-800">Starplus legacy</span>}
-                      {isVoided(payment) && <span className="ml-2 rounded bg-neutral-100 px-2 py-1 text-xs text-neutral-700">VOID — history retained</span>}
+                      {isVoided(payment) && <span className="ml-2 rounded bg-neutral-100 px-2 py-1 text-xs text-neutral-700">VOID</span>}
                     </td>
                     <td className="px-4 py-3.5 whitespace-nowrap text-sm text-right font-medium text-neutral-900">
                       {formatCurrency(payment.amount)}
@@ -5318,8 +5316,8 @@ const PaymentsTab = ({ payments, user, onViewReceipt, onViewLegacyReceipt, onEdi
         </div>
       )}
 
-      {/* Payments Cards - Mobile */}
-      <div className={`md:hidden space-y-3 ${currentSelectedIds.length > 0 ? 'pb-28' : 'pb-4'}`}>
+      {/* Payments Cards - Mobile and tablet portrait */}
+      <div className={`space-y-3 lg:hidden ${currentSelectedIds.length > 0 ? 'pb-28' : 'pb-4'}`}>
         {payments.length === 0 ? (
           <div className="bg-white rounded-lg border border-neutral-200 p-6 text-center text-neutral-500 text-sm">
             No payments found
@@ -5330,16 +5328,16 @@ const PaymentsTab = ({ payments, user, onViewReceipt, onViewLegacyReceipt, onEdi
               {onGenerateReceiptBatch && !isLegacy(payment) && (
                 <label className="flex min-h-[44px] items-center gap-2 text-sm mb-2">
                   <input type="checkbox" checked={currentSelectedIds.includes(payment.id)}
+                    aria-label="Select for combined receipt"
                     disabled={!canEditDelete || user?.supportReadOnly || !canReceivePaymentReceipt(payment)} onChange={() => togglePaymentSelection(payment.id)} />
-                  {canReceivePaymentReceipt(payment) ? 'Select for combined receipt' : receiptIneligibilityReason(payment)}
+                  {!canReceivePaymentReceipt(payment) && <span className="text-xs text-neutral-500">{receiptIneligibilityReason(payment)}</span>}
                 </label>
               )}
               <div className="flex justify-between items-start mb-2">
                 <div>
                   <p className="font-semibold text-neutral-900">{formatCurrency(payment.amount)}</p>
                   <p className="text-xs text-neutral-500">{payment.method || payment.mode || '-'}</p>
-                  {isLegacy(payment) && <p className="mt-1 inline-flex rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">Starplus legacy</p>}
-                  {isVoided(payment) && <p className="text-xs font-medium text-neutral-700">VOID — history retained</p>}
+                  {isVoided(payment) && <p className="text-xs font-medium text-neutral-700">VOID</p>}
                   <p className="text-xs text-neutral-600 mt-0.5">
                     {new Date(payment.paymentDate).toLocaleDateString('en-GB')}
                   </p>
@@ -5519,7 +5517,7 @@ const PendingPartialTab = ({ outstandingInvoices, onPayInvoice, onViewInvoice, o
           const paid = Number(inv.paidAmount) || 0
           const total = Number(inv.grandTotal || inv.total) || 0
           const balance = Number(inv.balanceAmount) || Math.max(0, total - paid)
-          const status = paid > 0 ? 'Partial' : 'Pending'
+          const status = paid > 0 ? 'Partial' : 'Unpaid'
           const daysOverdue = daysDueOf(inv)
           const no = inv.invoiceNo || inv.invoiceNumber || inv.legacyInvoiceNumber || `#${inv.id}`
           return (

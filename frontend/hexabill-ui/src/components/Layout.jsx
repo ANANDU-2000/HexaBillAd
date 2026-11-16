@@ -425,7 +425,7 @@ const Layout = () => {
       {/* Mobile top bar — one title per screen. The menu button appears only where the bottom
           navigation (and its More sheet) is hidden, so phones never show two menu entry points. */}
       {(
-      <header className={`tab:hidden fixed left-0 right-0 z-50 border-b border-surface-border bg-white text-text-primary safe-area-top ${userIsSystemAdmin && selectedTenantId ? 'top-10' : 'top-0'}`}>
+      <header className={`tab:hidden absolute left-0 right-0 z-50 border-b border-surface-border bg-white text-text-primary safe-area-top ${userIsSystemAdmin && selectedTenantId ? 'top-10' : 'top-0'}`}>
         <div className="flex h-14 items-center gap-1 px-1">
           {!routeShowsBottomNav ? (
           <button
@@ -584,7 +584,7 @@ const Layout = () => {
         <CloudHostingCostReminder />
         {/* Desktop/tablet top bar — search, alerts, one account menu. Pages own their heading; tenant identity lives in the sidebar only. */}
         {!isPosRoute && (
-        <header className={`fixed right-0 z-30 hidden h-16 border-b border-surface-border bg-white text-text-primary transition-all duration-150 motion-reduce:transition-none md:left-0 md:block xl:left-[var(--hb-nav-w)] ${userIsSystemAdmin && selectedTenantId ? 'top-10' : 'top-0'}`}>
+        <header className={`absolute right-0 z-30 hidden h-16 border-b border-surface-border bg-white text-text-primary transition-all duration-150 motion-reduce:transition-none md:left-0 md:block xl:left-[var(--hb-nav-w)] ${userIsSystemAdmin && selectedTenantId ? 'top-10' : 'top-0'}`}>
           <div className="flex h-full items-center gap-3 px-4 lg:px-6">
             <button
               type="button"

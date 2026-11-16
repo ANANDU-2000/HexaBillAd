@@ -249,3 +249,13 @@ Screenshots: `frontend/hexabill-ui/ui-audit/ledger-fix-20261116/` (not committed
 - Unauthenticated probes to the new legacy preview/PDF and modern batch routes return `401`, not `404` (routes are present and still require authorization).
 - Live `ErrorLogs` since the deploy: 0 rows. No new `PaymentReceipts` rows were created by this audit; the existing three remain unchanged.
 - `README`/security note above still stands: rotate the credentials that were pasted into chat.
+
+## 7. Tablet width, labels and expense VAT — 2026-11-16 follow-up
+
+- Bill table is now `table-fixed` with percentage columns, short dates (`16 Nov`), plain `Paid` / `Partial` / `Unpaid` labels and a compact `H` historical marker. At 752×1254 the measured table width was 724 px, table overflow 0 and document overflow 0.
+- Payments tab switches to cards below `lg`; at 752 px it has 0 horizontal overflow, the receipt/edit/void actions remain visible and Starplus rows print from their own button. The desktop table remains at ≥1024 px.
+- The global top bar is no longer fixed; it scrolls away with the page so the customer header gets the space. The page's duplicate title bar stays hidden once a customer is selected.
+- Short-landscape (≤720 px high) still hides quick date chips and keeps 8+ rows at 1024×600.
+- Expenses page now shows VAT columns when **any loaded row has VAT**, even if the summary object is stale or partial. This fixes the “Gulf has expenses but no VAT columns” symptom without inventing VAT.
+- Live read-only VAT data check: all tenants are `SalesBased` (not profit-only). Gulf Harvest (22) has 5 approved expenses with AED 18.33 claimable VAT and 13 purchases with AED 2,995.11 input VAT; Zayogya (6) has 25 expenses with claimable VAT and 29 purchases with AED 8,040.12 input VAT. The statutory VAT return already includes these in Box 9b/12; a zero on screen must be investigated as a period/filter issue, not by changing the VAT formula.
+- NOT TESTED: a real production VAT screen for a named period and a real tablet browser login. The live tenant basis data is verified; the UI screenshot is from mocked rows.

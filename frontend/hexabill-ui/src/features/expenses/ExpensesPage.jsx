@@ -237,9 +237,12 @@ const ExpensesPage = () => {
   const [creatingCategory, setCreatingCategory] = useState(false)
   const [expenseSummary, setExpenseSummary] = useState(null)
   // Profit-based tenants pay VAT on net profit only, so their expenses carry no VAT. Hide the VAT columns unless some row has VAT.
-  const showVatCols = expenseSummary
+  const summaryHasVat = expenseSummary
     ? (Number(expenseSummary.totalVat || 0) > 0 || Number(expenseSummary.totalClaimableVat || 0) > 0)
-    : expenses.some(e => Number(e.vatAmount || 0) > 0 || Number(e.claimableVat || 0) > 0)
+    : false
+  // A stale/partial summary must never hide real VAT that is present on the loaded rows.
+  const showVatCols = summaryHasVat ||
+    expenses.some(e => Number(e.vatAmount || 0) > 0 || Number(e.claimableVat || 0) > 0)
   const [categoryPeriod, setCategoryPeriod] = useState([])
   const [expenseView, setExpenseView] = useState('ledger')
   const [currentPage, setCurrentPage] = useState(1)

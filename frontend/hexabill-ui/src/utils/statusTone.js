@@ -37,9 +37,9 @@ export function statusLabel (status, context = 'invoice') {
   const raw = String(status || '').trim()
   const lower = raw.toLowerCase()
   if (context === 'invoice') {
-    if (kind === 'success') return '✓ Paid'
-    if (lower === 'partial' || lower === 'partially paid') return '● Partial'
-    if (lower === 'pending' || lower === 'unpaid') return '● Unpaid / Pending'
+    if (kind === 'success') return 'Paid'
+    if (lower === 'partial' || lower === 'partially paid') return 'Partial'
+    if (lower === 'pending' || lower === 'unpaid') return 'Unpaid'
   }
   return raw
 }
