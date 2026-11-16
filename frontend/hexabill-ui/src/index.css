@@ -514,3 +514,15 @@ button, a, select, input, textarea, [role="button"], [role="tab"] {
   /* Leaflet zoom controls: 44px targets on touch widths instead of the default 30px. */
   .leaflet-control-zoom a { width: 44px !important; height: 44px !important; line-height: 44px !important; font-size: 22px !important; }
 }
+
+/*
+ * Short tablet landscape (e.g. 1024x600): keep 8+ ledger rows on screen by folding the
+ * quick date chips into the Filters panel. No table content is removed.
+ */
+@media (max-height: 720px) and (min-width: 768px) {
+  .ledger-quick-dates { display: none !important; }
+  /* Keep tablet landscape at 8+ readable rows; 38px targets still clear the old 1-row slit. */
+  [data-comfort="on"] .ledger-bill-row > td { padding-top: 5px !important; padding-bottom: 5px !important; }
+  [data-comfort="on"] .ledger-bill-row button,
+  [data-comfort="on"] .ledger-bill-row [role="button"] { min-height: 38px !important; min-width: 38px !important; }
+}

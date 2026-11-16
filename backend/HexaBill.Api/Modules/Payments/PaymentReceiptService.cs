@@ -15,6 +15,7 @@ using System.Text.Json;
 using HexaBill.Api.Modules.SuperAdmin;
 using HexaBill.Api.Data;
 using HexaBill.Api.Models;
+using HexaBill.Api.Models.Legacy;
 
 namespace HexaBill.Api.Modules.Payments
 {
@@ -22,6 +23,8 @@ namespace HexaBill.Api.Modules.Payments
     {
         Task<List<int>> GetReceiptPaymentIdsForSaleAsync(int tenantId, int saleId);
         Task<PaymentReceiptDetailDto> GenerateReceiptAsync(int tenantId, int paymentId, int userId);
+        /// <summary>Preview/print a preserved Starplus receipt from LegacyPayments + LegacyPaymentReceipts.</summary>
+        Task<PaymentReceiptDetailDto> GenerateLegacyReceiptAsync(int tenantId, int legacyPaymentId, int userId);
         Task<(PaymentReceiptDetailDto Detail, List<PaymentReceiptDto> Receipts)> GenerateBatchReceiptAsync(int tenantId, List<int> paymentIds, int userId);
         Task<PaymentReceiptDto?> GetReceiptByPaymentIdAsync(int paymentId, int tenantId);
         Task<List<PaymentReceiptDto>> GetReceiptsByCustomerAsync(int customerId, int tenantId);
@@ -46,6 +49,125 @@ namespace HexaBill.Api.Modules.Payments
         {
             var (detail, _) = await GenerateBatchReceiptAsync(tenantId, new List<int> { paymentId }, userId);
             return detail;
+        }
+
+        /// <summary>
+        /// Rebuild a Starplus receipt from preserved history. No modern Payment row is required:
+        /// LegacyPaymentReceipts supplies the original receipt number and LegacyInvoices supply the
+        /// issuer name/TRN. Read-only; this never posts money or changes legacy balances.
+        /// </summary>
+        public async Task<PaymentReceiptDetailDto> GenerateLegacyReceiptAsync(int tenantId, int legacyPaymentId, int userId)
+        {
+            if (tenantId <= 0 || legacyPaymentId <= 0 || userId <= 0)
+                throw new ArgumentException("A valid workspace, user and Starplus payment are required.");
+
+            var seed = await _context.LegacyPayments.AsNoTracking()
+                .Where(p => p.TenantId == tenantId && p.Id == legacyPaymentId)
+                .Select(p => new { p.Id, p.DestinationCustomerId, p.SourcePaymentId, p.Status })
+                .FirstOrDefaultAsync();
+            if (seed == null)
+                throw new InvalidOperationException("Starplus payment not found in this workspace.");
+            if (!string.Equals(seed.Status, "CLEARED", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Only cleared Starplus payments can produce a receipt.");
+
+            // Opening any payment in a preserved Starplus receipt reproduces the whole receipt,
+            // including its other bills. If the archive has no receipt header, print that one payment.
+            var receiptIds = await _context.LegacyPaymentReceiptPayments.AsNoTracking()
+                .Where(x => x.TenantId == tenantId && x.PaymentId == legacyPaymentId)
+                .Select(x => x.PaymentReceiptId)
+                .Distinct()
+                .ToListAsync();
+            var paymentIds = receiptIds.Count == 0
+                ? new List<int> { legacyPaymentId }
+                : await _context.LegacyPaymentReceiptPayments.AsNoTracking()
+                    .Where(x => x.TenantId == tenantId && receiptIds.Contains(x.PaymentReceiptId))
+                    .Select(x => x.PaymentId)
+                    .Distinct()
+                    .ToListAsync();
+
+            var payments = await _context.LegacyPayments.AsNoTracking()
+                .Where(p => p.TenantId == tenantId && paymentIds.Contains(p.Id))
+                .Include(p => p.LegacyInvoice)
+                .OrderBy(p => p.PaymentDate).ThenBy(p => p.Id)
+                .ToListAsync();
+            var cleared = payments
+                .Where(p => string.Equals(p.Status, "CLEARED", StringComparison.OrdinalIgnoreCase) && p.Amount > 0)
+                .ToList();
+            if (cleared.Count == 0)
+                throw new InvalidOperationException("This Starplus receipt has no cleared payments to print.");
+
+            var customerIds = cleared.Select(p => p.DestinationCustomerId).Distinct().ToList();
+            if (customerIds.Count != 1)
+                throw new InvalidOperationException("Selected Starplus payments belong to different customers. Print each customer separately.");
+            var customerId = customerIds[0];
+            var customer = customerId.HasValue
+                ? await _context.Customers.AsNoTracking()
+                    .Where(c => c.Id == customerId.Value && c.TenantId == tenantId)
+                    .Select(c => new { c.Name, c.Trn })
+                    .FirstOrDefaultAsync()
+                : null;
+
+            var receiptRows = receiptIds.Count == 0
+                ? new List<LegacyPaymentReceipt>()
+                : await _context.LegacyPaymentReceipts.AsNoTracking()
+                    .Where(r => r.TenantId == tenantId && receiptIds.Contains(r.Id))
+                    .OrderBy(r => r.Id)
+                    .ToListAsync();
+            var receiptNumbers = receiptRows
+                .Select(r => r.ReceiptNumber)
+                .Where(n => !string.IsNullOrWhiteSpace(n))
+                .Distinct()
+                .ToList();
+            var receiptNumber = receiptNumbers.Count switch
+            {
+                1 => receiptNumbers[0],
+                > 1 => $"{receiptNumbers[0]} (+{receiptNumbers.Count - 1} more)",
+                _ => $"STARPLUS-{DateTime.UtcNow.Year}-{seed.SourcePaymentId:D4}"
+            };
+
+            var tenant = await _context.Tenants.AsNoTracking().FirstOrDefaultAsync(t => t.Id == tenantId);
+            var settings = await _settings.GetCompanySettingsAsync(tenantId);
+            var currency = string.IsNullOrWhiteSpace(tenant?.Currency) ? "AED" : tenant!.Currency;
+            var methods = cleared.Select(p => p.Mode?.Trim().ToUpperInvariant() ?? "").Where(m => m.Length > 0).Distinct().ToList();
+            var issuerInvoice = cleared.Select(p => p.LegacyInvoice).FirstOrDefault(i => i != null);
+            var companyName = string.IsNullOrWhiteSpace(issuerInvoice?.LegacyIssuer)
+                ? "STARPLUS FOODSTUFF TRADING L.L.C"
+                : issuerInvoice!.LegacyIssuer.Trim();
+            var amount = cleared.Sum(p => p.Amount);
+
+            var detail = new PaymentReceiptDetailDto
+            {
+                IsImportedHistory = true,
+                IsHistoricalSnapshot = true,
+                LegacyReconstruction = false,
+                ReceiptNumber = receiptNumber,
+                ReceiptDate = cleared[0].PaymentDate,
+                ReceiptEndDate = cleared.Count > 1 ? cleared[^1].PaymentDate : null,
+                CompanyName = companyName,
+                CompanyTrn = issuerInvoice?.SourceLegalTaxId,
+                CompanyAddress = null,
+                CompanyPhone = null,
+                CompanyEmail = null,
+                CompanyLogoDataUri = null,
+                CompanySettingsVersion = settings.SettingsVersion,
+                BilingualMonochromeHeader = true,
+                Currency = currency,
+                ReceivedFrom = customer?.Name ?? cleared[0].LegacyInvoice?.CustomerName ?? "Cash customer",
+                CustomerTrn = customer?.Trn,
+                AmountReceived = amount,
+                AmountPaid = amount,
+                AmountInWords = currency == "AED" ? AmountToWords(amount) : "",
+                PaymentMethod = methods.Count == 1 ? methods[0] : "Multiple",
+                Reference = cleared.Count == 1 ? cleared[0].Reference : null,
+                Invoices = cleared.Select(p => new PaymentReceiptInvoiceLineDto
+                {
+                    InvoiceNo = p.LegacyInvoice?.LegacyInvoiceNumber ?? $"Starplus {p.SourcePaymentId}",
+                    InvoiceDate = p.LegacyInvoice?.InvoiceDate ?? p.PaymentDate,
+                    InvoiceTotal = p.LegacyInvoice?.GrandTotal ?? p.Amount,
+                    AmountApplied = p.Amount
+                }).ToList()
+            };
+            return SealDocument(detail);
         }
 
         public async Task<(PaymentReceiptDetailDto Detail, List<PaymentReceiptDto> Receipts)> GenerateBatchReceiptAsync(int tenantId, List<int> paymentIds, int userId)
@@ -87,7 +209,17 @@ namespace HexaBill.Api.Modules.Payments
                         .ToListAsync();
 
                     if (payments.Count != distinctIds.Count)
+                    {
+                        var missingIds = distinctIds.Except(payments.Select(p => p.Id)).ToList();
+                        // A Starplus legacy row shares the numeric id space with Payments but cannot be
+                        // part of a modern receipt. Give the operator the actionable reason, not "not found".
+                        var legacyMatches = await _context.LegacyPayments.AsNoTracking()
+                            .CountAsync(p => p.TenantId == tenantId && missingIds.Contains(p.Id));
+                        if (legacyMatches > 0)
+                            throw new InvalidOperationException("The selection includes Starplus legacy payment(s). Print those with the Starplus receipt action instead of combining them with FrozenHub receipts.");
+                        _logger.LogWarning("Receipt batch rejected: {MissingCount} selected payment(s) not found for tenant {TenantId}", missingIds.Count, tenantId);
                         throw new InvalidOperationException("One or more payments not found or do not belong to your tenant.");
+                    }
 
                     // Proof of received funds must not include uncleared instruments, credit terms or refunds.
                     if (payments.Any(p => p.Status != PaymentStatus.CLEARED || p.SaleReturnId.HasValue ||

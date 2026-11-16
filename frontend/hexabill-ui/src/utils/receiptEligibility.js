@@ -13,14 +13,17 @@ export function normalizePaymentForReceipt (payment) {
     amount: payment.amount ?? payment.Amount,
     saleReturnId: payment.saleReturnId ?? payment.SaleReturnId ?? null,
     isRefund: Boolean(payment.isRefund ?? payment.IsRefund),
-    isSettlementAdjustment: Boolean(payment.isSettlementAdjustment ?? payment.IsSettlementAdjustment)
+    isSettlementAdjustment: Boolean(payment.isSettlementAdjustment ?? payment.IsSettlementAdjustment),
+    // Starplus rows use LegacyPayments.Id, a different numeric space from Payments.Id.
+    isLegacy: Boolean(payment.isLegacy ?? payment.IsLegacy ?? payment.legacyPaymentId ?? payment.LegacyPaymentId)
   }
 }
 
 /** Map a customer-ledger Payment row to a receipt-eligibility shape (camelCase or PascalCase). */
 export function paymentFromCustomerLedgerEntry (entry) {
   if (!entry || String(entry.type || '').toLowerCase() !== 'payment') return null
-  const id = entry.paymentId ?? entry.PaymentId
+  const isLegacy = Boolean(entry.isLegacy ?? entry.IsLegacy ?? entry.legacyPaymentId ?? entry.LegacyPaymentId)
+  const id = entry.paymentId ?? entry.PaymentId ?? entry.legacyPaymentId ?? entry.LegacyPaymentId
   if (id == null || id === '') return null
   const amount = entry.credit ?? entry.amount ?? entry.realGotPayment ?? entry.Credit
   return {
@@ -30,13 +33,14 @@ export function paymentFromCustomerLedgerEntry (entry) {
     mode: entry.paymentMode ?? entry.PaymentMode,
     saleReturnId: entry.saleReturnId ?? entry.SaleReturnId,
     isRefund: entry.isRefund ?? entry.IsRefund,
-    isSettlementAdjustment: entry.isSettlementAdjustment ?? entry.IsSettlementAdjustment
+    isSettlementAdjustment: entry.isSettlementAdjustment ?? entry.IsSettlementAdjustment,
+    isLegacy
   }
 }
 
 export function canReceivePaymentReceipt (payment) {
   const p = normalizePaymentForReceipt(payment)
-  if (!p || p.isSettlementAdjustment) return false
+  if (!p || p.isSettlementAdjustment || p.isLegacy) return false
   const idNum = Number(p.id)
   return Number.isSafeInteger(idNum) && idNum > 0 &&
     p.status.toUpperCase() === 'CLEARED' &&
@@ -45,10 +49,24 @@ export function canReceivePaymentReceipt (payment) {
     ['CASH', 'CHEQUE', 'ONLINE', 'DEBIT'].includes(p.mode.toUpperCase())
 }
 
+/** Starplus historical rows print from LegacyPayments through the legacy receipt endpoint. */
+export function canReceiveLegacyReceipt (payment) {
+  const p = normalizePaymentForReceipt(payment)
+  if (!p || !p.isLegacy) return false
+  const idNum = Number(p.id)
+  return Number.isSafeInteger(idNum) && idNum > 0 &&
+    p.status.toUpperCase().startsWith('CLEAR') &&
+    Number.isFinite(Number(p.amount)) && Number(p.amount) > 0 &&
+    !p.isRefund
+}
+
 /** User-facing reason when a receipt action is blocked (UI only). */
 export function receiptIneligibilityReason (payment) {
   const p = normalizePaymentForReceipt(payment)
   if (!p) return 'Payment not found.'
+  if (p.isLegacy) {
+    return 'Starplus legacy payment — use the Starplus receipt button on this row.'
+  }
   if (p.isSettlementAdjustment) {
     return 'Settlement adjustments do not generate payment receipts.'
   }

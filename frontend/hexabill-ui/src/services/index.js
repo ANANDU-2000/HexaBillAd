@@ -862,6 +862,32 @@ export const paymentsAPI = {
     return response.data
   },
 
+  // Starplus preserved history: LegacyPayments.Id, never a modern Payments.Id.
+  generateLegacyReceipt: async (legacyPaymentId) => {
+    const response = await api.post(`/payments/receipt/legacy/${legacyPaymentId}`)
+    return response.data
+  },
+
+  getLegacyReceiptPdf: async (legacyPaymentId, expectedDocumentFingerprint) => {
+    try {
+      const response = await api.post('/payments/receipt/legacy/pdf', { paymentIds: [legacyPaymentId], expectedDocumentFingerprint },
+        { responseType: 'blob', _bypassCache: true, _skipRetry: true })
+      if (!(response.data instanceof Blob) || response.data.size === 0 ||
+          !String(response.headers?.['content-type'] || response.data.type).includes('application/pdf')) {
+        throw new Error('Receipt PDF was not returned. Please reopen the preview and try again.')
+      }
+      return response.data
+    } catch (error) {
+      if (error?.response?.data instanceof Blob) {
+        try {
+          const body = JSON.parse(await error.response.data.text())
+          if (body.message) error.message = body.message
+        } catch { /* Keep the transport message when the response is not JSON. */ }
+      }
+      throw error
+    }
+  },
+
   getInvoiceReceiptPaymentIds: async (saleId) => {
     const response = await api.get(`/payments/receipt/invoice/${saleId}/payment-ids`, { _bypassCache: true })
     return response.data

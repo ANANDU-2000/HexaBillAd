@@ -121,3 +121,120 @@ Live evidence (Render logs + DB, user 34 = Vahid, owner of FrozenHub 1):
   never cached; a different payment first settles the pending one with the server (saved → cleared, not saved → released,
   unclear → wait). Tests `paymentFreshness` 7/7; `npm test` 393/393; `vite build` OK.
 - Owner action: on each tablet/phone, close and reopen the HexaBill tab (or pull to refresh) once, so the new code loads.
+
+---
+
+# 2026-11-16 - Payment receipt safety, instant payment sync and tablet ledger reliability
+Owner authorization: explicit production override for read-only diagnosis, code changes, tests, commit/push and auto-deploy.
+Live database inspected read-only: Render PostgreSQL `dpg-d68jhpk9c44c73ft047g-a` (Singapore), database `hexabill`.
+
+## 1. Live evidence collected
+
+Queries run with `psql` against the live database (no writes):
+
+- `ErrorLogs` newest 30 rows: no payment/receipt `5xx`. The visible receipt failure is a handled `400`, so it is not written to `ErrorLogs`. The failure text is produced by `PaymentReceiptService.GenerateBatchReceiptAsync` count validation:
+  `"One or more payments not found or do not belong to your tenant."`
+- Customer `143` (ABAYAN MANDI REST & KITCHEN, tenant 20) has 10 modern `Payments` rows (IDs 1515-1882) and 20 historical `LegacyPayments` rows (IDs 1996-2015, Starplus).
+- `PaymentReceipts` already has rows 21-23 (`REC-2026-0007/8/9`) created 2026-11-16 04:19 UTC for payments 1817, 1833, 1882. There is no receipt for 1718 (Starplus invoice 2898, `SaleId` null).
+- 2015 and 1817 etc. are different namespaces. `Payments` and `LegacyPayments` both start at low IDs, so a legacy row can also collide with a modern payment ID.
+- `LegacyPaymentReceipts` has 40 headers and `LegacyPaymentReceiptPayments` 172 links. Customer 143 has 17 original Starplus receipt headers covering its historical payments, so legacy receipts can be reproduced from source data without inventing numbers.
+- `LegacyInvoices` carries `LegacyIssuer` and `SourceLegalTaxId`, so a Starplus header (name + TRN) can be printed from preserved provenance.
+
+## 2. Root causes
+
+### P0-R1 — Receipt batch error (live screenshot)
+
+`CustomerLedgerPage.jsx` builds `customerPayments` by appending `legacyPayments` to modern payments and keeps the raw legacy ID:
+
+```js
+id: p.id,            // LegacyPayments.Id, not Payments.Id
+isLegacy: true
+```
+
+`canReceivePaymentReceipt` did not reject legacy rows, so they were selectable for the modern receipt batch. The server then counts only `Payments` rows and throws the all-or-nothing 400. If a legacy ID collides with a modern payment ID, the server could even attach the wrong payment to the receipt. This must be fixed in both layers.
+
+Files:
+- `frontend/hexabill-ui/src/utils/receiptEligibility.js`
+- `frontend/hexabill-ui/src/features/customers/CustomerLedgerPage.jsx`
+- `backend/HexaBill.Api/Modules/Payments/PaymentReceiptService.cs`
+- `backend/HexaBill.Api/Modules/Payments/PaymentsController.cs`
+
+### P0-R2 — Tablet portrait/landscape ledger trap
+
+`/ledger` is in both `isViewportShellRoute` and `isBoundedListRoute` in `Layout.jsx`. The page then nests another `overflow-hidden` flex column and table-level `overflow-y-auto`. At 1024x600 the sticky customer header, filters, tabs and shell leave only a one-row slit. The Bills tab hides the Edit button below `lg`; the kebab menu is clipped by the same overflow. The sticky `<tfoot>` floats over rows, and the action column's `sticky right-0` overlaps the amount column.
+
+Files:
+- `frontend/hexabill-ui/src/components/Layout.jsx`
+- `frontend/hexabill-ui/src/features/customers/CustomerLedgerPage.jsx`
+
+### P0-R3 — Payment status waits for a full ledger reload
+
+`executePaymentApi` shows the success toast, then awaits `customersAPI.recalculateBalance`, `loadCustomerData`, a customer read and a 2-second delayed reload before the row state can change. The modern payment response already returns the updated invoice and customer, but the page does not apply them to `customerInvoices`, `outstandingInvoices`, `selectedCustomer` or `customerSummary`. There is no optimistic patch, so the red badge can survive until the network round trips finish or fail.
+
+Files:
+- `backend/HexaBill.Api/Modules/Payments/PaymentService.cs`
+- `frontend/hexabill-ui/src/features/customers/CustomerLedgerPage.jsx`
+- `frontend/hexabill-ui/src/components/PaymentModal.jsx` (consumers)
+
+## 3. Fix order
+
+1. **P0-R1 Receipt safety** — legacy rows are never sent to the modern batch; add a Starplus legacy receipt endpoint (original legacy receipt number, issuer name/TRN, grouped historical bills) and label the row action; improve the batch rejection message so a mixed selection is self-explaining.
+2. **P0-R3 Instant payment sync** — return `updatedInvoices` from create/allocate, patch local rows and header balance immediately, then silently refetch. Add a one-tap `Print receipt` action to the success offer.
+3. **P0-R2 Tablet ledger** — make `/ledger` a natural document-scroll page, remove table `max-h`/inner scroll, unstick the footer, always show a labelled Edit action at `md+` and in the kebab, give rows 58px touch height, and offset the fixed selection bar.
+4. **P1 Profit/VAT reconciliation** — unify gross/net profit and 5% net-profit VAT; backfill same-day cost snapshots; remove expense VAT columns.
+5. **P1 Print/logo** — thinner FrozenHub mark, 10.5pt table text, bank details below signatures.
+6. **P1 Search/pickers** — multi-word token search and touch-safe scrollable dropdowns.
+
+## 4. Acceptance evidence required per phase
+
+- Targeted backend tests and full `dotnet test` when the phase is complete.
+- `npm run build` (zero errors) and targeted frontend tests.
+- Browser screenshots at 1440x900, 1024x600, 768x1024 and 390x844 for the ledger fix.
+- Live DB read-only checks for the specific tenant after deploy (no cross-tenant data, no changed ledger totals).
+- Every skipped test reported as NOT TESTED, never PASS.
+
+## 5. Security note (must be handled by the owner)
+
+Production credentials were pasted into chat: database password, JWT signing secret, R2 access/secret keys and the Groq API key. They are now outside the secret store. Rotate all of them after the current diagnostic work, then update Render/Vercel environment values. Do not commit them or place them in prompts, logs, screenshots or frontend code. The repo does not contain these values and this audit does not repeat them.
+
+## 6. Execution result — 2026-11-16
+
+### PASS — receipt selection and Starplus history
+
+- Modern receipt batch no longer accepts Starplus legacy rows: `canReceivePaymentReceipt` rejects them, the Payments tab labels them `Starplus legacy`, disables their batch checkbox, and exposes a per-row `Starplus Receipt` action.
+- New read-only backend path `GenerateLegacyReceiptAsync` reads `LegacyPayments` + `LegacyPaymentReceipts`, keeps the original receipt number, groups every bill in that receipt, and uses the preserved `LegacyIssuer` / `SourceLegalTaxId` as the printed header. It never creates a modern `PaymentReceipts` row or posts money.
+- A mixed modern/legacy batch now returns an actionable Starplus message instead of the misleading "not found".
+- Evidence: `PaymentReceiptTests` + `PaymentAllocationTests` 52/52 pass, including new legacy grouping, tenant scoping, legacy rejection, and `UpdatedInvoices` tests.
+- Evidence: `receiptEligibility` 16/16 and `paymentInvoiceSync` 4/4 frontend tests pass.
+
+### PASS — instant payment row/header sync
+
+- `POST /api/payments` and `/api/payments/allocate` now return `updatedInvoices` with the committed paid/outstanding/status values.
+- `CustomerLedgerPage` applies that snapshot immediately after the success response and before any recalculation/refetch: bill row status, paid amount, balance, outstanding list, selected customer balance and customer summary. A failed background refresh can no longer delay the red → green/amber change or show a false payment error.
+- The post-payment receipt offer now exposes a one-tap `Print receipt` action.
+
+### PASS — tablet ledger layout
+
+- `/ledger` is no longer a bounded viewport shell; the shell main area is the scroll owner.
+- Inner table scroll traps and sticky table footers were removed from Bills, Pending, Payments and Ledger.
+- Edit is a labelled button on every bill row at `md+` and is also the first item in the row kebab; View and Print/PDF are in the kebab on narrow tablets.
+- The tablet bottom nav is hidden at `md+`; the fixed combined-receipt bar is offset to the right of the sidebar instead of covering it.
+- Short landscape (≤720 px high) hides the quick date chips and trims table targets to 38 px so 8+ rows remain visible.
+
+Visual QA against the Vite build with mocked tenant data (no production writes):
+
+| Viewport | Result |
+|---|---|
+| 768×1024 | 20 rows available; 0 horizontal document overflow; first row 59 px; 40 Edit affordances; kebab `Edit Bill` visible |
+| 1024×600 | 8 bill rows in the viewport; 0 horizontal overflow; no bottom-nav overlay; action column fully visible |
+| 1440×900 | Payments tab shows modern `Receipt` rows, `Starplus legacy` rows with their own action, `Select all shown`, and the combined receipt bar |
+
+Screenshots: `frontend/hexabill-ui/ui-audit/ledger-fix-20261116/` (not committed).
+
+### Test and build evidence
+
+- `dotnet test tests\HexaBill.Tests`: **2279 passed / 0 failed / 115 skipped** (skips are PostgreSQL-only and are NOT TESTED as passes).
+- `npm test`: **470 passed / 0 failed**.
+- `npm run build`: exit 0.
+- `dotnet build backend\HexaBill.Api`: exit 0 (existing warnings only).
+- NOT TESTED: PostgreSQL-only suites (no disposable PG run in this pass); a real browser login against production; live Render/Vercel deployment at the time of writing; real payment POST and PDF download against production data.

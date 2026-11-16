@@ -629,29 +629,31 @@ namespace HexaBill.Api.Modules.Payments
                     _context.AuditLogs.Add(auditLog);
 
                     var paymentId = payment.Id;
+                    InvoiceSummaryDto? invoiceSummary = invoiceSale != null ? new InvoiceSummaryDto
+                    {
+                        Id = invoiceSale.Id,
+                        InvoiceNo = invoiceSale.InvoiceNo,
+                        TotalAmount = invoiceSale.GrandTotal,
+                        PaidAmount = invoiceSale.PaidAmount,
+                        OutstandingAmount = InvoiceReceivables.Outstanding(invoiceSale.GrandTotal, invoiceSale.PaidAmount, await ApprovedReturnsForSaleAsync(invoiceSale.Id, tenantId)),
+                        Status = invoiceSale.PaymentStatus.ToString()
+                    } : (legacyInvoice != null ? new InvoiceSummaryDto
+                    {
+                        Id = legacyInvoice.Id,
+                        InvoiceNo = legacyInvoice.LegacyInvoiceNumber,
+                        TotalAmount = legacyInvoice.GrandTotal,
+                        PaidAmount = legacyInvoice.PaidAmount,
+                        OutstandingAmount = Math.Max(0m, legacyInvoice.OutstandingCalculated),
+                        Status = legacyInvoice.OutstandingCalculated <= SalePaymentHelpers.SettlementToleranceAed ? "Paid" : "Partial"
+                    } : null);
                     var response = new CreatePaymentResponse
                     {
                         Payment = await GetPaymentByIdAsync(paymentId, tenantId) ?? throw new InvalidOperationException("Failed to retrieve payment"),
                         SettlementAdjustment = adjustmentPayment != null
                             ? await GetPaymentByIdAsync(adjustmentPayment.Id, tenantId)
                             : null,
-                        Invoice = invoiceSale != null ? new InvoiceSummaryDto
-                        {
-                            Id = invoiceSale.Id,
-                            InvoiceNo = invoiceSale.InvoiceNo,
-                            TotalAmount = invoiceSale.GrandTotal,
-                            PaidAmount = invoiceSale.PaidAmount,
-                            OutstandingAmount = InvoiceReceivables.Outstanding(invoiceSale.GrandTotal, invoiceSale.PaidAmount, await ApprovedReturnsForSaleAsync(invoiceSale.Id, tenantId)),
-                            Status = invoiceSale.PaymentStatus.ToString()
-                        } : (legacyInvoice != null ? new InvoiceSummaryDto
-                        {
-                            Id = legacyInvoice.Id,
-                            InvoiceNo = legacyInvoice.LegacyInvoiceNumber,
-                            TotalAmount = legacyInvoice.GrandTotal,
-                            PaidAmount = legacyInvoice.PaidAmount,
-                            OutstandingAmount = Math.Max(0m, legacyInvoice.OutstandingCalculated),
-                            Status = legacyInvoice.OutstandingCalculated <= SalePaymentHelpers.SettlementToleranceAed ? "Paid" : "Partial"
-                        } : null),
+                        Invoice = invoiceSummary,
+                        UpdatedInvoices = invoiceSummary != null ? new List<InvoiceSummaryDto> { invoiceSummary } : new List<InvoiceSummaryDto>(),
                         Customer = updatedCustomer != null ? new CustomerSummaryDto
                         {
                             Id = updatedCustomer.Id,
@@ -1380,9 +1382,41 @@ namespace HexaBill.Api.Modules.Payments
 
                 _context.AuditLogs.Add(auditLog);
 
+                // The client patches the visible rows before its background reload. Build the same
+                // before/after numbers the invoice list will show, for every invoice this request touched.
+                var appliedBySale = allocatedPayments
+                    .Where(p => p.SaleId.HasValue)
+                    .GroupBy(p => p.SaleId!.Value)
+                    .ToDictionary(g => g.Key, g => g.Sum(p => p.Amount));
+                var appliedByLegacy = allocatedPayments
+                    .Where(p => p.LegacyInvoiceId.HasValue)
+                    .GroupBy(p => p.LegacyInvoiceId!.Value)
+                    .ToDictionary(g => g.Key, g => g.Sum(p => p.Amount));
+                var updatedInvoices = new List<InvoiceSummaryDto>();
+                foreach (var inv in outstandingInvoices.Where(i => allocationInvoiceIds.Contains(i.Id)))
+                {
+                    var applied = inv.IsLegacy
+                        ? (inv.LegacyInvoiceId.HasValue ? appliedByLegacy.GetValueOrDefault(inv.LegacyInvoiceId.Value) : 0m)
+                        : appliedBySale.GetValueOrDefault(inv.Id);
+                    if (applied <= 0) continue;
+                    var paid = Math.Min(inv.GrandTotal, inv.PaidAmount + applied);
+                    var outstanding = Math.Max(0m, inv.BalanceAmount - applied);
+                    updatedInvoices.Add(new InvoiceSummaryDto
+                    {
+                        Id = inv.Id,
+                        InvoiceNo = inv.InvoiceNo,
+                        TotalAmount = inv.GrandTotal,
+                        PaidAmount = paid,
+                        OutstandingAmount = outstanding,
+                        Status = outstanding <= SalePaymentHelpers.SettlementToleranceAed ? "Paid" : paid > 0 ? "Partial" : "Pending"
+                    });
+                }
+
                 var response = new CreatePaymentResponse
                 {
                     Payment = await GetPaymentByIdAsync(allocatedPayments.First().Id, tenantId) ?? throw new InvalidOperationException("Failed to retrieve payment"),
+                    Invoice = updatedInvoices.FirstOrDefault(),
+                    UpdatedInvoices = updatedInvoices,
                     Customer = new CustomerSummaryDto
                     {
                         Id = customer.Id,
@@ -1470,6 +1504,8 @@ namespace HexaBill.Api.Modules.Payments
         public PaymentDto Payment { get; set; } = null!;
         public PaymentDto? SettlementAdjustment { get; set; }
         public InvoiceSummaryDto? Invoice { get; set; }
+        /// <summary>Every invoice touched by this request, so the client can patch rows before refetching.</summary>
+        public List<InvoiceSummaryDto> UpdatedInvoices { get; set; } = new();
         public CustomerSummaryDto? Customer { get; set; }
     }
 

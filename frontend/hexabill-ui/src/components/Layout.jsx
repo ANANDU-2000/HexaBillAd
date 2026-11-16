@@ -370,8 +370,6 @@ const Layout = () => {
     location.pathname === '/stock-adjustments' ||
     location.pathname === '/products' ||
     location.pathname.startsWith('/products/') ||
-    location.pathname === '/ledger' ||
-    location.pathname.startsWith('/ledger/') ||
     location.pathname === '/worksheet' ||
     location.pathname === '/customers' ||
     location.pathname.startsWith('/customers/') ||
@@ -392,7 +390,7 @@ const Layout = () => {
 
   // List pages whose header/filters stay put while only the list scrolls: the shell is capped at the screen
   // height (instead of growing with the content) so the page's own scroll area is the one that scrolls.
-  const isBoundedListRoute = ['/payments', '/audit', '/stock-adjustments', '/billing-history', '/sales-ledger', '/customers', '/products', '/purchases', '/ledger'].includes(location.pathname)
+  const isBoundedListRoute = ['/payments', '/audit', '/stock-adjustments', '/billing-history', '/sales-ledger', '/customers', '/products', '/purchases'].includes(location.pathname)
 
   const showNavTip = (event, label) => {
     if (labelsVisible) return
@@ -686,7 +684,7 @@ const Layout = () => {
         </header>
         )}
         {/* Page content — POS has no top header padding for full viewport */}
-        <main id="main-content" data-shell-title={shellOwnsTitle ? 'page' : undefined} data-comfort={!isPosRoute && location.pathname !== '/dashboard' && !location.pathname.startsWith('/billing-history') ? 'on' : undefined} className={`flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden bg-[#F8FAFC] ${routeShowsBottomNav ? 'pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] xl:pb-6' : 'pb-[env(safe-area-inset-bottom,0px)] md:pb-6'} ${userIsSystemAdmin && selectedTenantId
+        <main id="main-content" data-shell-title={shellOwnsTitle ? 'page' : undefined} data-comfort={!isPosRoute && location.pathname !== '/dashboard' && !location.pathname.startsWith('/billing-history') ? 'on' : undefined} className={`flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden bg-[#F8FAFC] ${routeShowsBottomNav ? 'pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:pb-6' : 'pb-[env(safe-area-inset-bottom,0px)] md:pb-6'} ${userIsSystemAdmin && selectedTenantId
  ? (isPosRoute ? 'pt-24 md:pt-10' : 'pt-24 md:pt-[6.5rem]')
  : (isPosRoute ? 'pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] md:pt-0' : 'pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] md:pt-16')
           }`}>
@@ -697,7 +695,7 @@ const Layout = () => {
           </div>
         </main>
         {/* Mobile Bottom Navigation */}
-        <div className="xl:hidden">
+        <div className="md:hidden">
           {bottomNavVisible && (
             <BottomNav moreOpen={moreOpen || sidebarDrawerOpen} onOpenMore={() => setSidebarDrawerOpen(true)} onCloseMore={closeMore} onOpenCreate={() => setCreateOpen(true)} />
           )}

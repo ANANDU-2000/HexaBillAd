@@ -42,18 +42,18 @@ export function offerReceiptPreviewAfterPayment (payment, openPreview, options =
     (t) => createElement(
       'span',
       { className: 'flex flex-wrap items-center gap-2 text-sm' },
-      createElement('span', null, 'Receipt ready.'),
+      createElement('span', null, 'Payment saved. Bill updated.'),
       createElement(
         'button',
         {
           type: 'button',
-          className: 'rounded-md bg-indigo-600 px-2 py-1 text-xs font-semibold text-white',
+          className: 'rounded-md bg-indigo-600 px-2.5 py-1.5 text-xs font-semibold text-white',
           onClick: () => {
             toast.dismiss(t.id)
             openPreview(paymentId)
           }
         },
-        'View receipt'
+        'Print receipt'
       )
     ),
     { duration: 10000, id: 'payment-receipt-offer' }

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
+  canReceiveLegacyReceipt,
   canReceivePaymentReceipt,
   currentReceiptSelection,
   normalizePaymentForReceipt,
@@ -23,9 +24,32 @@ test('receipt selection accepts cleared incoming funds and rejects other entries
 test('normalizePaymentForReceipt accepts PascalCase API rows', () => {
   assert.deepEqual(
     normalizePaymentForReceipt({ Id: 9, Status: 'CLEARED', Mode: 'CASH', Amount: 50 }),
-    { id: 9, status: 'CLEARED', mode: 'CASH', amount: 50, saleReturnId: null, isRefund: false, isSettlementAdjustment: false }
+    { id: 9, status: 'CLEARED', mode: 'CASH', amount: 50, saleReturnId: null, isRefund: false, isSettlementAdjustment: false, isLegacy: false }
   )
   assert.equal(canReceivePaymentReceipt({ Id: 9, Status: 'CLEARED', Mode: 'CASH', Amount: 50 }), true)
+})
+
+test('Starplus legacy rows never enter the modern receipt batch', () => {
+  const legacy = { ...payment, id: 2001, isLegacy: true }
+  assert.equal(canReceivePaymentReceipt(legacy), false)
+  assert.equal(canReceiveLegacyReceipt(legacy), true)
+  assert.equal(canReceiveLegacyReceipt({ ...legacy, status: 'Cleared' }), true)
+  assert.equal(canReceiveLegacyReceipt({ ...legacy, status: 'VOID' }), false)
+  assert.equal(canReceiveLegacyReceipt({ ...legacy, amount: 0 }), false)
+  assert.equal(canReceiveLegacyReceipt(payment), false)
+  assert.deepEqual(currentReceiptSelection([legacy, payment], [2001, 1]), [1])
+  assert.match(receiptIneligibilityReason(legacy), /starplus/i)
+})
+
+test('legacy ledger rows keep their own id and never masquerade as a modern payment id', () => {
+  const legacy = paymentFromCustomerLedgerEntry({
+    type: 'Payment', isLegacy: true, legacyPaymentId: 2001, credit: 1179.99,
+    paymentMode: 'CASH', paymentLineStatus: 'CLEARED'
+  })
+  assert.equal(legacy.id, 2001)
+  assert.equal(legacy.isLegacy, true)
+  assert.equal(canReceivePaymentReceipt(legacy), false)
+  assert.equal(canReceiveLegacyReceipt(legacy), true)
 })
 
 test('paymentFromCustomerLedgerEntry blocks settlement adjustment rows', () => {

@@ -76,13 +76,21 @@ public class PaymentAllocationTests
     public async Task DistinctAllocation_PostsOnceAndRefreshesInvoiceAndCustomerBalance()
     {
         await using var db = await DatabaseAsync();
-        await Service(db).AllocatePaymentAsync(Request(60m), 1, 10);
+        var response = await Service(db).AllocatePaymentAsync(Request(60m), 1, 10);
 
         db.ChangeTracker.Clear();
         Assert.Equal(60m, (await db.Payments.SingleAsync()).Amount);
         Assert.Equal(60m, (await db.Sales.SingleAsync()).PaidAmount);
         Assert.Equal(SalePaymentStatus.Partial, (await db.Sales.SingleAsync()).PaymentStatus);
         Assert.Equal(40m, (await db.Customers.SingleAsync()).Balance);
+
+        // The client uses this snapshot to flip the row before its background refetch.
+        var updated = Assert.Single(response.UpdatedInvoices);
+        Assert.Equal(1, updated.Id);
+        Assert.Equal(60m, updated.PaidAmount);
+        Assert.Equal(40m, updated.OutstandingAmount);
+        Assert.Equal("Partial", updated.Status);
+        Assert.Equal(40m, response.Customer!.Balance);
     }
 
     [Fact]

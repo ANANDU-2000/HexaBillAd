@@ -22,7 +22,7 @@ function toReceiptDate (d) {
  * Print is optional – only when the customer requests a copy.
  * Calls POST /payments/{id}/receipt or POST /payments/receipt/batch.
  */
-export default function ReceiptPreviewModal ({ paymentIds = [], isOpen, onClose }) {
+export default function ReceiptPreviewModal ({ paymentIds = [], isOpen, onClose, source = 'payment' }) {
   const { currency: tenantCurrency = 'AED' } = useBranding()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
@@ -33,7 +33,7 @@ export default function ReceiptPreviewModal ({ paymentIds = [], isOpen, onClose 
   const [printing, setPrinting] = useState(false)
   const printRetryAlternative = data?.detail?.isHistoricalSnapshot ? ' or download the PDF.' : '.'
   const [retry, setRetry] = useState(0)
-  const paymentKey = JSON.stringify(paymentIds)
+  const paymentKey = JSON.stringify({ source, paymentIds })
   const activePreview = useRef(null)
   activePreview.current = isOpen ? paymentKey : null
 
@@ -44,10 +44,17 @@ export default function ReceiptPreviewModal ({ paymentIds = [], isOpen, onClose 
       setLoading(false)
       return
     }
-    const selectedIds = JSON.parse(paymentKey)
+    const preview = JSON.parse(paymentKey)
+    const selectedIds = preview.paymentIds
     if (!selectedIds?.length) {
       setData(null)
       setError('No payments selected. Please select at least one payment to generate a receipt.')
+      setLoading(false)
+      return
+    }
+    if (preview.source === 'legacy' && selectedIds.length !== 1) {
+      setData(null)
+      setError('Open one Starplus receipt at a time. Each preserved Starplus receipt already groups its bills.')
       setLoading(false)
       return
     }
@@ -58,9 +65,11 @@ export default function ReceiptPreviewModal ({ paymentIds = [], isOpen, onClose 
     setLoading(true)
     const fetchReceipt = async () => {
       try {
-        const res = selectedIds.length === 1
-          ? await paymentsAPI.generateReceipt(selectedIds[0])
-          : await paymentsAPI.generateReceiptBatch(selectedIds)
+        const res = preview.source === 'legacy'
+          ? await paymentsAPI.generateLegacyReceipt(selectedIds[0])
+          : selectedIds.length === 1
+            ? await paymentsAPI.generateReceipt(selectedIds[0])
+            : await paymentsAPI.generateReceiptBatch(selectedIds)
         if (cancelled) return
         const payload = res?.data
         const detail = payload?.detail ?? (payload?.receiptNumber ? payload : null)
@@ -85,10 +94,13 @@ export default function ReceiptPreviewModal ({ paymentIds = [], isOpen, onClose 
 
   const handleDownload = async () => {
     const preview = paymentKey
+    const selected = JSON.parse(preview)
     setOutputError(null)
     setDownloading(true)
     try {
-      const blob = await paymentsAPI.getReceiptPdf(paymentIds, data.detail.documentFingerprint)
+      const blob = selected.source === 'legacy'
+        ? await paymentsAPI.getLegacyReceiptPdf(selected.paymentIds[0], data.detail.documentFingerprint)
+        : await paymentsAPI.getReceiptPdf(selected.paymentIds, data.detail.documentFingerprint)
       if (activePreview.current !== preview) return
       const url = URL.createObjectURL(blob)
       try {
@@ -116,10 +128,12 @@ export default function ReceiptPreviewModal ({ paymentIds = [], isOpen, onClose 
     }
     setPrinting(true)
     try {
-      const selectedIds = JSON.parse(preview)
-      const res = selectedIds.length === 1
-        ? await paymentsAPI.generateReceipt(selectedIds[0])
-        : await paymentsAPI.generateReceiptBatch(selectedIds)
+      const selected = JSON.parse(preview)
+      const res = selected.source === 'legacy'
+        ? await paymentsAPI.generateLegacyReceipt(selected.paymentIds[0])
+        : selected.paymentIds.length === 1
+          ? await paymentsAPI.generateReceipt(selected.paymentIds[0])
+          : await paymentsAPI.generateReceiptBatch(selected.paymentIds)
       if (activePreview.current !== preview) { win.close(); return }
       const payload = res?.data
       const fresh = payload?.detail ?? (payload?.receiptNumber ? payload : null)
@@ -228,7 +242,7 @@ export default function ReceiptPreviewModal ({ paymentIds = [], isOpen, onClose 
         setError(null)
         onClose()
       }}
-      title="Payment Receipt / إيصال دفع"
+      title={source === 'legacy' ? 'Starplus Payment Receipt / إيصال دفع' : 'Payment Receipt / إيصال دفع'}
       footer={footer}
     >
       {loading && (
@@ -244,7 +258,7 @@ export default function ReceiptPreviewModal ({ paymentIds = [], isOpen, onClose 
       )}
       {!loading && !error && data?.detail && (
         <>
-          {!detail.companyTrn && <p role="status" className="mb-3 text-sm text-warning-fg">Add VAT TRN in Settings. This payment receipt is not a Tax Invoice.</p>}
+          {!detail.companyTrn && !detail.isImportedHistory && <p role="status" className="mb-3 text-sm text-warning-fg">Add VAT TRN in Settings. This payment receipt is not a Tax Invoice.</p>}
           <div ref={printRef} className="receipt-preview rounded-lg border border-neutral-200 bg-white p-4 sm:p-6 text-left receipt-print-styles">
             {detail.bilingualMonochromeHeader && (
               <header className="company-document-header mb-4 text-center text-black">

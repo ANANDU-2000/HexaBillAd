@@ -590,6 +590,70 @@ namespace HexaBill.Api.Modules.Payments
             }
         }
 
+        /// <summary>Preview a preserved Starplus receipt (original number, issuer name/TRN, grouped bills).</summary>
+        [HttpPost("receipt/legacy/{legacyPaymentId:int}")]
+        [Authorize(Roles = "Admin,Owner,Manager")]
+        public async Task<ActionResult<ApiResponse<object>>> GenerateLegacyPaymentReceipt(int legacyPaymentId)
+        {
+            try
+            {
+                var tenantId = CurrentTenantId;
+                if (tenantId <= 0) return Forbid();
+                var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier) ?? User.FindFirst("UserId");
+                if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
+                    return Unauthorized(new ApiResponse<object> { Success = false, Message = "Invalid user" });
+                var detail = await _receiptService.GenerateLegacyReceiptAsync(tenantId, legacyPaymentId, userId);
+                return Ok(new ApiResponse<object>
+                {
+                    Success = true,
+                    Data = new { detail, receiptNumber = detail.ReceiptNumber, receiptId = (int?)null, isLegacy = true }
+                });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new ApiResponse<object> { Success = false, Message = ex.Message });
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new ApiResponse<object> { Success = false, Message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Legacy receipt generation failed for payment {LegacyPaymentId}", legacyPaymentId);
+                return StatusCode(500, new ApiResponse<object> { Success = false, Message = "Starplus receipt could not be loaded. Please try again or contact support." });
+            }
+        }
+
+        [HttpPost("receipt/legacy/pdf")]
+        [Authorize(Roles = "Admin,Owner,Manager")]
+        public async Task<IActionResult> DownloadLegacyReceiptPdf([FromBody] PaymentReceiptPdfRequest request)
+        {
+            try
+            {
+                var tenantId = CurrentTenantId;
+                if (tenantId <= 0) return Forbid();
+                var claim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier) ?? User.FindFirst("UserId");
+                if (!int.TryParse(claim?.Value, out var userId) || userId <= 0) return Unauthorized();
+                if (request?.PaymentIds == null || request.PaymentIds.Count != 1 ||
+                    string.IsNullOrWhiteSpace(request.ExpectedDocumentFingerprint))
+                    return BadRequest(new ApiResponse<object> { Success = false, Message = "Open one Starplus receipt before downloading it." });
+                var detail = await _receiptService.GenerateLegacyReceiptAsync(tenantId, request.PaymentIds[0], userId);
+                if (!string.Equals(detail.DocumentFingerprint, request.ExpectedDocumentFingerprint, StringComparison.Ordinal))
+                    return Conflict(new ApiResponse<object> { Success = false, Message = "Receipt details changed. Reopen the preview before downloading." });
+                var bytes = await _pdfService.GeneratePaymentReceiptPdfAsync(detail);
+                Response.Headers.CacheControl = "no-store";
+                var safeName = string.Concat((detail.ReceiptNumber ?? "starplus-receipt").Select(c => char.IsLetterOrDigit(c) || c == '-' ? c : '_'));
+                return File(bytes, "application/pdf", $"receipt-{safeName}.pdf");
+            }
+            catch (ArgumentException ex) { return BadRequest(new ApiResponse<object> { Success = false, Message = ex.Message }); }
+            catch (InvalidOperationException ex) { return BadRequest(new ApiResponse<object> { Success = false, Message = ex.Message }); }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Legacy receipt PDF generation failed");
+                return StatusCode(500, new ApiResponse<object> { Success = false, Message = "Starplus receipt PDF could not be generated. Please try again." });
+            }
+        }
+
         [HttpPost("receipt/batch")]
         [Authorize(Roles = "Admin,Owner,Manager")]
         public async Task<ActionResult<ApiResponse<object>>> GeneratePaymentReceiptBatch([FromBody] PaymentReceiptBatchRequest request)

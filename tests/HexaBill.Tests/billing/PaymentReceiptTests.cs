@@ -1,5 +1,6 @@
 using HexaBill.Api.Data;
 using HexaBill.Api.Models;
+using HexaBill.Api.Models.Legacy;
 using HexaBill.Api.Modules.Payments;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -68,6 +69,96 @@ public class PaymentReceiptTests
         db.Payments.Add(Payment(2, status: PaymentStatus.PENDING));
         await db.SaveChangesAsync();
         await Assert.ThrowsAsync<InvalidOperationException>(() => Service(db).GenerateBatchReceiptAsync(10, [1, 2], 1));
+        Assert.Empty(db.PaymentReceipts);
+    }
+
+    [Fact]
+    public async Task ModernBatch_RejectsLegacyPaymentWithStarplusReason()
+    {
+        await using var db = await CreateDbAsync();
+        db.LegacyPayments.Add(new LegacyPayment
+        {
+            Id = 2001, TenantId = 10, DestinationCustomerId = 1, SourcePaymentId = 5537,
+            Amount = 1179.99m, Mode = "CASH", Status = "CLEARED",
+            PaymentDate = new DateTime(2026, 11, 9, 0, 0, 0, DateTimeKind.Utc)
+        });
+        await db.SaveChangesAsync();
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            Service(db).GenerateBatchReceiptAsync(10, [2001], 1));
+
+        Assert.Contains("Starplus", error.Message);
+        Assert.Empty(db.PaymentReceipts);
+    }
+
+    [Fact]
+    public async Task LegacyReceipt_GroupsOriginalBillsAndUsesPreservedIssuerIdentity()
+    {
+        await using var db = await CreateDbAsync();
+        db.LegacyInvoices.AddRange(
+            new LegacyInvoice
+            {
+                Id = 101, TenantId = 10, SourceInvoiceId = 1, LegacyInvoiceNumber = "2898",
+                LegacyIssuer = "STARPLUS FOODSTUFF TRADING L.L.C", SourceLegalTaxId = "100123456789012",
+                InvoiceDate = new DateTime(2026, 11, 9, 0, 0, 0, DateTimeKind.Utc), GrandTotal = 1179.99m, TotalAmount = 1179.99m
+            },
+            new LegacyInvoice
+            {
+                Id = 102, TenantId = 10, SourceInvoiceId = 2, LegacyInvoiceNumber = "6989",
+                LegacyIssuer = "STARPLUS FOODSTUFF TRADING L.L.C", SourceLegalTaxId = "100123456789012",
+                InvoiceDate = new DateTime(2026, 11, 3, 0, 0, 0, DateTimeKind.Utc), GrandTotal = 432m, TotalAmount = 432m
+            });
+        db.LegacyPayments.AddRange(
+            new LegacyPayment
+            {
+                Id = 2001, TenantId = 10, LegacyInvoiceId = 101, DestinationCustomerId = 1,
+                SourcePaymentId = 5537, Amount = 1179.99m, Mode = "CASH", Status = "CLEARED",
+                PaymentDate = new DateTime(2026, 11, 9, 0, 0, 0, DateTimeKind.Utc)
+            },
+            new LegacyPayment
+            {
+                Id = 2002, TenantId = 10, LegacyInvoiceId = 102, DestinationCustomerId = 1,
+                SourcePaymentId = 5538, Amount = 432m, Mode = "CASH", Status = "CLEARED",
+                PaymentDate = new DateTime(2026, 11, 3, 0, 0, 0, DateTimeKind.Utc)
+            });
+        db.LegacyPaymentReceipts.Add(new LegacyPaymentReceipt
+        {
+            Id = 7, TenantId = 10, SourceReceiptId = 7, ReceiptNumber = "REC-2026-0007",
+            GeneratedAt = DateTime.UtcNow, GeneratedByUserId = 1
+        });
+        db.LegacyPaymentReceiptPayments.AddRange(
+            new LegacyPaymentReceiptPayment { Id = 70, TenantId = 10, SourceReceiptPaymentId = 1, PaymentReceiptId = 7, PaymentId = 2001 },
+            new LegacyPaymentReceiptPayment { Id = 71, TenantId = 10, SourceReceiptPaymentId = 2, PaymentReceiptId = 7, PaymentId = 2002 });
+        await db.SaveChangesAsync();
+
+        var detail = await Service(db).GenerateLegacyReceiptAsync(10, 2001, 1);
+
+        Assert.Equal("REC-2026-0007", detail.ReceiptNumber);
+        Assert.Equal("STARPLUS FOODSTUFF TRADING L.L.C", detail.CompanyName);
+        Assert.Equal("100123456789012", detail.CompanyTrn);
+        Assert.True(detail.IsHistoricalSnapshot);
+        Assert.True(detail.BilingualMonochromeHeader);
+        Assert.Equal(2, detail.Invoices.Count);
+        Assert.Equal(1611.99m, detail.AmountReceived);
+        Assert.Contains(detail.Invoices, line => line.InvoiceNo == "2898");
+        Assert.Contains(detail.Invoices, line => line.InvoiceNo == "6989");
+        Assert.Empty(db.PaymentReceipts); // read-only preview; no modern receipt row or ledger write
+    }
+
+    [Fact]
+    public async Task LegacyReceipt_IsTenantScoped()
+    {
+        await using var db = await CreateDbAsync();
+        db.SetRequestTenantScope(null, true);
+        db.LegacyPayments.Add(new LegacyPayment
+        {
+            Id = 2001, TenantId = 20, DestinationCustomerId = 1, SourcePaymentId = 5537,
+            Amount = 100m, Mode = "CASH", Status = "CLEARED", PaymentDate = DateTime.UtcNow
+        });
+        await db.SaveChangesAsync();
+        db.SetRequestTenantScope(10, false);
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Service(db).GenerateLegacyReceiptAsync(10, 2001, 1));
         Assert.Empty(db.PaymentReceipts);
     }
 
