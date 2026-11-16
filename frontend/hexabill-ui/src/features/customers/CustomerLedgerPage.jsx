@@ -74,6 +74,7 @@ import {
 } from '../../utils/receiptEligibility'
 import { offerReceiptPreviewAfterPayment } from '../../utils/offerReceiptPreview'
 import { patchInvoicesAfterPayment, paymentCustomerFromResponse, updatedInvoicesFromPaymentResponse } from '../../utils/paymentInvoiceSync'
+import { emitPaymentSaved, onPaymentSaved } from '../../utils/paymentEventBus'
 import { useBranchesRoutes } from '../../contexts/BranchesRoutesContext'
 import { localDateString } from '../../utils/dateFormat'
 import { normalizeLedgerTab, syncLedgerTabSearchParam } from '../../utils/customerLedgerUrl'
@@ -2013,7 +2014,9 @@ const CustomerLedgerPage = () => {
         .filter(inv => (Number(inv.balanceAmount ?? inv.outstandingAmount) || 0) > 0.005))
     }
     const customer = paymentCustomerFromResponse(response)
-    if (customer && Number.isFinite(Number(customer.balance))) {
+    const isCurrentCustomer = !customer || !selectedCustomer?.id ||
+      String(customer.id) === String(selectedCustomer.id)
+    if (customer && isCurrentCustomer && Number.isFinite(Number(customer.balance))) {
       const balance = Number(customer.balance)
       setSelectedCustomer(prev => prev ? { ...prev, balance } : prev)
       setCustomers(prev => prev.map(row => (row.id === customer.id ? { ...row, balance } : row)))
@@ -2023,7 +2026,11 @@ const CustomerLedgerPage = () => {
         customer: prev.customer ? { ...prev.customer, balance } : prev.customer
       } : prev)
     }
-  }, [])
+  }, [selectedCustomer?.id])
+
+  useEffect(() => onPaymentSaved((detail) => {
+    applyConfirmedPaymentOptimistically({ data: detail })
+  }), [applyConfirmedPaymentOptimistically])
 
   const executePaymentApi = async ({ savedIntent, scope = savedIntent?.scope, draft }) => {
     if (scope !== paymentScopeRef.current) return
@@ -2055,13 +2062,29 @@ const CustomerLedgerPage = () => {
       if (scope !== paymentScopeRef.current) return
       // No await before this: the row flips red -> green from the committed response, not from a refetch.
       applyConfirmedPaymentOptimistically(response)
+      const paymentForEvent = response?.data?.payment || response?.data?.Payment || response?.data
+      const invoiceUpdates = updatedInvoicesFromPaymentResponse(response)
+      if (String(paymentForEvent?.status || '').toUpperCase() !== 'VOID') {
+        emitPaymentSaved({
+          payment: paymentForEvent,
+          updatedInvoices: invoiceUpdates,
+          customer: paymentCustomerFromResponse(response),
+          request,
+          source: 'customer-ledger'
+        })
+      }
       setUnconfirmedPayment(null)
       const payment = response?.data?.payment || response?.data?.Payment || response?.data
       const voided = String(payment?.status || '').toUpperCase() === 'VOID'
       const adjustment = response?.data?.settlementAdjustment?.amount
       const allocationText = intent.kind === 'allocate' ? ` across ${request.allocations.length} invoice(s)` : ''
+      const statusText = invoiceUpdates.length > 0
+        ? invoiceUpdates.length === 1
+          ? ` — ${invoiceUpdates[0].invoiceNo ? `Bill ${invoiceUpdates[0].invoiceNo} is ` : 'Bill is '}${invoiceUpdates[0].status || 'updated'}`
+          : ` — ${invoiceUpdates.length} bills updated`
+        : ''
       toast.success(voided ? 'Previous payment is void. No new payment was recorded.' :
-        `Payment Successful! ${formatCurrency(request.amount)} (${request.mode})${allocationText}${adjustment > 0 ? ` + ${formatCurrency(adjustment)} adjustment` : ''}`,
+        `Payment Successful! ${formatCurrency(request.amount)} (${request.mode})${allocationText}${statusText}${adjustment > 0 ? ` + ${formatCurrency(adjustment)} adjustment` : ''}`,
       { id: 'payment-success', duration: 5000 })
       if (!voided) onPaymentReceiptOffer(payment)
       showReturnToPrompt(navigate, returnTo)

@@ -33,6 +33,8 @@ import { useBranchesRoutes } from '../../contexts/BranchesRoutesContext'
 import { readSalesLedgerStateFromParams, syncSalesLedgerSearchParams } from '../../utils/salesLedgerUrl'
 import { canReceivePaymentReceipt, receiptIneligibilityReason } from '../../utils/receiptEligibility'
 import { buildSalesLedgerKpis } from '../../utils/salesLedgerKpis'
+import { onPaymentSaved } from '../../utils/paymentEventBus'
+import { patchSalesLedgerAfterPayment } from '../../utils/paymentInvoiceSync'
 import { useRequestControl } from '../../hooks/useRequestControl'
 import LoadStatusNotice from '../../components/LoadStatusNotice'
 
@@ -277,6 +279,15 @@ const SalesLedgerPage = () => {
     salesLedger: [],
     salesLedgerSummary: null
   })
+
+  // A confirmed payment updates this page in the same frame; the page callback then reconciles.
+  useEffect(() => onPaymentSaved((detail) => {
+    if (!detail.updatedInvoices?.length) return
+    setReportData(prev => ({
+      ...prev,
+      salesLedger: patchSalesLedgerAfterPayment(prev.salesLedger, detail.updatedInvoices, detail.customer)
+    }))
+  }), [])
   const [routesForBranch, setRoutesForBranch] = useState([]) // Routes for selected branch (filtered from context)
   const [staffUsers, setStaffUsers] = useState([])
   const isNarrow = useIsNarrow()

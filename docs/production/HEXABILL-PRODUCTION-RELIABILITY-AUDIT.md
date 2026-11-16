@@ -212,6 +212,8 @@ Production credentials were pasted into chat: database password, JWT signing sec
 - `POST /api/payments` and `/api/payments/allocate` now return `updatedInvoices` with the committed paid/outstanding/status values.
 - `CustomerLedgerPage` applies that snapshot immediately after the success response and before any recalculation/refetch: bill row status, paid amount, balance, outstanding list, selected customer balance and customer summary. A failed background refresh can no longer delay the red → green/amber change or show a false payment error.
 - The post-payment receipt offer now exposes a one-tap `Print receipt` action.
+- One committed-payment event (`paymentEventBus`) now carries `payment`, `updatedInvoices` and `customer` to every mounted screen. Customer Ledger, Sales Ledger, Billing History, Pending Bills and Payments update their own rows in the same frame; their existing refetch is a quiet reconciliation behind the already-rendered state.
+- The success toast now names the result (`Bill 7172 is now Paid` / `N bills updated`) and the receipt toast offers `Print receipt` immediately.
 
 ### PASS — tablet ledger layout
 

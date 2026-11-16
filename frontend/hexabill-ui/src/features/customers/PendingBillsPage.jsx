@@ -4,6 +4,8 @@ import { Wallet, Layers, RefreshCw } from 'lucide-react'
 import { customersAPI } from '../../services/index'
 import { mobilePageShellClass } from '../../components/tallyFormClasses'
 import CustomerPendingBillsTable from '../../components/CustomerPendingBillsTable'
+import { onPaymentSaved } from '../../utils/paymentEventBus'
+import { patchPendingBillsAfterPayment } from '../../utils/paymentInvoiceSync'
 
 // Customers with open bills (live + historical Starplus). "Receive payment" within the table deep-links to the
 // customer's ledger Payments tab, where the existing idempotent flow records partial or full payments, refreshes
@@ -15,9 +17,10 @@ const PendingBillsPage = () => {
   const [error, setError] = useState('')
   const requestIdRef = useRef(0)
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (options = {}) => {
+    const silent = options?.silent === true
     const requestId = ++requestIdRef.current
-    setLoading(true)
+    if (!silent) setLoading(true)
     setError('')
     try {
       const res = await customersAPI.getPendingSummary()
@@ -39,9 +42,15 @@ const PendingBillsPage = () => {
 
   useEffect(() => { load() }, [load])
 
+  // Paid bills disappear and the customer total drops in the same frame; the refetch below reconciles.
+  useEffect(() => onPaymentSaved((detail) => {
+    if (!detail.updatedInvoices?.length) return
+    setRows(prev => patchPendingBillsAfterPayment(prev, detail.updatedInvoices))
+  }), [])
+
   // Refetch when returning to this tab and after any payment/save recorded elsewhere (balances and "paid" rows change).
   useEffect(() => {
-    const refresh = () => load()
+    const refresh = () => load({ silent: true })
     window.addEventListener('focus', refresh)
     window.addEventListener('dataUpdated', refresh)
     window.addEventListener('paymentCreated', refresh)

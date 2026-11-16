@@ -38,6 +38,8 @@ import ChangeInvoiceNumberModal from './ChangeInvoiceNumberModal'
 import { readBillingHistorySearchParams, syncBillingHistorySearchParams } from '../../utils/billingHistoryUrl'
 import { PERIOD_PRESETS, resolvePeriod } from '../../utils/businessDateRange'
 import { buildCustomerLedgerHref } from '../../utils/customerLedgerUrl'
+import { onPaymentSaved } from '../../utils/paymentEventBus'
+import { patchBillingHistoryAfterPayment } from '../../utils/paymentInvoiceSync'
 
 const STATUS_OPTIONS = [
   { id: 'all', label: 'Any status' },
@@ -85,6 +87,11 @@ const BillingHistoryPage = () => {
   const [loading, setLoading] = useState(true)
   const [listError, setListError] = useState(false)
   const [rows, setRows] = useState([])
+  // Confirmed payment updates the visible row before the list refetch.
+  useEffect(() => onPaymentSaved((detail) => {
+    if (!detail.updatedInvoices?.length) return
+    setRows(prev => patchBillingHistoryAfterPayment(prev, detail.updatedInvoices))
+  }), [])
   const [totalPages, setTotalPages] = useState(1)
   const [totalCount, setTotalCount] = useState(0)
 

@@ -15,6 +15,8 @@ import {
 import { formatCurrency } from '../utils/currency'
 import { useBranding } from '../tenant/TenantBrandingContext'
 import { useAuth } from '../hooks/useAuth'
+import { emitPaymentSaved } from '../utils/paymentEventBus'
+import { updatedInvoicesFromPaymentResponse, paymentCustomerFromResponse } from '../utils/paymentInvoiceSync'
 import { createLedgerPaymentJournal, isDefinitivePaymentRejection, ledgerPaymentForm, ledgerPaymentScope, settlePendingPayment, reconcilePaymentKey } from '../utils/ledgerPaymentIntent'
 
 const PaymentModal = ({ isOpen, onClose, invoiceId, customerId, onPaymentSuccess, onReceiptPreview }) => {
@@ -257,6 +259,16 @@ const PaymentModal = ({ isOpen, onClose, invoiceId, customerId, onPaymentSuccess
         paymentJournal.complete(scope, intent.idempotencyKey)
         if (scope !== paymentScopeRef.current) return
         setUnconfirmedPayment(null)
+        // Tell every mounted screen at once; this is the committed response, not a refresh guess.
+        if (String(paymentResult?.status || '').toUpperCase() !== 'VOID') {
+          emitPaymentSaved({
+            payment: paymentResult,
+            updatedInvoices: updatedInvoicesFromPaymentResponse(response),
+            customer: paymentCustomerFromResponse(response),
+            request: intent.request,
+            source: 'payment-modal'
+          })
+        }
         const invoiceData = response?.data?.invoice
         const mode = paymentResult?.mode || intent.request.mode
         const amount = paymentResult?.amount || intent.request.amount

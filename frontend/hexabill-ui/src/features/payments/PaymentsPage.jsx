@@ -44,6 +44,8 @@ import { localDateString } from '../../utils/dateFormat'
 import { readPaymentsStateFromParams, syncPaymentsSearchParams, paymentListParams, paymentDateRangeError } from '../../utils/paymentsUrl'
 import { getReturnLabel, showReturnToPrompt } from '../../utils/returnNavigation'
 import { offerReceiptPreviewAfterPayment } from '../../utils/offerReceiptPreview'
+import { emitPaymentSaved, onPaymentSaved } from '../../utils/paymentEventBus'
+import { updatedInvoicesFromPaymentResponse, paymentCustomerFromResponse, upsertSavedPayment } from '../../utils/paymentInvoiceSync'
 import { canReceivePaymentReceipt as canReceiveBase, currentReceiptSelection, receiptIneligibilityReason, paymentStatusLabel, receiptSelectionSummary, toggleVisibleReceiptSelection, mergeSelectedPaymentRecords } from '../../utils/receiptEligibility'
 import { useBranding } from '../../tenant/TenantBrandingContext'
 import Alert from '../../components/ui/Alert'
@@ -406,6 +408,13 @@ const PaymentsPage = () => {
     }
   }, [])
 
+  // The committed row appears immediately; the listener above is the quieter reconcile.
+  useEffect(() => onPaymentSaved((detail) => {
+    if (!detail.payment) return
+    setPayments(prev => upsertSavedPayment(prev, detail.payment))
+    setFilteredPayments(prev => upsertSavedPayment(prev, detail.payment))
+  }), [])
+
 
   const executePayment = async (intent) => {
     if (user?.supportReadOnly) { toast.error('This support session is read-only.'); return }
@@ -422,7 +431,20 @@ const PaymentsPage = () => {
       if (prefix !== accountPrefixRef.current) return
       const paymentResult = response?.data?.payment || response?.data
       const voided = String(paymentResult?.status || '').toUpperCase() === 'VOID'
-      toast.success(voided ? 'Previous payment is void. No new payment was recorded.' : 'Payment Successful!')
+      const invoiceUpdates = updatedInvoicesFromPaymentResponse(response)
+      const ack = invoiceUpdates.length === 1 && invoiceUpdates[0].invoiceNo
+        ? ` Bill ${invoiceUpdates[0].invoiceNo} is now ${invoiceUpdates[0].status || 'updated'}.`
+        : invoiceUpdates.length > 1 ? ` ${invoiceUpdates.length} bills updated.` : ''
+      toast.success(voided ? 'Previous payment is void. No new payment was recorded.' : `Payment Successful!${ack}`)
+      if (!voided) {
+        emitPaymentSaved({
+          payment: paymentResult,
+          updatedInvoices: updatedInvoicesFromPaymentResponse(response),
+          customer: paymentCustomerFromResponse(response),
+          request: intent.request,
+          source: 'payments-page'
+        })
+      }
       if (!voided) offerReceiptPreviewAfterPayment(paymentResult, (paymentId) => {
         setReceiptPreviewPaymentIds([paymentId])
         setShowReceiptPreviewModal(true)
@@ -433,8 +455,6 @@ const PaymentsPage = () => {
       clearPaymentCustomerIdFromUrl()
       setSelectedPayment(null)
       await fetchDataRef.current?.()
-      window.dispatchEvent(new CustomEvent('paymentCreated', { detail: { payment: response.data } }))
-      window.dispatchEvent(new CustomEvent('dataUpdated'))
     } catch (error) {
       // A 400/422 means the server refused this payment and saved nothing for its key: release it instead of leaving a retry banner.
       const refused = isDefinitivePaymentRejection(error)
