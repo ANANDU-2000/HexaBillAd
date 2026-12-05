@@ -134,6 +134,42 @@ public class FrozenHubPrintFinalTests
         Assert.DoesNotContain("login-owner@example.invalid", text);
     }
 
+    /// <summary>
+    /// T-010d: the FrozenHub family (tenants 20 and 23) prints the repository's black-and-white emblem,
+    /// and the printed image stays grayscale. PdfService never recolours a logo, so a colour logo in a
+    /// tenant's settings would print in colour: production settings are a separate read-only check.
+    /// </summary>
+    [Theory]
+    [InlineData(Fh1)]
+    [InlineData(Fh2)]
+    public async Task Header_FrozenHubFamily_PrintsTheBlackAndWhiteLogo(int tenantId)
+    {
+        using (var colour = new Image<Rgba32>(4, 4, new Rgba32(200, 30, 30)))
+            Assert.False(IsGrayscale(colour), "negative control: the check must detect colour");
+        using (var asset = Image.Load<Rgba32>(Logo()))
+            Assert.True(IsGrayscale(asset), "SeedLogos/frozenhub-logo-bw.png must be grayscale");
+
+        await using var db = await SeedAsync();
+        using var doc = PdfDocument.Open(await Pdf(db).GenerateInvoicePdfAsync(Sale(tenantId, 1), "A4", "full"));
+        var printed = Assert.Single(doc.GetPage(1).GetImages());
+        Assert.True(printed.TryGetPng(out var png), "printed logo could not be decoded");
+        await SaveAsync(png, $"fh{(tenantId == Fh1 ? 1 : 2)}-printed-logo.png");
+        using var image = Image.Load<Rgba32>(png);
+        Assert.True(IsGrayscale(image), $"tenant {tenantId} printed logo contains colour pixels");
+    }
+
+    private static bool IsGrayscale(Image<Rgba32> image)
+    {
+        var grey = true;
+        image.ProcessPixelRows(rows =>
+        {
+            for (var y = 0; y < rows.Height && grey; y++)
+                foreach (var p in rows.GetRowSpan(y))
+                    if (p.A > 0 && (Math.Abs(p.R - p.G) > 8 || Math.Abs(p.G - p.B) > 8 || Math.Abs(p.R - p.B) > 8)) { grey = false; break; }
+        });
+        return grey;
+    }
+
     [Fact]
     public async Task Header_LogoIsCentredAndSmallerThanBefore()
     {
