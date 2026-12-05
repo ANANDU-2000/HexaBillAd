@@ -35,6 +35,46 @@ namespace HexaBill.Api.Modules.Users
             _cache = cache;
         }
 
+        // P1-02: only an Owner (or platform SystemAdmin) may act on an Owner account or grant the Owner role.
+        // Job title is never consulted: rights come from Role alone.
+        private bool ActorIsOwner => User.IsInRole("Owner") || User.IsInRole("SystemAdmin");
+
+        private int? ActorUserId =>
+            int.TryParse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var id) ? id : null;
+
+        private ObjectResult OwnerOnly<T>(string message) =>
+            StatusCode(StatusCodes.Status403Forbidden, new ApiResponse<T> { Success = false, Message = message });
+
+        private static string? CleanJobTitle(string? value) =>
+            string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+        /// <summary>Signs the user out everywhere: the per-request check compares the token's session version.</summary>
+        private void RevokeSessions(User user)
+        {
+            user.SessionVersion++;
+        }
+
+        private async Task<bool> IsLastActiveOwnerAsync(User user, int tenantId) =>
+            user.Role == UserRole.Owner && user.IsActive &&
+            await _context.Users.CountAsync(u => u.TenantId == tenantId && u.Role == UserRole.Owner && u.IsActive) <= 1;
+
+        private async Task AuditAsync(int tenantId, string action, string details)
+        {
+            if (ActorUserId is not int actor) return;
+            try
+            {
+                _context.AuditLogs.Add(new AuditLog
+                {
+                    UserId = actor, OwnerId = tenantId, TenantId = tenantId, Action = action, Details = details, CreatedAt = DateTime.UtcNow
+                });
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Audit log failed ({Action})", action);
+            }
+        }
+
         // GET: api/users - Get all users (Admin and Owner)
         [HttpGet]
         [Authorize(Roles = "Admin,Owner,SystemAdmin")]
@@ -77,6 +117,8 @@ namespace HexaBill.Api.Modules.Users
                         Name = u.Name,
                         Email = u.Email,
                         Role = u.Role.ToString(),
+                        JobTitle = u.JobTitle,
+                        IsActive = u.IsActive,
                         Phone = u.Phone,
                         DashboardPermissions = u.DashboardPermissions,
                         PageAccess = u.PageAccess,
@@ -195,6 +237,8 @@ namespace HexaBill.Api.Modules.Users
                         Name = u.Name,
                         Email = u.Email,
                         Role = u.Role.ToString(),
+                        JobTitle = u.JobTitle,
+                        IsActive = u.IsActive,
                         Phone = u.Phone,
                         DashboardPermissions = u.DashboardPermissions,
                         PageAccess = u.PageAccess,
@@ -259,6 +303,8 @@ namespace HexaBill.Api.Modules.Users
                         Message = "Invalid role. Must be 'Admin' or 'Staff'"
                     });
                 }
+                if (role == UserRole.Owner && !ActorIsOwner)
+                    return OwnerOnly<RegisterResponse>("Only an Owner can create another Owner.");
 
                 if (CurrentTenantId > 0)
                 {
@@ -288,6 +334,17 @@ namespace HexaBill.Api.Modules.Users
                 var result = await _authService.RegisterAsync(registerRequest, currentUserId, CurrentTenantId);
 
                 var tenantId = CurrentTenantId;
+
+                var jobTitle = CleanJobTitle(request.JobTitle);
+                if (jobTitle != null)
+                {
+                    var createdUser = await _context.Users.FirstOrDefaultAsync(u => u.Id == result.UserId && u.TenantId == tenantId);
+                    if (createdUser != null)
+                    {
+                        createdUser.JobTitle = jobTitle;
+                        await _context.SaveChangesAsync();
+                    }
+                }
 
                 // Assign branches and routes if provided (SECURITY: only IDs belonging to current tenant)
                 if ((request.AssignedBranchIds != null && request.AssignedBranchIds.Any()) ||
@@ -379,6 +436,31 @@ namespace HexaBill.Api.Modules.Users
                     });
                 }
 
+                if (user.Role == UserRole.Owner && !ActorIsOwner)
+                    return OwnerOnly<UserDto>("Only an Owner can change an Owner's account.");
+
+                // Validate a role change before touching anything.
+                UserRole? roleChange = null;
+                if (!string.IsNullOrEmpty(request.Role))
+                {
+                    if (!Enum.TryParse<UserRole>(request.Role, true, out var newRole))
+                    {
+                        return BadRequest(new ApiResponse<UserDto>
+                        {
+                            Success = false,
+                            Message = "Invalid role. Must be 'Owner', 'Admin', or 'Staff'"
+                        });
+                    }
+                    if (newRole != user.Role)
+                    {
+                        if (newRole == UserRole.Owner && !ActorIsOwner)
+                            return OwnerOnly<UserDto>("Only an Owner can grant the Owner role.");
+                        if (await IsLastActiveOwnerAsync(user, tenantId))
+                            return BadRequest(new ApiResponse<UserDto> { Success = false, Message = "This is the company's only active Owner. Make someone else an Owner first." });
+                        roleChange = newRole;
+                    }
+                }
+
                 // Update fields
                 if (!string.IsNullOrEmpty(request.Name))
                 {
@@ -390,21 +472,17 @@ namespace HexaBill.Api.Modules.Users
                     user.Phone = request.Phone.Trim();
                 }
 
-                // Update role if provided
-                if (!string.IsNullOrEmpty(request.Role))
+                if (request.JobTitle != null)
                 {
-                    if (Enum.TryParse<UserRole>(request.Role, true, out var newRole))
-                    {
-                        user.Role = newRole;
-                    }
-                    else
-                    {
-                        return BadRequest(new ApiResponse<UserDto>
-                        {
-                            Success = false,
-                            Message = "Invalid role. Must be 'Owner', 'Admin', or 'Staff'"
-                        });
-                    }
+                    user.JobTitle = CleanJobTitle(request.JobTitle);
+                }
+
+                var previousRole = user.Role;
+                if (roleChange is UserRole changedRole)
+                {
+                    // P1-02: the role lives in the sign-in token, so a role change must sign the user out everywhere.
+                    user.Role = changedRole;
+                    RevokeSessions(user);
                 }
 
                 // Update DashboardPermissions if provided
@@ -420,6 +498,11 @@ namespace HexaBill.Api.Modules.Users
                 }
 
                 await _context.SaveChangesAsync();
+                if (roleChange != null)
+                {
+                    _cache?.Remove($"user_session_{user.Id}");
+                    await AuditAsync(tenantId, "User Role Changed", $"{user.Email}: {previousRole} -> {user.Role}; sessions revoked");
+                }
 
                 // Update assignments (SECURITY: only IDs belonging to current tenant). Empty list = clear all.
                 if (request.AssignedBranchIds != null)
@@ -497,6 +580,8 @@ namespace HexaBill.Api.Modules.Users
                     Name = user.Name,
                     Email = user.Email,
                     Role = user.Role.ToString(),
+                    JobTitle = user.JobTitle,
+                    IsActive = user.IsActive,
                     Phone = user.Phone,
                     DashboardPermissions = user.DashboardPermissions,
                     PageAccess = user.PageAccess,
@@ -527,6 +612,54 @@ namespace HexaBill.Api.Modules.Users
             }
         }
 
+        // PATCH: api/users/{id}/status - P1-02: enable or disable sign-in. Disabling signs the user out everywhere.
+        [HttpPatch("{id}/status")]
+        [Authorize(Roles = "Admin,Owner,SystemAdmin")]
+        public async Task<ActionResult<ApiResponse<UserDto>>> SetUserStatus(int id, [FromBody] SetUserStatusRequest? request)
+        {
+            if (request == null)
+                return BadRequest(new ApiResponse<UserDto> { Success = false, Message = "Request body is required" });
+
+            var tenantId = CurrentTenantId;
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == id && u.TenantId == tenantId);
+            if (user == null)
+                return NotFound(new ApiResponse<UserDto> { Success = false, Message = "User not found" });
+            if (ActorUserId == user.Id)
+                return BadRequest(new ApiResponse<UserDto> { Success = false, Message = "You cannot disable or re-enable your own account." });
+            if (user.Role == UserRole.Owner && !ActorIsOwner)
+                return OwnerOnly<UserDto>("Only an Owner can disable or re-enable an Owner.");
+
+            if (user.IsActive != request.IsActive)
+            {
+                if (!request.IsActive && await IsLastActiveOwnerAsync(user, tenantId))
+                    return BadRequest(new ApiResponse<UserDto> { Success = false, Message = "This is the company's only active Owner and cannot be disabled." });
+                if (request.IsActive && tenantId > 0)
+                {
+                    var activeUsers = await _context.Users.CountAsync(u => u.TenantId == tenantId && u.IsActive);
+                    if (!await _subscriptions.CheckLimitAsync(tenantId, "users", activeUsers))
+                        return BadRequest(new ApiResponse<UserDto> { Success = false, Message = "User limit reached for this company's plan. Disable another user first." });
+                }
+
+                user.IsActive = request.IsActive;
+                if (!request.IsActive) RevokeSessions(user);
+                await _context.SaveChangesAsync();
+                _cache?.Remove($"user_session_{user.Id}");
+                await AuditAsync(tenantId, request.IsActive ? "User Enabled" : "User Disabled",
+                    $"{user.Email} {(request.IsActive ? "can sign in again" : "disabled; sessions revoked")}");
+            }
+
+            return Ok(new ApiResponse<UserDto>
+            {
+                Success = true,
+                Message = request.IsActive ? "User can sign in" : "User disabled and signed out",
+                Data = new UserDto
+                {
+                    Id = user.Id, Name = user.Name, Email = user.Email, Role = user.Role.ToString(), JobTitle = user.JobTitle,
+                    IsActive = user.IsActive, Phone = user.Phone, CreatedAt = user.CreatedAt, LastLoginAt = user.LastLoginAt, LastActiveAt = user.LastActiveAt,
+                }
+            });
+        }
+
         // PUT: api/users/{id}/reset-password - Reset user password (Admin and Owner)
         [HttpPut("{id}/reset-password")]
         [Authorize(Roles = "Admin,Owner,SystemAdmin")]
@@ -546,6 +679,8 @@ namespace HexaBill.Api.Modules.Users
                         Message = "User not found"
                     });
                 }
+                if (user.Role == UserRole.Owner && !ActorIsOwner)
+                    return OwnerOnly<bool>("Only an Owner can reset an Owner's password.");
 
                 // Hash new password
                 user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.NewPassword);
@@ -626,6 +761,10 @@ namespace HexaBill.Api.Modules.Users
                         Message = "User not found"
                     });
                 }
+                if (user.Role == UserRole.Owner && !ActorIsOwner)
+                    return OwnerOnly<bool>("Only an Owner can delete an Owner.");
+                if (await IsLastActiveOwnerAsync(user, tenantId))
+                    return BadRequest(new ApiResponse<bool> { Success = false, Message = "This is the company's only active Owner and cannot be deleted." });
 
                 // Check if user has any associated records (sales, etc.) - CRITICAL: filter by tenant for data isolation
                 var hasSales = await _context.Sales.AnyAsync(s => s.TenantId == tenantId && (s.CreatedBy == id || s.LastModifiedBy == id));

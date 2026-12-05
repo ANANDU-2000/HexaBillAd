@@ -1499,6 +1499,12 @@ export const adminAPI = {
     return response.data
   },
 
+  // P1-02: enable or disable sign-in; disabling signs the user out everywhere.
+  setUserStatus: async (id, isActive) => {
+    const response = await api.patch(`/users/${id}/status`, { isActive })
+    return response.data
+  },
+
   getUserActivity: async (userId, limit = 50) => {
     const response = await api.get(`/admin/users/${userId}/activity`, { params: { limit } })
     return response.data

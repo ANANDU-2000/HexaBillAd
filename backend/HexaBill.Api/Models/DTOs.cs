@@ -107,6 +107,9 @@ namespace HexaBill.Api.Models
         public string? PageAccess { get; set; }
         public List<int>? AssignedBranchIds { get; set; }
         public List<int>? AssignedRouteIds { get; set; }
+        /// <summary>Display-only job title; never grants rights.</summary>
+        [MaxLength(60)]
+        public string? JobTitle { get; set; }
     }
 
     public class UpdateUserRequest
@@ -114,11 +117,20 @@ namespace HexaBill.Api.Models
         public string? Name { get; set; }
         public string? Phone { get; set; }
         public string? Role { get; set; }
+        /// <summary>Display-only job title. Null = unchanged, empty = clear.</summary>
+        [MaxLength(60)]
+        public string? JobTitle { get; set; }
         public string? DashboardPermissions { get; set; }
         [MaxLength(500)]
         public string? PageAccess { get; set; }
         public List<int>? AssignedBranchIds { get; set; }
         public List<int>? AssignedRouteIds { get; set; }
+    }
+
+    /// <summary>P1-02: enable or disable a user's sign-in.</summary>
+    public class SetUserStatusRequest
+    {
+        public bool IsActive { get; set; }
     }
 
     public class ResetPasswordRequest

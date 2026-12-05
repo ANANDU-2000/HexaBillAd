@@ -48,8 +48,11 @@ namespace HexaBill.Api.Models
         public int SessionVersion { get; set; }
         /// <summary>Last successful login (UTC).</summary>
         public DateTime? LastLoginAt { get; set; }
-        /// <summary>Last activity ping (UTC). Used for staff online indicator (green/red).</summary>
+        /// <summary>Last time this user used the app (UTC): request middleware + visible-tab ping. App activity only, not attendance.</summary>
         public DateTime? LastActiveAt { get; set; }
+        /// <summary>P1-02: display-only job title (e.g. Cashier, Driver). Never used for authorization; Role decides rights.</summary>
+        [MaxLength(60)]
+        public string? JobTitle { get; set; }
         /// <summary>Profile/avatar image path (e.g. profiles/xxx.jpg).</summary>
         [MaxLength(500)]
         public string? ProfilePhotoUrl { get; set; }

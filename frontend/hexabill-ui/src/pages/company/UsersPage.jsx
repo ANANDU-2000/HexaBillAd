@@ -27,7 +27,8 @@ import {
   Zap,
   FileText,
   Copy,
-  Monitor
+  Monitor,
+  Power
 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { LoadingCard } from '../../components/Loading'
@@ -39,6 +40,42 @@ import toast from 'react-hot-toast'
 import { isAdminOrOwner, isOwner, getRoleDisplayName } from '../../utils/roles'  // CRITICAL: Multi-tenant role checking
 import { validateEmail } from '../../utils/validation'
 import { useBranchesRoutes } from '../../contexts/BranchesRoutesContext'
+import { describeAppActivity, JOB_TITLE_SUGGESTIONS } from '../../utils/appActivity'
+
+/** P1-02: whether the account may sign in. Not presence, not attendance. */
+function AccountBadge ({ enabled, compact = false }) {
+  const label = compact ? (enabled ? 'Enabled' : 'Disabled') : (enabled ? 'Account enabled' : 'Sign-in disabled')
+  return (
+    <span
+      title={enabled ? 'Can sign in' : 'Cannot sign in until re-enabled'}
+      className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${enabled ? 'bg-success-bg text-success-fg' : 'bg-neutral-200 text-neutral-700'}`}
+    >
+      {label}
+    </span>
+  )
+}
+
+/** P1-02: display-only job title. It never changes what the person can do; Role does. */
+function JobTitleField ({ register }) {
+  return (
+    <div>
+      <label className="block text-sm font-medium text-neutral-700 mb-0.5" htmlFor="job-title-input">Job title (optional)</label>
+      <input
+        id="job-title-input"
+        type="text"
+        maxLength={60}
+        list="job-title-suggestions"
+        placeholder="e.g. Cashier"
+        {...register('jobTitle')}
+        className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm"
+      />
+      <datalist id="job-title-suggestions">
+        {JOB_TITLE_SUGGESTIONS.map(t => <option key={t} value={t} />)}
+      </datalist>
+      <p className="text-xs text-neutral-500 mt-0.5">Shown on screens only. Access is set by Role.</p>
+    </div>
+  )
+}
 
 const DASHBOARD_ITEMS = [
   { id: 'salesToday', label: 'Sales Today Card', icon: DollarSign, color: 'text-success', bg: 'bg-success-bg' },
@@ -238,6 +275,7 @@ const UsersPage = () => {
   const [activityError, setActivityError] = useState('')
   const [showSessionsModal, setShowSessionsModal] = useState(false)
   const [userToDelete, setUserToDelete] = useState(null)
+  const [userToToggle, setUserToToggle] = useState(null)
   const [sessions, setSessions] = useState([])
   const [sessionsLoading, setSessionsLoading] = useState(false)
   const [sessionsError, setSessionsError] = useState('')
@@ -474,6 +512,31 @@ const UsersPage = () => {
     setUserToDelete(user)
   }
 
+  // P1-02: disable / re-enable sign-in. The server refuses self, the last Owner, and Admin-vs-Owner.
+  const performStatusChange = () => {
+    if (!userToToggle) return
+    const user = userToToggle
+    const enable = user.isActive === false
+    setUserToToggle(null)
+    setLoadingAction(true)
+    adminAPI.setUserStatus(user.id, enable)
+      .then((res) => {
+        if (res?.success) {
+          toast.success(enable ? `${user.name} can sign in again` : `${user.name} is disabled and signed out`)
+          fetchUsers()
+        } else {
+          toast.error(res?.message || 'Could not change sign-in')
+        }
+      })
+      .catch((err) => {
+        if (!err?._handledByInterceptor) toast.error(err?.response?.data?.message || 'Could not change sign-in')
+      })
+      .finally(() => setLoadingAction(false))
+  }
+
+  const canChangeStatus = (user) =>
+    user.id !== currentUser?.id && (isOwner(currentUser) || user.role?.toLowerCase() !== 'owner')
+
   const performDeleteUser = () => {
     if (!userToDelete) return
     const user = userToDelete
@@ -521,6 +584,7 @@ const UsersPage = () => {
     setSelectedUser(user)
     setEditValue('name', user.name)
     setEditValue('phone', user.phone || '')
+    setEditValue('jobTitle', user.jobTitle || '')
     setEditValue('role', user.role)
 
     // Set dashboard permissions from user
@@ -623,6 +687,9 @@ const UsersPage = () => {
         </div>
 
         {/* Mobile: card list (no horizontal scroll, full content visible) */}
+        <p className="mb-2 text-xs text-neutral-500">
+          “Last used the app” is app activity only. HexaBill does not track attendance or location here.
+        </p>
         <div className="xl:hidden space-y-3">
           {filteredUsers.length === 0 ? (
             <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-8 text-center">
@@ -637,9 +704,8 @@ const UsersPage = () => {
             </div>
           ) : (
             filteredUsers.map((user) => {
-              const lastActive = user.lastActiveAt ? new Date(user.lastActiveAt).getTime() : 0
-              const fiveMinutesAgo = Date.now() - (5 * 60 * 1000)
-              const isOnline = lastActive > 0 && lastActive > fiveMinutesAgo
+              const app = describeAppActivity(user.lastActiveAt)
+              const enabled = user.isActive !== false
               const branchIds = user.assignedBranchIds || []
               const routeIds = user.assignedRouteIds || []
               const branchNames = branchIds.map(bid => branches.find(b => b.id === bid)?.name).filter(Boolean)
@@ -658,6 +724,7 @@ const UsersPage = () => {
                       )}
                       <div className="min-w-0 flex-1">
                         <p className="font-medium text-neutral-900 truncate">{user.name}</p>
+                        {user.jobTitle && <p className="text-xs text-neutral-500 truncate">{user.jobTitle}</p>}
                         <p className="text-sm text-neutral-600 break-all">{user.email}</p>
                       </div>
                     </div>
@@ -667,10 +734,8 @@ const UsersPage = () => {
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500">
                     {user.phone && <span className="flex items-center"><Phone className="h-3 w-3 mr-1" />{user.phone}</span>}
-                    <span className={`flex items-center ${isOnline ? 'text-success' : 'text-slate-500'}`}>
-                      <span className={`w-2 h-2 rounded-full mr-1 ${isOnline ? 'bg-green-500' : 'bg-neutral-400'}`} />
-                      {isOnline ? 'Online' : 'Offline'}
-                    </span>
+                    <AccountBadge enabled={enabled} />
+                    <span title={app.exact || undefined}>Last used the app: {app.label}</span>
                     {user.lastLoginAt && <span>Last login: {new Date(user.lastLoginAt).toLocaleDateString()}</span>}
                   </div>
                   {(user.role?.toLowerCase() === 'staff' || user.role?.toLowerCase() === 'admin') && hasAny && (
@@ -687,6 +752,11 @@ const UsersPage = () => {
                         <button type="button" onClick={() => openEditModal(user)} className="p-2 text-primary-600 hover:bg-primary-50 rounded" title="Edit"><Edit className="h-4 w-4" /></button>
                         <button type="button" onClick={() => openPasswordModal(user)} className="p-2 text-success hover:bg-success-bg rounded" title="Reset password"><CheckCircle2 className="h-4 w-4" /></button>
                       </>
+                    )}
+                    {canChangeStatus(user) && (
+                      <button type="button" onClick={() => setUserToToggle(user)} className="inline-flex min-h-11 items-center gap-1 px-2 text-xs font-medium text-neutral-700 hover:bg-neutral-100 rounded" title={enabled ? 'Disable sign-in' : 'Allow sign-in'}>
+                        <Power className="h-4 w-4" />{enabled ? 'Disable' : 'Enable'}
+                      </button>
                     )}
                     {user.id !== currentUser?.id && user.role?.toLowerCase() !== 'owner' && (
                       <button type="button" onClick={() => handleDeleteUser(user)} className="p-2 text-error hover:bg-error-bg rounded" title="Delete"><Trash2 className="h-4 w-4" /></button>
@@ -711,10 +781,10 @@ const UsersPage = () => {
                     Email
                   </th>
                   <th className="px-4 py-2.5 text-left text-xs font-medium">
-                    Phone
+                    Account
                   </th>
-                  <th className="px-4 py-2.5 text-left text-xs font-medium">
-                    Status
+                  <th className="px-4 py-2.5 text-left text-xs font-medium" title="App activity only. Not attendance or location.">
+                    Last used the app
                   </th>
                   <th className="px-4 py-2.5 text-left text-xs font-medium">
                     Role
@@ -722,13 +792,10 @@ const UsersPage = () => {
                   <th className="px-4 py-2.5 text-left text-xs font-medium">
                     Assigned
                   </th>
-                  <th className="px-4 py-2.5 text-left text-xs font-medium">
-                    Last login
-                  </th>
-                  <th className="px-4 py-2.5 text-left text-xs font-medium">
+                  <th className="hidden 2xl:table-cell px-4 py-2.5 text-left text-xs font-medium">
                     Created
                   </th>
-                  <th className="px-4 py-2.5 text-right text-xs font-medium">
+                  <th className="sticky right-0 z-10 bg-neutral-50 px-4 py-2.5 text-right text-xs font-medium shadow-[-6px_0_6px_-6px_rgba(0,0,0,0.15)]">
                     Actions
                   </th>
                 </tr>
@@ -736,7 +803,7 @@ const UsersPage = () => {
               <tbody className="bg-white divide-y divide-neutral-200">
                 {filteredUsers.length === 0 ? (
                   <tr>
-                    <td colSpan="9" className="px-6 py-8 text-center">
+                    <td colSpan="8" className="px-6 py-8 text-center">
                       {searchTerm ? (
                         <p className="text-neutral-500 text-sm">No users found matching your search</p>
                       ) : (
@@ -750,7 +817,7 @@ const UsersPage = () => {
                 ) : (
                   filteredUsers.map((user) => (
                     <tr key={user.id} className="hover:bg-neutral-50">
-                      <td className="px-4 py-2whitespace-nowrap">
+                      <td className="px-4 py-2 max-w-[220px]">
                         <div className="flex items-center">
                           {user.role?.toLowerCase() === 'owner' ? (
                             <ShieldAlert className="h-5 w-5 text-error mr-2" />
@@ -759,44 +826,41 @@ const UsersPage = () => {
                           ) : (
                             <User className="h-5 w-5 text-primary-500 mr-2" />
                           )}
-                          <span className="text-sm font-medium text-neutral-900 break-words">{user.name}</span>
+                          <div className="min-w-0">
+                            <span className="text-sm font-medium text-neutral-900 break-words">{user.name}</span>
+                            {user.jobTitle && <span className="block text-xs text-neutral-500">{user.jobTitle}</span>}
+                          </div>
                         </div>
                       </td>
-                      <td className="px-4 py-2min-w-[220px] max-w-[280px]">
+                      <td className="px-4 py-2 min-w-[200px] max-w-[240px]">
                         <div className="flex items-center text-sm text-neutral-600">
                           <Mail className="h-4 w-4 mr-2 shrink-0" />
                           <span className="min-w-0 truncate" title={user.email}>{user.email}</span>
                         </div>
+                        {user.phone && (
+                          <div className="flex items-center text-xs text-neutral-500 mt-0.5">
+                            <Phone className="h-3.5 w-3.5 mr-2 shrink-0" />
+                            <span>{user.phone}</span>
+                          </div>
+                        )}
                       </td>
-                      <td className="px-4 py-2whitespace-nowrap text-sm text-neutral-600">
-                        {user.phone || '-'}
+                      <td className="px-4 py-2 whitespace-nowrap">
+                        <AccountBadge enabled={user.isActive !== false} compact />
                       </td>
-                      <td className="px-4 py-2whitespace-nowrap">
-                        {/* BUG #2.9 FIX: Online/Offline status indicator using LastActiveAt */}
+                      <td className="px-4 py-2 whitespace-nowrap text-xs text-neutral-600">
                         {(() => {
-                          const lastActive = user.lastActiveAt ? new Date(user.lastActiveAt).getTime() : 0
-                          const now = Date.now()
-                          const fiveMinutesAgo = now - (5 * 60 * 1000) // 5 minutes in milliseconds
-                          const isOnline = lastActive > 0 && lastActive > fiveMinutesAgo
-
+                          const app = describeAppActivity(user.lastActiveAt)
                           return (
-                            <div className="flex items-center">
-                              <span
-                                className={`inline-block w-3 h-3 rounded-full mr-2 flex-shrink-0 ${isOnline ? 'bg-green-500 animate-pulse' : 'bg-neutral-400'}`}
-                                title={isOnline
-                                  ? 'Online - Active in last 5 minutes'
-                                  : (user.lastActiveAt
-                                    ? `Offline - Last active: ${new Date(user.lastActiveAt).toLocaleString()}`
-                                    : 'No activity recorded')}
-                              />
-                              <span className={`text-xs font-medium ${isOnline ? 'text-success-fg' : 'text-neutral-500'}`}>
-                                {isOnline ? 'Online' : 'Offline'}
+                            <>
+                              <span title={app.exact || undefined} className={app.inAppNow ? 'font-medium text-neutral-900' : undefined}>{app.label}</span>
+                              <span className="block text-neutral-500">
+                                Last login: {user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleDateString() : '—'}
                               </span>
-                            </div>
+                            </>
                           )
                         })()}
                       </td>
-                      <td className="px-4 py-2whitespace-nowrap">
+                      <td className="px-4 py-2 whitespace-nowrap">
                         <span
                           title={user.role?.toLowerCase() === 'owner' ? 'Company owner' : undefined}
                           className={`px-2.5 py-0.5 inline-flex text-xs leading-5 font-semibold rounded-full w-fit ${user.role?.toLowerCase() === 'owner'
@@ -808,7 +872,7 @@ const UsersPage = () => {
                           {getRoleDisplayName(user)}
                         </span>
                       </td>
-                      <td className="px-4 py-2text-sm text-neutral-600 max-w-[280px]">
+                      <td className="px-4 py-2 text-sm text-neutral-600 max-w-[280px]">
                         {user.role?.toLowerCase() === 'staff' ? (
                           (() => {
                             const branchIds = user.assignedBranchIds || []
@@ -841,13 +905,10 @@ const UsersPage = () => {
                           <span className="text-slate-500">—</span>
                         )}
                       </td>
-                      <td className="px-4 py-2whitespace-nowrap text-sm text-neutral-600">
-                        {user.lastLoginAt ? new Date(user.lastLoginAt).toLocaleString() : '—'}
-                      </td>
-                      <td className="px-4 py-2whitespace-nowrap text-sm text-neutral-600">
+                      <td className="hidden 2xl:table-cell px-4 py-2 whitespace-nowrap text-sm text-neutral-600">
                         {new Date(user.createdAt).toLocaleDateString()}
                       </td>
-                      <td className="px-4 py-1 whitespace-nowrap text-right text-sm font-medium">
+                      <td className="sticky right-0 z-10 bg-white px-4 py-1 whitespace-nowrap text-right text-sm font-medium shadow-[-6px_0_6px_-6px_rgba(0,0,0,0.15)]">
                         <div className="flex justify-end space-x-2">
                           <button
                             onClick={() => {
@@ -882,6 +943,16 @@ const UsersPage = () => {
                               title="Reset Password"
                             >
                               <CheckCircle2 className="h-5 w-5" />
+                            </button>
+                          )}
+                          {canChangeStatus(user) && (
+                            <button
+                              onClick={() => setUserToToggle(user)}
+                              className="text-neutral-600 hover:text-neutral-900 p-2 hover:bg-neutral-100 rounded transition"
+                              title={user.isActive === false ? 'Allow sign-in' : 'Disable sign-in'}
+                              aria-label={`${user.isActive === false ? 'Allow sign-in for' : 'Disable sign-in for'} ${user.name}`}
+                            >
+                              <Power className="h-5 w-5" />
                             </button>
                           )}
                           {user.id !== currentUser?.id && user.role?.toLowerCase() !== 'owner' && (
@@ -1177,6 +1248,8 @@ const UsersPage = () => {
                     className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm"
                   />
                 </div>
+                <JobTitleField register={registerAdd} />
+
               </>
             )}
             {userModalTab === 'access' && (
@@ -1310,6 +1383,8 @@ const UsersPage = () => {
                     className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm"
                   />
                 </div>
+                <JobTitleField register={registerEdit} />
+
               </>
             )}
             {userModalTab === 'access' && (
@@ -1421,6 +1496,16 @@ const UsersPage = () => {
         message={userToDelete ? `Are you sure you want to delete ${userToDelete.name}? This cannot be undone.` : ''}
         confirmLabel="Delete"
         requireTypedText="DELETE"
+      />
+      <ConfirmDangerModal
+        isOpen={!!userToToggle}
+        onClose={() => setUserToToggle(null)}
+        onConfirm={performStatusChange}
+        title={userToToggle?.isActive === false ? 'Allow sign-in again' : 'Disable sign-in'}
+        message={!userToToggle ? '' : userToToggle.isActive === false
+          ? `${userToToggle.name} will be able to sign in again. Their past records are unchanged.`
+          : `${userToToggle.name} will be signed out on every device and cannot sign in until re-enabled. Their invoices and records stay as they are.`}
+        confirmLabel={userToToggle?.isActive === false ? 'Allow sign-in' : 'Disable'}
       />
     </div>
   )
