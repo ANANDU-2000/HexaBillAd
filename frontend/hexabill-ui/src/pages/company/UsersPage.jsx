@@ -41,6 +41,7 @@ import { isAdminOrOwner, isOwner, getRoleDisplayName } from '../../utils/roles' 
 import { validateEmail } from '../../utils/validation'
 import { useBranchesRoutes } from '../../contexts/BranchesRoutesContext'
 import { describeAppActivity, JOB_TITLE_SUGGESTIONS } from '../../utils/appActivity'
+import StaffActivityPanel from './StaffActivityPanel'
 
 /** P1-02: whether the account may sign in. Not presence, not attendance. */
 function AccountBadge ({ enabled, compact = false }) {
@@ -1008,6 +1009,8 @@ const UsersPage = () => {
             </div>
           </div>
         </div>
+
+        {isAdminOrOwner(currentUser) && <StaffActivityPanel />}
       </div>
 
       {/* Add User Modal - tabbed for shorter vertical layout */}

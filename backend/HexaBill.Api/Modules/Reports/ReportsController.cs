@@ -1181,6 +1181,29 @@ namespace HexaBill.Api.Modules.Reports
             }
         }
 
+        /// <summary>
+        /// P1-02: per-user app activity for Dubai business dates [from, to] (default: last 7 days).
+        /// Owner and Admin only. App activity, not attendance.
+        /// </summary>
+        [HttpGet("staff-activity")]
+        [Authorize(Roles = "Admin,Owner")]
+        public async Task<ActionResult<ApiResponse<StaffActivityReportDto>>> GetStaffActivity(
+            [FromQuery] DateTime? from = null, [FromQuery] DateTime? to = null, CancellationToken ct = default)
+        {
+            var tenantId = CurrentTenantId;
+            if (tenantId <= 0) return Forbid();
+            var today = HexaBill.Api.Core.Infrastructure.BusinessDateRange.BusinessDateOf(DateTime.UtcNow);
+            var toDate = (to ?? today).Date;
+            var fromDate = (from ?? toDate.AddDays(-6)).Date;
+            if (fromDate > toDate)
+                return BadRequest(new ApiResponse<StaffActivityReportDto> { Success = false, Message = "The start date must be on or before the end date." });
+            if ((toDate - fromDate).TotalDays >= StaffActivityReport.MaxRangeDays)
+                return BadRequest(new ApiResponse<StaffActivityReportDto> { Success = false, Message = $"Choose a range of at most {StaffActivityReport.MaxRangeDays} days." });
+
+            var report = await StaffActivityReport.BuildAsync(_context, tenantId, fromDate, toDate, ct);
+            return Ok(new ApiResponse<StaffActivityReportDto> { Success = true, Message = "Staff activity", Data = report });
+        }
+
         [HttpGet("staff-performance")]
         [Authorize(Roles = "Admin,Owner")]
         public async Task<ActionResult<ApiResponse<List<StaffPerformanceDto>>>> GetStaffPerformance(

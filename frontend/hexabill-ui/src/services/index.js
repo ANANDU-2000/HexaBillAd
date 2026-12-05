@@ -1125,6 +1125,12 @@ export const reportsAPI = {
     const response = await api.get('/reports/branch-comparison', { params: normalizeDateParams(params), ...config })
     return response.data
   },
+  // P1-02: per-user app activity (Owner/Admin). from/to are Dubai business dates (yyyy-MM-dd).
+  getStaffActivity: async ({ from, to } = {}, config = {}) => {
+    const response = await api.get('/reports/staff-activity', { params: { from, to }, ...config })
+    return response.data
+  },
+
   getStaffPerformance: async (params = {}, config = {}) => {
     const response = await api.get('/reports/staff-performance', { params: normalizeDateParams(params), ...config })
     return response.data
