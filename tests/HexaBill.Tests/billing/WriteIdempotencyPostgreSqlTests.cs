@@ -30,7 +30,7 @@ public class WriteIdempotencyPostgreSqlTests
         }
 
         // A cold factory answers 503 until database initialization finishes; the burst must hit a ready app.
-        for (var i = 0; i < 60 && (await client.GetAsync("/health/ready")).StatusCode != HttpStatusCode.OK; i++)
+        for (var i = 0; i < 60 && (await client.GetAsync("/api/expenses?page=1&pageSize=1")).StatusCode == HttpStatusCode.ServiceUnavailable; i++)
             await Task.Delay(500);
 
         var responses = await Task.WhenAll(Enumerable.Range(0, 6).Select(_ => Send()));

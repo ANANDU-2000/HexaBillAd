@@ -19,6 +19,7 @@ import {
   usePosInteractionStore,
   Cmd,
 } from './engine/index'
+import { buildPriceMap, catalogPriceOf, customerKeyOf, priceLabel, repriceCart, repriceLine, resolvePrice } from './engine/lastPrice'
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import {
@@ -110,10 +111,13 @@ const PosEnterprisePage = () => {
   // Track if customer was intentionally changed by user during edit mode
   const [customerChangedDuringEdit, setCustomerChangedDuringEdit] = useState(false)
   const [selectedCustomer, setSelectedCustomer] = useState(null)
-  /** Map productId -> last exclusive unit price for selected customer */
+  /** P1-03: map `${productId}|${UNIT}` -> { price, invoiceNo, date } for the selected customer (engine/lastPrice.js) */
   const [customerItemPrices, setCustomerItemPrices] = useState({})
   const customerItemPricesRef = useRef({})
   customerItemPricesRef.current = customerItemPrices
+  const [lastPricesUnavailable, setLastPricesUnavailable] = useState(false)
+  const customerKeyRef = useRef('cash')
+  customerKeyRef.current = customerKeyOf(selectedCustomer)
   const [customerSearchTerm, setCustomerSearchTerm] = useState('')
   const [showCustomerSearch, setShowCustomerSearch] = useState(false)
   const [showQuickCustomerDropdown, setShowQuickCustomerDropdown] = useState(false)
@@ -164,6 +168,10 @@ const PosEnterprisePage = () => {
   // VAT from company settings; fallback only when settings unavailable (PRODUCTION_MASTER_TODO #4)
   const FALLBACK_VAT_PERCENT = 5
   const [vatPercent, setVatPercent] = useState(FALLBACK_VAT_PERCENT)
+  const vatPercentRef = useRef(FALLBACK_VAT_PERCENT)
+  vatPercentRef.current = vatPercent
+  const isEditModeRef = useRef(false)
+  isEditModeRef.current = isEditMode
 
   // Hold/Resume invoice — saved to server
   const [heldInvoices, setHeldInvoices] = useState([])
@@ -348,40 +356,45 @@ const PosEnterprisePage = () => {
     return () => { cancelled = true }
   }, [selectedCustomer?.id])
 
-  // Load customer–item last prices when customer changes (batch; POS prefill memory)
+  // P1-03: load the customer's last prices (per product AND unit) when the customer changes.
+  // The previous customer's prices are dropped at once, and lines the POS priced for someone else are repriced
+  // (typed prices and lines loaded from saved/held invoices are never touched — see engine/lastPrice.js).
   useEffect(() => {
     const cid = selectedCustomer?.id
+    const key = customerKeyOf(selectedCustomer)
+    setCustomerItemPrices({})
+    customerItemPricesRef.current = {}
+    setLastPricesUnavailable(false)
+    const applyMap = (map) => {
+      if (isEditModeRef.current) return
+      setCart(prev => repriceCart(prev, map, vatPercentRef.current, key))
+    }
     if (!cid || cid === 'cash') {
-      setCustomerItemPrices({})
+      applyMap({})
       return
     }
     let cancelled = false
     customersAPI.getCustomerItemPrices(cid)
       .then((res) => {
         if (cancelled) return
-        const map = {}
-        const rows = res?.data || res || []
-        if (Array.isArray(rows)) {
-          for (const row of rows) {
-            if (row?.productId != null && row.lastUnitPrice != null) {
-              map[row.productId] = Number(row.lastUnitPrice)
-            }
-          }
-        }
+        const map = buildPriceMap(res?.data || res || [])
+        customerItemPricesRef.current = map
         setCustomerItemPrices(map)
+        applyMap(map)
       })
       .catch(() => {
-        if (!cancelled) setCustomerItemPrices({})
+        if (cancelled) return
+        setLastPricesUnavailable(true)
+        applyMap({})
       })
     return () => { cancelled = true }
-  }, [selectedCustomer?.id])
+  }, [selectedCustomer?.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const getLastUnitPrice = useCallback((productId) => {
-    if (productId == null) return null
-    const map = customerItemPricesRef.current
-    if (!Object.prototype.hasOwnProperty.call(map, productId)) return null
-    return map[productId]
-  }, [])
+  /** Price for a product in a unit for the selected customer: last price for that exact unit, else catalog. */
+  const getLastUnitPrice = useCallback((product, unitType) => ({
+    ...resolvePrice(product?.id, unitType || product?.unitType || 'CRTN', catalogPriceOf(product), customerItemPricesRef.current),
+    pricedFor: customerKeyRef.current,
+  }), [])
 
   // Fetch VAT percentage from company settings (no hardcoded business rule)
   useEffect(() => {
@@ -760,9 +773,16 @@ const PosEnterprisePage = () => {
   }
 
   const addToCart = (product, rowIndex = null) => {
-    const last = getLastUnitPrice(product.id)
-    const hasLast = last != null && Number(last) >= 0
-    const unitPrice = hasLast ? Number(last) : (product.sellPrice || product.costPrice || 0)
+    const unit = product.unitType || 'CRTN'
+    const resolved = getLastUnitPrice(product, unit)
+    const unitPrice = resolved.unitPrice
+    const priceMeta = {
+      priceSource: resolved.priceSource,
+      priceInvoiceNo: resolved.priceInvoiceNo,
+      priceDate: resolved.priceDate,
+      catalogPrice: catalogPriceOf(product),
+      pricedFor: resolved.pricedFor,
+    }
 
     // OPTIMISTIC UI: Instant update - React state updates are already synchronous and instant
     const qty = 1
@@ -770,7 +790,6 @@ const PosEnterprisePage = () => {
     const rowTotal = (qty * unitPrice) - itemDiscount
     const vatAmount = Math.round((rowTotal * (vatPercent / 100)) * 100) / 100
     const lineTotal = rowTotal + vatAmount
-    const priceSource = hasLast ? 'last' : 'catalog'
 
     // If rowIndex is provided, replace that specific row
     if (rowIndex !== null && rowIndex >= 0 && rowIndex < cart.length) {
@@ -787,7 +806,7 @@ const PosEnterprisePage = () => {
         discount: itemDiscount,
         vatAmount: vatAmount,
         lineTotal: lineTotal,
-        priceSource,
+        ...priceMeta,
       }
       setCart(newCart)
 
@@ -831,7 +850,7 @@ const PosEnterprisePage = () => {
           discount: itemDiscount,
           vatAmount: vatAmount,
           lineTotal: lineTotal,
-          priceSource,
+          ...priceMeta,
         }]))
         // Silent - cart update is visual feedback
       }
@@ -1025,6 +1044,10 @@ const PosEnterprisePage = () => {
     const numValue = value === '' ? '' : (field === 'qty' || field === 'unitPrice' ? Number(value) : value)
     newCart[index] = { ...newCart[index], [field]: numValue }
     if (field === 'unitPrice') newCart[index].priceSource = 'manual'
+    // P1-03: a different unit never keeps the old unit's price (auto-priced lines only; typed prices stay).
+    if (field === 'unitType' && !isEditMode) {
+      newCart[index] = repriceLine(newCart[index], customerItemPricesRef.current, vatPercent, customerKeyRef.current)
+    }
 
     // Calculate: Total = (Qty × Price) - Discount, VAT = Total × vatPercent%, Amount = Total + VAT
     const qty = typeof newCart[index].qty === 'number' ? newCart[index].qty : 0
@@ -2933,6 +2956,11 @@ const PosEnterprisePage = () => {
         <div className="flex-1 flex flex-col min-h-0 overflow-hidden w-full bg-neutral-50">
           <div className="flex-1 flex flex-col min-h-0 overflow-hidden relative">
           <div ref={tableScrollRef} className="flex-1 min-w-0 overflow-y-auto px-1 py-0.5 md:pb-0">
+            {lastPricesUnavailable && (
+              <p role="status" className="mx-1 mb-1 rounded border border-warning bg-warning-bg px-2 py-1 text-xs text-warning-fg">
+                This customer’s last prices could not be loaded. Catalog prices are shown — check prices before saving.
+              </p>
+            )}
             {/* Desktop Table View */}
             <div className="hidden md:flex md:flex-col md:h-full bg-white rounded-lg border border-neutral-300 shadow-sm overflow-x-hidden lg:overflow-x-auto">
               <div>
@@ -3133,8 +3161,14 @@ const PosEnterprisePage = () => {
                                 onChange={(e) => updateCartItem(index, 'unitPrice', e.target.value)}
                                 onKeyDown={(e) => handleCartNumericKeyDown(e, index, 'unitPrice')}
                               />
-                              {item.priceSource === 'last' && (
-                                <span className="text-micro text-primary-600 font-medium leading-none">Last price</span>
+                              {priceLabel(item) && (
+                                <span
+                                  data-testid="pos-price-source"
+                                  className={`block max-w-full text-micro font-medium leading-none whitespace-nowrap overflow-hidden text-ellipsis ${item.priceSource === 'last' ? 'text-primary-600' : 'text-neutral-500'}`}
+                                  title={priceLabel(item)}
+                                >
+                                  {priceLabel(item)}
+                                </span>
                               )}
                               {(Number(item.unitPrice) || 0) <= 0 && (
                                 <span className="text-xs font-semibold leading-none text-error-fg">Enter price</span>

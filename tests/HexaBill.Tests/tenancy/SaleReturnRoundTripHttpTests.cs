@@ -43,7 +43,7 @@ public class SaleReturnRoundTripHttpTests
         }));
         var customerId = (await DataAsync(await client.PostAsJsonAsync("/api/customers", new
         {
-            name = "RT customer " + tag, phone = "05" + Random.Shared.Next(10000000, 99999999), customerType = "Credit",
+            name = "RT buyer " + tag, // not "customer": other tests search tenant A for "Cust" and expect one match phone = "05" + Random.Shared.Next(10000000, 99999999), customerType = "Credit",
         }))).GetProperty("id").GetInt32();
         var sale = await DataAsync(await client.PostAsJsonAsync("/api/sales", new
         {

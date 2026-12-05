@@ -1209,17 +1209,8 @@ namespace HexaBill.Api.Modules.Sales
 
                 _context.AuditLogs.Add(auditLog);
 
-                // Customer item last-price memory (VAT-exclusive UnitPrice). Same txn â€” sale fail â‡’ no upsert.
-                // Returns/voids intentionally do NOT roll this back.
-                if (request.CustomerId.HasValue && !isZeroInvoice && saleItems.Count > 0)
-                {
-                    await _customerItemPriceService.UpsertFromSaleItemsAsync(
-                        tenantId,
-                        request.CustomerId.Value,
-                        sale.Id,
-                        sale.InvoiceDate,
-                        saleItems.Select(i => (i.ProductId, i.UnitPrice)));
-                }
+                // P1-03: no cache write here any more. The last price is computed from finalized invoices
+                // (CustomerItemPriceService.GetPricesAsync), so a race on the old cache can no longer roll back a sale.
 
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
@@ -2423,16 +2414,7 @@ namespace HexaBill.Api.Modules.Sales
                 };
                 _context.AuditLogs.Add(auditLog);
 
-                // Refresh last-price memory from edited lines (exclusive UnitPrice). Returns do not undo this.
-                if (request.CustomerId.HasValue && !isZeroInvoice && newSaleItems.Count > 0)
-                {
-                    await _customerItemPriceService.UpsertFromSaleItemsAsync(
-                        tenantId,
-                        request.CustomerId.Value,
-                        saleId,
-                        saleForUpdate.InvoiceDate,
-                        newSaleItems.Select(i => (i.ProductId, i.UnitPrice)));
-                }
+                // P1-03: last price is computed from invoices (see CustomerItemPriceService.GetPricesAsync); nothing to refresh.
 
                 // Save changes - this will also update RowVersion automatically
                 await _context.SaveChangesAsync();

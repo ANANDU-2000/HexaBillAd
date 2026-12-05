@@ -5,6 +5,7 @@ import { RowPhase, transitionPhase } from './rowStateMachine'
 import { createEmptyLine, findLineIndexByRowId, ensureAtMostOneTrailingEmptyRow } from './rowId'
 import { scheduleFocusCell, scheduleOpenDrawerFocus } from './InteractionEffects'
 import { posLog } from './PosLogger'
+import { catalogPriceOf, resolvePrice } from './lastPrice'
 
 function commitCart(setCart, next) {
   flushSync(() => {
@@ -14,12 +15,15 @@ function commitCart(setCart, next) {
 
 /**
  * Apply product onto a cart line (VAT math mirrors PosEnterprisePage updateCartItem).
- * Optional lastUnitPrice (customer memory) wins over catalog sellPrice.
+ * P1-03: `resolved` comes from the page's getLastUnitPrice(product, unit): the customer's last price for that
+ * exact unit, else the catalog price. The line remembers who it was priced for and its catalog price, so a
+ * later customer switch or unit change can reprice it (typed prices never change).
  */
-export function applyProductToLine(line, product, vatPercent, lastUnitPrice = null) {
-  const catalog = product.sellPrice || product.costPrice || 0
-  const hasLast = lastUnitPrice != null && Number(lastUnitPrice) >= 0
-  const unitPrice = hasLast ? Number(lastUnitPrice) : catalog
+export function applyProductToLine(line, product, vatPercent, resolved = null) {
+  const unitType = product.unitType || 'CRTN'
+  const catalog = catalogPriceOf(product)
+  const r = resolved && typeof resolved === 'object' ? resolved : resolvePrice(product.id, unitType, catalog, null)
+  const unitPrice = r.unitPrice
   const qty = 1
   const itemDiscount = 0
   const rowTotal = qty * unitPrice - itemDiscount
@@ -29,13 +33,17 @@ export function applyProductToLine(line, product, vatPercent, lastUnitPrice = nu
     productId: product.id,
     productName: product.nameEn,
     sku: product.sku,
-    unitType: product.unitType || 'CRTN',
+    unitType,
     qty,
     unitPrice,
     discount: itemDiscount,
     vatAmount,
     lineTotal: rowTotal + vatAmount,
-    priceSource: hasLast ? 'last' : 'catalog',
+    priceSource: r.priceSource,
+    priceInvoiceNo: r.priceInvoiceNo ?? null,
+    priceDate: r.priceDate ?? null,
+    catalogPrice: catalog,
+    pricedFor: r.pricedFor ?? 'cash',
   }
 }
 
@@ -137,9 +145,9 @@ export function createCommandDispatcher(adapters) {
     }
 
     const vatPercent = getVatPercent?.() ?? 5
-    const last = typeof getLastUnitPrice === 'function' ? getLastUnitPrice(product.id) : null
+    const resolved = typeof getLastUnitPrice === 'function' ? getLastUnitPrice(product, product.unitType || 'CRTN') : null
     const next = [...cart]
-    next[idx] = applyProductToLine(next[idx], product, vatPercent, last)
+    next[idx] = applyProductToLine(next[idx], product, vatPercent, resolved)
     commitCart(setCart, next)
     onRecordProductBilled?.(product.id)
     const tr = transitionPhase(s.rowPhase, RowPhase.PRODUCT_SELECTED)
