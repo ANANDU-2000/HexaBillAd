@@ -37,6 +37,25 @@ public class SuperAdminProvisioningTests
     }
 
     [Theory]
+    [InlineData("frozen hub")]   // name, different case
+    [InlineData("FROZENHUB2")]   // subdomain, different case
+    [InlineData("OWNER@FROZEN")] // email, different case
+    [InlineData("23")]           // tenant id
+    public async Task TenantSearch_IsCaseInsensitive_AndMatchesSubdomainAndId(string search)
+    {
+        await using var db = await CreateDbAsync();
+        db.Tenants.AddRange(
+            new Tenant { Id = 23, Name = "Frozen Hub Two", Subdomain = "frozenhub2", Email = "owner@frozenhub.example", Country = "AE", Currency = "AED", CreatedAt = DateTime.UtcNow },
+            new Tenant { Id = 22, Name = "Gulf Harvest", Subdomain = "gulfharvest", Email = "owner@gulf.example", Country = "AE", Currency = "AED", CreatedAt = DateTime.UtcNow });
+        await db.SaveChangesAsync();
+
+        var result = await CreateService(db).GetTenantsAsync(search: search);
+
+        Assert.Equal(23, Assert.Single(result.Items).Id);
+        Assert.Equal(1, result.TotalCount);
+    }
+
+    [Theory]
     [InlineData("admin")]
     [InlineData("api")]
     [InlineData("www")]

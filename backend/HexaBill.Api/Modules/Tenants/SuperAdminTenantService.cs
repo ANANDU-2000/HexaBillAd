@@ -790,12 +790,18 @@ namespace HexaBill.Api.Modules.Tenants
             }
 
             // Search filter
-            if (!string.IsNullOrEmpty(search))
+            // P0-05: case-insensitive on both providers (plain Contains is case-sensitive on PostgreSQL and
+            // SQLite), and an owner can find a company by its subdomain or numeric id as well.
+            var term = search?.Trim().ToLowerInvariant();
+            if (!string.IsNullOrEmpty(term))
             {
-                query = query.Where(t => 
-                    t.Name.Contains(search) ||
-                    (t.CompanyNameEn != null && t.CompanyNameEn.Contains(search)) ||
-                    (t.Email != null && t.Email.Contains(search)));
+                var idMatch = int.TryParse(term, out var searchId) ? searchId : (int?)null;
+                query = query.Where(t =>
+                    (idMatch != null && t.Id == idMatch) ||
+                    t.Name.ToLower().Contains(term) ||
+                    (t.CompanyNameEn != null && t.CompanyNameEn.ToLower().Contains(term)) ||
+                    (t.Subdomain != null && t.Subdomain.ToLower().Contains(term)) ||
+                    (t.Email != null && t.Email.ToLower().Contains(term)));
             }
 
             var totalCount = await query.CountAsync();
