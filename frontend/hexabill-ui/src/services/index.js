@@ -476,8 +476,8 @@ export const recurringInvoicesAPI = {
 }
 
 export const purchasesAPI = {
-  getPurchases: async (params = {}) => {
-    const response = await api.get('/purchases', { params })
+  getPurchases: async (params = {}, config = {}) => {
+    const response = await api.get('/purchases', { params, ...config })
     return response.data
   },
 
@@ -926,8 +926,8 @@ export const paymentsAPI = {
 }
 
 export const expensesAPI = {
-  getExpenses: async (params = {}) => {
-    const response = await api.get('/expenses', { params })
+  getExpenses: async (params = {}, config = {}) => {
+    const response = await api.get('/expenses', { params, ...config })
     return response.data
   },
 
@@ -1770,8 +1770,8 @@ export const suppliersAPI = {
     return response.data
   },
   // Deactivated suppliers are returned only when asked for ("Include deactivated" on the Suppliers page).
-  getAllSuppliersSummary: async ({ includeInactive = false } = {}) => {
-    const response = await api.get('/suppliers/summary', { params: includeInactive ? { includeInactive: true } : {} })
+  getAllSuppliersSummary: async ({ includeInactive = false } = {}, config = {}) => {
+    const response = await api.get('/suppliers/summary', { params: includeInactive ? { includeInactive: true } : {}, ...config })
     return response.data
   },
   searchSuppliers: async (query, limit = 20) => {

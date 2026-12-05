@@ -284,23 +284,14 @@ const CustomersPage = () => {
         setHasMore(page < (response.data.totalPages || 1))
         setCurrentPage(page)
       } else {
-        if (!append) setCustomers([])
+        // UI-STATES: a failed load is an error, never "no customers"; rows already shown stay visible.
         setLoadError(true)
       }
     } catch (error) {
       const kind = ticket.classify(error)
       if (kind === 'superseded') return
-      if (kind === 'timedOut' || kind === 'cancelled') {
-        if (!append) setCustomers([])
-        return
-      }
       console.error('Failed to load customers:', error)
       setLoadError(true)
-      // Only show error if it's not a network error (handled by interceptor)
-      if (!error?._handledByInterceptor && (error.response || (!error.code || error.code !== 'ERR_NETWORK'))) {
-        toast.error(error?.response?.data?.message || 'Failed to load customers')
-      }
-      if (!append) setCustomers([])
     } finally {
       if (ticket.isCurrent()) {
         setLoading(false)
@@ -676,11 +667,12 @@ const CustomersPage = () => {
         // Update state directly without full page reload
         setCustomers(prev => prev.filter(c => c.id !== customerId))
       } else {
-        toast.error(response.message || 'Failed to delete customer')
+        // UI-STATES: thrown so the confirm dialog stays open and shows why.
+        throw new Error(response.message || 'The customer was not deleted.')
       }
     } catch (error) {
       console.error('Failed to delete customer:', error)
-      if (!error?._handledByInterceptor) toast.error(error?.response?.data?.message || 'Failed to delete customer')
+      throw new Error(error?.response?.data?.message || error?.message || 'The customer was not deleted.')
     }
   }
 
@@ -775,7 +767,7 @@ const CustomersPage = () => {
     { id: 'inactive', label: 'Inactive', icon: Users, badge: count('inactive') }
   ]
 
-  const loadNotice = (
+  const loadNotice = loadError ? null : (
     <LoadStatusNotice phase={customersRequest.phase} onCancel={customersRequest.cancel} onRetry={() => fetchCustomers(1)} />
   )
 
@@ -926,13 +918,20 @@ const CustomersPage = () => {
         </div>
       </div>
 
-      {loadError && (
+      {/* UI-STATES: a failed load with nothing to show is an error panel; with rows, a compact banner keeps them visible. */}
+      {loadError && customers.length === 0 && (
         <div className="shrink-0">
-          <ErrorState message="The customer list could not be loaded." onAction={() => fetchCustomers(currentPage)} />
+          <ErrorState title="Customers could not be loaded" message="Check your connection and try again. Nothing was changed." onAction={() => fetchCustomers(currentPage)} />
+        </div>
+      )}
+      {loadError && customers.length > 0 && (
+        <div role="alert" className="shrink-0 mb-2 flex flex-wrap items-center gap-3 rounded-lg border border-error-border bg-error-bg px-3 py-2 text-sm text-error-fg">
+          <span>Could not refresh. Showing the last loaded list.</span>
+          <button type="button" onClick={() => fetchCustomers(currentPage)} className="min-h-touch rounded-md border border-error-border bg-white px-3 text-sm font-medium text-error-fg hover:bg-error-bg">Try again</button>
         </div>
       )}
 
-      <ModernTable
+      {!(loadError && customers.length === 0) && <ModernTable
         fill
         stickyHeader
         mobileCards
@@ -953,7 +952,7 @@ const CustomersPage = () => {
         emptyTitle={filtersActive ? 'No customers match' : 'No customers yet'}
         emptyDescription={filtersActive ? 'Try a different name or phone number, or choose another tab.' : 'Add your first customer to start creating invoices from POS.'}
         emptyAction={{ label: 'Add customer', icon: Plus, onClick: openAddCustomer }}
-      />
+      />}
 
       {/* Add Customer Modal */}
       <Modal

@@ -6,12 +6,14 @@ import { productsAPI, stockAdjustmentsAPI, productCategoriesAPI } from '../../se
 import ProductsTable from './ProductsTable'
 import ProductForm from '../../components/ProductForm'
 import LoadStatusNotice from '../../components/LoadStatusNotice'
+import ListState from '../../components/ui/ListState'
+import useRowAction from '../../hooks/useRowAction'
 import { useRequestControl } from '../../hooks/useRequestControl'
 import ProductImage from '../../components/ProductImage'
 import StockAdjustmentModal from '../../components/StockAdjustmentModal'
 import ConfirmDangerModal from '../../components/ConfirmDangerModal'
 import { TabNavigation, FilterPanel, OverflowMenu, Badge, Alert, TableSkeleton } from '../../components/ui/index'
-import { MobileFilterSheet, ListSkeleton } from '../../components/mobile/index'
+import { MobileFilterSheet } from '../../components/mobile/index'
 import { useDebounce } from '../../hooks/useDebounce'
 import { useAuth } from '../../hooks/useAuth'
 import { isAdminOrOwner } from '../../utils/roles'
@@ -32,6 +34,9 @@ const ProductsPage = () => {
 
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(null)
+  const [hasLoaded, setHasLoaded] = useState(false)
+  const rowAction = useRowAction()
   const [searchTerm, setSearchTerm] = useState(() => searchParams.get('search') || '')
   const [currentPage, setCurrentPage] = useState(() => Number(searchParams.get('page')) || 1)
   const [pageSize, setPageSize] = useState(10)
@@ -144,6 +149,8 @@ const ProductsPage = () => {
       const response = await productsAPI.getProducts(params, { signal: ticket.signal })
       if (!ticket.isCurrent()) return
       if (response?.success && response?.data) {
+        setLoadError(null)
+        setHasLoaded(true)
         setProducts(response.data.items || [])
         setTotalPages(response.data.totalPages || 1)
         setTotalCount(response.data.totalCount || 0)
@@ -155,24 +162,18 @@ const ProductsPage = () => {
             .catch(() => setInactiveCount(null))
         }
       } else {
-        setProducts([])
-        setTotalPages(1)
+        // UI-STATES: a failed load is an error, never "no products"; rows already shown stay visible.
+        setLoadError(response?.message || 'Products could not be loaded')
       }
     } catch (error) {
       const kind = ticket.classify(error)
       if (kind === 'superseded') return
       if (kind === 'timedOut' || kind === 'cancelled') {
-        setProducts([])
-        setTotalPages(1)
+        setLoadError(kind)
         return
       }
       console.error('Error loading products:', error)
-      // Only show error if it's not a network error (handled by interceptor)
-      if (!error?._handledByInterceptor && (error.response || (!error.code || error.code !== 'ERR_NETWORK'))) {
-        toast.error(error?.response?.data?.message || 'Failed to load products')
-      }
-      setProducts([])
-      setTotalPages(1)
+      setLoadError(error?.response?.data?.message || 'Products could not be loaded')
     } finally {
       if (ticket.isCurrent()) setLoading(false)
       ticket.finish()
@@ -453,7 +454,8 @@ const ProductsPage = () => {
         : `This will deactivate ${list.length} selected products. They will be hidden from POS but will still appear in old invoices. You can reactivate them later.`,
       confirmLabel: single ? 'Deactivate Product' : `Deactivate ${list.length}`,
       requireTypedText: 'DEACTIVATE',
-      onConfirm: () => (single ? handleDeleteProduct(list[0].id) : runBulk(list.map((p) => p.id), 'deactivate'))
+      // UI-STATES: returning the promise keeps the dialog open (busy) until the server answers.
+      onConfirm: () => (single ? deactivateOrThrow(list[0].id) : runBulk(list.map((p) => p.id), 'deactivate'))
     })
   }
 
@@ -491,28 +493,19 @@ const ProductsPage = () => {
     loadProducts()
   }
 
-  const handleDeleteProduct = async (productId) => {
-    if (!productId) {
-      toast.error('Invalid product ID')
-      return
-    }
 
-    try {
-      const response = await productsAPI.deleteProduct(productId)
-      if (response?.success) {
-        toast.success('Product deactivated successfully')
-        window.dispatchEvent(new CustomEvent('dataUpdated'))
-        loadProducts()
-      } else {
-        toast.error(response?.message || 'Failed to deactivate product')
-      }
-    } catch (error) {
-      console.error('Error deactivating product:', error)
-      if (!error?._handledByInterceptor) toast.error(error?.response?.data?.message || 'Failed to deactivate product')
-    }
+  /** Single deactivate from the confirm dialog: a failure is thrown so the dialog shows it and stays open. */
+  const deactivateOrThrow = async (productId) => {
+    const response = await productsAPI.deleteProduct(productId)
+    if (!response?.success) throw new Error(response?.message || 'The product was not deactivated.')
+    toast.success('Product deactivated')
+    window.dispatchEvent(new CustomEvent('dataUpdated'))
+    loadProducts()
   }
 
-  const handleActivateProduct = async (productId) => {
+  const handleActivateProduct = (productId) => rowAction.run(`activate-${productId}`, () => activateProduct(productId))
+
+  const activateProduct = async (productId) => {
     if (!productId) {
       toast.error('Invalid product ID')
       return
@@ -1103,6 +1096,19 @@ const ProductsPage = () => {
         </div>
       )}
 
+      {!loadError && <LoadStatusNotice phase={productsRequest.phase} onCancel={productsRequest.cancel} onRetry={loadProducts} className="mb-2" />}
+      <ListState
+        loading={loading}
+        error={loadError}
+        hasLoaded={hasLoaded}
+        count={products.length}
+        onRetry={loadProducts}
+        errorTitle="Products could not be loaded"
+        emptyProps={{
+          title: (debouncedSearchTerm || activeFilters.unitType || activeFilters.categoryId || activeTab !== 'all') ? 'No products match these filters' : 'No products yet',
+          description: (debouncedSearchTerm || activeFilters.unitType || activeFilters.categoryId || activeTab !== 'all') ? 'Try a different search, tab or filter.' : 'Add your first product to start billing.',
+        }}
+      >
       <div className="hidden md:block">
         <ProductsTable
           products={products}
@@ -1120,13 +1126,8 @@ const ProductsPage = () => {
         />
       </div>
 
-      <LoadStatusNotice phase={productsRequest.phase} onCancel={productsRequest.cancel} onRetry={loadProducts} className="mb-2" />
       {/* Product cards (below 1280px: phones, tablets, small laptops) */}
-      {loading ? (
-        <div className="md:hidden">
-          <ListSkeleton count={4} />
-        </div>
-      ) : products.length > 0 && (
+      {products.length > 0 && (
         <div className="md:hidden space-y-2.5">
           {products.map((product) => {
             const lowStock = (product.stockQty ?? 0) <= (product.reorderLevel || 0)
@@ -1234,6 +1235,7 @@ const ProductsPage = () => {
           })}
         </div>
       )}
+      </ListState>
 
       {/* Pagination */}
       {

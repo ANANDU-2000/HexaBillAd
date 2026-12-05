@@ -34,6 +34,10 @@ import { ListSkeleton } from '../../components/mobile/index'
 import { expensesAPI, reportsAPI, legacyAPI } from '../../services/index'
 import api from '../../services/api'
 import ConfirmDangerModal from '../../components/ConfirmDangerModal'
+import LoadStatusNotice from '../../components/LoadStatusNotice'
+import { useRequestControl } from '../../hooks/useRequestControl'
+import useRowAction from '../../hooks/useRowAction'
+import { Loader2 } from 'lucide-react'
 import { buildDailyCloseHref, readExpensesStateFromParams, syncExpensesSearchParams } from '../../utils/expensesUrl'
 import { fixMoney } from '../../utils/productFields'
 import { saveOutcomeIsUncertain, uncertainSaveMessage } from '../../utils/apiError'
@@ -305,6 +309,11 @@ const ExpensesPage = () => {
   const [vatReadiness, setVatReadiness] = useState(null)
   const [showVatReadiness, setShowVatReadiness] = useState(false)
   const [listError, setListError] = useState(false)
+  const expensesRequest = useRequestControl()
+  const startExpensesRequest = expensesRequest.start // stable (useCallback in the hook)
+  const rowAction = useRowAction()
+  // 44px tap targets on touch (tablets use this table), compact from xl.
+  const expenseActionBtn = 'inline-flex min-h-touch min-w-touch xl:min-h-8 xl:min-w-8 items-center justify-center rounded-md hover:bg-neutral-100 disabled:opacity-50'
   const [searchDraft, setSearchDraft] = useState('')
   // Phones: secondary filters collapse behind a toggle so the ledger stays in view.
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
@@ -393,6 +402,8 @@ const ExpensesPage = () => {
 
   const fetchExpenses = useCallback(async (pageOverride) => {
     if (dateRange.from && dateRange.to && dateRange.to < dateRange.from) return
+    // UI-STATES: shared request control ("Still loading… Cancel" after 3 s, timeout + Retry); latest request wins.
+    const ticket = startExpensesRequest()
     try {
       if (!initialExpensesLoadDoneRef.current) setLoading(true)
       else setRefreshing(true)
@@ -440,10 +451,11 @@ const ExpensesPage = () => {
           search: searchTermRef.current || undefined,
           fromDate: dateRange.from,
           toDate: dateRange.to
-        })
+        }, { signal: ticket.signal })
       } else {
-        response = await expensesAPI.getExpenses(params)
+        response = await expensesAPI.getExpenses(params, { signal: ticket.signal })
       }
+      if (!ticket.isCurrent()) return
       if (response?.success && response?.data) {
         const expenseList = response.data.items || []
         setExpenses(expenseList)
@@ -528,21 +540,22 @@ const ExpensesPage = () => {
           console.error('Failed to load VAT readiness:', e)
         }
       } else {
-        setExpenses([])
-        setFilteredExpenses([])
-        setTotalPages(1)
-        setExpenseSummary(null)
-        setCategoryPeriod([])
+        // UI-STATES: an unsuccessful answer is an error, never "no expenses"; rows already shown stay.
+        setListError(true)
       }
     } catch (error) {
+      if (ticket.classify(error) === 'superseded') return
       console.error('Error loading expenses')
       setListError(true)
     } finally {
-      setLoading(false)
-      setRefreshing(false)
-      initialExpensesLoadDoneRef.current = true
+      if (ticket.isCurrent()) {
+        setLoading(false)
+        setRefreshing(false)
+        initialExpensesLoadDoneRef.current = true
+      }
+      ticket.finish()
     }
-  }, [currentPage, dateRange, showAggregated, groupBy, selectedBranchId])
+  }, [currentPage, dateRange, showAggregated, groupBy, selectedBranchId, startExpensesRequest])
 
   const handleRefresh = useCallback(async () => {
     try {
@@ -951,7 +964,10 @@ const ExpensesPage = () => {
     }
   }
   
-  const handleApproveExpense = async (expenseId) => {
+  // UI-STATES: one approve per expense at a time; a second tap while it runs is ignored.
+  const handleApproveExpense = (expenseId) => rowAction.run(`review-${expenseId}`, () => approveExpense(expenseId))
+
+  const approveExpense = async (expenseId) => {
     try {
       const response = await expensesAPI.approveExpense(expenseId)
       if (response?.success) {
@@ -976,20 +992,19 @@ const ExpensesPage = () => {
       showInput: true,
       inputPlaceholder: 'Rejection reason',
       defaultValue: '',
+      // UI-STATES: the dialog waits ("Working…"); a failure is thrown so it shows inside the dialog.
       onConfirm: async (reason) => {
+        let response
         try {
-          const response = await expensesAPI.rejectExpense(expenseId, reason)
-          if (response?.success) {
-            toast.success('Expense rejected successfully!')
-            fetchExpenses()
-            window.dispatchEvent(new CustomEvent('dataUpdated'))
-          } else {
-            toast.error(response?.message || 'Failed to reject expense')
-          }
+          response = await expensesAPI.rejectExpense(expenseId, reason)
         } catch (error) {
           console.error('Failed to reject expense:', error)
-          toast.error(error?.response?.data?.message || 'Failed to reject expense')
+          throw new Error(error?.response?.data?.message || 'The expense may not have been rejected. Check the list before trying again.')
         }
+        if (!response?.success) throw new Error(response?.message || 'The expense was not rejected.')
+        toast.success('Expense rejected')
+        fetchExpenses()
+        window.dispatchEvent(new CustomEvent('dataUpdated'))
       }
     })
   }
@@ -1043,21 +1058,19 @@ const ExpensesPage = () => {
       title: 'Delete Expense?',
       message: `Are you sure you want to delete this ${expense?.categoryName || ''} expense of ${formatCurrency(expense?.amount || 0)}?`,
       confirmLabel: 'Delete Expense',
+      // UI-STATES: the dialog waits ("Working…"); a failure is thrown so it shows inside the dialog.
       onConfirm: async () => {
+        let response
         try {
-          const response = await expensesAPI.deleteExpense(expenseId)
-
-          if (response?.success) {
-            toast.success('Expense deleted successfully!', { id: 'expense-delete', duration: 4000 })
-            fetchExpenses()
-            window.dispatchEvent(new CustomEvent('dataUpdated'))
-          } else {
-            toast.error(response?.message || 'Failed to delete expense', { id: 'expense-delete' })
-          }
+          response = await expensesAPI.deleteExpense(expenseId)
         } catch (error) {
           console.error('Error deleting expense:', error)
-          toast.error('Could not delete this expense.')
+          throw new Error(error?.response?.data?.message || 'The expense may not have been deleted. Check the list before trying again.')
         }
+        if (!response?.success) throw new Error(response?.message || 'The expense was not deleted.')
+        toast.success('Expense deleted', { id: 'expense-delete', duration: 4000 })
+        fetchExpenses()
+        window.dispatchEvent(new CustomEvent('dataUpdated'))
       }
     })
   }
@@ -1593,6 +1606,13 @@ const ExpensesPage = () => {
               <h3 className="text-sm font-bold text-neutral-900">Expenses ledger</h3>
             </div>
 
+            {!listError && <LoadStatusNotice phase={expensesRequest.phase} onCancel={expensesRequest.cancel} onRetry={() => handleRefresh()} className="m-2 shrink-0" />}
+            {listError && displayExpenses.length > 0 && (
+              <div role="alert" className="m-2 shrink-0 flex flex-wrap items-center gap-3 rounded-lg border border-error-border bg-error-bg px-3 py-2 text-sm text-error-fg">
+                <span>Could not refresh. Showing the last loaded expenses.</span>
+                <button type="button" onClick={() => handleRefresh()} className="min-h-touch rounded-md border border-error-border bg-white px-3 text-sm font-medium text-error-fg hover:bg-error-bg">Try again</button>
+              </div>
+            )}
             {/* Desktop Table: 12 columns need ~1290px, so tablets (below xl) use the compact list */}
             <div className="hidden md:flex md:flex-col md:flex-1 md:min-h-0 w-full">
               <div className="flex-1 min-h-0 overflow-auto">
@@ -1621,7 +1641,7 @@ const ExpensesPage = () => {
                     <th className="hidden px-2 py-2 text-center font-semibold text-neutral-700 xl:table-cell">VAT Period</th>
                     <th className="px-2 py-2 text-left font-semibold text-neutral-700">Status</th>
                     <th className="px-2 py-2 text-left font-semibold text-neutral-700">Note</th>
-                    <th className="px-2 py-2 text-center font-semibold text-neutral-700">Actions</th>
+                    <th className="sticky right-0 z-10 bg-neutral-50 px-2 py-2 text-center font-semibold text-neutral-700 shadow-[-6px_0_6px_-6px_rgba(0,0,0,0.15)]">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
@@ -1728,13 +1748,16 @@ const ExpensesPage = () => {
                         <td className="px-2 py-2 text-neutral-900 max-w-[220px] truncate" title={expense.note || ''}>
                           {expense.note || '-'}
                         </td>
-                        <td className="px-2 py-2 whitespace-nowrap text-center space-x-2">
+                        {/* UI-STATES: actions pinned right so they never scroll off-screen; 44px targets on touch, compact on desktop. */}
+                        <td className="sticky right-0 z-[1] bg-white px-1 py-1 whitespace-nowrap text-center shadow-[-6px_0_6px_-6px_rgba(0,0,0,0.15)]">
+                          <div className="inline-flex items-center gap-0.5">
                           {expense.attachmentUrl && (
                             <button
                               type="button"
                               onClick={() => handleDownloadAttachment(expense)}
-                              className="text-primary-600 hover:text-primary-900"
-                              title="View Receipt"
+                              className={`${expenseActionBtn} text-primary-600 hover:text-primary-900`}
+                              title="View receipt"
+                              aria-label="View receipt"
                             >
                               <FileText className="h-4 w-4" />
                             </button>
@@ -1744,16 +1767,21 @@ const ExpensesPage = () => {
                               <button
                                 type="button"
                                 onClick={() => handleApproveExpense(expense.id)}
-                                className="text-success hover:text-green-900"
+                                disabled={rowAction.isBusy(`review-${expense.id}`)}
+                                aria-busy={rowAction.isBusy(`review-${expense.id}`) || undefined}
+                                className={`${expenseActionBtn} text-success hover:text-green-900`}
                                 title="Approve"
+                                aria-label="Approve expense"
                               >
-                                <CheckCircle className="h-4 w-4" />
+                                {rowAction.isBusy(`review-${expense.id}`) ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle className="h-4 w-4" />}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleRejectExpense(expense.id)}
-                                className="text-error hover:text-red-900"
+                                disabled={rowAction.isBusy(`review-${expense.id}`)}
+                                className={`${expenseActionBtn} text-error hover:text-red-900`}
                                 title="Reject"
+                                aria-label="Reject expense"
                               >
                                 <XCircle className="h-4 w-4" />
                               </button>
@@ -1764,7 +1792,7 @@ const ExpensesPage = () => {
                               <button
                                 type="button"
                                 onClick={() => handleEdit(expense)}
-                                className="text-slate-700 hover:text-slate-700"
+                                className={`${expenseActionBtn} text-slate-700 hover:text-slate-900`}
                                 title="Edit expense"
                                 aria-label="Edit expense"
                               >
@@ -1773,7 +1801,7 @@ const ExpensesPage = () => {
                               <button
                                 type="button"
                                 onClick={() => handleDelete(expense.id)}
-                                className="text-error hover:text-red-900"
+                                className={`${expenseActionBtn} text-error hover:text-red-900`}
                                 title="Delete expense"
                                 aria-label="Delete expense"
                               >
@@ -1781,6 +1809,7 @@ const ExpensesPage = () => {
                               </button>
                             </>
                           )}
+                          </div>
                         </td>
                       </tr>
                     ))
@@ -1801,11 +1830,12 @@ const ExpensesPage = () => {
                   </div>
                 ) : (
                 <div className="px-4 py-10 text-center">
+                  {/* UI-STATES: the load error comes first, for every role — a failure is never shown as "no expenses". */}
                   <p className="text-sm font-medium text-neutral-700">
-                    {user && !isAdminOrOwner(user)
-                      ? 'No expenses in your branches for this period.'
-                      : listError
+                    {listError
                       ? 'Expenses could not be loaded. Check your connection, then try again.'
+                      : user && !isAdminOrOwner(user)
+                      ? 'No expenses in your branches for this period.'
                       : 'No expenses for this period.'}
                   </p>
                   {listError ? (

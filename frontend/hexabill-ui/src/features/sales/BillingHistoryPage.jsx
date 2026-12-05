@@ -284,23 +284,22 @@ const BillingHistoryPage = () => {
     navigate(`/pos?editId=${inv.operatingSaleId}`, { state: { returnTo: billingReturnTo } })
   }
 
+  // UI-STATES: the dialog stays open ("Working…") until the server answers; a failure is shown inside it.
   const handleConfirmDeleteSale = async () => {
     if (!saleToDelete) return
     const saleId = saleToDelete
-    setSaleToDelete(null)
+    let response
     try {
-      const response = await salesAPI.deleteSale(saleId)
-      if (response.success) {
-        toast.success('Invoice deleted successfully!', { id: 'invoice-delete', duration: 4000 })
-        window.dispatchEvent(new CustomEvent('dataUpdated'))
-        fetchDataRef.current()
-      } else {
-        toast.error(response.message || 'Failed to delete invoice', { id: 'invoice-delete' })
-      }
+      response = await salesAPI.deleteSale(saleId)
     } catch (error) {
       console.error('Failed to delete sale:', error)
-      toast.error(error?.response?.data?.message || 'Failed to delete invoice', { id: 'invoice-delete' })
+      throw new Error(error?.response?.data?.message || 'The invoice may not have been deleted. Check the list before trying again.')
     }
+    if (!response?.success) throw new Error(response?.message || 'The invoice was not deleted.')
+    setSaleToDelete(null)
+    toast.success('Invoice deleted', { id: 'invoice-delete', duration: 4000 })
+    window.dispatchEvent(new CustomEvent('dataUpdated'))
+    fetchDataRef.current()
   }
 
   const hasReceipt = (inv) => {
@@ -654,7 +653,8 @@ const BillingHistoryPage = () => {
               })}
             </ul>
 
-            <div className="bg-neutral-50 px-3 py-2 flex items-center justify-between border-t border-neutral-200 flex-wrap gap-2 text-xs">
+            {/* UI-STATES: pagination stays visible at the bottom of the scroll box instead of scrolling away. */}
+            <div className="sticky bottom-0 z-10 bg-neutral-50 px-3 py-2 flex items-center justify-between border-t border-neutral-200 flex-wrap gap-2 text-xs">
               <div className="flex items-center gap-2">
                 <label htmlFor="bh-page-size" className="text-neutral-600">Rows</label>
                 <select

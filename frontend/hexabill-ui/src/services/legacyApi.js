@@ -23,8 +23,8 @@ export const legacyAPI = {
     return response.data
   },
   // One chronological, server-paged payment history: this tenant's current payments plus its own historical ones.
-  getUnifiedPayments: async (params = {}) => {
-    const response = await api.get('/legacy/payments/unified', { params })
+  getUnifiedPayments: async (params = {}, config = {}) => {
+    const response = await api.get('/legacy/payments/unified', { params, ...config })
     return response.data
   },
   // { historicalCount } for the logged-in tenant; 0 means the tenant has no historical payments.
@@ -45,16 +45,16 @@ export const legacyAPI = {
     return response.data
   }
 ,
-  getPurchases: async (params = {}) => {
-    const response = await api.get('/legacy/purchases', { params })
+  getPurchases: async (params = {}, config = {}) => {
+    const response = await api.get('/legacy/purchases', { params, ...config })
     return response.data
   },
   getPurchaseById: async (id) => {
     const response = await api.get(`/legacy/purchases/${id}`)
     return response.data
   },
-  getExpenses: async (params = {}) => {
-    const response = await api.get('/legacy/expenses', { params })
+  getExpenses: async (params = {}, config = {}) => {
+    const response = await api.get('/legacy/expenses', { params, ...config })
     return response.data
   },
   getSuppliers: async (params = {}) => {

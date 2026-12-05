@@ -13,6 +13,10 @@ import OverflowMenu from '../../components/ui/OverflowMenu'
 import toast from 'react-hot-toast'
 import { mobilePageShellClass } from '../../components/tallyFormClasses'
 import { ListSkeleton } from '../../components/mobile/index'
+import { TableSkeleton } from '../../components/ui/TableSkeleton'
+import ErrorState from '../../components/ui/ErrorState'
+import LoadStatusNotice from '../../components/LoadStatusNotice'
+import { useRequestControl } from '../../hooks/useRequestControl'
 import { readSuppliersStateFromParams, syncSuppliersSearchParams } from '../../utils/suppliersUrl'
 
 const PAGE_SIZE = 25
@@ -44,6 +48,7 @@ const SuppliersPage = () => {
   const [suppliers, setSuppliers] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
+  const suppliersRequest = useRequestControl()
   const [searchTerm, setSearchTerm] = useState(() => searchParams.get('q') || '')
   const [overdueOnly, setOverdueOnly] = useState(() => searchParams.get('overdue') === '1')
   const [filtersOpen, setFiltersOpen] = useState(false)
@@ -166,15 +171,22 @@ const SuppliersPage = () => {
   }
 
   const loadSuppliers = async () => {
+    // UI-STATES: shared request control ("Still loading… Cancel", timeout + Retry); a failed load is never "no suppliers".
+    const ticket = suppliersRequest.start()
     try {
       setLoading(true)
       setLoadError('')
       const isFrozenHub1 = user?.tenantId === 20 || (typeof window !== 'undefined' && window.location.hostname.includes('frozenhub'))
       const [response, legacyRes] = await Promise.all([
-        suppliersAPI.getAllSuppliersSummary({ includeInactive: showDeactivated }),
+        suppliersAPI.getAllSuppliersSummary({ includeInactive: showDeactivated }, { signal: ticket.signal }),
         isFrozenHub1 ? legacyAPI.getSuppliers().catch(() => null) : Promise.resolve(null)
       ])
-      let list = (response?.success && Array.isArray(response?.data)) ? [...response.data] : []
+      if (!ticket.isCurrent()) return
+      if (!response?.success || !Array.isArray(response?.data)) {
+        setLoadError(response?.message || 'Could not load suppliers.')
+        return
+      }
+      let list = [...response.data]
       if (legacyRes?.success && Array.isArray(legacyRes?.data)) {
         const existingNames = new Set(list.map(s => (s.supplierName || '').toLowerCase().trim()))
         for (const leg of legacyRes.data) {
@@ -204,11 +216,13 @@ const SuppliersPage = () => {
       }
       setSuppliers(list)
     } catch (error) {
+      const kind = ticket.classify(error)
+      if (kind === 'superseded') return
       console.error('Failed to load suppliers:', error)
-      setSuppliers([])
-      setLoadError('Could not load suppliers.')
+      setLoadError(kind === 'timedOut' ? 'Suppliers took too long to load. Nothing was changed.' : kind === 'cancelled' ? 'Loading was cancelled.' : 'Could not load suppliers.')
     } finally {
-      setLoading(false)
+      if (ticket.isCurrent()) setLoading(false)
+      ticket.finish()
     }
   }
 
@@ -510,18 +524,24 @@ const SuppliersPage = () => {
         </div>
       )}
 
+      {!loadError && <LoadStatusNotice phase={suppliersRequest.phase} onCancel={suppliersRequest.cancel} onRetry={loadSuppliers} className="mb-2" />}
+      {loadError && suppliers.length > 0 && (
+        <div role="alert" className="mb-2 flex flex-wrap items-center gap-3 rounded-lg border border-error-border bg-error-bg px-3 py-2 text-sm text-error-fg">
+          <span>Could not refresh. Showing the last loaded suppliers.</span>
+          <button type="button" onClick={loadSuppliers} className={btnOutline}>Try again</button>
+        </div>
+      )}
       <div className="bg-white border border-neutral-200 rounded-lg overflow-hidden">
-        {loading ? (
+        {/* UI-STATES: skeleton on first load only; refresh keeps rows (faded); a failed load with no rows is an error, never "no suppliers". */}
+        {loading && suppliers.length === 0 ? (
           <div className="p-3" aria-busy="true" aria-label="Loading suppliers">
-            <ListSkeleton count={6} />
+            <TableSkeleton rows={6} className="hidden md:block" />
+            <ListSkeleton count={6} className="md:hidden" />
           </div>
-        ) : loadError ? (
-          <div className="p-8 text-center">
-            <p className="text-sm text-neutral-700 mb-3">{loadError}</p>
-            <button type="button" onClick={loadSuppliers} className={btnOutline}>Try again</button>
-          </div>
+        ) : loadError && suppliers.length === 0 ? (
+          <ErrorState title="Suppliers could not be loaded" message={`${loadError} Check your connection and try again.`} onAction={loadSuppliers} />
         ) : (
-          <>
+          <div aria-busy={loading || undefined} className={`transition-opacity duration-ui ${loading ? 'opacity-70' : 'opacity-100'}`}>
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-sm">
                 <thead className="bg-neutral-50 text-neutral-500">
@@ -542,7 +562,7 @@ const SuppliersPage = () => {
                   {pageRows.length === 0 ? (
                     <tr>
                       <td colSpan={10} className="p-8 text-center text-sm text-neutral-600">
-                        <p className="mb-3">{suppliers.length === 0 ? 'No suppliers found.' : 'No suppliers found.'}</p>
+                        <p className="mb-3">{suppliers.length === 0 ? 'No suppliers yet.' : 'No suppliers match these filters.'}</p>
                         {suppliers.length === 0 ? (
                           <button type="button" onClick={() => setShowCreateModal(true)} className={btnPrimary}>Add Supplier</button>
                         ) : (
@@ -604,7 +624,7 @@ const SuppliersPage = () => {
             <div className="md:hidden divide-y divide-neutral-100">
               {pageRows.length === 0 ? (
                 <div className="p-8 text-center text-sm text-neutral-600">
-                  <p className="mb-3">No suppliers found.</p>
+                  <p className="mb-3">{suppliers.length === 0 ? 'No suppliers yet.' : 'No suppliers match these filters.'}</p>
                   {suppliers.length === 0 ? (
                     <button type="button" onClick={() => setShowCreateModal(true)} className={btnPrimary}>Add Supplier</button>
                   ) : (
@@ -668,7 +688,7 @@ const SuppliersPage = () => {
                 <button type="button" disabled={safePage >= pageCount} onClick={() => setPage(safePage + 1)} className={btnOutline}>Next</button>
               </div>
             )}
-          </>
+          </div>
         )}
       </div>
 

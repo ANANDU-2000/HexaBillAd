@@ -12,6 +12,9 @@ import Modal from '../../components/Modal'
 import { localDateString } from '../../utils/dateFormat'
 import { mobilePageShellClass } from '../../components/tallyFormClasses'
 import { ListSkeleton } from '../../components/mobile/index'
+import { TableSkeleton } from '../../components/ui/TableSkeleton'
+import LoadStatusNotice from '../../components/LoadStatusNotice'
+import { useRequestControl } from '../../hooks/useRequestControl'
 import { readPurchasesStateFromParams, syncPurchasesSearchParams } from '../../utils/purchasesUrl'
 import { cleanText, fixMoney } from '../../utils/productFields'
 import { saveOutcomeIsUncertain, uncertainSaveMessage } from '../../utils/apiError'
@@ -42,6 +45,7 @@ const PurchasesPage = () => {
   const draftTenantId = authUser?.tenantId ?? authUser?.id ?? null
   const [purchases, setPurchases] = useState([])
   const [loading, setLoading] = useState(true)
+  const purchasesRequest = useRequestControl()
   const [currentPage, setCurrentPage] = useState(() => Number(searchParams.get('page')) || 1)
   const [totalPages, setTotalPages] = useState(1)
   const isFrozenHub1 = authUser?.tenantId === 20 || (typeof window !== 'undefined' && window.location.hostname.includes('frozenhub'))
@@ -266,6 +270,8 @@ const PurchasesPage = () => {
   }, [])
 
   const loadPurchases = async () => {
+    // UI-STATES: shared request control: latest request wins, "Still loading… Cancel" after 3 s, timeout + Retry.
+    const ticket = purchasesRequest.start()
     try {
       setLoading(true)
       const params = { page: currentPage, pageSize: 15 }
@@ -291,7 +297,8 @@ const PurchasesPage = () => {
       if (statusFilter && statusFilter !== 'all') params.status = statusFilter
 
       if (activeTab === 'legacy') {
-        const response = await legacyAPI.getPurchases(params)
+        const response = await legacyAPI.getPurchases(params, { signal: ticket.signal })
+        if (!ticket.isCurrent()) return
         if (response?.success && response?.data) {
           setPurchases(response.data.items || [])
           setTotalPages(response.data.totalPages || 1)
@@ -300,7 +307,8 @@ const PurchasesPage = () => {
           setListError(true)
         }
       } else {
-        const response = await purchasesAPI.getPurchases(params)
+        const response = await purchasesAPI.getPurchases(params, { signal: ticket.signal })
+        if (!ticket.isCurrent()) return
         if (response.success) {
           // The API can answer success without items (empty filter / older shape); never store undefined.
           setPurchases(response.data?.items || [])
@@ -311,10 +319,12 @@ const PurchasesPage = () => {
         }
       }
     } catch (error) {
+      if (ticket.classify(error) === 'superseded') return
+      // The inline banner explains the failure; rows already on screen stay.
       setListError(true)
-      toast.error('Purchases could not be loaded. Check your connection, then try again.')
     } finally {
-      setLoading(false)
+      if (ticket.isCurrent()) setLoading(false)
+      ticket.finish()
     }
   }
 
@@ -854,24 +864,22 @@ const PurchasesPage = () => {
       title: 'Delete Purchase?',
       message: confirmMessage,
       confirmLabel: 'Delete Purchase',
+      // UI-STATES: the dialog stays open ("Working…") until the server answers; a failure is shown inside it.
       onConfirm: async () => {
+        let response
         try {
-          const response = await purchasesAPI.deletePurchase(purchase.id)
-          if (response.success) {
-            toast.success(`Purchase deleted! Stock reversed for ${response.data?.itemsCount ?? purchase.items?.length ?? 0} items.`, { id: 'purchase-delete', duration: 4000 })
-            loadPurchases()
-            loadAnalytics()
-            loadPendingSummary()
-            loadProducts()
-            window.dispatchEvent(new CustomEvent('dataUpdated'))
-          } else {
-            toast.error(response.message || 'Failed to delete purchase', { id: 'purchase-delete' })
-          }
+          response = await purchasesAPI.deletePurchase(purchase.id)
         } catch (error) {
           console.error('Delete purchase error:', error)
-          const errorMsg = error?.response?.data?.message || 'Failed to delete purchase'
-          toast.error(`Delete failed: ${errorMsg}`)
+          throw new Error(error?.response?.data?.message || 'The purchase may not have been deleted. Check the list before trying again.')
         }
+        if (!response?.success) throw new Error(response?.message || 'The purchase was not deleted.')
+        toast.success(`Purchase deleted! Stock reversed for ${response.data?.itemsCount ?? purchase.items?.length ?? 0} items.`, { id: 'purchase-delete', duration: 4000 })
+        loadPurchases()
+        loadAnalytics()
+        loadPendingSummary()
+        loadProducts()
+        window.dispatchEvent(new CustomEvent('dataUpdated'))
       }
     })
   }
@@ -1514,18 +1522,25 @@ const PurchasesPage = () => {
               </div>
             </div>
           </div>
+          {!listError && <LoadStatusNotice phase={purchasesRequest.phase} onCancel={purchasesRequest.cancel} onRetry={() => loadPurchases()} className="m-2" />}
           {listError && !loading && (
             <div role="alert" className="flex flex-wrap items-center justify-between gap-2 border-b border-error-border bg-error-bg px-3 py-2 text-sm">
-              <p className="text-error-fg">Purchases could not be loaded. Check your connection, then try again.</p>
+              <p className="text-error-fg">
+                {purchases.length > 0
+                  ? 'Could not refresh. Showing the last loaded purchases.'
+                  : 'Purchases could not be loaded. Check your connection, then try again.'}
+              </p>
               <button type="button" onClick={() => loadPurchases()} className="btn btn-secondary">Try again</button>
             </div>
           )}
-          {loading ? (
+          {/* UI-STATES: skeleton only on the first load; a refresh keeps rows (faded); a failed load never shows "no purchases". */}
+          {loading && purchases.length === 0 ? (
             <div className="p-3" aria-busy="true" aria-label="Loading purchases">
-              <ListSkeleton count={6} />
+              <TableSkeleton rows={6} className="hidden md:block" />
+              <ListSkeleton count={6} className="md:hidden" />
             </div>
-          ) : (
-            <>
+          ) : listError && purchases.length === 0 ? null : (
+            <div aria-busy={loading || undefined} className={`transition-opacity duration-ui ${loading ? 'opacity-70' : 'opacity-100'}`}>
               {/* Desktop Table - scroll contained, no page overflow */}
               <div className="hidden md:block overflow-x-auto max-w-full" style={{ WebkitOverflowScrolling: 'touch' }}>
                 <table className="w-full text-sm xl:text-xs min-w-[520px] xl:min-w-[700px]">
@@ -1784,7 +1799,7 @@ const PurchasesPage = () => {
                   })
                 )}
               </div>
-            </>
+            </div>
           )}
 
           {totalPages > 1 && (

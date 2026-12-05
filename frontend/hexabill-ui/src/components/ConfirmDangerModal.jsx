@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { AlertTriangle, X } from 'lucide-react'
+import { AlertTriangle, Loader2, X } from 'lucide-react'
 
 /**
  * Reusable danger confirmation modal. Replaces window.confirm() for destructive actions.
@@ -41,12 +41,15 @@ const ConfirmDangerModal = ({
   const [typedText, setTypedText] = useState('')
   const [promptValue, setPromptValue] = useState(defaultValue)
   const [error, setError] = useState('')
+  // UI-STATES: when onConfirm returns a Promise the dialog stays open until the server answers.
+  const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     if (!isOpen) {
       setTypedText('')
       setPromptValue(defaultValue)
       setError('')
+      setBusy(false)
     }
   }, [isOpen, defaultValue])
 
@@ -56,7 +59,8 @@ const ConfirmDangerModal = ({
   const isMatch = !needsTyped || typedText.trim().toUpperCase() === requireTypedText.toUpperCase()
   const isInputValid = !showInput || (promptValue && promptValue.toString().trim().length > 0)
 
-  const handleConfirm = () => {
+  const handleConfirm = async () => {
+    if (busy) return
     if (needsTyped && !isMatch) {
       setError(`Please type ${requireTypedText} to confirm`)
       return
@@ -66,13 +70,27 @@ const ConfirmDangerModal = ({
       return
     }
 
-    onConfirm(showInput ? promptValue : undefined)
+    const result = onConfirm(showInput ? promptValue : undefined)
+    if (result && typeof result.then === 'function') {
+      // Async confirm: keep the dialog open with a busy button; close only when the server succeeded.
+      setBusy(true)
+      setError('')
+      try {
+        await result
+      } catch (err) {
+        setBusy(false)
+        setError(err?.response?.data?.message || err?.message || 'This may not have completed. Check the list before trying again.')
+        return
+      }
+      setBusy(false)
+    }
     setTypedText('')
     setError('')
     onClose()
   }
 
   const handleClose = () => {
+    if (busy) return
     setTypedText('')
     setError('')
     onClose()
@@ -86,7 +104,7 @@ const ConfirmDangerModal = ({
             <AlertTriangle className="h-6 w-6 text-error flex-shrink-0" />
             <h2 id="confirm-danger-title" className="text-lg font-bold text-neutral-900 truncate">{title}</h2>
           </div>
-          <button type="button" onClick={handleClose} className="p-1 text-slate-500 hover:text-neutral-600 rounded min-h-[44px] min-w-[44px] flex items-center justify-center -mr-2" aria-label="Close">
+          <button type="button" onClick={handleClose} disabled={busy} className="p-1 text-slate-500 hover:text-neutral-600 rounded min-h-[44px] min-w-[44px] flex items-center justify-center -mr-2 disabled:opacity-40" aria-label="Close">
             <X className="h-5 w-5" />
           </button>
         </div>
@@ -127,21 +145,25 @@ const ConfirmDangerModal = ({
             </div>
           )}
 
-          {error && !needsTyped && <p className="mt-1 text-sm text-error">{error}</p>}
+          {error && !needsTyped && <p role="alert" className="mt-2 text-sm text-error">{error}</p>}
 
           <div className="flex gap-3 mt-4">
             <button
               type="button"
               onClick={handleConfirm}
-              disabled={(needsTyped && !isMatch) || (showInput && !isInputValid)}
-              className="flex-1 px-4 py-2.5 bg-error text-white rounded-lg hover:bg-red-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              disabled={busy || (needsTyped && !isMatch) || (showInput && !isInputValid)}
+              aria-busy={busy || undefined}
+              data-testid="confirm-danger-confirm"
+              className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-error text-white rounded-lg hover:bg-red-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-ui"
             >
-              {confirmLabel}
+              {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+              {busy ? 'Working…' : confirmLabel}
             </button>
             <button
               type="button"
               onClick={handleClose}
-              className="flex-1 px-4 py-2.5 bg-neutral-200 text-neutral-700 rounded-lg hover:bg-neutral-300 font-medium transition-colors"
+              disabled={busy}
+              className="flex-1 px-4 py-2.5 bg-neutral-200 text-neutral-700 rounded-lg hover:bg-neutral-300 font-medium transition-colors disabled:opacity-50"
             >
               Cancel
             </button>

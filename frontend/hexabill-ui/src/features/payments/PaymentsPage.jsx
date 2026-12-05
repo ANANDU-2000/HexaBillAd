@@ -4,10 +4,14 @@ import { fixMoney } from '../../utils/productFields'
 import { statusTone } from '../../utils/statusTone'
 import { useForm } from 'react-hook-form'
 import { useSearchParams, useLocation, useNavigate } from 'react-router-dom'
-import { 
-  Plus, 
-  Search, 
-  Filter, 
+import { useRequestControl } from '../../hooks/useRequestControl'
+import useRowAction from '../../hooks/useRowAction'
+import LoadStatusNotice from '../../components/LoadStatusNotice'
+import {
+  Loader2,
+  Plus,
+  Search,
+  Filter,
   RefreshCw,
   ArrowLeft,
   CheckCircle,
@@ -78,6 +82,8 @@ const PaymentsPage = () => {
   const returnTo = typeof location.state?.returnTo === 'string' ? location.state.returnTo : null
   const [searchParams, setSearchParams] = useSearchParams()
   const [loading, setLoading] = useState(true)
+  const paymentsRequest = useRequestControl()
+  const rowAction = useRowAction()
   const [submitting, setSubmitting] = useState(false) // Separate state for form submission
   const [payments, setPayments] = useState([])
   const [filteredPayments, setFilteredPayments] = useState([])
@@ -351,6 +357,8 @@ const PaymentsPage = () => {
     if (!historyKnown) return
     setLoading(true)
     setListError('')
+    // UI-STATES: shared request control gives "Still loading… Cancel" after 3 s and a 15 s timeout with Retry.
+    const ticket = paymentsRequest.start()
     try {
       const params = paymentListParams({
         page, pageSize, search: debouncedSearchTerm, method: filterMethod, status: filterStatus, fromDate, toDate
@@ -359,7 +367,7 @@ const PaymentsPage = () => {
       const useUnified = historicalCount > 0 && source !== 'current'
       const needCustomers = customersLoadedScopeRef.current !== scope
       const [paymentsRes, customersRes] = await Promise.all([
-        useUnified ? legacyAPI.getUnifiedPayments({ ...params, source }) : paymentsAPI.getPayments(params),
+        useUnified ? legacyAPI.getUnifiedPayments({ ...params, source }, { signal: ticket.signal }) : paymentsAPI.getPayments(params, { signal: ticket.signal }),
         // The customer list only feeds the add-payment pickers: load it once per account, not on every search or page.
         needCustomers ? loadAllCustomerPages(customersAPI.getCustomers) : Promise.resolve(null)
       ])
@@ -384,12 +392,17 @@ const PaymentsPage = () => {
       setSales([])
     } catch (error) {
       if (requestId !== listRequestRef.current || scope !== accountPrefixRef.current) return
-      setListError(error.response?.data?.message || 'Payments could not be loaded. Please try again.')
-      setPayments([])
-      setTotalCount(0)
-      setTotalPages(1)
+      const kind = ticket.classify(error)
+      if (kind === 'superseded') return
+      // UI-STATES: keep rows already on screen; the error banner sits above them (or replaces an empty table).
+      setListError(kind === 'timedOut'
+        ? 'Payments took too long to load. Nothing was changed.'
+        : kind === 'cancelled'
+          ? 'Loading was cancelled.'
+          : (error.response?.data?.message || 'Payments could not be loaded. Please try again.'))
     } finally {
       if (requestId === listRequestRef.current && scope === accountPrefixRef.current) setLoading(false)
+      ticket.finish()
     }
   }
 
@@ -615,24 +628,20 @@ const PaymentsPage = () => {
 
   const confirmDeletePayment = async () => {
     if (!paymentToDelete?.id) return
+    // UI-STATES: the confirm dialog shows "Working…" until this settles; a failure is thrown so it shows inside the dialog.
+    let response
     try {
-      toast.loading('Voiding payment...', { id: 'delete-payment' })
-      const response = await paymentsAPI.deletePayment(paymentToDelete.id)
-      if (response?.success) {
-        toast.success('Payment voided; history retained', { id: 'delete-payment' })
-        setSelectedPaymentIds(ids => ids.filter(id => id !== paymentToDelete.id))
-        setPaymentToDelete(null)
-        await fetchDataRef.current?.()
-        window.dispatchEvent(new CustomEvent('dataUpdated'))
-      } else {
-        toast.error(response?.message || 'Failed to void payment', { id: 'delete-payment' })
-      }
+      response = await paymentsAPI.deletePayment(paymentToDelete.id)
     } catch (error) {
       console.error('Failed to void payment:', error)
-      if (!error?._handledByInterceptor) {
-        toast.error(error?.response?.data?.message || 'Failed to void payment', { id: 'delete-payment' })
-      }
+      throw new Error(error?.response?.data?.message || 'The payment may not have been voided. Check the list before trying again.')
     }
+    if (!response?.success) throw new Error(response?.message || 'The payment was not voided.')
+    toast.success('Payment voided; history retained', { id: 'delete-payment' })
+    setSelectedPaymentIds(ids => ids.filter(id => id !== paymentToDelete.id))
+    setPaymentToDelete(null)
+    await fetchDataRef.current?.()
+    window.dispatchEvent(new CustomEvent('dataUpdated'))
   }
 
   const eligibleReceiptPayments = useMemo(
@@ -702,7 +711,11 @@ const PaymentsPage = () => {
   const selectedTotal = selectionSummary.total
   const toggleSelectAllPayments = () => setSelectedPaymentIds(prev => toggleVisibleReceiptSelection(prev,eligibleFilteredReceiptIds))
 
-  const handleChequeStatusUpdate = async (paymentId, status) => {
+  // UI-STATES: one status change per cheque at a time; a second tap while it runs is ignored.
+  const handleChequeStatusUpdate = (paymentId, status) =>
+    rowAction.run(`cheque-${paymentId}`, () => updateChequeStatus(paymentId, status))
+
+  const updateChequeStatus = async (paymentId, status) => {
     try {
       // FIX: Use correct API endpoint for updating payment status
       const response = await paymentsAPI.updatePaymentStatus(paymentId, status)
@@ -843,8 +856,16 @@ const PaymentsPage = () => {
     return (
       <div className="flex items-center justify-end gap-2">
         {pendingCheque && canEditPayments && (
-          <button type="button" onClick={() => handleChequeStatusUpdate(payment.id, 'Cleared')} className="btn btn-secondary px-3 border-success-border text-success-fg hover:bg-success-bg">
-            <CheckCircle className="h-4 w-4" aria-hidden />
+          <button
+            type="button"
+            onClick={() => handleChequeStatusUpdate(payment.id, 'Cleared')}
+            disabled={rowAction.isBusy(`cheque-${payment.id}`)}
+            aria-busy={rowAction.isBusy(`cheque-${payment.id}`) || undefined}
+            className="btn btn-secondary px-3 border-success-border text-success-fg hover:bg-success-bg disabled:opacity-60"
+          >
+            {rowAction.isBusy(`cheque-${payment.id}`)
+              ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+              : <CheckCircle className="h-4 w-4" aria-hidden />}
             Mark cleared
           </button>
         )}
@@ -1029,6 +1050,10 @@ const PaymentsPage = () => {
       )}
 
       {!dateRangeError && !listError && (
+        <LoadStatusNotice phase={paymentsRequest.phase} onCancel={paymentsRequest.cancel} onRetry={fetchData} className="mb-2 shrink-0" />
+      )}
+
+      {!dateRangeError && !(listError && filteredPayments.length === 0) && (
         <ModernTable
           fill
           stickyHeader
