@@ -1,5 +1,6 @@
 import api from './api'
 import { toYYYYMMDD } from '../utils/dateFormat'
+import { idempotencyHeaders } from './serviceErrors.js'
 
 /** Normalize fromDate/toDate in params to YYYY-MM-DD for API compatibility */
 const normalizeDateParams = (params = {}) => {
@@ -495,8 +496,8 @@ export const purchasesAPI = {
     return response.data
   },
 
-  createPurchase: async (purchase) => {
-    const response = await api.post('/purchases', purchase)
+  createPurchase: async (purchase, idempotencyKey = null) => {
+    const response = await api.post('/purchases', purchase, { headers: idempotencyHeaders(idempotencyKey) })
     return response.data
   },
 
@@ -945,8 +946,8 @@ export const expensesAPI = {
     return response.data
   },
 
-  createExpense: async (expense) => {
-    const response = await api.post('/expenses', expense)
+  createExpense: async (expense, idempotencyKey = null) => {
+    const response = await api.post('/expenses', expense, { headers: idempotencyHeaders(idempotencyKey) })
     // Some proxy paths historically returned 201 + Location with an empty body.
     // Recover the created expense so the UI does not soft-fail after a real save.
     if (response?.status === 201 && (response.data == null || response.data === '' || !response.data?.success)) {
@@ -1588,12 +1589,12 @@ export const validationAPI = {
 
 // Returns API
 export const returnsAPI = {
-  createSaleReturn: async (data) => {
-    const response = await api.post('/returns/sales', data)
+  createSaleReturn: async (data, idempotencyKey = null) => {
+    const response = await api.post('/returns/sales', data, { headers: idempotencyHeaders(idempotencyKey) })
     return response.data
   },
-  createPurchaseReturn: async (data) => {
-    const response = await api.post('/returns/purchases', data)
+  createPurchaseReturn: async (data, idempotencyKey = null) => {
+    const response = await api.post('/returns/purchases', data, { headers: idempotencyHeaders(idempotencyKey) })
     return response.data
   },
   getSaleReturns: async (saleId = null, reportParams = null) => {

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { classifyServiceError, isAutoRetryable, isIdempotentWrite, shouldBlockWhileDisconnected } from '../src/services/serviceErrors.js'
+import { classifyServiceError, idempotencyHeaders, isAutoRetryable, isIdempotentWrite, shouldBlockWhileDisconnected } from '../src/services/serviceErrors.js'
 
 test('only an explicit maintenance body is maintenance (P0-02)', () => {
   assert.equal(classifyServiceError(503, { maintenanceMode: true, message: 'x' }), 'maintenance')
@@ -37,6 +37,16 @@ test('writes the server de-duplicates may be resent', () => {
   assert.equal(isAutoRetryable(sale, undefined), true)
   assert.equal(isAutoRetryable({ method: 'post', data: { externalReference: '  ' } }, 503), false)
   assert.equal(isAutoRetryable({ method: 'patch', _idempotent: true }, 503), true)
+})
+
+test('expense/purchase/return creates carry a fresh key per save, so a lost response is retried safely (P0-07)', () => {
+  const a = idempotencyHeaders()
+  const b = idempotencyHeaders()
+  assert.match(a['Idempotency-Key'], /^[0-9a-f-]{36}$/)
+  assert.notEqual(a['Idempotency-Key'], b['Idempotency-Key'])
+  assert.equal(idempotencyHeaders('given-key')['Idempotency-Key'], 'given-key')
+  assert.equal(isAutoRetryable({ method: 'post', url: '/expenses', headers: idempotencyHeaders(), data: '{}' }, 504), true)
+  assert.equal(isAutoRetryable({ method: 'post', url: '/expenses', headers: idempotencyHeaders(), data: '{}' }, 409), false)
 })
 
 test('recovery probe backs off to 60s and reads the maintenance-check contract', async () => {

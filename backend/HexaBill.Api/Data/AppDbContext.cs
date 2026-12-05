@@ -178,6 +178,7 @@ namespace HexaBill.Api.Data
         public DbSet<AiUsageDaily> AiUsageDailies { get; set; }
         public DbSet<TenantAiConsent> TenantAiConsents { get; set; }
         public DbSet<McpAccessToken> McpAccessTokens { get; set; }
+        public DbSet<WriteIdempotency> WriteIdempotencies { get; set; }
         public DbSet<Setting> Settings { get; set; }
         public DbSet<DamageCategory> DamageCategories { get; set; }
         public DbSet<DamageInventory> DamageInventories { get; set; }
@@ -806,6 +807,20 @@ namespace HexaBill.Api.Data
                 entity.Property(e => e.TokenPrefix).IsRequired().HasMaxLength(16);
                 entity.HasIndex(e => e.TokenHash).IsUnique();
                 entity.HasIndex(e => new { e.TenantId, e.RevokedAt });
+            });
+
+            // P0-07: keys are unique per tenant and operation, so another tenant can never see or block them.
+            modelBuilder.Entity<WriteIdempotency>(entity =>
+            {
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Scope).IsRequired().HasMaxLength(32);
+                entity.Property(e => e.IdempotencyKey).IsRequired().HasMaxLength(100);
+                entity.Property(e => e.RequestHash).IsRequired().HasMaxLength(64);
+                entity.Property(e => e.ClaimToken).IsRequired().HasMaxLength(32);
+                entity.Property(e => e.Status).IsRequired().HasMaxLength(16);
+                entity.Property(e => e.ResponseSnapshot).HasColumnType(Database.IsNpgsql() ? "jsonb" : "TEXT");
+                entity.HasIndex(e => new { e.TenantId, e.Scope, e.IdempotencyKey }).IsUnique();
+                entity.HasOne<Tenant>().WithMany().HasForeignKey(e => e.TenantId).OnDelete(DeleteBehavior.Cascade);
             });
 
             modelBuilder.Entity<TenantAiConsent>(entity =>

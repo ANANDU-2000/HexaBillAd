@@ -13,6 +13,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using System.Security.Claims;
 using HexaBill.Api.Core.Storage;
+using HexaBill.Api.Core.Infrastructure;
 
 namespace HexaBill.Api.Modules.Expenses
 {
@@ -319,7 +320,9 @@ namespace HexaBill.Api.Modules.Expenses
         }
 
         [HttpPost]
-        public async Task<ActionResult<ApiResponse<ExpenseDto>>> CreateExpense([FromBody] CreateExpenseRequest request)
+        public async Task<ActionResult<ApiResponse<ExpenseDto>>> CreateExpense([FromBody] CreateExpenseRequest request,
+            [FromServices] IWriteIdempotencyService idempotency,
+            [FromHeader(Name = WriteIdempotencyHttp.RequestHeader)] string? idempotencyKey = null)
         {
             try
             {
@@ -343,7 +346,15 @@ namespace HexaBill.Api.Modules.Expenses
                     var routeIds = await _routeScopeService.GetRestrictedRouteIdsAsync(userId, tenantId, role);
                     staffRouteIds = routeIds;
                 }
-                var result = await _expenseService.CreateExpenseAsync(request, userId, tenantId, staffBranchIds, staffRouteIds);
+                var outcome = await idempotency.RunAsync(tenantId, userId, WriteIdempotencyScopes.Expense, idempotencyKey, request,
+                    () => _expenseService.CreateExpenseAsync(request, userId, tenantId, staffBranchIds, staffRouteIds), e => e.Id);
+                if (outcome.IsRejected)
+                    return StatusCode(outcome.RejectionStatusCode, new ApiResponse<ExpenseDto>
+                    {
+                        Success = false, Message = outcome.RejectionMessage, Errors = new List<string> { outcome.RejectionMessage }
+                    });
+                if (outcome.IsReplay) Response.Headers[WriteIdempotencyHttp.ReplayedHeader] = "true";
+                var result = outcome.Value!;
                 // Prefer StatusCode(201) over CreatedAtAction: the Vercel Node /api proxy
                 // was delivering Location but an empty JSON body for CreatedAtAction, which
                 // made the Expenses UI treat a successful create as a soft failure.

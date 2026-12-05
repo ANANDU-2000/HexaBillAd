@@ -6,6 +6,7 @@ Date: 2025
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using HexaBill.Api.Models;
+using HexaBill.Api.Core.Infrastructure;
 
 namespace HexaBill.Api.Modules.Returns
 {
@@ -24,12 +25,23 @@ namespace HexaBill.Api.Modules.Returns
         }
 
         [HttpPost("sales")]
-        public async Task<ActionResult<ApiResponse<SaleReturnDto>>> CreateSaleReturn([FromBody] CreateSaleReturnRequest request)
+        public async Task<ActionResult<ApiResponse<SaleReturnDto>>> CreateSaleReturn([FromBody] CreateSaleReturnRequest request,
+            [FromServices] IWriteIdempotencyService idempotency,
+            [FromHeader(Name = WriteIdempotencyHttp.RequestHeader)] string? idempotencyKey = null)
         {
             try
             {
                 var userId = int.Parse(User.FindFirst("UserId")?.Value ?? "0");
-                var result = await _returnService.CreateSaleReturnAsync(request, userId, CurrentTenantId);
+                var tenantId = CurrentTenantId;
+                var outcome = await idempotency.RunAsync(tenantId, userId, WriteIdempotencyScopes.SaleReturn, idempotencyKey, request,
+                    () => _returnService.CreateSaleReturnAsync(request, userId, tenantId), r => r.Id);
+                if (outcome.IsRejected)
+                    return StatusCode(outcome.RejectionStatusCode, new ApiResponse<SaleReturnDto>
+                    {
+                        Success = false, Message = outcome.RejectionMessage, Errors = new List<string> { outcome.RejectionMessage }
+                    });
+                if (outcome.IsReplay) Response.Headers[WriteIdempotencyHttp.ReplayedHeader] = "true";
+                var result = outcome.Value!;
                 return Ok(new ApiResponse<SaleReturnDto>
                 {
                     Success = true,
@@ -52,12 +64,23 @@ namespace HexaBill.Api.Modules.Returns
         }
 
         [HttpPost("purchases")]
-        public async Task<ActionResult<ApiResponse<PurchaseReturnDto>>> CreatePurchaseReturn([FromBody] CreatePurchaseReturnRequest request)
+        public async Task<ActionResult<ApiResponse<PurchaseReturnDto>>> CreatePurchaseReturn([FromBody] CreatePurchaseReturnRequest request,
+            [FromServices] IWriteIdempotencyService idempotency,
+            [FromHeader(Name = WriteIdempotencyHttp.RequestHeader)] string? idempotencyKey = null)
         {
             try
             {
                 var userId = int.Parse(User.FindFirst("UserId")?.Value ?? "0");
-                var result = await _returnService.CreatePurchaseReturnAsync(request, userId, CurrentTenantId);
+                var tenantId = CurrentTenantId;
+                var outcome = await idempotency.RunAsync(tenantId, userId, WriteIdempotencyScopes.PurchaseReturn, idempotencyKey, request,
+                    () => _returnService.CreatePurchaseReturnAsync(request, userId, tenantId), r => r.Id);
+                if (outcome.IsRejected)
+                    return StatusCode(outcome.RejectionStatusCode, new ApiResponse<PurchaseReturnDto>
+                    {
+                        Success = false, Message = outcome.RejectionMessage, Errors = new List<string> { outcome.RejectionMessage }
+                    });
+                if (outcome.IsReplay) Response.Headers[WriteIdempotencyHttp.ReplayedHeader] = "true";
+                var result = outcome.Value!;
                 return Ok(new ApiResponse<PurchaseReturnDto>
                 {
                     Success = true,

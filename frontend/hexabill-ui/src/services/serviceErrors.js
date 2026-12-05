@@ -44,6 +44,14 @@ function bodyHasExternalReference (data) {
   return typeof ref === 'string' && ref.trim().length > 0
 }
 
+/**
+ * P0-07: headers for a create the server de-duplicates (expenses, purchases, returns, payments).
+ * One key per save attempt; the automatic retry of that same request reuses it and gets the saved record back.
+ */
+export function idempotencyHeaders (idempotencyKey = null) {
+  return { 'Idempotency-Key': idempotencyKey || crypto.randomUUID() }
+}
+
 /** True when the server can de-duplicate a repeated write (Idempotency-Key header or POS externalReference). */
 export function isIdempotentWrite (config) {
   if (!config) return false

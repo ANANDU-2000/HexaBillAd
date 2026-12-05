@@ -136,7 +136,9 @@ namespace HexaBill.Api.Modules.Purchases
         }
 
         [HttpPost]
-        public async Task<ActionResult<ApiResponse<PurchaseDto>>> CreatePurchase([FromBody] CreatePurchaseRequest request)
+        public async Task<ActionResult<ApiResponse<PurchaseDto>>> CreatePurchase([FromBody] CreatePurchaseRequest request,
+            [FromServices] HexaBill.Api.Core.Infrastructure.IWriteIdempotencyService idempotency,
+            [FromHeader(Name = HexaBill.Api.Core.Infrastructure.WriteIdempotencyHttp.RequestHeader)] string? idempotencyKey = null)
         {
             try
             {
@@ -232,8 +234,16 @@ namespace HexaBill.Api.Modules.Purchases
                     request.SupplierName, request.InvoiceNo);
 
                 var tenantId = CurrentTenantId; // CRITICAL: Multi-tenant data isolation
-                var result = await _purchaseService.CreatePurchaseAsync(request, userId, tenantId);
-                
+                var outcome = await idempotency.RunAsync(tenantId, userId, WriteIdempotencyScopes.Purchase, idempotencyKey, request,
+                    () => _purchaseService.CreatePurchaseAsync(request, userId, tenantId), p => p.Id);
+                if (outcome.IsRejected)
+                    return StatusCode(outcome.RejectionStatusCode, new ApiResponse<PurchaseDto>
+                    {
+                        Success = false, Message = outcome.RejectionMessage, Errors = new List<string> { outcome.RejectionMessage }
+                    });
+                if (outcome.IsReplay) Response.Headers[HexaBill.Api.Core.Infrastructure.WriteIdempotencyHttp.ReplayedHeader] = "true";
+                var result = outcome.Value!;
+
                 _logger.LogInformation("? Purchase created successfully: ID {Id}, Invoice {Invoice}", 
                     result.Id, result.InvoiceNo);
 

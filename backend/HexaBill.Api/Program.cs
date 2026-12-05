@@ -375,6 +375,7 @@ else
     logger.LogWarning("⚠️ R2 storage not configured - using local disk storage (development only). Set R2_ENDPOINT, R2_ACCESS_KEY, and R2_SECRET_KEY to enable R2 storage.");
 }
 builder.Services.AddScoped<IReturnService, ReturnService>();
+builder.Services.AddScoped<HexaBill.Api.Core.Infrastructure.IWriteIdempotencyService, HexaBill.Api.Core.Infrastructure.WriteIdempotencyService>();
 builder.Services.AddScoped<IProfitService, ProfitService>();
 builder.Services.AddScoped<IProfitBreakdownService, ProfitBreakdownService>();
 builder.Services.AddScoped<IStockAdjustmentService, StockAdjustmentService>();
