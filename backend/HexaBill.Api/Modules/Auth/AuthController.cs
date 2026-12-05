@@ -168,20 +168,13 @@ namespace HexaBill.Api.Modules.Auth
         {
             try
             {
-                if (!_emailService.IsConfigured)
-                {
-                    return Task.FromResult<ActionResult<ApiResponse<object>>>(BadRequest(new ApiResponse<object>
-                    {
-                        Success = false,
-                        Message = "Email service is not configured. Please contact your administrator to reset your password."
-                    }));
-                }
-
-                // Email automation configured - return confirmation
+                // P1-01: there is no emailed reset-token flow yet, so never claim that an email was sent.
+                // Same answer for every address (no account enumeration). Owners/admins reset staff passwords
+                // from Users; HexaBill support resets an owner's password.
                 return Task.FromResult<ActionResult<ApiResponse<object>>>(Ok(new ApiResponse<object>
                 {
                     Success = true,
-                    Message = "Password reset instructions have been sent to your email"
+                    Message = "Password reset by email is not available yet. Ask your company owner or admin to reset your password, or contact HexaBill support if you are the owner."
                 }));
             }
             catch (Exception ex)
