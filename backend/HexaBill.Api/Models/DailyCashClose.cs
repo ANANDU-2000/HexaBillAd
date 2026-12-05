@@ -13,6 +13,11 @@ public class DailyCashClose
     public int Version { get; set; } = 1;
     public DailyCashCloseStatus Status { get; set; } = DailyCashCloseStatus.Draft;
     public decimal OpeningCash { get; set; }
+    /// <summary>P1-04: the earlier Closed close this opening cash was carried over from (same branch scope), if any.</summary>
+    public int? OpeningFromCloseId { get; set; }
+    /// <summary>P1-04: why opening cash differs from the carried-over count. Required on submit when it differs.</summary>
+    [System.ComponentModel.DataAnnotations.MaxLength(500)]
+    public string? OpeningCashReason { get; set; }
     public decimal CashReceived { get; set; }
     public decimal CashPaidOut { get; set; }
     /// <summary>Cleared non-cash customer collections (bank/online/cheque); informational, not part of drawer expected cash.</summary>

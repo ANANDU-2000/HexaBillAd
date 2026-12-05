@@ -54,8 +54,15 @@ public class DailyCloseService : IDailyCloseService
         var (start, end) = GstDayRange(businessDate);
         var movements = await ComputeMovementsAsync(tenantId, start, end, branchId);
         var expected = Math.Round(openingCash + movements.CashReceived - movements.CashPaidOut, 2, MidpointRounding.AwayFromZero);
+        var carry = await GetCarryOverAsync(tenantId, NormalizeBusinessDate(businessDate), branchId);
         return new DailyClosePreviewDto
         {
+            SuggestedOpeningCash = carry?.CountedCash ?? 0m,
+            SuggestedFromDate = carry?.BusinessDate,
+            SuggestedFromCloseId = carry?.Id,
+            Tenders = await ComputeTendersAsync(tenantId, start, end, branchId),
+            ByCashier = await ComputeByCashierAsync(tenantId, start, end, branchId),
+            UnassignedCashReceipts = branchId.HasValue ? await ComputeUnassignedCashAsync(tenantId, start, end) : null,
             BusinessDate = NormalizeBusinessDate(businessDate),
             BranchId = branchId,
             OpeningCash = openingCash,
@@ -214,7 +221,7 @@ public class DailyCloseService : IDailyCloseService
             if (request.SubmitClose)
             {
                 await _audit.LogAsync("Daily close submitted", "DailyCashClose", row.Id,
-                    details: $"BusinessDate={businessDate:yyyy-MM-dd}; Expected={preview.ExpectedCash:F2}; Counted={request.CountedCash:F2}; Variance={variance:F2}",
+                    details: $"BusinessDate={businessDate:yyyy-MM-dd}; Opening={request.OpeningCash:F2}; CarriedOver={preview.SuggestedOpeningCash:F2} (close {preview.SuggestedFromCloseId?.ToString() ?? "none"}); OpeningReason={row.OpeningCashReason ?? "-"}; Expected={preview.ExpectedCash:F2}; Counted={request.CountedCash:F2}; Variance={variance:F2}",
                     actingUserId: userId);
                 if (Math.Abs(variance) > 0.01m)
                 {
@@ -248,6 +255,13 @@ public class DailyCloseService : IDailyCloseService
         if (request.SubmitClose && Math.Abs(variance) > 0.01m && string.IsNullOrWhiteSpace(request.VarianceReason))
             throw new ArgumentException("Variance reason is required when counted cash does not match expected cash.");
 
+        // P1-04: opening cash is carried over from the last close of the same scope; a different figure needs a reason.
+        var openingDiffers = preview.SuggestedFromCloseId.HasValue && Math.Abs(request.OpeningCash - preview.SuggestedOpeningCash) > 0.005m;
+        var openingReason = openingDiffers ? request.OpeningCashReason?.Trim() : null;
+        if (request.SubmitClose && openingDiffers && (openingReason == null || openingReason.Length < 3))
+            throw new ArgumentException(
+                $"Opening cash differs from the last close ({preview.SuggestedOpeningCash:F2} on {preview.SuggestedFromDate:yyyy-MM-dd}). Give a short reason.");
+
         var existing = await _context.DailyCashCloses
             .Where(c => c.TenantId == tenantId && c.BusinessDate == businessDate && c.BranchId == request.BranchId)
             .OrderByDescending(c => c.Version)
@@ -262,6 +276,8 @@ public class DailyCloseService : IDailyCloseService
         {
             row = existing;
             row.OpeningCash = request.OpeningCash;
+            row.OpeningFromCloseId = preview.SuggestedFromCloseId;
+            row.OpeningCashReason = openingReason;
             row.CashReceived = preview.CashReceived;
             row.CashPaidOut = preview.CashPaidOut;
             row.BankReceived = preview.BankReceived;
@@ -291,6 +307,8 @@ public class DailyCloseService : IDailyCloseService
                 Version = version,
                 Status = request.SubmitClose ? DailyCashCloseStatus.Closed : DailyCashCloseStatus.Draft,
                 OpeningCash = request.OpeningCash,
+                OpeningFromCloseId = preview.SuggestedFromCloseId,
+                OpeningCashReason = openingReason,
                 CashReceived = preview.CashReceived,
                 CashPaidOut = preview.CashPaidOut,
                 BankReceived = preview.BankReceived,
@@ -322,22 +340,47 @@ public class DailyCloseService : IDailyCloseService
             throw new ArgumentException("A reopen reason is required (at least 3 characters).");
 
         var businessDate = NormalizeBusinessDate(request.BusinessDate);
-        var closed = await _context.DailyCashCloses
-            .Where(c => c.TenantId == tenantId && c.BusinessDate == businessDate && c.BranchId == request.BranchId && c.Status == DailyCashCloseStatus.Closed)
-            .OrderByDescending(c => c.Version)
-            .FirstOrDefaultAsync();
-        if (closed == null)
-            throw new InvalidOperationException("No closed record found for this business day.");
 
-        var now = DateTime.UtcNow;
-        closed.Status = DailyCashCloseStatus.Reopened;
-        closed.ReopenedAt = now;
-        closed.ReopenReason = request.Reason.Trim();
-        closed.UpdatedAt = now;
-        await _context.SaveChangesAsync();
-        await _audit.LogAsync("Daily close reopened", "DailyCashClose", closed.Id,
-            details: request.Reason.Trim(), actingUserId: userId);
-        return Map(closed);
+        // P1-04: same business-day lock as save, inside a transaction; reopening an already reopened day is a no-op.
+        var strategy = _context.Database.CreateExecutionStrategy();
+        return await strategy.ExecuteAsync(async () =>
+        {
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+            DailyCashClose latest;
+            try
+            {
+                await DailyClosePostingGuard.AcquireBusinessDayLockAsync(_context, tenantId, businessDate, request.BranchId);
+                var found = await _context.DailyCashCloses
+                    .Where(c => c.TenantId == tenantId && c.BusinessDate == businessDate && c.BranchId == request.BranchId)
+                    .OrderByDescending(c => c.Version)
+                    .FirstOrDefaultAsync();
+                if (found == null || found.Status == DailyCashCloseStatus.Draft)
+                    throw new InvalidOperationException("No closed record found for this business day.");
+                if (found.Status == DailyCashCloseStatus.Reopened)
+                {
+                    await transaction.CommitAsync();
+                    return Map(found);
+                }
+
+                var now = DateTime.UtcNow;
+                found.Status = DailyCashCloseStatus.Reopened;
+                found.ReopenedAt = now;
+                found.ReopenReason = request.Reason.Trim();
+                found.UpdatedAt = now;
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+                latest = found;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+
+            await _audit.LogAsync("Daily close reopened", "DailyCashClose", latest.Id,
+                details: request.Reason.Trim(), actingUserId: userId);
+            return Map(latest);
+        });
     }
 
     public async Task<DailyCloseStatusDto> GetStatusAsync(int tenantId, DateTime businessDate, int? branchId = null)
@@ -395,9 +438,16 @@ public class DailyCloseService : IDailyCloseService
         var returnIdsForBranch = _context.SaleReturns.AsNoTracking()
             .Where(r => r.TenantId == tenantId && (r.BranchId == branchFilter || saleIdsForBranch.Contains(r.SaleId)))
             .Select(r => r.Id);
+        // P1-04 (owner rule 2026-12-05): a customer payment with no current invoice or return (on-account receipt,
+        // historical-invoice payment) belongs to the customer's branch. Customers without a branch: company-wide only.
+        var customerIdsForBranch = await _context.Customers.AsNoTracking()
+            .Where(c => c.TenantId == tenantId && c.BranchId == branchFilter)
+            .Select(c => c.Id)
+            .ToListAsync();
         return payments.Where(p =>
             (p.SaleId != null && saleIdsForBranch.Contains(p.SaleId.Value))
-            || (p.SaleReturnId != null && returnIdsForBranch.Contains(p.SaleReturnId.Value)));
+            || (p.SaleReturnId != null && returnIdsForBranch.Contains(p.SaleReturnId.Value))
+            || (p.SaleId == null && p.SaleReturnId == null && p.CustomerId != null && customerIdsForBranch.Contains(p.CustomerId.Value)));
     }
 
     private async Task<CashMovementTotals> ComputeMovementsAsync(int tenantId, DateTime startUtc, DateTime endUtc, int? branchId)
@@ -508,6 +558,97 @@ public class DailyCloseService : IDailyCloseService
             drawerRows.Count);
     }
 
+    private sealed record CarryOver(int Id, DateTime BusinessDate, decimal CountedCash);
+
+    /// <summary>P1-04: latest earlier Closed close for the same scope (a branch never inherits the company-wide count).</summary>
+    private async Task<CarryOver?> GetCarryOverAsync(int tenantId, DateTime businessDate, int? branchId)
+    {
+        return await _context.DailyCashCloses.AsNoTracking()
+            .Where(c => c.TenantId == tenantId && c.BranchId == branchId && c.Status == DailyCashCloseStatus.Closed && c.BusinessDate < businessDate)
+            .OrderByDescending(c => c.BusinessDate).ThenByDescending(c => c.Version)
+            .Select(c => new CarryOver(c.Id, c.BusinessDate, c.CountedCash))
+            .FirstOrDefaultAsync();
+    }
+
+    /// <summary>P1-04: customer receipts by method and status (cleared or pending). Display only.</summary>
+    private async Task<List<DailyCloseTenderDto>> ComputeTendersAsync(int tenantId, DateTime startUtc, DateTime endUtc, int? branchId)
+    {
+        IQueryable<Payment> receipts = _context.Payments.AsNoTracking()
+            .Where(p => p.TenantId == tenantId
+                && !p.IsSettlementAdjustment
+                && p.Amount > 0
+                && p.SaleReturnId == null
+                && (p.Status == PaymentStatus.CLEARED || p.Status == PaymentStatus.PENDING)
+                && p.PaymentDate >= startUtc
+                && p.PaymentDate < endUtc);
+        receipts = await ApplySaleBranchFilterAsync(receipts, tenantId, branchId);
+        var rows = await receipts.Select(p => new { p.Mode, p.Status, p.Amount }).ToListAsync();
+        return rows
+            .GroupBy(r => (r.Mode, r.Status))
+            .Select(g => new DailyCloseTenderDto
+            {
+                Mode = g.Key.Mode.ToString(),
+                Status = g.Key.Status.ToString(),
+                Count = g.Count(),
+                Amount = Math.Round(g.Sum(r => r.Amount), 2, MidpointRounding.AwayFromZero),
+                InDrawer = g.Key.Mode == PaymentMode.CASH && g.Key.Status == PaymentStatus.CLEARED,
+            })
+            .OrderByDescending(t => t.InDrawer).ThenBy(t => t.Mode).ThenBy(t => t.Status)
+            .ToList();
+    }
+
+    /// <summary>P1-04: cleared customer cash per user who recorded it; same filters as cash-in, so the cash-in column sums to it.</summary>
+    private async Task<List<DailyCloseCashierDto>> ComputeByCashierAsync(int tenantId, DateTime startUtc, DateTime endUtc, int? branchId)
+    {
+        IQueryable<Payment> cash = _context.Payments.AsNoTracking()
+            .Where(p => p.TenantId == tenantId
+                && p.Status == PaymentStatus.CLEARED
+                && p.Mode == PaymentMode.CASH
+                && !p.IsSettlementAdjustment
+                && p.Amount > 0
+                && p.PaymentDate >= startUtc
+                && p.PaymentDate < endUtc);
+        cash = await ApplySaleBranchFilterAsync(cash, tenantId, branchId);
+        var rows = await cash.Select(p => new { p.CreatedBy, p.Amount, IsRefund = p.SaleReturnId != null }).ToListAsync();
+        var userIds = rows.Select(r => r.CreatedBy).Distinct().ToList();
+        var users = await _context.Users.AsNoTracking()
+            .Where(u => userIds.Contains(u.Id) && u.TenantId == tenantId)
+            .Select(u => new { u.Id, u.Name, u.JobTitle })
+            .ToDictionaryAsync(u => u.Id);
+        return rows
+            .GroupBy(r => r.CreatedBy)
+            .Select(g => new DailyCloseCashierDto
+            {
+                UserId = g.Key,
+                Name = users.TryGetValue(g.Key, out var u) ? u.Name : $"User #{g.Key}",
+                JobTitle = users.TryGetValue(g.Key, out var u2) ? u2.JobTitle : null,
+                CashIn = Math.Round(g.Where(r => !r.IsRefund).Sum(r => r.Amount), 2, MidpointRounding.AwayFromZero),
+                CashRefunds = Math.Round(g.Where(r => r.IsRefund).Sum(r => r.Amount), 2, MidpointRounding.AwayFromZero),
+                ReceiptsCount = g.Count(r => !r.IsRefund),
+            })
+            .OrderByDescending(c => c.CashIn).ThenBy(c => c.Name)
+            .ToList();
+    }
+
+    /// <summary>P1-04: cleared cash receipts with no invoice whose customer has no branch — counted only in the company-wide close.</summary>
+    private async Task<DailyCloseUnassignedDto> ComputeUnassignedCashAsync(int tenantId, DateTime startUtc, DateTime endUtc)
+    {
+        var rows = await _context.Payments.AsNoTracking()
+            .Where(p => p.TenantId == tenantId
+                && p.Status == PaymentStatus.CLEARED
+                && p.Mode == PaymentMode.CASH
+                && !p.IsSettlementAdjustment
+                && p.Amount > 0
+                && p.SaleId == null
+                && p.SaleReturnId == null
+                && p.PaymentDate >= startUtc
+                && p.PaymentDate < endUtc
+                && (p.CustomerId == null || !_context.Customers.Any(c => c.Id == p.CustomerId && c.TenantId == tenantId && c.BranchId != null)))
+            .Select(p => p.Amount)
+            .ToListAsync();
+        return new DailyCloseUnassignedDto { Count = rows.Count, Amount = Math.Round(rows.Sum(), 2, MidpointRounding.AwayFromZero) };
+    }
+
     private static CashDrawerMovementKind ParseMovementKind(string? value)
     {
         if (string.IsNullOrWhiteSpace(value))
@@ -579,7 +720,9 @@ public class DailyCloseService : IDailyCloseService
         ClosedAt = c.ClosedAt,
         ClosedByUserId = c.ClosedByUserId,
         ReopenedAt = c.ReopenedAt,
-        ReopenReason = c.ReopenReason
+        ReopenReason = c.ReopenReason,
+        OpeningFromCloseId = c.OpeningFromCloseId,
+        OpeningCashReason = c.OpeningCashReason
     };
 
     private readonly record struct CashMovementTotals(
@@ -627,6 +770,42 @@ public class DailyClosePreviewDto
     public decimal BankToDrawer { get; set; }
     public decimal DrawerToBank { get; set; }
     public int DrawerMovementCount { get; set; }
+
+    /// <summary>P1-04: counted cash of the latest earlier Closed close for the same branch scope (0 when none).</summary>
+    public decimal SuggestedOpeningCash { get; set; }
+    public DateTime? SuggestedFromDate { get; set; }
+    public int? SuggestedFromCloseId { get; set; }
+    /// <summary>P1-04: customer receipts by payment method and status. Display only; only cleared cash is in the drawer.</summary>
+    public List<DailyCloseTenderDto> Tenders { get; set; } = new();
+    /// <summary>P1-04: cleared customer cash by the user who recorded it (same scope as cash-in).</summary>
+    public List<DailyCloseCashierDto> ByCashier { get; set; } = new();
+    /// <summary>P1-04: branch closes only — cash receipts with no invoice from customers that have no branch (counted company-wide only).</summary>
+    public DailyCloseUnassignedDto? UnassignedCashReceipts { get; set; }
+}
+
+public class DailyCloseTenderDto
+{
+    public string Mode { get; set; } = string.Empty;
+    public string Status { get; set; } = string.Empty;
+    public int Count { get; set; }
+    public decimal Amount { get; set; }
+    public bool InDrawer { get; set; }
+}
+
+public class DailyCloseCashierDto
+{
+    public int UserId { get; set; }
+    public string Name { get; set; } = string.Empty;
+    public string? JobTitle { get; set; }
+    public decimal CashIn { get; set; }
+    public decimal CashRefunds { get; set; }
+    public int ReceiptsCount { get; set; }
+}
+
+public class DailyCloseUnassignedDto
+{
+    public int Count { get; set; }
+    public decimal Amount { get; set; }
 }
 
 public class CashDrawerMovementDto
@@ -662,6 +841,8 @@ public class SaveDailyCloseRequest
     public DateTime BusinessDate { get; set; }
     public int? BranchId { get; set; }
     public decimal OpeningCash { get; set; }
+    /// <summary>P1-04: required on submit when OpeningCash differs from the carried-over count.</summary>
+    public string? OpeningCashReason { get; set; }
     public decimal CountedCash { get; set; }
     public string? VarianceReason { get; set; }
     public string? Comment { get; set; }
@@ -698,4 +879,6 @@ public class DailyCashCloseDto
     public int? ClosedByUserId { get; set; }
     public DateTime? ReopenedAt { get; set; }
     public string? ReopenReason { get; set; }
+    public int? OpeningFromCloseId { get; set; }
+    public string? OpeningCashReason { get; set; }
 }

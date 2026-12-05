@@ -43,6 +43,9 @@ test('daily close: close a past day with no variance, then reopen it', async ({ 
   await page.goto(`${feOrigin(SLUG)}/daily-close`, { waitUntil: 'networkidle' })
   await page.locator('input[type="date"]').first().fill(DAY)
   await page.locator('label', { hasText: /^Opening cash/ }).locator('input').fill(opening.toFixed(2))
+  // P1-04: opening cash carries over from the last close; a different value needs a reason.
+  const openingReason = page.getByLabel('Why is opening cash different').filter({ visible: true })
+  if (await openingReason.count()) await openingReason.first().fill('E2E: opening set to zero the drawer')
   await expect(page.getByText('Expected in drawer').filter({ visible: true }).first()).toBeVisible()
   // The expected figure now includes the opening cash. Count exactly that amount (zero, when it is zero).
   await expect.poll(async () => {
@@ -82,6 +85,9 @@ test('daily close: a close with a variance and no reason is refused, and the day
   await page.goto(`${feOrigin(SLUG)}/daily-close`, { waitUntil: 'networkidle' })
   await page.locator('input[type="date"]').first().fill(DAY)
   await page.locator('label', { hasText: /^Opening cash/ }).locator('input').fill(opening.toFixed(2))
+  // P1-04: opening cash carries over from the last close; a different value needs a reason.
+  const openingReason = page.getByLabel('Why is opening cash different').filter({ visible: true })
+  if (await openingReason.count()) await openingReason.first().fill('E2E: opening set to zero the drawer')
   // Count 5.00 more than expected: a variance that needs a reason.
   await page.locator('label', { hasText: /^Counted cash/ }).locator('input').fill('5')
   await expect(page.getByText(/Variance: .*reason required to close/).filter({ visible: true }).first()).toBeVisible()

@@ -725,10 +725,10 @@ export const customersAPI = {
 }
 
 export const dailyCloseAPI = {
-  getPreview: async (businessDate, openingCash = 0, branchId = null) => {
+  getPreview: async (businessDate, openingCash = 0, branchId = null, options = {}) => {
     const params = new URLSearchParams({ businessDate, openingCash: String(openingCash) })
     if (branchId != null) params.set('branchId', String(branchId))
-    const response = await api.get(`/daily-close/preview?${params}`)
+    const response = await api.get(`/daily-close/preview?${params}`, options.signal ? { signal: options.signal } : undefined)
     return response.data
   },
   getStatus: async (businessDate, branchId = null) => {

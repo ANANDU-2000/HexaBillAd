@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft , RefreshCw } from 'lucide-react'
+import { useRequestControl } from '../../hooks/useRequestControl'
+import LoadStatusNotice from '../../components/LoadStatusNotice'
+import { AED_DENOMINATIONS, cashCountTotal, hasCashCount, openingDiffersFromCarryOver } from '../../utils/cashCount'
 import { getReturnLabel } from '../../utils/returnNavigation'
 import toast from 'react-hot-toast'
 import { dailyCloseAPI, subscriptionAPI } from '../../services'
@@ -14,6 +17,26 @@ import { isAdminOrOwner } from '../../utils/roles'
 import { readDailyCloseStateFromParams, syncDailyCloseSearchParams } from '../../utils/dailyCloseUrl'
 
 const FEATURE = 'daily_close'
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+/** "2026-12-04T00:00:00" -> "04 Dec 2026" without timezone shifts (business dates are date-only). */
+function formatBusinessDay(value) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''))
+  if (!m) return String(value || '')
+  return `${m[3]} ${MONTHS[Number(m[2]) - 1] || m[2]} ${m[1]}`
+}
+
+const TENDER_LABELS = {
+  CASH: 'Cash',
+  CHEQUE: 'Cheque',
+  ONLINE: 'Bank transfer / online',
+  DEBIT: 'Card / debit',
+  CREDIT: 'On credit'
+}
+const tenderLabel = (t) => {
+  const base = TENDER_LABELS[t.mode] || t.mode
+  return t.status === 'PENDING' ? `${base} (pending)` : base
+}
 
 const DailyClosePage = () => {
   const { user } = useAuth()
@@ -33,6 +56,13 @@ const DailyClosePage = () => {
     () => searchParams.get('date') || localDateString(new Date())
   )
   const [openingCash, setOpeningCash] = useState('0')
+  // P1-04: opening cash carries over from the last submitted close. Only prefill while the user
+  // has not typed a value and no draft exists for the day.
+  const openingTouchedRef = useRef(false)
+  const [openingCashReason, setOpeningCashReason] = useState('')
+  const [previewError, setPreviewError] = useState(null)
+  const [coinCounts, setCoinCounts] = useState({})
+  const previewRc = useRequestControl()
   const [countedCash, setCountedCash] = useState('')
   const [varianceReason, setVarianceReason] = useState('')
   const [comment, setComment] = useState('')
@@ -69,19 +99,35 @@ const DailyClosePage = () => {
     setBranchId((b) => (b === parsed.branchId ? b : parsed.branchId))
   }, [searchParams])
 
+  const { start: startPreviewRequest } = previewRc
   const loadPreview = useCallback(async () => {
     if (!enabled) return
+    const t = startPreviewRequest()
     setLoading(true)
+    setPreviewError(null)
     try {
-      const res = await dailyCloseAPI.getPreview(businessDate, parseFloat(openingCash) || 0, branchParam)
-      if (res?.success) setPreview(res.data)
-      else toast.error(res?.message || 'Could not load expected cash')
+      const res = await dailyCloseAPI.getPreview(businessDate, parseFloat(openingCash) || 0, branchParam, { signal: t.signal })
+      if (!t.isCurrent()) return
+      if (res?.success) {
+        setPreview(res.data)
+        const suggested = res.data?.suggestedOpeningCash
+        if (!openingTouchedRef.current && suggested != null && String(suggested) !== openingCash) {
+          setOpeningCash(String(suggested))
+        }
+      } else {
+        setPreview(null)
+        setPreviewError(res?.message || 'Could not load expected cash')
+      }
     } catch (e) {
-      if (!e?._handledByInterceptor) toast.error('Could not load expected cash')
+      const kind = t.classify(e)
+      if (kind === 'superseded') return
+      setPreview(null)
+      if (kind === 'error') setPreviewError(e?.response?.data?.message || 'Could not load expected cash')
     } finally {
-      setLoading(false)
+      if (t.isCurrent()) setLoading(false)
+      t.finish()
     }
-  }, [enabled, businessDate, openingCash, branchParam])
+  }, [enabled, businessDate, openingCash, branchParam, startPreviewRequest])
 
   const loadHistory = useCallback(async () => {
     if (!enabled) return
@@ -111,7 +157,9 @@ const DailyClosePage = () => {
       setDayStatus(res.data)
       const cur = res.data?.current
       if (cur?.status === 'Draft') {
+        openingTouchedRef.current = true
         setOpeningCash(String(cur.openingCash ?? 0))
+        setOpeningCashReason(cur.openingCashReason || '')
         setCountedCash(cur.countedCash != null ? String(cur.countedCash) : '')
         setVarianceReason(cur.varianceReason || '')
         setComment(cur.comment || '')
@@ -124,6 +172,14 @@ const DailyClosePage = () => {
       /* optional */
     }
   }, [enabled, businessDate, branchParam])
+
+  // New day or branch: forget the typed opening cash so the carried-over value can prefill.
+  // Declared before the preview effect so the reset happens before that request starts.
+  useEffect(() => {
+    openingTouchedRef.current = false
+    setOpeningCashReason('')
+    setCoinCounts({})
+  }, [businessDate, branchParam])
 
   useEffect(() => {
     if (enabled) {
@@ -143,12 +199,18 @@ const DailyClosePage = () => {
       toast.error('Enter counted cash')
       return
     }
+    const openingDiffers = openingDiffersFromCarryOver(openingCash, preview)
+    if (submitClose && openingDiffers && openingCashReason.trim().length < 3) {
+      toast.error('Say why opening cash differs from the last close')
+      return
+    }
     setSaving(true)
     try {
       const res = await dailyCloseAPI.save({
         businessDate,
         branchId: branchParam,
         openingCash: parseFloat(openingCash) || 0,
+        openingCashReason: openingDiffers ? openingCashReason.trim() || null : null,
         countedCash: isNaN(counted) ? 0 : counted,
         varianceReason,
         comment,
@@ -182,6 +244,11 @@ const DailyClosePage = () => {
     : null
 
   const closedForDate = dayStatus?.isLocked ? dayStatus.current : null
+  const openingDiffers = openingDiffersFromCarryOver(openingCash, preview)
+  const countTotal = cashCountTotal(coinCounts)
+  const tenders = preview?.tenders || []
+  const cashiers = preview?.byCashier || []
+  const unassigned = preview?.unassignedCashReceipts
 
   const addMovement = async () => {
     if (!canManageClose) {
@@ -280,10 +347,42 @@ const DailyClosePage = () => {
           <span className="font-medium text-neutral-700">Business date</span>
           <input type="date" className="mt-1 w-full min-h-[44px] border rounded-lg px-3" value={businessDate} onChange={(e) => setBusinessDate(e.target.value)} />
         </label>
-        <label className="block text-sm">
-          <span className="font-medium text-neutral-700">Opening cash ({cashUnit})</span>
-          <input type="number" step="0.01" className="mt-1 w-full min-h-[44px] border rounded-lg px-3" value={openingCash} onChange={(e) => setOpeningCash(e.target.value)} />
-        </label>
+        <div className="text-sm">
+          <label className="block">
+            <span className="font-medium text-neutral-700">Opening cash ({cashUnit})</span>
+            <input
+              type="number"
+              step="0.01"
+              inputMode="decimal"
+              className="mt-1 w-full min-h-[44px] border rounded-lg px-3"
+              value={openingCash}
+              onChange={(e) => { openingTouchedRef.current = true; setOpeningCash(e.target.value) }}
+              disabled={Boolean(closedForDate)}
+            />
+          </label>
+          {preview && !closedForDate && (
+            <p className="text-xs text-neutral-500 mt-1" data-testid="opening-source">
+              {preview.suggestedFromCloseId != null
+                ? <>From the close of {formatBusinessDay(preview.suggestedFromDate)} ({money(preview.suggestedOpeningCash)})</>
+                : <>No earlier close for this {branchParam ? 'branch' : 'scope'}. Enter the cash in the drawer at the start of the day.</>}
+            </p>
+          )}
+        </div>
+        {openingDiffers && !closedForDate && (
+          <label className="block text-sm sm:col-span-2">
+            <span className="font-medium text-neutral-700">Why is opening cash different? <span className="text-error-fg">*</span></span>
+            <input
+              type="text"
+              maxLength={500}
+              aria-label="Why is opening cash different"
+              className="mt-1 w-full min-h-[44px] border rounded-lg px-3"
+              value={openingCashReason}
+              onChange={(e) => setOpeningCashReason(e.target.value)}
+              placeholder={`Last close counted ${money(preview.suggestedOpeningCash)}`}
+            />
+            <span className="text-xs text-neutral-500 mt-1 block">Saved with the close and recorded in the audit log.</span>
+          </label>
+        )}
         {branches?.length > 0 && (
           <label className="block text-sm sm:col-span-2">
             <span className="font-medium text-neutral-700">Branch (optional)</span>
@@ -298,7 +397,14 @@ const DailyClosePage = () => {
         )}
       </div>
 
-      {loading ? <LoadingCard message="Calculating expected cash…" /> : preview && (
+      <LoadStatusNotice phase={previewRc.phase} onCancel={previewRc.cancel} onRetry={loadPreview} />
+      {!loading && previewError && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-error-border bg-error-bg px-4 py-3 text-sm text-error-fg">
+          <span>{previewError}. Expected cash is not shown until it loads.</span>
+          <button type="button" onClick={loadPreview} className="min-h-11 rounded-lg border border-neutral-300 bg-white px-4 text-neutral-700">Retry</button>
+        </div>
+      )}
+      {loading && !preview ? <LoadingCard message="Calculating expected cash…" /> : preview && (
         <div className="border rounded-lg p-4 bg-neutral-50 space-y-2 text-sm">
           <div className="flex justify-between"><span>Customer cash (cleared)</span><strong>{money(preview.collectionsCashReceived ?? preview.cashReceived)}</strong></div>
           <div className="flex justify-between"><span>Operating cash paid out</span><strong>{money(preview.collectionsCashPaidOut ?? preview.cashPaidOut)}</strong></div>
@@ -321,7 +427,51 @@ const DailyClosePage = () => {
               <div className="flex justify-between"><span>Paid out</span><span>{money(preview.bankPaidOut)}</span></div>
             </div>
           )}
+          {loading && <p className="text-xs text-neutral-500" role="status">Updating…</p>}
         </div>
+      )}
+
+      {preview && unassigned?.count > 0 && (
+        <p className="rounded-lg border border-warning-border bg-warning-bg px-4 py-3 text-sm text-warning-fg" data-testid="unassigned-receipts">
+          {unassigned.count} cash receipt(s) totalling {money(unassigned.amount)} are from customers with no branch.
+          They are not in this branch&apos;s expected cash; they count in the &quot;All branches&quot; close.
+        </p>
+      )}
+
+      {preview && tenders.length > 0 && (
+        <section className="border rounded-lg p-4 space-y-2" aria-labelledby="tenders-h">
+          <h2 id="tenders-h" className="text-sm font-semibold text-neutral-800">Collected today by method</h2>
+          <ul className="divide-y text-sm" data-testid="tender-list">
+            {tenders.map((t) => (
+              <li key={`${t.mode}-${t.status}`} className="py-2 flex flex-wrap items-baseline justify-between gap-x-3">
+                <span className="text-neutral-800">{tenderLabel(t)} <span className="text-neutral-500 text-xs">· {t.count}</span></span>
+                <span className="flex items-baseline gap-2">
+                  <span className={`text-xs ${t.inDrawer ? 'text-success-fg' : 'text-neutral-500'}`}>{t.inDrawer ? 'in drawer' : 'not in drawer count'}</span>
+                  <strong className="tabular-nums">{money(t.amount)}</strong>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-neutral-500">Only cash goes into the drawer count. Pending cheques and card payments are shown so nothing is missed.</p>
+        </section>
+      )}
+
+      {preview && cashiers.length > 0 && (
+        <section className="border rounded-lg p-4 space-y-2" aria-labelledby="cashiers-h">
+          <h2 id="cashiers-h" className="text-sm font-semibold text-neutral-800">Cash collected by person</h2>
+          <ul className="divide-y text-sm" data-testid="cashier-list">
+            {cashiers.map((c) => (
+              <li key={c.userId} className="py-2 flex flex-wrap items-baseline justify-between gap-x-3">
+                <span className="text-neutral-800">
+                  {c.name || `User ${c.userId}`}
+                  {c.jobTitle && <span className="text-neutral-500 text-xs"> · {c.jobTitle}</span>}
+                  <span className="text-neutral-500 text-xs"> · {c.receiptsCount} receipt(s)</span>
+                </span>
+                <strong className="tabular-nums">{money(c.cashIn)}</strong>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {canManageClose && !closedForDate && (
@@ -362,6 +512,43 @@ const DailyClosePage = () => {
       )}
 
       <div className="space-y-3">
+        {!closedForDate && (
+          <details className="border rounded-lg p-4 text-sm" data-testid="cash-counter">
+            <summary className="cursor-pointer font-medium text-neutral-800 min-h-[44px] flex items-center">Count notes and coins (optional)</summary>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3">
+              {AED_DENOMINATIONS.map((d) => (
+                <label key={d.value} className="block">
+                  <span className="text-xs text-neutral-600">{d.kind === 'note' ? 'Note' : 'Coin'} {d.label}</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    inputMode="numeric"
+                    aria-label={`${d.kind} ${d.label} quantity`}
+                    className="mt-1 w-full min-h-[44px] border rounded-lg px-3"
+                    value={coinCounts[d.value] ?? ''}
+                    onChange={(e) => setCoinCounts((prev) => ({ ...prev, [d.value]: e.target.value }))}
+                  />
+                </label>
+              ))}
+            </div>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+              <span>Total <strong className="tabular-nums" data-testid="cash-counter-total">{money(countTotal)}</strong></span>
+              <span className="flex gap-2">
+                <button type="button" className="min-h-[44px] px-3 border rounded-lg text-neutral-700" onClick={() => setCoinCounts({})}>Clear</button>
+                <button
+                  type="button"
+                  disabled={!hasCashCount(coinCounts)}
+                  className="min-h-[44px] px-4 bg-slate-800 text-white rounded-lg disabled:opacity-50"
+                  onClick={() => setCountedCash(countTotal.toFixed(2))}
+                >
+                  Use this total
+                </button>
+              </span>
+            </div>
+            <p className="text-xs text-neutral-500 mt-2">The count is only a helper. It fills counted cash; nothing is saved until you save or submit.</p>
+          </details>
+        )}
         <label className="block text-sm">
           <span className="font-medium text-neutral-700">Counted cash ({cashUnit})</span>
           <input aria-label="Physical count" type="number" step="0.01" inputMode="decimal" className="mt-1 w-full min-h-[48px] border rounded-lg px-3 text-base" value={countedCash} onChange={(e) => setCountedCash(e.target.value)} placeholder="Physical count" />
@@ -433,9 +620,14 @@ const DailyClosePage = () => {
           <h2 className="text-sm font-semibold text-neutral-800 mb-2">Recent closes</h2>
           <ul className="text-sm divide-y border rounded-lg">
             {history.slice(0, 10).map((row) => (
-              <li key={row.id} className="px-3 py-2 flex justify-between gap-2">
-                <span>{new Date(row.businessDate).toLocaleDateString('en-GB')} · v{row.version} · {row.status}</span>
-                <span>{money(row.countedCash)} / {money(row.expectedCash)}</span>
+              <li key={row.id} className="px-3 py-2">
+                <div className="flex justify-between gap-2">
+                  <span>{formatBusinessDay(row.businessDate)} · v{row.version} · {row.status}</span>
+                  <span>{money(row.countedCash)} / {money(row.expectedCash)}</span>
+                </div>
+                {row.openingCashReason && (
+                  <p className="text-xs text-neutral-500 mt-0.5">Opening {money(row.openingCash)} changed: {row.openingCashReason}</p>
+                )}
               </li>
             ))}
           </ul>
