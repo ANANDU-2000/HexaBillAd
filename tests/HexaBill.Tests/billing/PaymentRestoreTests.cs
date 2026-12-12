@@ -52,6 +52,28 @@ namespace HexaBill.Tests.Billing
             new(db, NullLogger<PaymentService>.Instance, new ValidationService(db), null!, null!);
 
         [Fact]
+        public async Task LedgerSummary_MatchesFullLedgerTotals()
+        {
+            await using var db = await DatabaseAsync();
+            var service = Service(db);
+            await service.CreatePaymentAsync(new CreatePaymentRequest
+            {
+                SaleId = -LegacyInvoiceId, CustomerId = CustomerId, Amount = 530m, Mode = "CASH"
+            }, UserId, TenantId);
+            db.ChangeTracker.Clear();
+
+            var customers = new HexaBill.Api.Modules.Customers.CustomerService(db);
+            var entries = await customers.GetCustomerLedgerAsync(CustomerId, TenantId);
+            var summary = await customers.GetCustomerLedgerSummaryAsync(CustomerId, TenantId);
+
+            Assert.Equal(entries.Where(e => e.Type == "Invoice" || e.Type == "Sale").Sum(e => e.Debit), summary.TotalSales);
+            Assert.Equal(entries.Where(e => e.Type == "Payment").Sum(e => e.Credit), summary.TotalPayments);
+            Assert.Equal(summary.TotalSales - summary.TotalPayments, summary.Outstanding);
+            Assert.Equal(entries[^1].Balance, summary.ClosingBalance);
+            Assert.Equal(entries.Count, summary.EntryCount);
+        }
+
+        [Fact]
         public async Task Void_ClearedLegacyPayment_ReversesHistoricalPaidCache()
         {
             await using var db = await DatabaseAsync();

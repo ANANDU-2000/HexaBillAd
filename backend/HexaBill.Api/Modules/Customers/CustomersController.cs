@@ -400,6 +400,40 @@ namespace HexaBill.Api.Modules.Customers
             }
         }
 
+        /// <summary>
+        /// Lightweight totals for the customer ledger. The Reports tab only needs these numbers; it must not
+        /// download the full Starplus history (customer 137 has 348 invoices + 375 payments).
+        /// </summary>
+        [HttpGet("{id}/ledger-summary")]
+        public async Task<ActionResult<ApiResponse<CustomerLedgerSummary>>> GetCustomerLedgerSummary(int id, [FromQuery] DateTime? fromDate = null, [FromQuery] DateTime? toDate = null)
+        {
+            try
+            {
+                var (tenantId, denial) = await ResolveCustomerTenantAsync(id);
+                if (denial != null)
+                    return denial;
+                var fromNorm = fromDate.HasValue ? fromDate.Value.ToUtcKind() : (DateTime?)null;
+                var toNorm = toDate.HasValue ? ((toDate.Value.Date.AddDays(1)).ToUtcKind()) : (DateTime?)null;
+                var summary = await _customerService.GetCustomerLedgerSummaryAsync(id, tenantId, fromNorm, toNorm);
+                return Ok(new ApiResponse<CustomerLedgerSummary>
+                {
+                    Success = true,
+                    Message = "Customer ledger summary retrieved successfully",
+                    Data = summary
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "GetCustomerLedgerSummary error for customer {CustomerId}", id);
+                return StatusCode(500, new ApiResponse<CustomerLedgerSummary>
+                {
+                    Success = false,
+                    Message = "Failed to load ledger summary.",
+                    Errors = new List<string> { ex.Message }
+                });
+            }
+        }
+
         [HttpGet("cash-customer/ledger")]
         [Authorize]
         public async Task<ActionResult<ApiResponse<List<CustomerLedgerEntry>>>> GetCashCustomerLedger()

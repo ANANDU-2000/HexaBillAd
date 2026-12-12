@@ -28,6 +28,7 @@ namespace HexaBill.Api.Modules.Customers
         Task<(bool Success, string Message)> DeleteCustomerAsync(int id, int tenantId);
         Task<(bool Success, string Message, DeleteCustomerSummary? Summary)> ForceDeleteCustomerWithAllDataAsync(int customerId, int userId, int tenantId);
         Task<List<CustomerLedgerEntry>> GetCustomerLedgerAsync(int customerId, int tenantId, int? branchId = null, int? routeId = null, int? staffId = null, DateTime? fromDate = null, DateTime? toDate = null);
+        Task<CustomerLedgerSummary> GetCustomerLedgerSummaryAsync(int customerId, int tenantId, DateTime? fromDate = null, DateTime? toDate = null);
         Task<List<CustomerLedgerEntry>> GetCashCustomerLedgerAsync(int tenantId);
         Task<byte[]> GenerateCustomerStatementAsync(int customerId, DateTime fromDate, DateTime toDate, int tenantId, QuestPDF.Infrastructure.IComponent? letterhead = null);
         Task<List<CustomerDto>> SearchCustomersAsync(string query, int tenantId, int limit = 20);
@@ -1371,6 +1372,33 @@ namespace HexaBill.Api.Modules.Customers
                 _logger.LogError(ex, "Error in GetCustomerLedgerAsync for customer {CustomerId} tenant {TenantId}", customerId, tenantId);
                 throw; // Re-throw to be caught by controller
             }
+        }
+
+        /// <summary>
+        /// Same ledger totals as <see cref="GetCustomerLedgerAsync"/>, returned as five numbers instead of
+        /// hundreds of Starplus/current rows. The Reports tab uses this so a large customer does not have to
+        /// download and hold the full ledger just to render three summary cards.
+        /// </summary>
+        public async Task<CustomerLedgerSummary> GetCustomerLedgerSummaryAsync(int customerId, int tenantId, DateTime? fromDate = null, DateTime? toDate = null)
+        {
+            var entries = await GetCustomerLedgerAsync(customerId, tenantId, null, null, null, fromDate, toDate);
+            var totalSales = entries
+                .Where(e => string.Equals(e.Type, "Invoice", StringComparison.OrdinalIgnoreCase) ||
+                            string.Equals(e.Type, "Sale", StringComparison.OrdinalIgnoreCase))
+                .Sum(e => e.Debit);
+            var totalPayments = entries
+                .Where(e => string.Equals(e.Type, "Payment", StringComparison.OrdinalIgnoreCase))
+                .Sum(e => e.Credit);
+            var outstanding = totalSales - totalPayments;
+
+            return new CustomerLedgerSummary
+            {
+                TotalSales = Math.Round(totalSales, 2, MidpointRounding.AwayFromZero),
+                TotalPayments = Math.Round(totalPayments, 2, MidpointRounding.AwayFromZero),
+                Outstanding = Math.Round(outstanding, 2, MidpointRounding.AwayFromZero),
+                ClosingBalance = entries.Count == 0 ? 0m : entries[^1].Balance,
+                EntryCount = entries.Count
+            };
         }
 
         /// <summary>

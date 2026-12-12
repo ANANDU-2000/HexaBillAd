@@ -141,6 +141,12 @@ const CustomerLedgerPage = () => {
 
   // UI State
   const [activeTab, setActiveTab] = useState(() => normalizeLedgerTab(searchParams.get('tab')))
+  // The Reports tab only needs totals; the other tabs need the full rows. Keep the current tab
+  // readable from the loader without making it a dependency of every in-flight request.
+  const activeTabRef = useRef(activeTab)
+  activeTabRef.current = activeTab
+  const fullDataLoadedForRef = useRef(null)
+  const previousTabRef = useRef(activeTab)
   const ledgerScrollRef = useRef(null)
   const ledgerScrollStorageKey = useMemo(
     () => customerLedgerScrollKey({
@@ -667,6 +673,21 @@ const CustomerLedgerPage = () => {
     }
   }, [selectedCustomer?.id, dateRange.from, dateRange.to])
 
+  // Reports loads only totals. The first time the user opens Ledger/Bills/Payments for that customer,
+  // fetch the full rows once; switching back and forth afterwards reuses the loaded data.
+  useEffect(() => {
+    const previousTab = previousTabRef.current
+    previousTabRef.current = activeTab
+    if (previousTab === activeTab) return
+    const id = selectedCustomer?.id
+    if (!id || id === 'cash' || id === 0) return
+    if (activeTab === 'reports') return
+    const normalized = normalizeLedgerCustomerId(id)
+    if (fullDataLoadedForRef.current === normalized) return
+    setLoadedForCustomerId(null)
+    loadCustomerData(id, { forceFull: true })
+  }, [activeTab, selectedCustomer?.id])
+
   // Load staff users only (branches/routes from shared context)
   useEffect(() => {
     const load = async () => {
@@ -1134,7 +1155,7 @@ const CustomerLedgerPage = () => {
   }
 
   const ledgerRequest = useRequestControl({ timeoutMs: 60000 }) // each GET still times out at 15 s
-  const loadCustomerData = async (customerId) => {
+  const loadCustomerData = async (customerId, options = {}) => {
     // Handle cash customer (customerId is null or special flag)
     const isCashCustomer = !customerId || customerId === 'cash' || customerId === 0
     const normalizedId = normalizeLedgerCustomerId(isCashCustomer ? 'cash' : customerId)
@@ -1153,6 +1174,8 @@ const CustomerLedgerPage = () => {
     const seq = ++ledgerLoadSeqRef.current
     const loadKey = String(normalizedId)
     ledgerLoadInProgressRef.current = loadKey
+    // A new load invalidates any previously loaded full row set; the matching tab reloads it.
+    fullDataLoadedForRef.current = null
 
     // P-01: 3 s / 15 s notice and Cancel; a Cancel or timeout aborts the in-flight calls and makes this load stale.
     const ticket = ledgerRequest.start()
@@ -1263,6 +1286,52 @@ const CustomerLedgerPage = () => {
     try {
       setLoading(true)
       setLoadedForCustomerId(null)
+
+      // Reports only needs totals. Do not download the full ledger/legacy rows for that tab.
+      if (activeTabRef.current === 'reports' && !options.forceFull) {
+        const [summaryRes, outstandingRes, customerRes] = await Promise.all([
+          customersAPI.getCustomerLedgerSummary(customerId, {
+            fromDate: dateRange.from,
+            toDate: dateRange.to
+          }, { signal: ticket.signal }),
+          customersAPI.getOutstandingInvoices(customerId, { signal: ticket.signal }),
+          customersAPI.getCustomer(customerId, { signal: ticket.signal })
+        ])
+
+        if (isStale()) return
+
+        if (summaryRes?.success && summaryRes.data) {
+          setOutstandingInvoices([])
+          setCustomerSummary(null)
+          let canonicalOutstanding = null
+          if (outstandingRes.success && outstandingRes.data) {
+            const validOutstanding = (Array.isArray(outstandingRes.data) ? outstandingRes.data : [])
+              .filter(inv => inv.customerId === customerId || inv.customerId === parseInt(customerId))
+            setOutstandingInvoices(validOutstanding)
+            canonicalOutstanding = canonicalOutstandingBalance(validOutstanding)
+          }
+          if (customerRes.success && customerRes.data) {
+            const customer = customerRes.data
+            const summary = summaryRes.data
+            const customerBalance = canonicalOutstanding ?? (Number(customer.balance) || 0)
+            setCustomerSummary({
+              totalSales: Number(summary.totalSales) || 0,
+              totalPayments: Number(summary.totalPayments) || 0,
+              outstanding: Number(summary.outstanding) || 0,
+              customerBalance,
+              customer
+            })
+            setSelectedCustomer(prev =>
+              prev && normalizeLedgerCustomerId(prev.id) === normalizedId
+                ? { ...prev, balance: customerBalance }
+                : prev
+            )
+          }
+          setLoadedForCustomerId(normalizedId)
+          return
+        }
+        // A failed summary must not show zeros; fall through to the full loader below.
+      }
 
       // Clear data first to prevent showing stale data
       setCustomerLedger([])
@@ -1540,6 +1609,7 @@ const CustomerLedgerPage = () => {
         }
 
       if (!isStale()) {
+        fullDataLoadedForRef.current = normalizedId
         setLoadedForCustomerId(normalizedId)
       }
     } catch (error) {

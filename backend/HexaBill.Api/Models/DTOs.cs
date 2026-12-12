@@ -648,6 +648,16 @@ namespace HexaBill.Api.Models
         public int? RouteId { get; set; }
     }
 
+    /// <summary>Totals for the customer ledger, without sending every ledger row to the client.</summary>
+    public class CustomerLedgerSummary
+    {
+        public decimal TotalSales { get; set; }
+        public decimal TotalPayments { get; set; }
+        public decimal Outstanding { get; set; }
+        public decimal ClosingBalance { get; set; }
+        public int EntryCount { get; set; }
+    }
+
     public class CustomerLedgerEntry
     {
         public DateTime Date { get; set; }

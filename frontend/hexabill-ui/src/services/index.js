@@ -589,6 +589,17 @@ export const customersAPI = {
     return response.data
   },
 
+  // Totals only (five numbers) for the Reports tab; avoids downloading the full Starplus ledger.
+  getCustomerLedgerSummary: async (id, params = {}, config = {}) => {
+    const { fromDate, toDate } = params
+    const query = new URLSearchParams()
+    if (fromDate) query.set('fromDate', toYYYYMMDD(fromDate))
+    if (toDate) query.set('toDate', toYYYYMMDD(toDate))
+    const url = query.toString() ? `/customers/${id}/ledger-summary?${query}` : `/customers/${id}/ledger-summary`
+    const response = await api.get(url, config)
+    return response.data
+  },
+
   getCashCustomerLedger: async (config = {}) => {
     const response = await api.get('/customers/cash-customer/ledger', config)
     return response.data
