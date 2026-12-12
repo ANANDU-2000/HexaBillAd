@@ -3,7 +3,7 @@
  * Pure (no React, no axios) so it is unit-testable. Read-only list fetches only; money POSTs never use this.
  */
 export const SLOW_AFTER_MS = 3000
-export const TIMEOUT_AFTER_MS = 15000
+export const TIMEOUT_AFTER_MS = 30000
 
 /** True for fetch AbortError, axios CanceledError (ERR_CANCELED) and axios timeouts (ECONNABORTED). */
 export function isAbortLike(error) {

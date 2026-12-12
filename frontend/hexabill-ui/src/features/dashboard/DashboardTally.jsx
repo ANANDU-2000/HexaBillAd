@@ -232,7 +232,8 @@ const DashboardTally = () => {
         }
     }
 
-    const summaryRequest = useRequestControl()
+    // The dashboard summary is a heavy tenant-wide read; give it the same 60 s cap as the API call.
+  const summaryRequest = useRequestControl({ slowMs: 5000, timeoutMs: 60000 })
     const fetchStats = async (skipCache = false) => {
         // P-01: a newer fetch aborts this one; only the latest response is applied.
         const ticket = summaryRequest.start()

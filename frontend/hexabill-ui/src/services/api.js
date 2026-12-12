@@ -64,7 +64,22 @@ function flushClientErrorsToBackend() {
 // Request deduplication and throttling to prevent 429 errors
 const pendingRequests = new Map()
 const inflightGets = new Map() // P-01: key -> shared promise for identical in-flight GETs
-const GET_TIMEOUT_MS = 15000 // P-01: reads time out at 15 s; writes keep the 30 s instance default
+const GET_TIMEOUT_MS = 30000 // Reads get 30 s; heavy ledgers/reports get longer below.
+// A large ledger (tenant 20 has 5,109 Starplus invoices and 5,330 payments) can exceed a
+// 15 s mobile connection. These are read-only endpoints; a longer cap avoids false timeouts.
+const GET_TIMEOUT_OVERRIDES = [
+  { path: '/reports/summary', timeout: 60000 },
+  { path: '/customers/', timeout: 60000 },
+  { path: '/legacy/', timeout: 60000 },
+  { path: '/reports/sales', timeout: 45000 },
+  { path: '/payments', timeout: 45000 },
+  { path: '/daily-close', timeout: 45000 },
+]
+const getTimeoutForGet = (url) => {
+  const path = String(url || '')
+  const match = GET_TIMEOUT_OVERRIDES.find((entry) => path.includes(entry.path))
+  return match ? match.timeout : GET_TIMEOUT_MS
+}
 const cloneResponseData = (data) => {
   if (data == null || typeof data !== 'object') return data
   try { return JSON.parse(JSON.stringify(data)) } catch (_) { return data }
@@ -365,9 +380,10 @@ api.request = function(configOrUrl, config) {
     }
   }
   
-  // P-01: reads fail fast (15 s) so the page can offer Retry; money writes keep the 30 s instance default.
+  // P-01: reads get a bounded wait so the page can offer Retry; money writes keep the 30 s
+  // instance default. Heavy read endpoints get 45-60 s to survive a slow mobile connection.
   if (method === 'GET' && finalConfig.responseType !== 'blob' && finalConfig.timeout == null) {
-    finalConfig.timeout = GET_TIMEOUT_MS
+    finalConfig.timeout = getTimeoutForGet(finalConfig.url || config.url)
   }
 
   // P-01: identical in-flight GETs share one network call. Callers that pass their own AbortSignal,
@@ -895,13 +911,22 @@ api.interceptors.response.use(
     }
 
     if (isNetworkError) {
-      // Mark connection as failed
-      connectionManager.markDisconnected()
+      const requestMethod = String(error.config?.method || 'GET').toUpperCase()
+      // A single slow read is not proof the backend is offline. Marking the connection down here
+      // used to block every other GET on the page after one heavy ledger/report request timed out.
+      if (!isTimeout) {
+        connectionManager.markDisconnected()
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('hexabill-backend-unavailable'))
+        }
+      }
 
       // Login page shows its own message for auth/login — avoid duplicate toast
       const isLoginRequest = (error.config?.url || '').includes('auth/login')
       const errorMsg = isTimeout
-        ? 'The request timed out. If using Render free tier, the backend may be starting (cold start). Wait 30-60 seconds and try again.'
+        ? requestMethod === 'GET'
+          ? 'The server took too long to respond. Check your connection and try again. Nothing was changed.'
+          : 'The server did not confirm this save in time. Check the list before trying again; the save may have gone through.'
         : error.code === 'ERR_CORS'
           ? 'Service is temporarily unavailable. Please try again or contact support.'
           : 'Service temporarily unavailable. Please try again or contact support.'
@@ -910,11 +935,6 @@ api.interceptors.response.use(
       error._handledByInterceptor = true
       // Queue so Super Admin sees it in Error Logs when backend is back
       queueClientError(errorMsg, error.config?.url || (typeof window !== 'undefined' ? window.location?.pathname : ''))
-
-      // Notify Login page so it can show the banner without an extra health check
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('hexabill-backend-unavailable'))
-      }
 
       return Promise.reject(error)
     }
