@@ -778,7 +778,18 @@ public class PaymentsHttpIsolationTests
         var staffRestore = await staff.PostAsync($"/api/payments/{cashId}/restore", null);
         Assert.Equal(HttpStatusCode.Forbidden, staffRestore.StatusCode);
 
-        // Owner recovery: editing a cancelled payment re-applies it (and its audit trail), then void it again
+        // Owner restore must re-apply the cancelled cash AND its linked 1.00 settlement adjustment.
+        var restore = await client.PostAsync($"/api/payments/{cashId}/restore?note=http-recovery", null);
+        Assert.Equal(HttpStatusCode.OK, restore.StatusCode);
+        var restored = await restore.Content.ReadFromJsonAsync<ApiEnvelope<PaymentDtoStub>>();
+        Assert.Equal("CLEARED", restored?.Data?.Status, StringComparer.OrdinalIgnoreCase);
+        var saleAfterRestore = await client.GetAsync("/api/sales/8");
+        var restoredSale = await saleAfterRestore.Content.ReadFromJsonAsync<ApiEnvelope<SaleSummaryStub>>();
+        Assert.Equal(1331m, restoredSale?.Data?.PaidAmount);
+        Assert.Equal("Paid", restoredSale?.Data?.PaymentStatus, StringComparer.OrdinalIgnoreCase);
+        Assert.Equal(HttpStatusCode.OK, (await client.DeleteAsync($"/api/payments/{cashId}")).StatusCode);
+
+        // Owner recovery by edit also re-applies it (and its audit trail), then void it again
         // so the next theory row starts from the same clean fixture.
         var editVoided = await client.PutAsJsonAsync($"/api/payments/{cashId}", new { amount = 1m, status = "CLEARED" });
         Assert.Equal(HttpStatusCode.OK, editVoided.StatusCode);

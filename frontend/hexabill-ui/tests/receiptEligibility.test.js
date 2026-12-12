@@ -87,8 +87,8 @@ test('ledger display label never overrides authoritative receipt state or adjust
   assert.equal(canReceivePaymentReceipt(paymentFromCustomerLedgerEntry({...row,paymentLineStatus:undefined})),false)
 })
 
-test('VOID and unknown cash states never display completed; pending credit remains pending',()=>{
-  assert.equal(paymentStatusLabel({...payment,status:'VOID'}),'Voided')
+test('Cancelled and unknown cash states never display completed; pending credit remains pending',()=>{
+  assert.equal(paymentStatusLabel({...payment,status:'VOID'}),'Cancelled')
   assert.equal(paymentStatusLabel({...payment,status:undefined}),'Unknown')
   assert.equal(paymentStatusLabel({...payment,status:'PENDING',mode:'CREDIT'}),'Pending')
   assert.equal(paymentStatusLabel({...payment,status:'RETURNED',mode:'CHEQUE'}),'Returned')
