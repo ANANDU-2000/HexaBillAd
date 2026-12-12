@@ -1468,6 +1468,7 @@ const PaymentsPage = () => {
             : []
         }
         allInvoices={[]}
+        canSetStatus={isAdminOrOwner(user)}
         onClose={() => setEditingPayment(null)}
         onSaved={async () => {
           setSelectedPaymentIds(ids => ids.filter(id => id !== editingPayment?.id))
@@ -1491,7 +1492,7 @@ const PaymentsPage = () => {
         isOpen={!!paymentToRestore}
         title="Restore payment"
         message={paymentToRestore
-          ? `Amount: ${money(paymentToRestore.amount)}\nMode: ${getPaymentMethod(paymentToRestore)}\nDate: ${formatDate(paymentToRestore.paymentDate)}\n\nThis re-applies the payment to its invoice and recalculates the customer balance. The action is recorded in the audit log.\n\nRestore this payment?`
+          ? `Amount: ${money(paymentToRestore.amount)}\nMode: ${getPaymentMethod(paymentToRestore)}\nDate: ${formatDate(paymentToRestore.paymentDate)}\n\nThis re-applies the full amount to its invoice and recalculates the customer balance. If the amount was entered wrong, choose Edit and correct it first. The action is recorded in the audit log.\n\nRestore this payment?`
           : ''}
         confirmLabel="Restore payment"
         onConfirm={confirmRestorePayment}

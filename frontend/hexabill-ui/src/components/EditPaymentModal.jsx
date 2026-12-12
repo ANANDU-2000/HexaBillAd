@@ -74,7 +74,8 @@ export default function EditPaymentModal ({
   onClose,
   onSaved,
   outstandingInvoices = [],
-  allInvoices = []
+  allInvoices = [],
+  canSetStatus = false
 }) {
   const { currency: tenantCurrency = 'AED' } = useBranding()
   const money = (value) => formatCurrency(value, tenantCurrency)
@@ -85,13 +86,17 @@ export default function EditPaymentModal ({
     paymentDate: '',
     mode: 'CASH',
     reference: '',
-    saleId: ''
+    saleId: '',
+    status: 'CLEARED'
   })
 
   const currentSaleId = payment?.saleId || payment?.invoiceId || null
   const currentInvoiceNo = payment?.invoiceNo || payment?.saleInvoiceNo || null
   const customerId = payment?.customerId || payment?.customer?.id || null
-  const isVoided = String(payment?.status || '').toUpperCase() === 'VOID'
+  const currentStatus = String(payment?.status || '').toUpperCase()
+  const isVoided = currentStatus === 'VOID'
+  // VOID restores as CLEARED; PENDING/RETURNED are preserved so an amount edit does not silently settle them.
+  const initialStatus = currentStatus === 'PENDING' || currentStatus === 'RETURNED' ? currentStatus : 'CLEARED'
   const legacyInvoiceNo = payment?.legacyInvoiceNumber || (payment?.legacyInvoiceId ? payment?.invoiceNo : null)
   const isLegacyLinked = Boolean(payment?.legacyInvoiceId)
 
@@ -122,9 +127,10 @@ export default function EditPaymentModal ({
       paymentDate: toDateInputValue(payment.paymentDate),
       mode: normalizeMode(payment.method || payment.mode),
       reference: payment.ref || payment.reference || '',
-      saleId: currentSaleId != null ? String(currentSaleId) : ''
+      saleId: currentSaleId != null ? String(currentSaleId) : '',
+      status: initialStatus
     })
-  }, [isOpen, payment, currentSaleId])
+  }, [isOpen, payment, currentSaleId, initialStatus])
 
   const selectedInv = invoices.find((inv) => String(inv.id) === String(form.saleId))
 
@@ -165,9 +171,9 @@ export default function EditPaymentModal ({
         reference: form.reference?.trim() || null,
         paymentDate: form.paymentDate
       }
-      if (isVoided) {
-        // Editing a cancelled payment is an Admin recovery: save the new values and re-apply the payment.
-        payload.status = 'CLEARED'
+      if (canSetStatus) {
+        // Preserve the current status by default; Admin may explicitly choose Pending or Cleared.
+        payload.status = form.status
       }
       if (saleChanged) {
         payload.reassignSale = true
@@ -202,7 +208,7 @@ export default function EditPaymentModal ({
       <form onSubmit={handleSubmit} className="space-y-4">
         {isVoided && (
           <div role="status" className="rounded-lg border border-warning-border bg-warning-bg px-3 py-2 text-sm text-warning-fg">
-            This payment is cancelled. Saving will restore it, re-apply the amount to its invoice, and update the customer balance. The change is recorded in the audit log.
+            This payment is cancelled. Saving will restore it with the status you choose and recalculate its invoice. The change is recorded in the audit log.
           </div>
         )}
         {isLegacyLinked && (
@@ -271,6 +277,23 @@ export default function EditPaymentModal ({
               ))}
             </select>
           </div>
+
+          {canSetStatus && (
+            <div>
+              <label className="block text-sm font-medium text-neutral-700 mb-1">Money received?</label>
+              <select aria-label="Payment status"
+                value={form.status}
+                onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
+                className="w-full min-h-[44px] border border-neutral-300 rounded-lg px-3 py-2.5"
+                disabled={saving}
+              >
+                <option value="CLEARED">Yes, cleared</option>
+                <option value="PENDING">No, pending</option>
+                {currentStatus === 'RETURNED' && <option value="RETURNED">Returned / bounced</option>}
+              </select>
+              <p className="mt-1 text-xs text-neutral-500">Cleared counts toward the bill. Pending does not.</p>
+            </div>
+          )}
 
           <div className="sm:col-span-2">
             <label className="block text-sm font-medium text-neutral-700 mb-1">Reference / Remarks</label>

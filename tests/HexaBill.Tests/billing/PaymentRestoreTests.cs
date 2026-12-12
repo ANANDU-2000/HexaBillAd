@@ -125,6 +125,38 @@ namespace HexaBill.Tests.Billing
         }
 
         [Fact]
+        public async Task AdminEdit_ClearedCreditLegacyPayment_AmountCorrectionKeepsCleared()
+        {
+            // Live mistake: 530.00 CREDIT was keyed instead of 30.00. Correcting the amount must
+            // keep the row CLEARED (not flip CREDIT to PENDING) and remove exactly 500.00 from paid.
+            await using var db = await DatabaseAsync(paidAmount: 530m);
+            var now = DateTime.UtcNow;
+            db.Payments.Add(new Payment
+            {
+                OwnerId = TenantId, TenantId = TenantId, LegacyInvoiceId = LegacyInvoiceId,
+                CustomerId = CustomerId, Amount = 530m, Mode = PaymentMode.CREDIT, Status = PaymentStatus.CLEARED,
+                PaymentDate = now, CreatedBy = UserId, CreatedAt = now, UpdatedAt = now
+            });
+            await db.SaveChangesAsync();
+            var paymentId = await db.Payments.Select(p => p.Id).SingleAsync();
+            db.ChangeTracker.Clear();
+
+            var updated = await Service(db).UpdatePaymentAsync(paymentId, new UpdatePaymentRequest
+            {
+                Amount = 30m, Mode = "CREDIT", PaymentDate = now
+            }, UserId, TenantId, allowVoided: true);
+
+            Assert.NotNull(updated);
+            Assert.Equal("CLEARED", updated!.Status);
+            Assert.Equal(30m, updated.Amount);
+            db.ChangeTracker.Clear();
+            var invoice = await db.LegacyInvoices.AsNoTracking().SingleAsync(i => i.Id == LegacyInvoiceId);
+            Assert.Equal(30m, invoice.PaidAmount);
+            Assert.Equal(1173m, invoice.OutstandingCalculated);
+            Assert.Equal("Partial", invoice.Status);
+        }
+
+        [Fact]
         public async Task AdminEdit_VoidedLegacyPayment_ReappliesOnce()
         {
             await using var db = await DatabaseAsync(paidAmount: 530m);

@@ -914,8 +914,11 @@ namespace HexaBill.Api.Modules.Payments
                     throw new ArgumentException("Choose Pending, Cleared, Completed or Returned as the payment status.");
                 payment.Status = requestedStatus;
             }
-            else if (!string.IsNullOrEmpty(request.Mode))
+            else if (!string.IsNullOrEmpty(request.Mode) &&
+                     !string.Equals(request.Mode, oldMode.ToString(), StringComparison.OrdinalIgnoreCase))
             {
+                // Only a mode CHANGE re-derives the status. Re-sending the same mode while
+                // correcting an amount must not flip a settled CREDIT row back to PENDING.
                 if (request.Mode == "CHEQUE" || request.Mode == "CREDIT")
                         payment.Status = PaymentStatus.PENDING;
                 else if (request.Mode == "CASH" || request.Mode == "ONLINE")
@@ -926,6 +929,7 @@ namespace HexaBill.Api.Modules.Payments
                 // Re-applying a cancelled payment without an explicit status restores it as settled.
                 payment.Status = PaymentStatus.CLEARED;
             }
+            // Otherwise keep the recorded status: editing 530.00 -> 30.00 on a CLEARED row stays CLEARED.
 
             // Optional invoice reassignment (entire payment moves to new sale or on-account)
             string? newInvoiceNo = oldInvoiceNo;

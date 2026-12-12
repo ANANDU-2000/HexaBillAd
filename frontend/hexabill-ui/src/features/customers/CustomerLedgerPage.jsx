@@ -3466,7 +3466,7 @@ const CustomerLedgerPage = () => {
                         setDangerModal({
                           isOpen: true,
                           title: 'Restore payment',
-                          message: `Amount: ${formatCurrency(payment.amount)}\nMode: ${payment.method || payment.mode || 'N/A'}\nDate: ${new Date(payment.paymentDate).toLocaleDateString('en-GB')}\n\nThis re-applies the payment to its invoice and recalculates the customer balance. The action is recorded in the audit log.\n\nRestore this payment?`,
+                          message: `Amount: ${formatCurrency(payment.amount)}\nMode: ${payment.method || payment.mode || 'N/A'}\nDate: ${new Date(payment.paymentDate).toLocaleDateString('en-GB')}\n\nThis re-applies the full amount to its invoice and recalculates the customer balance. If the amount was entered wrong, choose Edit and correct it first. The action is recorded in the audit log.\n\nRestore this payment?`,
                           confirmLabel: 'Restore payment',
                           onConfirm: async () => {
                             try {
@@ -3622,6 +3622,7 @@ const CustomerLedgerPage = () => {
         payment={editingPayment}
         outstandingInvoices={outstandingInvoices}
         allInvoices={customerInvoices}
+        canSetStatus={isAdminOrOwner(user)}
         onClose={() => setEditingPayment(null)}
         onSaved={async () => {
           setEditingPayment(null)
