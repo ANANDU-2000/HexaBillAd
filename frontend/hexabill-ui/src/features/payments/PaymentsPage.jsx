@@ -28,9 +28,10 @@ import {
   Mail,
   MapPin,
   Printer,
+  RotateCcw,
   X
 } from 'lucide-react'
-import { formatCurrency, formatBalance, formatBalanceWithColor } from '../../utils/currency'
+import { formatCurrency, formatBalancePlain } from '../../utils/currency'
 import { LoadingCard, LoadingButton } from '../../components/Loading'
 import { Input, Select } from '../../components/Form'
 import DateRangeFilter from '../../components/ui/DateRangeFilter'
@@ -41,7 +42,7 @@ import EditPaymentModal from '../../components/EditPaymentModal'
 import ConfirmDangerModal from '../../components/ConfirmDangerModal'
 import { paymentsAPI, customersAPI, legacyAPI } from '../../services/index'
 import { useDebounce } from '../../hooks/useDebounce'
-import { canManagePayments } from '../../utils/roles'
+import { canManagePayments, isAdminOrOwner } from '../../utils/roles'
 import { useAuth } from '../../hooks/useAuth'
 import toast from 'react-hot-toast'
 import { localDateString } from '../../utils/dateFormat'
@@ -67,7 +68,7 @@ const PaymentsPage = () => {
   const { user } = useAuth()
   const { currency: tenantCurrency = 'AED' } = useBranding()
   const money = (value) => formatCurrency(value, tenantCurrency)
-  const balance = (value) => formatBalance(value, tenantCurrency)
+  const balance = (value) => formatBalancePlain(value, tenantCurrency)
   // Name stays the label; phone and balance are secondary so the searchable list reads at a glance.
   const customerOption = (customer) => ({
     value: customer.id,
@@ -77,6 +78,8 @@ const PaymentsPage = () => {
     hintClassName: Number(customer.balance) > 0 ? 'text-red-600' : 'text-neutral-500'
   })
   const canEditPayments = canManagePayments(user)
+  // Cancelled rows can only be recovered by Admin/Owner/SystemAdmin (server enforces the same rule).
+  const canAdminRecover = isAdminOrOwner(user) && !user?.supportReadOnly
   const location = useLocation()
   const navigate = useNavigate()
   const returnTo = typeof location.state?.returnTo === 'string' ? location.state.returnTo : null
@@ -105,6 +108,7 @@ const PaymentsPage = () => {
   const [editingPayment, setEditingPayment] = useState(null)
   const [selectedPayment, setSelectedPayment] = useState(null)
   const [paymentToDelete, setPaymentToDelete] = useState(null)
+  const [paymentToRestore, setPaymentToRestore] = useState(null)
   const [customers, setCustomers] = useState([])
   const [sales, setSales] = useState([])
   const [selectedCustomerDetails, setSelectedCustomerDetails] = useState(null)
@@ -448,7 +452,7 @@ const PaymentsPage = () => {
       const ack = invoiceUpdates.length === 1 && invoiceUpdates[0].invoiceNo
         ? ` Bill ${invoiceUpdates[0].invoiceNo} is now ${invoiceUpdates[0].status || 'updated'}.`
         : invoiceUpdates.length > 1 ? ` ${invoiceUpdates.length} bills updated.` : ''
-      toast.success(voided ? 'Previous payment is void. No new payment was recorded.' : `Payment Successful!${ack}`)
+      toast.success(voided ? 'This payment was cancelled. No new payment was recorded.' : `Payment Successful!${ack}`)
       if (!voided) {
         emitPaymentSaved({
           payment: paymentResult,
@@ -633,13 +637,31 @@ const PaymentsPage = () => {
     try {
       response = await paymentsAPI.deletePayment(paymentToDelete.id)
     } catch (error) {
-      console.error('Failed to void payment:', error)
-      throw new Error(error?.response?.data?.message || 'The payment may not have been voided. Check the list before trying again.')
+      console.error('Failed to cancel payment:', error)
+      throw new Error(error?.response?.data?.message || 'The payment may not have been cancelled. Check the list before trying again.')
     }
-    if (!response?.success) throw new Error(response?.message || 'The payment was not voided.')
-    toast.success('Payment voided; history retained', { id: 'delete-payment' })
+    if (!response?.success) throw new Error(response?.message || 'The payment was not cancelled.')
+    toast.success('Payment cancelled; history retained', { id: 'delete-payment' })
     setSelectedPaymentIds(ids => ids.filter(id => id !== paymentToDelete.id))
     setPaymentToDelete(null)
+    await fetchDataRef.current?.()
+    window.dispatchEvent(new CustomEvent('dataUpdated'))
+  }
+
+  const handleRestorePayment = (payment) => setPaymentToRestore(payment)
+
+  const confirmRestorePayment = async () => {
+    if (!paymentToRestore?.id) return
+    let response
+    try {
+      response = await paymentsAPI.restorePayment(paymentToRestore.id)
+    } catch (error) {
+      console.error('Failed to restore payment:', error)
+      throw new Error(error?.response?.data?.message || 'The payment may not have been restored. Check the list before trying again.')
+    }
+    if (!response?.success) throw new Error(response?.message || 'The payment was not restored.')
+    toast.success('Payment restored; invoice and customer balance recalculated.', { id: 'restore-payment' })
+    setPaymentToRestore(null)
     await fetchDataRef.current?.()
     window.dispatchEvent(new CustomEvent('dataUpdated'))
   }
@@ -756,7 +778,20 @@ const PaymentsPage = () => {
   }
 
   const getPaymentMethod = (p) => (p.method || p.mode || '').toLowerCase().replace(/^./, c => c.toUpperCase())
-  const getChequeStatus = (p) => p.chequeStatus || (p.status === 'CLEARED' ? 'Cleared' : p.status === 'RETURNED' ? 'Returned' : p.status === 'VOID' ? 'Void' : 'Pending')
+  const getChequeStatus = (p) => p.chequeStatus || (p.status === 'CLEARED' ? 'Cleared' : p.status === 'RETURNED' ? 'Returned' : p.status === 'VOID' ? 'Cancelled' : 'Pending')
+  // Never show a bare dash plus "Starplus invoice 4093"; name the historical bill plainly.
+  const paymentInvoiceLabel = (payment) => {
+    const legacyNo = payment.legacyInvoiceNumber || payment.invoiceNo
+    if ((payment.legacyInvoiceId || payment.isHistorical) && legacyNo) return `Invoice #${legacyNo} (Starplus)`
+    return payment.invoiceNo || 'General payment'
+  }
+  const paymentReferenceLabel = (payment) => {
+    const reference = String(payment.ref || payment.reference || '').trim()
+    if (!reference) return ''
+    // The invoice column already names a plain Starplus link; do not repeat it as raw system text.
+    if (/^Starplus invoice\s+#?\d+$/i.test(reference)) return ''
+    return reference.replace(/Starplus invoice\s+#?(\d+)/gi, 'Invoice #$1 (Starplus)')
+  }
   const getStatusColor = (status) => {
     return statusTone(status, 'cheque')
   }
@@ -804,7 +839,7 @@ const PaymentsPage = () => {
         <div className="min-w-0">
           <div className="line-clamp-2 text-sm font-semibold text-text-primary" title={payment.customerName || ''}>{payment.customerName || 'Cash customer'}</div>
           <div className="text-sm text-neutral-600">
-            {payment.invoiceNo || 'General payment'}
+            {paymentInvoiceLabel(payment)}
             {payment.isHistorical && <Badge variant="neutral" size="lg" className="ms-2 align-middle">Historical</Badge>}
           </div>
         </div>
@@ -829,7 +864,7 @@ const PaymentsPage = () => {
       render: (payment) => (
         <div className="leading-tight">
           <div>{getPaymentMethod(payment) || '-'}</div>
-          {(payment.ref || payment.reference) && <div className="text-sm text-neutral-600">{payment.ref || payment.reference}</div>}
+          {paymentReferenceLabel(payment) && <div className="text-sm text-neutral-600">{paymentReferenceLabel(payment)}</div>}
         </div>
       )
     },
@@ -849,6 +884,32 @@ const PaymentsPage = () => {
   // One visible next step per row, the rest under a labelled "More". Historical rows are read-only.
   const renderPaymentActions = (payment) => {
     if (payment.isHistorical) return <span className="text-sm text-neutral-500">Read-only</span>
+    const cancelled = String(payment.status || '').toUpperCase() === 'VOID'
+    if (cancelled) {
+      if (!canAdminRecover) return <span className="text-sm text-neutral-500">Cancelled</span>
+      return (
+        <div className="flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => handleRestorePayment(payment)}
+            className="btn btn-secondary px-3 border-success-border text-success-fg hover:bg-success-bg"
+            title="Restore this cancelled payment and recalculate the invoice and customer balance"
+          >
+            <RotateCcw className="h-4 w-4" aria-hidden />
+            Restore
+          </button>
+          <button
+            type="button"
+            onClick={() => handleEdit(payment)}
+            className="btn btn-secondary px-3"
+            title="Edit this cancelled payment"
+          >
+            <Edit className="h-4 w-4" aria-hidden />
+            Edit
+          </button>
+        </div>
+      )
+    }
     const method = getPaymentMethod(payment)
     const chequeStatus = getChequeStatus(payment)
     const pendingCheque = method === 'Cheque' && chequeStatus === 'Pending'
@@ -885,7 +946,7 @@ const PaymentsPage = () => {
             { label: 'Edit payment', icon: Edit, hidden: !canEditPayments, onClick: () => handleEdit(payment) },
             { label: 'Return cheque', icon: XCircle, hidden: !(canEditPayments && pendingCheque), separatorBefore: true, onClick: () => handleChequeStatusUpdate(payment.id, 'Returned') },
             { label: 'Mark cheque pending again', icon: Clock, hidden: !(canEditPayments && method === 'Cheque' && chequeStatus === 'Cleared'), onClick: () => handleChequeStatusUpdate(payment.id, 'Pending') },
-            { label: 'Void payment', icon: Trash2, danger: true, hidden: !canEditPayments, separatorBefore: true, onClick: () => handleDeletePayment(payment) }
+            { label: 'Cancel payment', icon: Trash2, danger: true, hidden: !canEditPayments, separatorBefore: true, onClick: () => handleDeletePayment(payment) }
           ]}
         />
       </div>
@@ -1002,7 +1063,7 @@ const PaymentsPage = () => {
             <option value="completed">Completed</option>
             <option value="pending">Pending</option>
             <option value="credit">Credit</option>
-            <option value="void">Voided</option>
+            <option value="void">Cancelled</option>
             <option value="returned">Returned</option>
           </select>
           <button
@@ -1417,13 +1478,24 @@ const PaymentsPage = () => {
 
       <ConfirmDangerModal
         isOpen={!!paymentToDelete}
-        title="VOID PAYMENT"
+        title="Cancel payment"
         message={paymentToDelete
-          ? `Amount: ${money(paymentToDelete.amount)}\nMode: ${getPaymentMethod(paymentToDelete)}\nDate: ${formatDate(paymentToDelete.paymentDate)}\n\nThis will reverse the payment effects on the invoice and customer balance. The original payment and linked adjustment stay in history.\n\nVoid this payment?`
+          ? `Amount: ${money(paymentToDelete.amount)}\nMode: ${getPaymentMethod(paymentToDelete)}\nDate: ${formatDate(paymentToDelete.paymentDate)}\n\nThis reverses the payment effects on the invoice and customer balance. The payment stays in history and an Admin can restore it.\n\nCancel this payment?`
           : ''}
-        confirmLabel="Void payment"
+        confirmLabel="Cancel payment"
         onConfirm={confirmDeletePayment}
         onClose={() => setPaymentToDelete(null)}
+      />
+
+      <ConfirmDangerModal
+        isOpen={!!paymentToRestore}
+        title="Restore payment"
+        message={paymentToRestore
+          ? `Amount: ${money(paymentToRestore.amount)}\nMode: ${getPaymentMethod(paymentToRestore)}\nDate: ${formatDate(paymentToRestore.paymentDate)}\n\nThis re-applies the payment to its invoice and recalculates the customer balance. The action is recorded in the audit log.\n\nRestore this payment?`
+          : ''}
+        confirmLabel="Restore payment"
+        onConfirm={confirmRestorePayment}
+        onClose={() => setPaymentToRestore(null)}
       />
 
       {/* Bulk Payment Modal */}

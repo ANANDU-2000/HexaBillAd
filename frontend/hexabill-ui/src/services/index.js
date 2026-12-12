@@ -853,6 +853,12 @@ export const paymentsAPI = {
     return response.data
   },
 
+  // Admin recovery for a cancelled payment. The server re-applies it and recalculates the invoice and balance.
+  restorePayment: async (id, note = null) => {
+    const response = await api.post(`/payments/${id}/restore`, null, { params: note ? { note } : undefined })
+    return response.data
+  },
+
   generateReceipt: async (paymentId) => {
     const response = await api.post(`/payments/${paymentId}/receipt`)
     return response.data

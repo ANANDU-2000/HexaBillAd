@@ -30,8 +30,9 @@ namespace HexaBill.Api.Modules.Payments
         Task<CreatePaymentResponse> CreatePaymentAsync(CreatePaymentRequest request, int userId, int tenantId, string? idempotencyKey = null);
         Task<CreatePaymentResponse?> FindSavedPaymentByIdempotencyKeyAsync(string idempotencyKey, int tenantId);
         Task<bool> UpdatePaymentStatusAsync(int paymentId, PaymentStatus status, int userId, int tenantId);
-        Task<PaymentDto?> UpdatePaymentAsync(int paymentId, UpdatePaymentRequest request, int userId, int tenantId);
+        Task<PaymentDto?> UpdatePaymentAsync(int paymentId, UpdatePaymentRequest request, int userId, int tenantId, bool allowVoided = false);
         Task<bool> DeletePaymentAsync(int paymentId, int userId, int tenantId);
+        Task<PaymentDto?> RestorePaymentAsync(int paymentId, int userId, int tenantId, string? note = null);
         Task<List<Models.OutstandingInvoiceDto>> GetOutstandingInvoicesAsync(int customerId, int tenantId);
         Task<InvoiceAmountDto> GetInvoiceAmountAsync(int invoiceId, int tenantId);
         Task<CreatePaymentResponse> AllocatePaymentAsync(AllocatePaymentRequest request, int userId, int tenantId, string? idempotencyKey = null);
@@ -220,6 +221,49 @@ namespace HexaBill.Api.Modules.Payments
             sale.PaymentStatus = status;
             sale.LastPaymentDate = lastDate;
         }
+
+        /// <summary>Historical invoice caches count only settled payments (legacy rows also use "Completed").</summary>
+        private static bool CountsAsLegacyPaid(PaymentStatus status) =>
+            status is PaymentStatus.CLEARED or PaymentStatus.Completed;
+
+        /// <summary>
+        /// Recalculates a historical invoice after one of its current payments is created, edited, voided or restored.
+        /// Imported Starplus payments plus the other active current payments form the known paid base. When the cached
+        /// PaidAmount already includes the changed payment, the cache is rebuilt from those sources, which also repairs
+        /// voids that previously left the historical balance untouched. Otherwise only this payment's effect delta is
+        /// applied so opening paid amounts that were not imported row-by-row are preserved.
+        /// </summary>
+        private async Task ReconcileLegacyInvoiceAfterPaymentChangeAsync(
+            LegacyInvoice invoice, int tenantId, Payment changed, decimal oldEffect, decimal newEffect)
+        {
+            var importedPaid = await _context.LegacyPayments
+                .Where(lp => lp.TenantId == tenantId && lp.LegacyInvoiceId == invoice.Id &&
+                    (lp.Status.ToUpper() == "CLEARED" || lp.Status.ToUpper() == "COMPLETED"))
+                .SumAsync(lp => (decimal?)lp.Amount) ?? 0m;
+            var otherCurrentPaid = await _context.Payments
+                .Where(p => p.TenantId == tenantId && p.LegacyInvoiceId == invoice.Id && p.Id != changed.Id &&
+                    (p.Status == PaymentStatus.CLEARED || p.Status == PaymentStatus.Completed))
+                .SumAsync(p => (decimal?)p.Amount) ?? 0m;
+            var changedOnInvoice = changed.LegacyInvoiceId == invoice.Id;
+            var sourcesWithChanged = importedPaid + otherCurrentPaid + (changedOnInvoice ? changed.Amount : 0m);
+            var expectedPaid = Math.Abs(invoice.PaidAmount - sourcesWithChanged) <= 0.01m
+                ? importedPaid + otherCurrentPaid + (changedOnInvoice ? newEffect : 0m)
+                : invoice.PaidAmount - oldEffect + newEffect;
+
+            invoice.PaidAmount = Math.Clamp(
+                Math.Round(expectedPaid, 2, MidpointRounding.AwayFromZero), 0m, invoice.GrandTotal);
+            invoice.OutstandingCalculated = Math.Max(0m,
+                Math.Round(invoice.GrandTotal - invoice.PaidAmount, 2, MidpointRounding.AwayFromZero));
+            invoice.Status = invoice.OutstandingCalculated <= SalePaymentHelpers.SettlementToleranceAed
+                ? "Paid"
+                : invoice.PaidAmount > 0 ? "Partial" : "Pending";
+        }
+
+        private async Task<LegacyInvoice?> LegacyInvoiceForPaymentAsync(Payment payment, int tenantId) =>
+            payment.LegacyInvoiceId.HasValue
+                ? await _context.LegacyInvoices.FirstOrDefaultAsync(i =>
+                    i.Id == payment.LegacyInvoiceId.Value && i.TenantId == tenantId && !i.IsDeleted)
+                : null;
 
         public async Task<bool> CheckDuplicatePaymentAsync(int tenantId, int customerId, decimal amount, DateTime paymentDate)
         {
@@ -589,14 +633,13 @@ namespace HexaBill.Api.Modules.Payments
                     }
 
                     Customer? updatedCustomer = null;
-                    if (paymentStatus == PaymentStatus.CLEARED && request.CustomerId.HasValue)
+                    if (paymentStatus == PaymentStatus.CLEARED && request.CustomerId.HasValue && !requestedLegacyInvoiceId.HasValue)
                     {
                         var customer = await _context.Customers
                             .FirstOrDefaultAsync(c => c.Id == request.CustomerId.Value && c.TenantId == tenantId);
                         if (customer != null)
                         {
-                            var balanceCredit = request.Amount + (adjustmentPayment != null ? adjustmentAmount : 0);
-                            customer.Balance = Math.Round(customer.Balance - balanceCredit, 2, MidpointRounding.AwayFromZero);
+                            // Balance itself is recalculated from stored rows below; only activity is stamped here.
                             customer.LastActivity = DateTime.UtcNow;
                             customer.UpdatedAt = DateTime.UtcNow;
                             updatedCustomer = customer;
@@ -604,6 +647,15 @@ namespace HexaBill.Api.Modules.Payments
                     }
 
                     await _context.SaveChangesAsync();
+                    if (updatedCustomer != null)
+                    {
+                        // One source of truth for Balance Due: same formula as edit/void/restore.
+                        var recalcCustomerId = updatedCustomer.Id;
+                        await new HexaBill.Api.Modules.Customers.CustomerService(_context)
+                            .RecalculateCustomerBalanceAsync(recalcCustomerId, tenantId);
+                        updatedCustomer = await _context.Customers
+                            .FirstOrDefaultAsync(c => c.Id == recalcCustomerId && c.TenantId == tenantId) ?? updatedCustomer;
+                    }
 
                     var auditLog = new AuditLog
                     {
@@ -722,6 +774,15 @@ namespace HexaBill.Api.Modules.Payments
                     await RefreshSalePaymentStateAsync(sale, tenantId, pending, omitIds);
                 }
             }
+            if (payment.LegacyInvoiceId.HasValue)
+            {
+                var legacyInvoice = await LegacyInvoiceForPaymentAsync(payment, tenantId);
+                if (legacyInvoice != null)
+                    await ReconcileLegacyInvoiceAfterPaymentChangeAsync(
+                        legacyInvoice, tenantId, payment,
+                        CountsAsLegacyPaid(oldStatus) ? payment.Amount : 0m,
+                        CountsAsLegacyPaid(status) ? payment.Amount : 0m);
+            }
 
             // CRITICAL FIX: Handle status changes correctly
             // Since CreatePaymentAsync updates Sale.PaidAmount for ALL payment types (including PENDING),
@@ -736,19 +797,19 @@ namespace HexaBill.Api.Modules.Payments
 
             if (oldStatus == PaymentStatus.PENDING && status == PaymentStatus.CLEARED)
             {
-                if (payment.CustomerId.HasValue)
+                if (payment.CustomerId.HasValue && !payment.LegacyInvoiceId.HasValue)
                     await _balanceService.RecalculateCustomerBalanceAsync(payment.CustomerId.Value, tenantId);
             }
             else if ((status == PaymentStatus.VOID || status == PaymentStatus.RETURNED) && oldStatus != PaymentStatus.VOID)
             {
                 _logger.LogInformation("Payment status change {OldStatus} to {NewStatus} for payment {PaymentId}; reversing effects", oldStatus, status, paymentId);
-                if (payment.CustomerId.HasValue)
+                if (payment.CustomerId.HasValue && !payment.LegacyInvoiceId.HasValue)
                     await _balanceService.RecalculateCustomerBalanceAsync(payment.CustomerId.Value, tenantId);
             }
             else if (oldStatus == PaymentStatus.CLEARED && status == PaymentStatus.PENDING)
             {
                 _logger.LogInformation("Payment status change CLEARED to PENDING for payment {PaymentId}", paymentId);
-                if (payment.CustomerId.HasValue)
+                if (payment.CustomerId.HasValue && !payment.LegacyInvoiceId.HasValue)
                     await _balanceService.RecalculateCustomerBalanceAsync(payment.CustomerId.Value, tenantId);
             }
 
@@ -763,7 +824,10 @@ namespace HexaBill.Api.Modules.Payments
                 {
                     PaymentId = paymentId,
                     OldStatus = oldStatus.ToString(),
-                    NewStatus = status.ToString()
+                    NewStatus = status.ToString(),
+                    payment.Amount,
+                    payment.SaleId,
+                    payment.LegacyInvoiceId
                 }),
                 CreatedAt = DateTime.UtcNow
             };
@@ -783,7 +847,7 @@ namespace HexaBill.Api.Modules.Payments
             });
         }
 
-        public async Task<PaymentDto?> UpdatePaymentAsync(int paymentId, UpdatePaymentRequest request, int userId, int tenantId)
+        public async Task<PaymentDto?> UpdatePaymentAsync(int paymentId, UpdatePaymentRequest request, int userId, int tenantId, bool allowVoided = false)
         {
             // NpgsqlRetryingExecutionStrategy requires transactions inside CreateExecutionStrategy
             return await _context.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
@@ -802,14 +866,21 @@ namespace HexaBill.Api.Modules.Payments
 
             var oldAmount = payment.Amount;
             var oldStatus = payment.Status;
-            if (oldStatus == PaymentStatus.VOID)
-                throw new ArgumentException("A voided payment cannot be edited. Its original details must remain in history.");
-            var wasCleared = oldStatus == PaymentStatus.CLEARED;
+            // Admin recovery may edit a cancelled payment and re-apply it. Managers keep the history lock.
+            if (oldStatus == PaymentStatus.VOID && !allowVoided)
+                throw new ArgumentException("A cancelled payment cannot be edited. An Admin can restore it from the payments list.");
+            var wasCleared = CountsAsLegacyPaid(oldStatus);
             var oldSaleId = payment.SaleId;
             var oldInvoiceNo = payment.Sale?.InvoiceNo;
+            var oldLegacyInvoiceId = payment.LegacyInvoiceId;
+            var oldMode = payment.Mode;
+            var oldPaymentDate = payment.PaymentDate;
+            var oldReference = payment.Reference;
+            var oldLegacyInvoice = await LegacyInvoiceForPaymentAsync(payment, tenantId);
 
-            // Reverse Customer.Balance only if old status was CLEARED (balance uses CLEARED only)
-            if (wasCleared && payment.CustomerId.HasValue)
+            // Reverse Customer.Balance only if old status was CLEARED (balance uses CLEARED only).
+            // Historical Starplus payments never touch the live customer balance.
+            if (wasCleared && !payment.LegacyInvoiceId.HasValue && payment.CustomerId.HasValue)
             {
                 var customer = await _context.Customers
                     .FirstOrDefaultAsync(c => c.Id == payment.CustomerId.Value && c.TenantId == tenantId);
@@ -835,13 +906,25 @@ namespace HexaBill.Api.Modules.Payments
 
             payment.UpdatedAt = DateTime.UtcNow;
 
-            // Determine new status based on mode (if changed)
-            if (!string.IsNullOrEmpty(request.Mode))
+            // Determine the new status. Admin recovery may set it explicitly; otherwise it follows the mode.
+            if (allowVoided && !string.IsNullOrWhiteSpace(request.Status))
+            {
+                if (!Enum.TryParse<PaymentStatus>(request.Status.Trim(), true, out var requestedStatus) ||
+                    !Enum.IsDefined(requestedStatus) || requestedStatus == PaymentStatus.VOID)
+                    throw new ArgumentException("Choose Pending, Cleared, Completed or Returned as the payment status.");
+                payment.Status = requestedStatus;
+            }
+            else if (!string.IsNullOrEmpty(request.Mode))
             {
                 if (request.Mode == "CHEQUE" || request.Mode == "CREDIT")
                         payment.Status = PaymentStatus.PENDING;
                 else if (request.Mode == "CASH" || request.Mode == "ONLINE")
                         payment.Status = PaymentStatus.CLEARED;
+            }
+            else if (oldStatus == PaymentStatus.VOID)
+            {
+                // Re-applying a cancelled payment without an explicit status restores it as settled.
+                payment.Status = PaymentStatus.CLEARED;
             }
 
             // Optional invoice reassignment (entire payment moves to new sale or on-account)
@@ -864,6 +947,39 @@ namespace HexaBill.Api.Modules.Payments
                     payment.SaleId = null;
                     newInvoiceNo = null;
                 }
+                // A live invoice replaces the historical link instead of keeping both.
+                payment.LegacyInvoiceId = null;
+            }
+
+            var newLegacyInvoice = await LegacyInvoiceForPaymentAsync(payment, tenantId);
+            if (oldLegacyInvoice != null || newLegacyInvoice != null)
+            {
+                var oldLegacyEffect = oldLegacyInvoice != null && CountsAsLegacyPaid(oldStatus) ? oldAmount : 0m;
+                var newLegacyEffect = newLegacyInvoice != null && CountsAsLegacyPaid(payment.Status) ? payment.Amount : 0m;
+                if (oldLegacyInvoice != null && oldLegacyInvoice.Id != newLegacyInvoice?.Id)
+                    await ReconcileLegacyInvoiceAfterPaymentChangeAsync(oldLegacyInvoice, tenantId, payment, oldLegacyEffect, 0m);
+                if (newLegacyInvoice != null)
+                    await ReconcileLegacyInvoiceAfterPaymentChangeAsync(
+                        newLegacyInvoice, tenantId, payment,
+                        oldLegacyInvoice?.Id == newLegacyInvoice.Id ? oldLegacyEffect : 0m,
+                        newLegacyEffect);
+            }
+
+            // Re-opening a cancelled parent through Edit must also return the settlement adjustment
+            // that was voided with it, otherwise the invoice would stay short by that amount.
+            var restoredAdjustments = new List<Payment>();
+            if (oldStatus == PaymentStatus.VOID && CountsAsLegacyPaid(payment.Status) &&
+                !payment.IsSettlementAdjustment && oldSaleId == payment.SaleId)
+            {
+                restoredAdjustments = await _context.Payments
+                    .Where(p => p.TenantId == tenantId && p.IsSettlementAdjustment &&
+                        p.ParentPaymentId == paymentId && p.Status == PaymentStatus.VOID)
+                    .ToListAsync();
+                foreach (var adjustment in restoredAdjustments)
+                {
+                    adjustment.Status = PaymentStatus.CLEARED;
+                    adjustment.UpdatedAt = DateTime.UtcNow;
+                }
             }
 
             var targetSaleForClose = payment.SaleId.HasValue
@@ -877,7 +993,7 @@ namespace HexaBill.Api.Modules.Payments
 
             var newAmount = payment.Amount;
             var newStatus = payment.Status;
-            var isNowCleared = newStatus == PaymentStatus.CLEARED;
+            var isNowCleared = CountsAsLegacyPaid(newStatus);
             const decimal overpayEpsilon = 0.05m;
 
             if (oldSaleId.HasValue && oldSaleId != payment.SaleId)
@@ -907,6 +1023,7 @@ namespace HexaBill.Api.Modules.Payments
                             .Where(p => p.SaleId == sale.Id && p.TenantId == tenantId && p.Status == PaymentStatus.CLEARED
                                 && p.Id != paymentId && p.IsSettlementAdjustment)
                             .SumAsync(p => p.Amount);
+                        otherAdj += restoredAdjustments.Where(p => p.SaleId == sale.Id).Sum(p => p.Amount);
                         var (proposedPaid, _, _) = SalePaymentHelpers.ComputeSalePaymentStateFromClearedAndAdjustments(
                             otherCash + newAmount, otherAdj, sale.GrandTotal, null);
                         if (proposedPaid > sale.GrandTotal + overpayEpsilon)
@@ -916,11 +1033,13 @@ namespace HexaBill.Api.Modules.Payments
                         }
                     }
 
-                    await RefreshSalePaymentStateAsync(sale, tenantId, pending: new[] { payment });
+                    var pendingForSale = new List<Payment> { payment };
+                    pendingForSale.AddRange(restoredAdjustments.Where(p => p.SaleId == sale.Id));
+                    await RefreshSalePaymentStateAsync(sale, tenantId, pending: pendingForSale);
                     _logger.LogInformation("UpdatePayment: Sale {InvoiceNo} PaidAmount now {PaidAmount}", sale.InvoiceNo, sale.PaidAmount);
                 }
             }
-            if (isNowCleared && payment.CustomerId.HasValue)
+            if (isNowCleared && !payment.LegacyInvoiceId.HasValue && payment.CustomerId.HasValue)
             {
                 var customer = await _context.Customers
                     .FirstOrDefaultAsync(c => c.Id == payment.CustomerId.Value && c.TenantId == tenantId);
@@ -949,11 +1068,21 @@ namespace HexaBill.Api.Modules.Payments
                         NewAmount = newAmount,
                         OldStatus = oldStatus.ToString(),
                         NewStatus = newStatus.ToString(),
+                        OldMode = oldMode.ToString(),
+                        NewMode = payment.Mode.ToString(),
+                        OldPaymentDate = oldPaymentDate,
+                        NewPaymentDate = payment.PaymentDate,
+                        OldReference = oldReference,
+                        NewReference = payment.Reference,
                         ReassignSale = request.ReassignSale,
                         OldSaleId = oldSaleId,
                         NewSaleId = payment.SaleId,
                         OldInvoiceNo = oldInvoiceNo,
-                        NewInvoiceNo = newInvoiceNo
+                        NewInvoiceNo = newInvoiceNo,
+                        OldLegacyInvoiceId = oldLegacyInvoiceId,
+                        NewLegacyInvoiceId = payment.LegacyInvoiceId,
+                        RestoredAdjustmentIds = restoredAdjustments.Select(p => p.Id).ToArray(),
+                        Note = request.Note
                     }),
                     CreatedAt = DateTime.UtcNow
                 };
@@ -1022,13 +1151,16 @@ namespace HexaBill.Api.Modules.Payments
             {
                 var identity = await _context.Payments.AsNoTracking()
                     .Where(p => p.Id == paymentId && p.TenantId == tenantId)
-                    .Select(p => new { p.SaleId, p.CustomerId }).FirstOrDefaultAsync();
+                    .Select(p => new { p.SaleId, p.CustomerId, p.LegacyInvoiceId }).FirstOrDefaultAsync();
                 if (identity == null) return null;
                 if (identity.SaleId.HasValue)
                     await _context.Sales.FromSqlInterpolated($"SELECT * FROM \"Sales\" WHERE \"Id\" = {identity.SaleId.Value} AND \"TenantId\" = {tenantId} FOR UPDATE")
                         .FirstOrDefaultAsync();
                 if (identity.CustomerId.HasValue)
                     await _context.Customers.FromSqlInterpolated($"SELECT * FROM \"Customers\" WHERE \"Id\" = {identity.CustomerId.Value} AND \"TenantId\" = {tenantId} FOR UPDATE")
+                        .FirstOrDefaultAsync();
+                if (identity.LegacyInvoiceId.HasValue)
+                    await _context.LegacyInvoices.FromSqlInterpolated($"SELECT * FROM \"LegacyInvoices\" WHERE \"Id\" = {identity.LegacyInvoiceId.Value} AND \"TenantId\" = {tenantId} FOR UPDATE")
                         .FirstOrDefaultAsync();
                 query = _context.Payments.FromSqlInterpolated($"SELECT * FROM \"Payments\" WHERE \"Id\" = {paymentId} AND \"TenantId\" = {tenantId} FOR UPDATE");
             }
@@ -1075,14 +1207,22 @@ namespace HexaBill.Api.Modules.Payments
                             await RefreshSalePaymentStateAsync(sale, tenantId,
                                 omitPaymentIds: affected.Select(p => p.Id).ToList());
                     }
+                    if (payment.LegacyInvoiceId.HasValue)
+                    {
+                        var legacyInvoice = await LegacyInvoiceForPaymentAsync(payment, tenantId);
+                        if (legacyInvoice != null)
+                            await ReconcileLegacyInvoiceAfterPaymentChangeAsync(
+                                legacyInvoice, tenantId, payment,
+                                CountsAsLegacyPaid(oldStatus) ? payment.Amount : 0m, 0m);
+                    }
                     _context.AuditLogs.Add(new AuditLog
                     {
                         OwnerId = tenantId, TenantId = tenantId, UserId = userId,
                         Action = "Payment Voided",
                         Details = System.Text.Json.JsonSerializer.Serialize(new
                         {
-                            PaymentId = paymentId, OriginalStatus = oldStatus.ToString(),
-                            payment.Amount, payment.SaleId, payment.CustomerId,
+                            PaymentId = paymentId, OriginalStatus = oldStatus.ToString(), NewStatus = PaymentStatus.VOID.ToString(),
+                            payment.Amount, payment.SaleId, payment.LegacyInvoiceId, payment.CustomerId,
                             LinkedAdjustmentIds = affected.Skip(1).Select(p => p.Id).ToArray()
                         }),
                         CreatedAt = now
@@ -1099,6 +1239,101 @@ namespace HexaBill.Api.Modules.Payments
                 catch
                 {
                     await transaction.RollbackAsync();
+                    throw;
+                }
+            });
+        }
+
+        /// <summary>
+        /// Admin recovery: re-applies a cancelled (VOID) payment as settled, restores its linked settlement
+        /// adjustment, and recalculates the linked invoice and customer balance inside one transaction.
+        /// The historical invoice cache is source-aware, so restoring a payment that was already counted
+        /// (a void that left PaidAmount untouched) never double-counts it.
+        /// </summary>
+        public async Task<PaymentDto?> RestorePaymentAsync(int paymentId, int userId, int tenantId, string? note = null)
+        {
+            if (!string.IsNullOrWhiteSpace(note) && note.Trim().Length > 500)
+                throw new ArgumentException("The restore note must be 500 characters or fewer.");
+            return await _context.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+            {
+                await using var transaction = await _context.Database.BeginTransactionAsync();
+                try
+                {
+                    var payment = await GetPaymentForMutationAsync(paymentId, tenantId);
+                    if (payment == null) return null;
+                    if (payment.Status != PaymentStatus.VOID)
+                    {
+                        // Already active: return the current row so a double-click cannot post twice.
+                        await transaction.RollbackAsync();
+                        return await GetPaymentByIdAsync(paymentId, tenantId);
+                    }
+                    if (payment.IsSettlementAdjustment)
+                        throw new ArgumentException("Restore the main payment; its settlement adjustment returns with it.");
+
+                    await DailyClosePostingGuard.EnsureOpenAsync(_context, tenantId, payment.PaymentDate, payment.Sale?.BranchId);
+                    var legacyInvoice = await LegacyInvoiceForPaymentAsync(payment, tenantId);
+                    var now = DateTime.UtcNow;
+
+                    var linkedAdjustments = await _context.Payments
+                        .Where(p => p.TenantId == tenantId && p.IsSettlementAdjustment &&
+                            p.ParentPaymentId == paymentId && p.Status == PaymentStatus.VOID)
+                        .ToListAsync();
+                    payment.Status = PaymentStatus.CLEARED;
+                    payment.UpdatedAt = now;
+                    foreach (var adjustment in linkedAdjustments)
+                    {
+                        adjustment.Status = PaymentStatus.CLEARED;
+                        adjustment.UpdatedAt = now;
+                    }
+
+                    if (payment.SaleId.HasValue)
+                    {
+                        var sale = await _context.Sales
+                            .FirstOrDefaultAsync(s => s.Id == payment.SaleId && s.TenantId == tenantId);
+                        if (sale != null)
+                        {
+                            var pending = new List<Payment> { payment };
+                            pending.AddRange(linkedAdjustments.Where(p => p.SaleId == sale.Id));
+                            await RefreshSalePaymentStateAsync(sale, tenantId, pending);
+                        }
+                    }
+                    if (legacyInvoice != null)
+                        await ReconcileLegacyInvoiceAfterPaymentChangeAsync(
+                            legacyInvoice, tenantId, payment, 0m, CountsAsLegacyPaid(payment.Status) ? payment.Amount : 0m);
+
+                    _context.AuditLogs.Add(new AuditLog
+                    {
+                        OwnerId = tenantId, TenantId = tenantId, UserId = userId,
+                        Action = "Payment Restored",
+                        Details = System.Text.Json.JsonSerializer.Serialize(new
+                        {
+                            PaymentId = paymentId,
+                            PreviousStatus = PaymentStatus.VOID.ToString(),
+                            NewStatus = PaymentStatus.CLEARED.ToString(),
+                            payment.Amount,
+                            payment.Mode,
+                            payment.PaymentDate,
+                            payment.SaleId,
+                            payment.LegacyInvoiceId,
+                            payment.CustomerId,
+                            LinkedAdjustmentIds = linkedAdjustments.Select(p => p.Id).ToArray(),
+                            Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim()
+                        }),
+                        CreatedAt = now
+                    });
+
+                    await _context.SaveChangesAsync();
+                    if (payment.CustomerId.HasValue && !payment.LegacyInvoiceId.HasValue)
+                        await new HexaBill.Api.Modules.Customers.CustomerService(_context)
+                            .RecalculateCustomerBalanceAsync(payment.CustomerId.Value, tenantId);
+                    await _context.SaveChangesAsync();
+                    await transaction.CommitAsync();
+
+                    return await GetPaymentByIdAsync(paymentId, tenantId);
+                }
+                catch
+                {
+                    try { await transaction.RollbackAsync(); } catch { }
                     throw;
                 }
             });
@@ -1494,6 +1729,10 @@ namespace HexaBill.Api.Modules.Payments
         public string? Mode { get; set; } // CASH, CHEQUE, ONLINE, CREDIT
         public string? Reference { get; set; }
         public DateTime? PaymentDate { get; set; }
+        /// <summary>Admin-only status override, used when editing a cancelled payment. VOID is not accepted here.</summary>
+        public string? Status { get; set; }
+        /// <summary>Admin audit note for the edit.</summary>
+        public string? Note { get; set; }
         /// <summary>When true, set payment.SaleId to SaleId (null = on-account). When false, leave SaleId unchanged.</summary>
         public bool ReassignSale { get; set; }
         public int? SaleId { get; set; }

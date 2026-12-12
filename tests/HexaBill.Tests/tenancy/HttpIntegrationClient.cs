@@ -9,7 +9,7 @@ internal static class HttpIntegrationClient
     public static HttpClient Create(HexaBillWebApplicationFactory factory, int tenantId, string slug)
         => Create(factory, tenantId, tenantId, slug);
 
-    public static HttpClient Create(WebApplicationFactory<Program> factory, int userId, int tenantId, string slug)
+    public static HttpClient Create(WebApplicationFactory<Program> factory, int userId, int tenantId, string slug, string role = "Owner")
     {
         var client = factory.CreateClient(new WebApplicationFactoryClientOptions
         {
@@ -17,7 +17,7 @@ internal static class HttpIntegrationClient
             BaseAddress = new Uri($"http://{slug}.hexabill.company"),
         });
         client.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Bearer", TestJwtFactory.CreateAuthenticatedApiToken(userId, tenantId, slug));
+            new AuthenticationHeaderValue("Bearer", TestJwtFactory.CreateAuthenticatedApiToken(userId, tenantId, slug, role: role));
         return client;
     }
 

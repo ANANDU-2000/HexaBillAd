@@ -91,6 +91,9 @@ export default function EditPaymentModal ({
   const currentSaleId = payment?.saleId || payment?.invoiceId || null
   const currentInvoiceNo = payment?.invoiceNo || payment?.saleInvoiceNo || null
   const customerId = payment?.customerId || payment?.customer?.id || null
+  const isVoided = String(payment?.status || '').toUpperCase() === 'VOID'
+  const legacyInvoiceNo = payment?.legacyInvoiceNumber || (payment?.legacyInvoiceId ? payment?.invoiceNo : null)
+  const isLegacyLinked = Boolean(payment?.legacyInvoiceId)
 
   const effectiveOutstanding = outstandingInvoices?.length ? outstandingInvoices : fetchedOutstanding
   const invoices = useMemo(
@@ -162,6 +165,10 @@ export default function EditPaymentModal ({
         reference: form.reference?.trim() || null,
         paymentDate: form.paymentDate
       }
+      if (isVoided) {
+        // Editing a cancelled payment is an Admin recovery: save the new values and re-apply the payment.
+        payload.status = 'CLEARED'
+      }
       if (saleChanged) {
         payload.reassignSale = true
         payload.saleId = nextSaleId
@@ -189,10 +196,20 @@ export default function EditPaymentModal ({
     <Modal
       isOpen={isOpen}
       onClose={() => { if (!saving) onClose?.() }}
-      title={`Edit Payment – ${payment.customerName || payment.customer?.name || 'Customer'}`}
+      title={`${isVoided ? 'Edit cancelled payment' : 'Edit payment'} – ${payment.customerName || payment.customer?.name || 'Customer'}`}
       size="lg"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
+        {isVoided && (
+          <div role="status" className="rounded-lg border border-warning-border bg-warning-bg px-3 py-2 text-sm text-warning-fg">
+            This payment is cancelled. Saving will restore it, re-apply the amount to its invoice, and update the customer balance. The change is recorded in the audit log.
+          </div>
+        )}
+        {isLegacyLinked && (
+          <div className="rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm text-neutral-700">
+            Linked to Invoice #{legacyInvoiceNo} (Starplus). The historical Starplus bill stays read-only.
+          </div>
+        )}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-neutral-700 mb-1">Date *</label>
@@ -208,12 +225,14 @@ export default function EditPaymentModal ({
           </div>
 
           <Select
-            label="Invoice Number (Optional)"
+            label="Linked invoice (optional)"
             value={form.saleId}
             onChange={(e) => setForm((f) => ({ ...f, saleId: e.target.value }))}
-            disabled={saving}
+            disabled={saving || isLegacyLinked}
             options={[
-              { value: '', label: '-- No Invoice (General Payment) --' },
+              isLegacyLinked
+                ? { value: '', label: `Invoice #${legacyInvoiceNo} (Starplus) — read-only` }
+                : { value: '', label: '-- No Invoice (General Payment) --' },
               ...invoices.map((inv) => ({
                 value: String(inv.id),
                 label: inv.invoiceNo,
@@ -274,9 +293,13 @@ export default function EditPaymentModal ({
               {selectedInv.balanceAmount > 0.005 ? ` · Balance ${money(selectedInv.balanceAmount)}` : ' · Paid'}
             </p>
           </div>
+        ) : isLegacyLinked ? (
+          <div className="border border-neutral-200 bg-white rounded-sm p-3 text-sm text-neutral-800">
+            This payment stays linked to Invoice #{legacyInvoiceNo} (Starplus).
+          </div>
         ) : (
           <div className="border border-neutral-200 bg-white rounded-sm p-3 text-sm text-neutral-800">
-            General payment — not linked to a specific invoice (same as Add Payment).
+            General payment — not linked to a specific invoice.
           </div>
         )}
 
@@ -294,7 +317,7 @@ export default function EditPaymentModal ({
             disabled={saving}
             className="px-4 min-h-[44px] bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 font-medium"
           >
-            {saving ? 'Saving...' : 'Save Payment'}
+            {saving ? 'Saving...' : isVoided ? 'Restore and save' : 'Save payment'}
           </button>
         </div>
       </form>

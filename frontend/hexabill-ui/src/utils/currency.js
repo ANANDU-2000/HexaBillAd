@@ -64,6 +64,15 @@ export const formatBalance = (balance, currency = 'AED') => {
   }
 }
 
+// Plain-language balance for ledger/payment screens (no Dr/Cr accounting shorthand).
+export const formatBalancePlain = (balance, currency = 'AED') => {
+  const safeBalance = Number(balance)
+  const val = Number.isFinite(safeBalance) ? safeBalance : 0
+  if (val > 0) return `Customer owes ${formatCurrency(val, currency)}`
+  if (val < 0) return `We owe customer ${formatCurrency(Math.abs(val), currency)}`
+  return formatCurrency(0, currency)
+}
+
 // Format balance with color (red for debit, green for credit)
 export const formatBalanceWithColor = (balance, currency = 'AED') => {
   const formatted = formatBalance(balance, currency)

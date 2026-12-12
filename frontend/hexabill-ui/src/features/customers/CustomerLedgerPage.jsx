@@ -40,7 +40,7 @@ import { useRequestControl } from '../../hooks/useRequestControl'
 import LoadStatusNotice from '../../components/LoadStatusNotice'
 import { readApiErrorReason, saveOutcomeIsUncertain, uncertainSaveMessage } from '../../utils/apiError'
 import { useBranding } from '../../tenant/TenantBrandingContext'
-import { formatCurrency, formatBalance, roundMoney } from '../../utils/currency'
+import { formatCurrency, formatBalancePlain, roundMoney } from '../../utils/currency'
 import { createLedgerPaymentJournal, isDefinitivePaymentRejection, ledgerPaymentForm, ledgerPaymentScope, PAYMENT_RECONCILE_DELAYS_MS, settlePendingPayment, summarizeReconcileLookups } from '../../utils/ledgerPaymentIntent'
 import { invoiceBillTotals } from '../../utils/invoiceBillTotals'
 import { billingDateWindow, canonicalOutstandingBalance, mergeCustomerBillRows, salePdfId } from '../../utils/customerBillRows'
@@ -2091,7 +2091,7 @@ const CustomerLedgerPage = () => {
           ? ` — ${invoiceUpdates[0].invoiceNo ? `Bill ${invoiceUpdates[0].invoiceNo} is ` : 'Bill is '}${invoiceUpdates[0].status || 'updated'}`
           : ` — ${invoiceUpdates.length} bills updated`
         : ''
-      toast.success(voided ? 'Previous payment is void. No new payment was recorded.' :
+      toast.success(voided ? 'This payment was cancelled. No new payment was recorded.' :
         `Payment Successful! ${formatCurrency(request.amount)} (${request.mode})${allocationText}${statusText}${adjustment > 0 ? ` + ${formatCurrency(adjustment)} adjustment` : ''}`,
       { id: 'payment-success', duration: 5000 })
       if (!voided) onPaymentReceiptOffer(payment)
@@ -2274,7 +2274,7 @@ const CustomerLedgerPage = () => {
         `Total Sales: ${formatCurrency(totalDebit)}\n` +
         `Payments Received: ${formatCurrency(totalCredit)}\n` +
         `Outstanding: ${formatCurrency(totalDebit - totalCredit)}\n` +
-        `Closing Balance: ${formatBalance(closingBalance)}\n\n` +
+        `Closing Balance: ${formatBalancePlain(closingBalance)}\n\n` +
         `📎 PDF statement has been downloaded. Please attach it to this message.\n\n` +
         `_Generated on ${new Date().toLocaleString()}_`
 
@@ -2387,7 +2387,7 @@ const CustomerLedgerPage = () => {
                   <td>${(Number(entry.debit) || 0) > 0 ? formatCurrency(Number(entry.debit) || 0) : '-'}</td>
                   <td>${(Number(entry.credit) || 0) > 0 ? formatCurrency(Number(entry.credit) || 0) : '-'}</td>
                   <td>${(entry[STATUS_PROP] || '-')}</td>
-                  <td>${formatBalance(Number(entry.balance) || 0)}</td>
+                  <td>${formatBalancePlain(Number(entry.balance) || 0)}</td>
                 </tr>`
     }).join('')}
             </tbody>
@@ -2397,7 +2397,7 @@ const CustomerLedgerPage = () => {
                 <td>${formatCurrency(totalDebit)}</td>
                 <td>${formatCurrency(totalCredit)}</td>
                 <td>-</td>
-                <td>${formatBalance(closingBalance)}</td>
+                <td>${formatBalancePlain(closingBalance)}</td>
               </tr>
             </tfoot>
           </table>
@@ -2406,7 +2406,7 @@ const CustomerLedgerPage = () => {
             <h3>Summary</h3>
             <p>Total Debit: ${formatCurrency(totalDebit)}</p>
             <p>Total Credit: ${formatCurrency(totalCredit)}</p>
-            <p>Net Balance: ${formatBalance(closingBalance)}</p>
+            <p>Net Balance: ${formatBalancePlain(closingBalance)}</p>
           </div>
           
           <p style="margin-top: 30px; font-size: 12px; color: #666;">
@@ -2790,7 +2790,7 @@ const CustomerLedgerPage = () => {
                     </div>
                     <div className="flex-shrink-0 text-right">
                       <p className={`text-xs font-semibold ${selectedCustomer?.id === customer.id ? 'text-white' : customer.balance < 0 ? 'text-success' : customer.balance > 0 ? 'text-error' : 'text-neutral-600'}`}>
-                        {formatBalance(customer.balance ?? 0)}
+                        {formatBalancePlain(customer.balance ?? 0)}
                       </p>
                     </div>
                   </div>
@@ -2864,7 +2864,7 @@ const CustomerLedgerPage = () => {
                         <span className="text-sm text-red-500 animate-pulse">Refreshing…</span>
                       ) : (
                         <span className="text-base sm:text-lg font-extrabold text-red-700 tabular-nums">
-                          {formatCurrency(Math.abs(selectedCustomer.balance ?? 0))} {(selectedCustomer.balance ?? 0) < 0 ? 'Cr' : (selectedCustomer.balance ?? 0) > 0 ? 'Dr' : ''}
+                          {formatCurrency(Math.abs(selectedCustomer.balance ?? 0))} {(selectedCustomer.balance ?? 0) < 0 ? 'We owe customer' : (selectedCustomer.balance ?? 0) > 0 ? 'Customer owes' : ''}
                         </span>
                       )}
                     </div>
@@ -2987,7 +2987,7 @@ const CustomerLedgerPage = () => {
                             const totalCredit = filteredEntries.reduce((sum, e) => sum + (Number(e.credit) || 0), 0)
                             const lastBal = filteredEntries.length > 0 ? filteredEntries[filteredEntries.length - 1].balance : 0
                             const closingBalance = Number(lastBal) || 0
-                            const message = `Customer Ledger Statement\n\nCustomer: ${selectedCustomer.name}\nTRN: ${selectedCustomer.trn || 'N/A'}\nPhone: ${selectedCustomer.phone || 'N/A'}\nPeriod: ${dateRange.from} to ${dateRange.to}\n\nSummary:\nTotal Sales: ${formatCurrency(totalDebit)}\nPayments Received: ${formatCurrency(totalCredit)}\nOutstanding: ${formatCurrency(totalDebit - totalCredit)}\nClosing Balance: ${formatBalance(closingBalance)}\n\nGenerated on ${new Date().toLocaleString()}`
+                            const message = `Customer Ledger Statement\n\nCustomer: ${selectedCustomer.name}\nTRN: ${selectedCustomer.trn || 'N/A'}\nPhone: ${selectedCustomer.phone || 'N/A'}\nPeriod: ${dateRange.from} to ${dateRange.to}\n\nSummary:\nTotal Sales: ${formatCurrency(totalDebit)}\nPayments Received: ${formatCurrency(totalCredit)}\nOutstanding: ${formatCurrency(totalDebit - totalCredit)}\nClosing Balance: ${formatBalancePlain(closingBalance)}\n\nGenerated on ${new Date().toLocaleString()}`
                             await navigator.clipboard.writeText(message)
                             toast.success('Statement summary copied to clipboard', { id: 'statement-summary-copy', duration: 3000 })
                             setShowSendStatementModal(false)
@@ -3008,7 +3008,7 @@ const CustomerLedgerPage = () => {
               <div className="ledger-quick-dates shrink-0 bg-slate-50 border-b border-neutral-200 px-3 py-2 flex flex-wrap items-center gap-2">
                   <DatePresetChips from={filterDraft.from} to={filterDraft.to} onChange={(r) => setFilterDraft(prev => ({ ...prev, from: r.from, to: r.to }))} />
                   <label className="hidden xl:flex items-center gap-1 text-xs text-neutral-600">
-                    <span className="text-micro font-medium text-neutral-500 shrink-0">From</span>
+                    <span className="text-micro font-medium text-neutral-500 shrink-0">From date</span>
                     <input
                       type="date"
                       value={filterDraft.from}
@@ -3017,7 +3017,7 @@ const CustomerLedgerPage = () => {
                     />
                   </label>
                   <label className="hidden xl:flex items-center gap-1 text-xs text-neutral-600">
-                    <span className="text-micro font-medium text-neutral-500 shrink-0">To</span>
+                    <span className="text-micro font-medium text-neutral-500 shrink-0">To date</span>
                     <input
                       type="date"
                       value={filterDraft.to}
@@ -3037,11 +3037,11 @@ const CustomerLedgerPage = () => {
                   {ledgerFiltersOpen && (
                     <div className="flex flex-wrap items-center gap-2 w-full">
                       <label className="flex items-center gap-1 text-xs text-neutral-600 xl:hidden">
-                        <span className="text-micro font-medium text-neutral-500 shrink-0">From</span>
+                        <span className="text-micro font-medium text-neutral-500 shrink-0">From date</span>
                         <input type="date" value={filterDraft.from} onChange={(e) => setFilterDraft(prev => ({ ...prev, from: e.target.value }))} className="h-9 text-sm px-2 rounded-md border bg-white" />
                       </label>
                       <label className="flex items-center gap-1 text-xs text-neutral-600 xl:hidden">
-                        <span className="text-micro font-medium text-neutral-500 shrink-0">To</span>
+                        <span className="text-micro font-medium text-neutral-500 shrink-0">To date</span>
                         <input type="date" value={filterDraft.to} onChange={(e) => setFilterDraft(prev => ({ ...prev, to: e.target.value }))} className="h-9 text-sm px-2 rounded-md border bg-white" />
                       </label>
                       <select aria-label="branches"
@@ -3350,7 +3350,7 @@ const CustomerLedgerPage = () => {
                       onGenerateReceiptBatch={(paymentIds) => {
                         const ids = currentReceiptSelection(customerPayments, paymentIds)
                         if (ids.length === 0) {
-                          toast.error('Select cleared FrozenHub payments to generate a receipt. Starplus rows print from their own button.')
+                          toast.error('Select active payments for one receipt. Older Starplus rows print individually.')
                           return
                         }
                         setReceiptPreviewSource('payment')
@@ -3367,27 +3367,55 @@ const CustomerLedgerPage = () => {
                       onDeletePayment={(payment) => {
                         setDangerModal({
                           isOpen: true,
-                          title: 'VOID PAYMENT',
-                          message: `Amount: ${formatCurrency(payment.amount)}\nMode: ${payment.method || payment.mode || 'N/A'}\nDate: ${new Date(payment.paymentDate).toLocaleDateString('en-GB')}\n\nThis reverses the payment effects on the invoice and customer balance. The original payment and linked adjustment stay in history.\n\nVoid this payment?`,
-                          confirmLabel: 'Void payment',
+                          title: 'Cancel payment',
+                          message: `Amount: ${formatCurrency(payment.amount)}\nMode: ${payment.method || payment.mode || 'N/A'}\nDate: ${new Date(payment.paymentDate).toLocaleDateString('en-GB')}\n\nThis reverses the payment effects on the invoice and customer balance. The payment stays in history and an Admin can restore it.\n\nCancel this payment?`,
+                          confirmLabel: 'Cancel payment',
                           onConfirm: async () => {
                             try {
-                              toast.loading('Voiding payment...', { id: 'delete-payment' })
+                              toast.loading('Cancelling payment...', { id: 'delete-payment' })
                               const response = await paymentsAPI.deletePayment(payment.id)
                               if (response?.success) {
-                                toast.success('Payment voided; history retained', { id: 'delete-payment' })
+                                toast.success('Payment cancelled; history retained', { id: 'delete-payment' })
                                 if (selectedCustomer) {
                                   await loadCustomerData(selectedCustomer.id)
                                   await fetchCustomers()
                                   window.dispatchEvent(new CustomEvent('dataUpdated'))
                                 }
                               } else {
-                                toast.error(response?.message || 'Failed to void payment', { id: 'delete-payment' })
+                                toast.error(response?.message || 'Failed to cancel payment', { id: 'delete-payment' })
                               }
                             } catch (error) {
-                              console.error('Error voiding payment:', error)
-                              const errorMsg = error?.response?.data?.message || 'Failed to void payment'
+                              console.error('Error cancelling payment:', error)
+                              const errorMsg = error?.response?.data?.message || 'Failed to cancel payment'
                               if (!error?._handledByInterceptor) toast.error(errorMsg, { id: 'delete-payment' })
+                            }
+                          }
+                        })
+                      }}
+                      onRestorePayment={(payment) => {
+                        setDangerModal({
+                          isOpen: true,
+                          title: 'Restore payment',
+                          message: `Amount: ${formatCurrency(payment.amount)}\nMode: ${payment.method || payment.mode || 'N/A'}\nDate: ${new Date(payment.paymentDate).toLocaleDateString('en-GB')}\n\nThis re-applies the payment to its invoice and recalculates the customer balance. The action is recorded in the audit log.\n\nRestore this payment?`,
+                          confirmLabel: 'Restore payment',
+                          onConfirm: async () => {
+                            try {
+                              toast.loading('Restoring payment...', { id: 'restore-payment' })
+                              const response = await paymentsAPI.restorePayment(payment.id)
+                              if (response?.success) {
+                                toast.success('Payment restored; invoice and customer balance recalculated.', { id: 'restore-payment' })
+                                if (selectedCustomer) {
+                                  await loadCustomerData(selectedCustomer.id)
+                                  await fetchCustomers()
+                                  window.dispatchEvent(new CustomEvent('dataUpdated'))
+                                }
+                              } else {
+                                toast.error(response?.message || 'Failed to restore payment', { id: 'restore-payment' })
+                              }
+                            } catch (error) {
+                              console.error('Error restoring payment:', error)
+                              const errorMsg = error?.response?.data?.message || 'Failed to restore payment'
+                              if (!error?._handledByInterceptor) toast.error(errorMsg, { id: 'restore-payment' })
                             }
                           }
                         })
@@ -4291,7 +4319,7 @@ const LedgerStatementTab = ({ ledgerEntries, customer, onExportExcel, onGenerate
         </div>
         <div className="px-2 py-1.5 rounded-lg border bg-white flex flex-col justify-between">
           <p className="text-xs font-bold text-neutral-500">Closing Balance</p>
-          <p className={`text-sm sm:text-base font-extrabold tabular-nums ${(Number(closingBalance) || 0) > 0 ? 'text-red-700' : (Number(closingBalance) || 0) < 0 ? 'text-emerald-700' : 'text-neutral-900'}`}>{formatBalance(Number(closingBalance) || 0)}</p>
+          <p className={`text-sm sm:text-base font-extrabold tabular-nums ${(Number(closingBalance) || 0) > 0 ? 'text-red-700' : (Number(closingBalance) || 0) < 0 ? 'text-emerald-700' : 'text-neutral-900'}`}>{formatBalancePlain(Number(closingBalance) || 0)}</p>
         </div>
       </div>
 
@@ -4929,20 +4957,33 @@ const InvoicesTab = ({ invoices, outstandingInvoices, dateRange, onShowAllDates,
 }
 
 // Payments Tab Component
-const PaymentsTab = ({ payments, user, onViewReceipt, onViewLegacyReceipt, onEditPayment, onDeletePayment, onGenerateReceiptBatch }) => {
+const PaymentsTab = ({ payments, user, onViewReceipt, onViewLegacyReceipt, onEditPayment, onDeletePayment, onRestorePayment, onGenerateReceiptBatch }) => {
   const [selectedPaymentIds, setSelectedPaymentIds] = useState([])
   const [modeFilter, setModeFilter] = useState('ALL')
   const userRole = user?.role?.toLowerCase()
   const canEditDelete = userRole === 'admin' || userRole === 'owner' || userRole === 'manager'
+  const canAdminRecover = isAdminOrOwner(user) && !user?.supportReadOnly
 
   const isVoided = (payment) => String(payment.status ?? payment.Status ?? '').toUpperCase() === 'VOID'
   const isLegacy = (payment) => Boolean(payment.isLegacy ?? payment.IsLegacy)
   const modeOf = (payment) => String(payment.mode ?? payment.Mode ?? 'UNSPECIFIED').toUpperCase()
+  const invoiceLabel = (payment) => {
+    const legacyNo = payment.legacyInvoiceNumber || payment.legacyInvoiceNo
+    if ((isLegacy(payment) || payment.legacyInvoiceId) && (legacyNo || payment.invoiceNo)) {
+      return `Invoice #${legacyNo || payment.invoiceNo} (Starplus)`
+    }
+    return payment.invoiceNo || '—'
+  }
+  const referenceLabel = (payment) => {
+    const reference = String(payment.ref || payment.reference || '').trim()
+    if (!reference) return ''
+    if (/^Starplus invoice\s+#?\d+$/i.test(reference)) return ''
+    return reference.replace(/Starplus invoice\s+#?(\d+)/gi, 'Invoice #$1 (Starplus)')
+  }
   const availableModes = [...new Set(payments.map(modeOf))].sort()
   const visiblePayments = modeFilter === 'ALL' ? payments : payments.filter(payment => modeOf(payment) === modeFilter)
   const eligiblePayments = canEditDelete && !user?.supportReadOnly ? payments.filter(canReceivePaymentReceipt) : []
   const visibleEligiblePayments = visiblePayments.filter(canReceivePaymentReceipt)
-  const legacyCount = payments.filter(canReceiveLegacyReceipt).length
   const currentSelectedIds = currentReceiptSelection(eligiblePayments, selectedPaymentIds)
   const togglePaymentSelection = (id) => {
     if (!eligiblePayments.some(payment => payment.id === id)) return
@@ -4990,8 +5031,7 @@ const PaymentsTab = ({ payments, user, onViewReceipt, onViewLegacyReceipt, onEdi
       </div>
 
       <p className="mb-2 text-xs text-neutral-600">
-        Select cleared FrozenHub payments for one combined receipt (up to 500).
-        {legacyCount > 0 ? ` ${legacyCount} Starplus row${legacyCount === 1 ? '' : 's'} print from the row receipt button.` : ''}
+        Select active payments for one receipt (up to 500). Older Starplus rows print individually.
       </p>
 
       <div className={`overflow-hidden rounded-lg border border-neutral-200 bg-white ${currentSelectedIds.length > 0 ? 'mb-20' : ''}`}>
@@ -5045,12 +5085,12 @@ const PaymentsTab = ({ payments, user, onViewReceipt, onViewLegacyReceipt, onEdi
                   </td>
                   <td className="px-2 py-1.5 text-[11px] text-neutral-700">
                     {payment.method || payment.mode || '-'}
-                    {isVoided(payment) && <span className="ml-1 rounded bg-neutral-100 px-1 text-[10px] text-neutral-700">VOID</span>}
+                    {isVoided(payment) && <span className="ml-1 rounded bg-neutral-100 px-1 text-[10px] text-neutral-700">Cancelled</span>}
                   </td>
                   <td className="px-2 py-1.5 text-right font-semibold tabular-nums text-neutral-900">{Number(payment.amount || 0).toFixed(2)}</td>
                   <td className="min-w-0 px-2 py-1.5 text-[11px] text-neutral-700">
-                    <p className="truncate">{payment.invoiceNo || '—'}</p>
-                    {(payment.ref || payment.reference) && <p className="truncate text-[10px] text-neutral-500">{payment.ref || payment.reference}</p>}
+                    <p className="truncate">{invoiceLabel(payment)}</p>
+                    {referenceLabel(payment) && <p className="truncate text-[10px] text-neutral-500">{referenceLabel(payment)}</p>}
                   </td>
                   <td className="px-2 py-1.5">
                     <div className="flex items-center justify-end gap-1">
@@ -5083,27 +5123,61 @@ const PaymentsTab = ({ payments, user, onViewReceipt, onViewLegacyReceipt, onEdi
                           >
                             <Printer className="h-3.5 w-3.5" /><span className="hidden sm:inline">Receipt</span>
                           </button>
-                          {canEditDelete && !user?.supportReadOnly && !isVoided(payment) && onEditPayment && (
-                            <button
-                              type="button"
-                              onClick={() => onEditPayment(payment)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded text-slate-700 hover:bg-slate-100"
-                              title="Edit Payment"
-                              aria-label="Edit payment"
-                            >
-                              <Edit className="h-3.5 w-3.5" />
-                            </button>
-                          )}
-                          {canEditDelete && !user?.supportReadOnly && !isVoided(payment) && onDeletePayment && (
-                            <button
-                              type="button"
-                              onClick={() => onDeletePayment(payment)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded border border-red-300 bg-error-bg text-error hover:bg-error hover:text-white"
-                              title="Void payment"
-                              aria-label="Void payment"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
+                          {isVoided(payment) ? (
+                            canAdminRecover ? (
+                              <>
+                                {onRestorePayment && (
+                                  <button
+                                    type="button"
+                                    onClick={() => onRestorePayment(payment)}
+                                    className="inline-flex h-8 items-center gap-1 rounded border border-green-300 bg-success-bg px-1.5 text-[10px] font-bold text-success-fg"
+                                    title="Restore this cancelled payment and recalculate the invoice and customer balance"
+                                    aria-label="Restore payment"
+                                  >
+                                    <RotateCcw className="h-3.5 w-3.5" />
+                                    <span className="hidden sm:inline">Restore</span>
+                                  </button>
+                                )}
+                                {onEditPayment && (
+                                  <button
+                                    type="button"
+                                    onClick={() => onEditPayment(payment)}
+                                    className="inline-flex h-8 w-8 items-center justify-center rounded text-slate-700 hover:bg-slate-100"
+                                    title="Edit cancelled payment"
+                                    aria-label="Edit cancelled payment"
+                                  >
+                                    <Edit className="h-3.5 w-3.5" />
+                                  </button>
+                                )}
+                              </>
+                            ) : (
+                              <span className="text-[10px] text-neutral-500">Cancelled</span>
+                            )
+                          ) : (
+                            <>
+                              {canEditDelete && !user?.supportReadOnly && onEditPayment && (
+                                <button
+                                  type="button"
+                                  onClick={() => onEditPayment(payment)}
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded text-slate-700 hover:bg-slate-100"
+                                  title="Edit payment"
+                                  aria-label="Edit payment"
+                                >
+                                  <Edit className="h-3.5 w-3.5" />
+                                </button>
+                              )}
+                              {canEditDelete && !user?.supportReadOnly && onDeletePayment && (
+                                <button
+                                  type="button"
+                                  onClick={() => onDeletePayment(payment)}
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded border border-red-300 bg-error-bg text-error hover:bg-error hover:text-white"
+                                  title="Cancel payment"
+                                  aria-label="Cancel payment"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              )}
+                            </>
                           )}
                         </>
                       )}

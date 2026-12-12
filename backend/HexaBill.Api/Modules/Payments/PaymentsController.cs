@@ -432,7 +432,9 @@ namespace HexaBill.Api.Modules.Payments
                 }
 
                 var tenantId = CurrentTenantId; // CRITICAL: Multi-tenant data isolation
-                var result = await _paymentService.UpdatePaymentAsync(id, request, userId, tenantId);
+                // Only Admin/Owner/SystemAdmin may re-open a cancelled payment through Edit.
+                var canRecoverVoided = User.IsInRole("Admin") || User.IsInRole("Owner") || User.IsInRole("SystemAdmin");
+                var result = await _paymentService.UpdatePaymentAsync(id, request, userId, tenantId, canRecoverVoided);
                 if (result == null)
                 {
                     return NotFound(new ApiResponse<PaymentDto>
@@ -514,6 +516,51 @@ namespace HexaBill.Api.Modules.Payments
                     Success = false,
                     Message = string.IsNullOrWhiteSpace(detail) ? "Failed to delete payment" : detail,
                     Errors = new List<string> { detail }
+                });
+            }
+        }
+
+        /// <summary>
+        /// Admin recovery: un-void a cancelled payment, re-apply it to its invoice, and recalculate the
+        /// customer balance in one transaction. The original payment row is retained and audited.
+        /// </summary>
+        [HttpPost("{id:int}/restore")]
+        [HttpPut("{id:int}/restore")]
+        [Authorize(Roles = "Admin,Owner,SystemAdmin")]
+        public async Task<ActionResult<ApiResponse<PaymentDto>>> RestorePayment(int id, [FromQuery] string? note = null)
+        {
+            try
+            {
+                var userIdClaim = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)
+                    ?? User.FindFirst("UserId")
+                    ?? User.FindFirst("sub");
+                if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out int userId))
+                    return Unauthorized(new ApiResponse<PaymentDto> { Success = false, Message = "Invalid user" });
+
+                var tenantId = CurrentTenantId;
+                var result = await _paymentService.RestorePaymentAsync(id, userId, tenantId, note);
+                if (result == null)
+                    return NotFound(new ApiResponse<PaymentDto> { Success = false, Message = "Payment not found" });
+
+                return Ok(new ApiResponse<PaymentDto>
+                {
+                    Success = true,
+                    Message = "Payment restored and balances recalculated.",
+                    Data = result
+                });
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new ApiResponse<PaymentDto> { Success = false, Message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                var detail = ex.InnerException?.Message ?? ex.Message;
+                _logger.LogError(ex, "Payment restore failed for payment {PaymentId}", id);
+                return StatusCode(500, new ApiResponse<PaymentDto>
+                {
+                    Success = false,
+                    Message = string.IsNullOrWhiteSpace(detail) ? "Failed to restore payment" : detail
                 });
             }
         }

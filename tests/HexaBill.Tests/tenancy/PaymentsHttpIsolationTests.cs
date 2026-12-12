@@ -770,8 +770,23 @@ public class PaymentsHttpIsolationTests
 
         var repeatedVoid = await client.DeleteAsync($"/api/payments/{cashId}");
         Assert.Equal(HttpStatusCode.OK, repeatedVoid.StatusCode);
+
+        // Recovery is Admin/Owner/SystemAdmin only; Staff still cannot re-open financial history.
+        using var staff = HttpIntegrationClient.Create(_factory, 2, 1, "tenanta", role: "Staff");
+        var staffEdit = await staff.PutAsJsonAsync($"/api/payments/{cashId}", new { amount = 1m, status = "CLEARED" });
+        Assert.Equal(HttpStatusCode.Forbidden, staffEdit.StatusCode);
+        var staffRestore = await staff.PostAsync($"/api/payments/{cashId}/restore", null);
+        Assert.Equal(HttpStatusCode.Forbidden, staffRestore.StatusCode);
+
+        // Owner recovery: editing a cancelled payment re-applies it (and its audit trail), then void it again
+        // so the next theory row starts from the same clean fixture.
         var editVoided = await client.PutAsJsonAsync($"/api/payments/{cashId}", new { amount = 1m, status = "CLEARED" });
-        Assert.Equal(HttpStatusCode.BadRequest, editVoided.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, editVoided.StatusCode);
+        var edited = await editVoided.Content.ReadFromJsonAsync<ApiEnvelope<PaymentDtoStub>>();
+        Assert.Equal("CLEARED", edited?.Data?.Status, StringComparer.OrdinalIgnoreCase);
+        Assert.Equal(1m, edited?.Data?.Amount);
+        Assert.Equal(HttpStatusCode.OK, (await client.DeleteAsync($"/api/payments/{cashId}")).StatusCode);
+
         var reactivate = await client.PutAsJsonAsync($"/api/payments/{cashId}/status", new { status = "CLEARED" });
         Assert.Equal(HttpStatusCode.BadRequest, reactivate.StatusCode);
         var receipt = await client.PostAsJsonAsync($"/api/payments/{cashId}/receipt", new { });

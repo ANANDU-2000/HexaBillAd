@@ -279,7 +279,7 @@ const PaymentModal = ({ isOpen, onClose, invoiceId, customerId, onPaymentSuccess
           ? ` Invoice ${invoiceData.invoiceNo} status: ${invoiceData.status || invoiceData.paymentStatus || 'PENDING'}`
           : ''
         const voided = String(paymentResult?.status || '').toUpperCase() === 'VOID'
-        toast.success(voided ? 'Previous payment is void. No new payment was recorded.' :
+        toast.success(voided ? 'This payment was cancelled. No new payment was recorded.' :
           `Payment Successful! ${money(amount)}${adjPart} (${mode})${statusMsg}`, { id: 'payment-success', duration: 5000 })
 
         // The payment is already saved. Nothing below may turn into an error toast.

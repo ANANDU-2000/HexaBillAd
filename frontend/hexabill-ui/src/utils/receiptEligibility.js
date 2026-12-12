@@ -98,7 +98,7 @@ export function paymentStatusLabel(payment) {
     case 'CLEARED': return p.mode.toUpperCase() === 'CHEQUE' ? 'Cleared' : 'Completed'
     case 'PENDING': return 'Pending'
     case 'RETURNED': return 'Returned'
-    case 'VOID': return 'Voided'
+    case 'VOID': return 'Cancelled'
     default: return 'Unknown'
   }
 }
