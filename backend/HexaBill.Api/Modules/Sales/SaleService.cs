@@ -91,10 +91,12 @@ namespace HexaBill.Api.Modules.Sales
             _salesSchema = salesSchema;
         }
 
-        private async Task<bool> IsStockLockedAsync(int tenantId) =>
-            TenantFeatureFlags.IsEnabled(
-                await _context.Tenants.AsNoTracking().Where(t => t.Id == tenantId).Select(t => t.FeaturesJson).SingleOrDefaultAsync(),
-                TenantFeatureFlags.StockLock);
+        private async Task<bool> IsStockLockedAsync(int tenantId)
+        {
+            var tenant = await _context.Tenants.AsNoTracking().Where(t => t.Id == tenantId)
+                .Select(t => new { t.Subdomain, t.FeaturesJson }).SingleOrDefaultAsync();
+            return tenant != null && TenantFeatureFlags.IsStockLocked(tenant.Subdomain, tenant.FeaturesJson);
+        }
 
         private async Task<bool> IsNegativeStockAllowedAsync(int tenantId)
         {

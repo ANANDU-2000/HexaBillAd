@@ -94,10 +94,12 @@ namespace HexaBill.Api.Modules.SuperAdmin
         private const string StockLockedKey = "ALLOW_NEGATIVE_STOCK_LOCKED";
 
         /// <summary>SuperAdmin stock lock (tenant feature flag); while on, the owner cannot allow negative stock.</summary>
-        private async Task<bool> IsStockLockedAsync(int tenantId) =>
-            TenantFeatureFlags.IsEnabled(
-                await _context.Tenants.AsNoTracking().Where(t => t.Id == tenantId).Select(t => t.FeaturesJson).FirstOrDefaultAsync(),
-                TenantFeatureFlags.StockLock);
+        private async Task<bool> IsStockLockedAsync(int tenantId)
+        {
+            var tenant = await _context.Tenants.AsNoTracking().Where(t => t.Id == tenantId)
+                .Select(t => new { t.Subdomain, t.FeaturesJson }).FirstOrDefaultAsync();
+            return tenant != null && TenantFeatureFlags.IsStockLocked(tenant.Subdomain, tenant.FeaturesJson);
+        }
 
         // Same key InvoiceNumberService reads: new invoices start at this number (FrozenHub 1: 7000).
         private const string InvoiceSeriesStartKey = "INVOICE_SERIES_START";

@@ -17,6 +17,13 @@ public static class TenantFeatureFlags
     /// <summary>SuperAdmin-only: block any invoice that would take stock below zero; the owner's ALLOW_NEGATIVE_STOCK cannot override it.</summary>
     public const string StockLock = "stock_lock";
 
+    /// <summary>Workspaces pinned to stock lock by owner decision (2026-12-17: FrozenHub 2 must not bill without stock).</summary>
+    private static readonly HashSet<string> PinnedStockLockSubdomains = new(StringComparer.OrdinalIgnoreCase) { "frozenhub2" };
+
+    public static bool IsStockLocked(string? subdomain, string? featuresJson) =>
+        (!string.IsNullOrWhiteSpace(subdomain) && PinnedStockLockSubdomains.Contains(subdomain.Trim()))
+        || IsEnabled(featuresJson, StockLock);
+
     /// <summary>Flags that are on for every workspace and cannot be switched off per tenant.</summary>
     public static bool IsAlwaysOn(string? key) =>
         string.Equals(key, DailyClose, StringComparison.OrdinalIgnoreCase);

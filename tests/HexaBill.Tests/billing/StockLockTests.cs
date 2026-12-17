@@ -125,14 +125,37 @@ public class StockLockTests
         new(db, null!, null!, new InvoiceNumbers().Object, new ValidationService(db), null!, null!, new UtcTime(), null!, new NoBranchSchema(), null!,
             new VatValidation().Object, new NegativeStockSetting(ownerAllowsNegative), null!, NullLogger<SaleService>.Instance);
 
-    private static async Task<AppDbContext> DatabaseAsync(decimal stockQty, string? featuresJson, decimal? existingSaleQty = null)
+    [Fact]
+    public async Task FrozenHub2_IsAlwaysStockLocked_WithoutFeatureFlag()
+    {
+        await using var db = await DatabaseAsync(stockQty: 0, featuresJson: "[\"sale_cost_snapshots\"]", subdomain: "frozenhub2");
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            Service(db, ownerAllowsNegative: true).CreateSaleAsync(Request("FH2-1", qty: 1), 1, 10));
+        Assert.Contains("Insufficient stock", error.Message);
+        db.ChangeTracker.Clear();
+        Assert.Empty(await db.Sales.AsNoTracking().ToListAsync());
+
+        var current = await new SettingsService(db).GetOwnerSettingsAsync(10);
+        Assert.Equal("true", current["ALLOW_NEGATIVE_STOCK_LOCKED"]);
+    }
+
+    [Theory]
+    [InlineData("frozenhub2", null, true)]
+    [InlineData("FROZENHUB2", "[]", true)]
+    [InlineData("frozenhub", null, false)]
+    [InlineData("other", "[\"stock_lock\"]", true)]
+    [InlineData(null, null, false)]
+    public void StockLockPolicy(string? subdomain, string? featuresJson, bool expected) =>
+        Assert.Equal(expected, TenantFeatureFlags.IsStockLocked(subdomain, featuresJson));
+
+    private static async Task<AppDbContext> DatabaseAsync(decimal stockQty, string? featuresJson, decimal? existingSaleQty = null, string subdomain = "stock-lock")
     {
         var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite("Data Source=:memory:").Options);
         db.SetRequestTenantScope(10, false);
         await db.Database.OpenConnectionAsync();
         await db.Database.EnsureCreatedAsync();
         var now = DateTime.UtcNow;
-        db.Tenants.Add(new Tenant { Id = 10, Name = "Stock lock", Subdomain = "stock-lock", FeaturesJson = featuresJson });
+        db.Tenants.Add(new Tenant { Id = 10, Name = "Stock lock", Subdomain = subdomain, FeaturesJson = featuresJson });
         db.Users.Add(new User { Id = 1, TenantId = 10, OwnerId = 10, Name = "Owner", Email = "lock@example.test", PasswordHash = "x", Role = UserRole.Owner, CreatedAt = now });
         db.Products.Add(new Product
         {
