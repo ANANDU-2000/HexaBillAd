@@ -91,8 +91,15 @@ namespace HexaBill.Api.Modules.Sales
             _salesSchema = salesSchema;
         }
 
+        private async Task<bool> IsStockLockedAsync(int tenantId) =>
+            TenantFeatureFlags.IsEnabled(
+                await _context.Tenants.AsNoTracking().Where(t => t.Id == tenantId).Select(t => t.FeaturesJson).SingleOrDefaultAsync(),
+                TenantFeatureFlags.StockLock);
+
         private async Task<bool> IsNegativeStockAllowedAsync(int tenantId)
         {
+            // SuperAdmin stock lock wins over the owner's own setting.
+            if (await IsStockLockedAsync(tenantId)) return false;
             var val = await _settingsService.GetSettingValueAsync(tenantId, "ALLOW_NEGATIVE_STOCK");
             // When the key is missing from the tenant's saved settings, default to true (allow negative stock)
             if (val == null) return true;
@@ -1337,6 +1344,8 @@ namespace HexaBill.Api.Modules.Sales
                 var documentCompany = await _settingsService.GetCompanySettingsAsync(tenantId);
                 var vatPercent = await GetVatPercentAsync(tenantId);
                 var captureCosts = TenantFeatureFlags.IsEnabled(await _context.Tenants.AsNoTracking().Where(t => t.Id == tenantId).Select(t => t.FeaturesJson).SingleOrDefaultAsync(), TenantFeatureFlags.SaleCostSnapshots);
+                // SuperAdmin stock lock: an override may not take stock below zero either.
+                var stockLocked = await IsStockLockedAsync(tenantId);
                 decimal subtotal = 0;
                 decimal vatTotal = 0;
 
@@ -1374,17 +1383,27 @@ namespace HexaBill.Api.Modules.Sales
                     SaleCostBasis.Capture(saleItem, product, tenantId, captureCosts);
                     saleItems.Add(saleItem);
 
-                    // PROD-19: Atomic stock update (admin override allows negative stock)
-                    var rowsAffected = await _context.Database.ExecuteSqlInterpolatedAsync(
-                        $@"UPDATE ""Products"" 
-                           SET ""StockQty"" = ""StockQty"" - {baseQty}, 
-                               ""UpdatedAt"" = {DateTime.UtcNow}
-                           WHERE ""Id"" = {product.Id} 
-                             AND ""TenantId"" = {tenantId}");
-                    
+                    // PROD-19: Atomic stock update (admin override allows negative stock unless the workspace is stock-locked)
+                    var rowsAffected = stockLocked
+                        ? await _context.Database.ExecuteSqlInterpolatedAsync(
+                            $@"UPDATE ""Products""
+                               SET ""StockQty"" = ""StockQty"" - {baseQty},
+                                   ""UpdatedAt"" = {DateTime.UtcNow}
+                               WHERE ""Id"" = {product.Id}
+                                 AND ""TenantId"" = {tenantId}
+                                 AND ""StockQty"" >= {baseQty}")
+                        : await _context.Database.ExecuteSqlInterpolatedAsync(
+                            $@"UPDATE ""Products""
+                               SET ""StockQty"" = ""StockQty"" - {baseQty},
+                                   ""UpdatedAt"" = {DateTime.UtcNow}
+                               WHERE ""Id"" = {product.Id}
+                                 AND ""TenantId"" = {tenantId}");
+
                     if (rowsAffected == 0)
                     {
-                        throw new InvalidOperationException($"Product {product.Id} not found or does not belong to your tenant.");
+                        throw new InvalidOperationException(stockLocked
+                            ? $"Insufficient stock for {product.NameEn}. Available: {product.StockQty}, Required: {baseQty}. Stock lock is on for this workspace."
+                            : $"Product {product.Id} not found or does not belong to your tenant.");
                     }
                     
                     await _context.Entry(product).ReloadAsync();

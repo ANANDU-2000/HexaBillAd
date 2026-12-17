@@ -14,6 +14,8 @@ public static class TenantFeatureFlags
     public const string SettlementAdjustments = "settlement_adjustments";
     public const string DailyClose = "daily_close";
     public const string VatBasisEffectiveDating = "vat_basis_effective_dating";
+    /// <summary>SuperAdmin-only: block any invoice that would take stock below zero; the owner's ALLOW_NEGATIVE_STOCK cannot override it.</summary>
+    public const string StockLock = "stock_lock";
 
     /// <summary>Flags that are on for every workspace and cannot be switched off per tenant.</summary>
     public static bool IsAlwaysOn(string? key) =>

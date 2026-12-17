@@ -71,6 +71,11 @@ namespace HexaBill.Api.Modules.SuperAdmin
                 settings["INVOICE_HEADER_STYLE"] = "BilingualMonochrome";
                 settings["INVOICE_HEADER_STYLE_LOCKED"] = "true";
             }
+            if (await IsStockLockedAsync(tenantId))
+            {
+                settings[AllowNegativeStockKey] = "false";
+                settings[StockLockedKey] = "true";
+            }
             EnsureCompanyLogoFromLogoUrl(settings);
             return settings;
         }
@@ -84,6 +89,15 @@ namespace HexaBill.Api.Modules.SuperAdmin
             return string.Equals(subdomain, "frozenhub", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(subdomain, "frozenhub2", StringComparison.OrdinalIgnoreCase);
         }
+
+        private const string AllowNegativeStockKey = "ALLOW_NEGATIVE_STOCK";
+        private const string StockLockedKey = "ALLOW_NEGATIVE_STOCK_LOCKED";
+
+        /// <summary>SuperAdmin stock lock (tenant feature flag); while on, the owner cannot allow negative stock.</summary>
+        private async Task<bool> IsStockLockedAsync(int tenantId) =>
+            TenantFeatureFlags.IsEnabled(
+                await _context.Tenants.AsNoTracking().Where(t => t.Id == tenantId).Select(t => t.FeaturesJson).FirstOrDefaultAsync(),
+                TenantFeatureFlags.StockLock);
 
         // Same key InvoiceNumberService reads: new invoices start at this number (FrozenHub 1: 7000).
         private const string InvoiceSeriesStartKey = "INVOICE_SERIES_START";
@@ -162,6 +176,8 @@ namespace HexaBill.Api.Modules.SuperAdmin
                 var key = NormalizeKey(pair.Key);
                 if (key.Equals("INVOICE_HEADER_STYLE_LOCKED", StringComparison.OrdinalIgnoreCase))
                     throw new ArgumentException("Invoice header policy is managed by the workspace.");
+                if (key.Equals(StockLockedKey, StringComparison.OrdinalIgnoreCase))
+                    throw new ArgumentException("Stock lock is managed by HexaBill admin.");
                 var value = pair.Value ?? "";
                 if (key.StartsWith("INVOICE_PRINT_", StringComparison.Ordinal) || key.StartsWith("INVOICE_BANK_", StringComparison.Ordinal) || key == "INVOICE_PO_BOX" || key == "INVOICE_HEADER_PRESENTATION")
                 {
@@ -247,6 +263,10 @@ namespace HexaBill.Api.Modules.SuperAdmin
             await EnsureInvoiceBankDetailsCompleteAsync(tenantId, settings);
             if (settings.ContainsKey("INVOICE_HEADER_STYLE") && await RequiresFrozenHubMonochromeHeaderAsync(tenantId))
                 throw new ArgumentException("FrozenHub invoice headers use the required bilingual monochrome layout.");
+            if (settings.TryGetValue(AllowNegativeStockKey, out var negativeStock)
+                && !string.Equals(negativeStock.Trim(), "false", StringComparison.OrdinalIgnoreCase)
+                && await IsStockLockedAsync(tenantId))
+                throw new ArgumentException("Stock lock is on for this workspace. Only HexaBill admin can allow billing without stock.");
             if (settings.TryGetValue(InvoiceSeriesStartKey, out var seriesValue))
                 await EnsureInvoiceSeriesCanChangeAsync(tenantId, seriesValue);
 

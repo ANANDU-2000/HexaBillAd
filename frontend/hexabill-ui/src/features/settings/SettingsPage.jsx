@@ -479,6 +479,7 @@ const SettingsPage = () => {
           cloudBackupFolderId: getSetting(d, 'CLOUD_BACKUP_FOLDER_ID') || getSetting(d, 'cloudBackupFolderId') || '',
           lowStockGlobalThreshold: getSetting(d, 'LOW_STOCK_GLOBAL_THRESHOLD') ?? getSetting(d, 'lowStockGlobalThreshold') ?? '',
           allowNegativeStock: getSettingBool(d, 'ALLOW_NEGATIVE_STOCK'),
+          stockLocked: getSettingBool(d, 'ALLOW_NEGATIVE_STOCK_LOCKED'),
           returnPolicyHeader: getSetting(d, 'RETURN_POLICY_HEADER') ?? getSetting(d, 'returnPolicyHeader') ?? '',
           returnPolicyBody: getSetting(d, 'RETURN_POLICY_BODY') ?? getSetting(d, 'returnPolicyBody') ?? '',
           returnPolicyFooter: getSetting(d, 'RETURN_POLICY_FOOTER') ?? getSetting(d, 'returnPolicyFooter') ?? '',
@@ -1472,15 +1473,24 @@ const SettingsPage = () => {
                 <p className="text-xs text-neutral-500">
                   When set, products with reorder level 0 are treated as low stock when quantity is at or below this value. Leave empty to use only each product&apos;s reorder level.
                 </p>
-                <label className="flex items-center gap-3 mt-4 p-3 bg-white border border-neutral-200 rounded-sm cursor-pointer">
+                <label
+                  data-testid="allow-negative-stock"
+                  data-locked={String(!!settings.stockLocked)}
+                  className={`flex items-center gap-3 mt-4 p-3 bg-white border border-neutral-200 rounded-sm ${settings.stockLocked ? 'cursor-not-allowed opacity-70' : 'cursor-pointer'}`}
+                >
                   <input
                     type="checkbox"
                     {...register('allowNegativeStock')}
+                    disabled={!!settings.stockLocked}
                     className="rounded border-warning-border text-warning focus:ring-warning-border h-4 w-4"
                   />
                   <div>
                     <span className="text-sm font-medium text-warning-fg">Allow selling when stock is zero or insufficient</span>
-                    <p className="text-xs text-warning mt-0.5">Enable emergency billing — invoices can be created even if product stock is 0 or negative. Stock will go into negative values.</p>
+                    {settings.stockLocked ? (
+                      <p className="text-xs text-neutral-600 mt-0.5">Locked by HexaBill admin: invoices cannot be created for more than the stock on hand. Add stock through Purchases or a stock adjustment.</p>
+                    ) : (
+                      <p className="text-xs text-warning mt-0.5">Enable emergency billing — invoices can be created even if product stock is 0 or negative. Stock will go into negative values.</p>
+                    )}
                   </div>
                 </label>
               </div>
