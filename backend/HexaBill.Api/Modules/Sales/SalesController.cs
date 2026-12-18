@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using HexaBill.Api.Models;
 using HexaBill.Api.Data;
+using HexaBill.Api.Modules.SuperAdmin;
 
 namespace HexaBill.Api.Modules.Sales
 {
@@ -726,6 +727,24 @@ namespace HexaBill.Api.Modules.Sales
                 }
                 
                 var tenantId = CurrentTenantId; // CRITICAL: Get from JWT
+
+                // SuperAdmin owner-only delete: Admin and Staff cannot delete invoices in a flagged workspace.
+                if (!User.IsInRole("Owner") && !User.IsInRole("SystemAdmin"))
+                {
+                    var tenant = await _context.Tenants.AsNoTracking()
+                        .Where(t => t.Id == tenantId)
+                        .Select(t => new { t.Subdomain, t.FeaturesJson })
+                        .FirstOrDefaultAsync();
+                    if (tenant != null && TenantFeatureFlags.IsInvoiceDeleteOwnerOnly(tenant.Subdomain, tenant.FeaturesJson))
+                    {
+                        return StatusCode(StatusCodes.Status403Forbidden, new ApiResponse<bool>
+                        {
+                            Success = false,
+                            Message = "Only the company Owner can delete invoices. Ask the Owner to delete this invoice."
+                        });
+                    }
+                }
+
                 var result = await _saleService.DeleteSaleAsync(id, userId, tenantId);
                 if (!result)
                 {

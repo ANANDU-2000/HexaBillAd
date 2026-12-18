@@ -22,7 +22,9 @@ import {
 } from 'lucide-react'
 import { OverflowMenu, TableSkeleton } from '../../components/ui'
 import { useAuth } from '../../hooks/useAuth'
-import { salesAPI, paymentsAPI, legacyAPI } from '../../services/index'
+import { salesAPI, paymentsAPI, legacyAPI, settingsAPI } from '../../services/index'
+import { canDeleteInvoices } from '../../utils/roles'
+import { getSettingBool } from '../../utils/settingsKeys'
 import { formatCurrency } from '../../utils/currency'
 import { getInvoicePaymentBadge, isInvoiceFullySettled } from '../../utils/salePaymentSettlement'
 import { historicalCollectionId } from '../../utils/customerBillRows'
@@ -116,6 +118,17 @@ const BillingHistoryPage = () => {
   const role = user?.role?.toLowerCase()
   const isAdmin = role === 'admin' || role === 'owner'
   const canEdit = isAdmin
+  // SuperAdmin owner-only delete rule: only an Admin login needs the lookup (Owner can always delete).
+  const [deleteOwnerOnly, setDeleteOwnerOnly] = useState(false)
+  useEffect(() => {
+    if (role !== 'admin') return undefined
+    let live = true
+    settingsAPI.getSettings()
+      .then((res) => { if (live) setDeleteOwnerOnly(getSettingBool(res?.data ?? res, 'INVOICE_DELETE_OWNER_ONLY')) })
+      .catch(() => {}) // the API still refuses the delete; this only hides the menu item
+    return () => { live = false }
+  }, [role])
+  const canDelete = canDeleteInvoices(user, deleteOwnerOnly)
 
   // Effective inclusive Dubai date range for the request.
   const range = useMemo(() => {
@@ -396,7 +409,7 @@ const BillingHistoryPage = () => {
       askAgentItem({ kind: 'invoice', label: inv.invoiceNumber }, { hidden: !isAssistantEnabled(import.meta.env) || !inv.invoiceNumber }),
       { label: 'Print receipt', icon: Printer, hidden: !hasReceipt(inv), disabled: loadingReceiptSaleId === sale.id, onClick: () => handlePrintPaymentReceipt(inv) },
       { label: 'Edit invoice', icon: Edit, hidden: !canEdit || inv.isLegacy || inv.isDeleted, onClick: () => handleEditSale(inv) },
-      { label: 'Delete invoice', icon: Trash2, hidden: !isAdmin || inv.isLegacy || inv.isDeleted, danger: true, separatorBefore: true, onClick: () => setSaleToDelete(inv.operatingSaleId) }
+      { label: 'Delete invoice', icon: Trash2, hidden: !canDelete || inv.isLegacy || inv.isDeleted, danger: true, separatorBefore: true, onClick: () => setSaleToDelete(inv.operatingSaleId) }
     ]
   }
 

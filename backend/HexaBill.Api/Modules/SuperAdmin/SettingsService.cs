@@ -76,8 +76,20 @@ namespace HexaBill.Api.Modules.SuperAdmin
                 settings[AllowNegativeStockKey] = "false";
                 settings[StockLockedKey] = "true";
             }
+            if (await IsInvoiceDeleteOwnerOnlyAsync(tenantId))
+                settings[InvoiceDeleteOwnerOnlyKey] = "true";
             EnsureCompanyLogoFromLogoUrl(settings);
             return settings;
+        }
+
+        private const string InvoiceDeleteOwnerOnlyKey = "INVOICE_DELETE_OWNER_ONLY";
+
+        /// <summary>SuperAdmin owner-only invoice delete (tenant feature flag); read-only hint for the UI, the API enforces it.</summary>
+        private async Task<bool> IsInvoiceDeleteOwnerOnlyAsync(int tenantId)
+        {
+            var tenant = await _context.Tenants.AsNoTracking().Where(t => t.Id == tenantId)
+                .Select(t => new { t.Subdomain, t.FeaturesJson }).FirstOrDefaultAsync();
+            return tenant != null && TenantFeatureFlags.IsInvoiceDeleteOwnerOnly(tenant.Subdomain, tenant.FeaturesJson);
         }
 
         private async Task<bool> RequiresFrozenHubMonochromeHeaderAsync(int tenantId)
@@ -180,6 +192,8 @@ namespace HexaBill.Api.Modules.SuperAdmin
                     throw new ArgumentException("Invoice header policy is managed by the workspace.");
                 if (key.Equals(StockLockedKey, StringComparison.OrdinalIgnoreCase))
                     throw new ArgumentException("Stock lock is managed by HexaBill admin.");
+                if (key.Equals(InvoiceDeleteOwnerOnlyKey, StringComparison.OrdinalIgnoreCase))
+                    throw new ArgumentException("Invoice delete rule is managed by HexaBill admin.");
                 var value = pair.Value ?? "";
                 if (key.StartsWith("INVOICE_PRINT_", StringComparison.Ordinal) || key.StartsWith("INVOICE_BANK_", StringComparison.Ordinal) || key == "INVOICE_PO_BOX" || key == "INVOICE_HEADER_PRESENTATION")
                 {

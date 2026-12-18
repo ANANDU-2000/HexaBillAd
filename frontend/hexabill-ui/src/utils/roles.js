@@ -48,6 +48,17 @@ export const isAdmin = (user) => {
 }
 
 /**
+ * Invoice delete right. Admin and Owner by default; only Owner when the workspace is on the
+ * SuperAdmin "owner-only invoice delete" rule. The API enforces the same rule; this only hides the action.
+ */
+export const canDeleteInvoices = (user, ownerOnly = false) => {
+  if (!user?.role) return false
+  const role = user.role.toLowerCase()
+  if (role === 'owner' || role === 'systemadmin') return true
+  return role === 'admin' && !ownerOnly
+}
+
+/**
  * Check if user is Staff role (limited access)
  * @param {object} user - User object with role property
  * @returns {boolean} - True if user is Staff

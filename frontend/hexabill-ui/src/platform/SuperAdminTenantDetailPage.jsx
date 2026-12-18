@@ -2102,7 +2102,8 @@ const TenantFeaturesTab = ({ tenantId }) => {
     saleCostSnapshots: 'sale_cost_snapshots',
     purchaseCostSnapshots: 'purchase_cost_snapshots',
     vatBasisEffectiveDating: 'vat_basis_effective_dating',
-    stockLock: 'stock_lock'
+    stockLock: 'stock_lock',
+    invoiceDeleteOwnerOnly: 'invoice_delete_owner_only'
   }
 
   // Reverse mapping: backend key -> frontend key
@@ -2134,7 +2135,8 @@ const TenantFeaturesTab = ({ tenantId }) => {
     saleCostSnapshots: false,
     purchaseCostSnapshots: false,
     vatBasisEffectiveDating: false,
-    stockLock: false
+    stockLock: false,
+    invoiceDeleteOwnerOnly: false
   })
   const [featuresLoading, setFeaturesLoading] = useState(false)
   const [featuresSaving, setFeaturesSaving] = useState(false)
@@ -2149,6 +2151,7 @@ const TenantFeaturesTab = ({ tenantId }) => {
     { key: 'pos', label: 'POS System', description: 'Point of sale interface for retail transactions', icon: ShoppingCart },
     { key: 'inventory', label: 'Inventory / Products', description: 'Product management, stock tracking, low stock alerts', icon: Package },
     { key: 'stockLock', label: 'Stock lock', description: 'Block invoices for more than the stock on hand (create, edit and override). The owner cannot switch this off. Off = owner setting decides.', icon: Package },
+    { key: 'invoiceDeleteOwnerOnly', label: 'Owner-only invoice delete', description: 'Only the Owner role can delete invoices. Admin and Staff logins cannot. FrozenHub 2 is always on.', icon: Package },
     { key: 'purchases', label: 'Purchases', description: 'Purchase orders, supplier management', icon: TrendingUp },
     { key: 'expenses', label: 'Expenses', description: 'Expense tracking and management', icon: TrendingDown },
     { key: 'reports', label: 'Reports', description: 'Sales reports, profit & loss, analytics', icon: BarChart3 },
@@ -2260,7 +2263,8 @@ const TenantFeaturesTab = ({ tenantId }) => {
         saleCostSnapshots: false,
         purchaseCostSnapshots: false,
         vatBasisEffectiveDating: false,
-        stockLock: false
+        stockLock: false,
+        invoiceDeleteOwnerOnly: false
       }
       
       // Set enabled features to true
@@ -2278,7 +2282,7 @@ const TenantFeaturesTab = ({ tenantId }) => {
       if (!hasAnyEnabled && backendFeatures.length === 0) {
         // New tenant - enable all features by default
         Object.keys(featuresObj).forEach(key => {
-          if (key !== 'localBackupAgent' && key !== 'sharedLegalWorkspace' && key !== 'receiptSnapshots' && key !== 'settlementAdjustments' && key !== 'dailyClose' && key !== 'stockLock') featuresObj[key] = true
+          if (key !== 'localBackupAgent' && key !== 'sharedLegalWorkspace' && key !== 'receiptSnapshots' && key !== 'settlementAdjustments' && key !== 'dailyClose' && key !== 'stockLock' && key !== 'invoiceDeleteOwnerOnly') featuresObj[key] = true
         })
       }
       

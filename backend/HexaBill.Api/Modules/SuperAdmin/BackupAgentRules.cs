@@ -24,6 +24,16 @@ public static class TenantFeatureFlags
         (!string.IsNullOrWhiteSpace(subdomain) && PinnedStockLockSubdomains.Contains(subdomain.Trim()))
         || IsEnabled(featuresJson, StockLock);
 
+    /// <summary>SuperAdmin-only: only the Owner role may delete an invoice; Admin and Staff cannot.</summary>
+    public const string InvoiceDeleteOwnerOnly = "invoice_delete_owner_only";
+
+    /// <summary>Workspaces pinned to owner-only invoice delete (2026-12-18: FrozenHub 2 staff share one login and must not delete bills).</summary>
+    private static readonly HashSet<string> PinnedInvoiceDeleteOwnerOnlySubdomains = new(StringComparer.OrdinalIgnoreCase) { "frozenhub2" };
+
+    public static bool IsInvoiceDeleteOwnerOnly(string? subdomain, string? featuresJson) =>
+        (!string.IsNullOrWhiteSpace(subdomain) && PinnedInvoiceDeleteOwnerOnlySubdomains.Contains(subdomain.Trim()))
+        || IsEnabled(featuresJson, InvoiceDeleteOwnerOnly);
+
     /// <summary>Flags that are on for every workspace and cannot be switched off per tenant.</summary>
     public static bool IsAlwaysOn(string? key) =>
         string.Equals(key, DailyClose, StringComparison.OrdinalIgnoreCase);
