@@ -176,6 +176,8 @@ namespace HexaBill.Api.Data
         public DbSet<RouteRun> RouteRuns { get; set; }
         public DbSet<DriverLocationCurrent> DriverLocationCurrents { get; set; }
         public DbSet<AiUsageDaily> AiUsageDailies { get; set; }
+        public DbSet<VoiceUsageMonthly> VoiceUsageMonthlies { get; set; }
+        public DbSet<VoiceUsageUserDaily> VoiceUsageUserDailies { get; set; }
         public DbSet<TenantAiConsent> TenantAiConsents { get; set; }
         public DbSet<McpAccessToken> McpAccessTokens { get; set; }
         public DbSet<WriteIdempotency> WriteIdempotencies { get; set; }
@@ -797,6 +799,22 @@ namespace HexaBill.Api.Data
                 entity.HasKey(e => e.Id);
                 entity.Property(e => e.Day).HasColumnType(Database.IsNpgsql() ? "date" : "TEXT");
                 entity.HasIndex(e => new { e.TenantId, e.Day }).IsUnique();
+            });
+
+            modelBuilder.Entity<VoiceUsageMonthly>(entity =>
+            {
+                entity.ToTable("VoiceUsageMonthly");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Month).IsRequired().HasMaxLength(7);
+                entity.HasIndex(e => new { e.TenantId, e.Month }).IsUnique();
+            });
+
+            modelBuilder.Entity<VoiceUsageUserDaily>(entity =>
+            {
+                entity.ToTable("VoiceUsageUserDaily");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Day).HasColumnType(Database.IsNpgsql() ? "date" : "TEXT");
+                entity.HasIndex(e => new { e.TenantId, e.UserId, e.Day }).IsUnique();
             });
 
             modelBuilder.Entity<McpAccessToken>(entity =>

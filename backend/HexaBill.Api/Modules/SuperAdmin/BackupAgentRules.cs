@@ -34,6 +34,9 @@ public static class TenantFeatureFlags
         (!string.IsNullOrWhiteSpace(subdomain) && PinnedInvoiceDeleteOwnerOnlySubdomains.Contains(subdomain.Trim()))
         || IsEnabled(featuresJson, InvoiceDeleteOwnerOnly);
 
+    /// <summary>SuperAdmin-only paid add-on: drivers can speak a bill in POS (voice is read by the AI, the driver checks and saves).</summary>
+    public const string VoiceBilling = "voice_billing";
+
     /// <summary>Flags that are on for every workspace and cannot be switched off per tenant.</summary>
     public static bool IsAlwaysOn(string? key) =>
         string.Equals(key, DailyClose, StringComparison.OrdinalIgnoreCase);

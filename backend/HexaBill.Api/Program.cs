@@ -327,6 +327,13 @@ builder.Services.AddScoped<HexaBill.Api.Modules.Assistant.IAssistantTool, HexaBi
 builder.Services.AddScoped<HexaBill.Api.Modules.Assistant.IAssistantTool, HexaBill.Api.Modules.Assistant.RouteSummaryTool>();
 // AI gateway: off unless the "Ai" configuration section enables it; nothing calls it yet. Keys come from server configuration only.
 HexaBill.Api.Modules.Assistant.Ai.AiServiceRegistration.AddAiGateway(builder.Services, builder.Configuration);
+// Voice billing: off unless "VoiceBilling:Enabled" is true and the company has the voice_billing add-on. Reads a recording into a
+// draft only; the driver checks and saves through the normal POS path. Uses the "Ai:Providers" entry named by VoiceBilling:Provider.
+builder.Services.Configure<HexaBill.Api.Modules.VoiceBilling.VoiceBillingOptions>(builder.Configuration.GetSection(HexaBill.Api.Modules.VoiceBilling.VoiceBillingOptions.Section));
+builder.Services.AddSingleton<HexaBill.Api.Modules.VoiceBilling.IVoiceBillReader, HexaBill.Api.Modules.VoiceBilling.OpenRouterVoiceBillReader>();
+builder.Services.AddScoped<HexaBill.Api.Modules.VoiceBilling.VoiceUsageLedger>();
+builder.Services.AddScoped<HexaBill.Api.Modules.VoiceBilling.VoiceBillingCaps>();
+builder.Services.AddScoped<HexaBill.Api.Modules.VoiceBilling.VoiceBillService>();
 builder.Services.AddScoped<ICustomerItemPriceService, CustomerItemPriceService>();
 builder.Services.AddScoped<ICustomerMergeService, CustomerMergeService>();
 builder.Services.AddScoped<ISupplierMergeService, SupplierMergeService>();
@@ -1820,7 +1827,8 @@ _ = Task.Run(async () =>
                 }
                 
                 // Fresh install: an EMPTY PostgreSQL database cannot be built from the migration history, so build it from the model
-                // and record the history. Off in production unless HEXABILL_BASELINE_EMPTY_DB=true; never acts on a database that has tables.
+                // and record the history. Off in production unless HEXABILL_BASELINE_EMPTY_DB=true; never acts on a database that has tables.
+
                 if (context.Database.IsNpgsql()
                     && HexaBill.Api.Core.Infrastructure.FreshDatabaseBaseline.IsEnabled(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT"), Environment.GetEnvironmentVariable(HexaBill.Api.Core.Infrastructure.FreshDatabaseBaseline.EnvironmentVariable))
                     && await HexaBill.Api.Core.Infrastructure.FreshDatabaseBaseline.ApplyIfEmptyAsync(context, initLogger))
