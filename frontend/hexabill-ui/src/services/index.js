@@ -2268,7 +2268,8 @@ export const superAdminAPI = {
               purchaseCostSnapshots: 'purchase_cost_snapshots',
               vatBasisEffectiveDating: 'vat_basis_effective_dating',
               stockLock: 'stock_lock',
-              invoiceDeleteOwnerOnly: 'invoice_delete_owner_only'
+              invoiceDeleteOwnerOnly: 'invoice_delete_owner_only',
+              voiceBilling: 'voice_billing'
             }
             return keyMap[key] || key
           })

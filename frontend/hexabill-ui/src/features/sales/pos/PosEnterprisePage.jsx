@@ -77,6 +77,9 @@ import {
 } from '../../../utils/posCatalog'
 import { useDebounce } from '../../../hooks/useDebounce'
 import { findPricelessCartRows } from '../../../utils/posCartRows'
+import VoiceBillSheet, { VoiceBillButton } from './voice/VoiceBillSheet'
+import { voiceBillApi } from './voice/voiceBillApi'
+import { micState } from './voice/voiceBillDraft'
 const API_BASE_URL = getApiBaseUrl()
 
 /** Product picker list page size (client-side only). */
@@ -172,6 +175,25 @@ const PosEnterprisePage = () => {
   vatPercentRef.current = vatPercent
   const isEditModeRef = useRef(false)
   isEditModeRef.current = isEditMode
+
+  // Voice billing add-on: a spoken bill only fills this cart; the driver still checks it and saves with the usual Save.
+  const [voiceStatus, setVoiceStatus] = useState(null)
+  const [voiceOpen, setVoiceOpen] = useState(false)
+  const micSupported = typeof window !== 'undefined' && !!(navigator?.mediaDevices?.getUserMedia) && typeof window.MediaRecorder !== 'undefined'
+  const refreshVoiceStatus = useCallback(async () => {
+    const res = await voiceBillApi.status()
+    setVoiceStatus(res.ok ? res.data : null)
+  }, [])
+  useEffect(() => { refreshVoiceStatus() }, [refreshVoiceStatus])
+  const voiceMic = micState(voiceStatus, { isEditMode, supported: micSupported })
+  const applyVoiceBill = useCallback((customer, lines) => {
+    if (!customer || !Array.isArray(lines) || lines.length === 0) return
+    const fromList = customers.find((c) => String(c.id) === String(customer.id)) || customer
+    setSelectedCustomer(fromList)
+    setCart((prev) => ensureCartRowIds([...(Array.isArray(prev) ? prev : []), ...lines]))
+    toast.success(`${lines.length} ${lines.length === 1 ? 'item' : 'items'} added. Check the bill, then save.`)
+    refreshVoiceStatus()
+  }, [customers, refreshVoiceStatus])
 
   // Hold/Resume invoice — saved to server
   const [heldInvoices, setHeldInvoices] = useState([])
@@ -2902,6 +2924,7 @@ const PosEnterprisePage = () => {
             <ScanBarcode className="h-5 w-5" aria-hidden />
             Scan
           </button>
+          <VoiceBillButton mic={voiceMic} onOpen={() => setVoiceOpen(true)} disabled={isFormDisabled} />
           {/* Phones: branch, route and date collapse into one line that opens a sheet, so the cart stays on screen. */}
           <button
             type="button"
@@ -4567,6 +4590,16 @@ const PosEnterprisePage = () => {
         onClose={() => setDangerModal(prev => ({ ...prev, isOpen: false }))}
       />
       {confirmDialog}
+      <VoiceBillButton mic={voiceMic} onOpen={() => setVoiceOpen(true)} disabled={isFormDisabled} variant="floating" />
+      <VoiceBillSheet
+        open={voiceOpen}
+        onClose={() => { setVoiceOpen(false); refreshVoiceStatus() }}
+        customers={customers}
+        products={products}
+        vatPercent={vatPercent}
+        formatMoney={formatCurrency}
+        onApply={applyVoiceBill}
+      />
     </>
   )
 }
