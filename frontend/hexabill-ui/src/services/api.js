@@ -798,6 +798,12 @@ api.interceptors.response.use(
     if (error.config?._sessionScope && !requestSession.isCurrent(error.config._sessionScope)) {
       return Promise.reject(sessionChangedError(error.config))
     }
+    // The page cancelled this request itself (left the page, changed a filter). Nothing failed: no toast, no retry.
+    if (axios.isCancel(error) || error.code === 'ERR_CANCELED') {
+      if (error.config?._requestKey) pendingRequests.delete(error.config._requestKey)
+      error._handledByInterceptor = true
+      return Promise.reject(error)
+    }
     // Handle connection blocked errors
     if (error.isConnectionBlocked) {
       return Promise.reject(error)

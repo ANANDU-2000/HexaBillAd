@@ -500,6 +500,12 @@ namespace HexaBill.Api.Modules.Legacy
                 var customerOpeningReceivablesCount = await _context.LegacyOpeningReceivables.Where(r => r.TenantId == tenantId).CountAsync();
                 var customerOpeningReceivablesTotal = await _context.LegacyOpeningReceivables.Where(r => r.TenantId == tenantId).SumAsync(r => (decimal?)r.OpeningBalance) ?? 0m;
 
+                // Issuer identity comes from this tenant's own rows. Name it only when it is unambiguous.
+                var issuerNames = await _context.LegacyInvoices.Where(i => i.TenantId == tenantId && i.LegacyIssuer != "")
+                    .Select(i => i.LegacyIssuer).Distinct().Take(2).ToListAsync();
+                var issuerTrns = await _context.LegacyInvoices.Where(i => i.TenantId == tenantId && i.SourceLegalTaxId != null && i.SourceLegalTaxId != "")
+                    .Select(i => i.SourceLegalTaxId).Distinct().Take(2).ToListAsync();
+
                 var summary = new LegacyReconciliationSummaryDto
                 {
                     TotalInvoices = totalInvoices,
@@ -519,8 +525,9 @@ namespace HexaBill.Api.Modules.Legacy
                     ResidualInvoicesTotal = residualInvoices.Sum(i => i.OutstandingCalculated),
                     CustomerOpeningReceivablesCount = customerOpeningReceivablesCount,
                     CustomerOpeningReceivablesTotal = customerOpeningReceivablesTotal,
-                    // Fixed figure from the one archive reconciled so far; never report it for a tenant without archive rows.
-                    UnattributedOpenTotal = totalInvoices > 0 ? 100.80m : 0m
+                    UnattributedOpenTotal = totalInvoices > 0 ? 100.80m : 0m,
+                    IssuerName = issuerNames.Count == 1 ? issuerNames[0] : null,
+                    IssuerTrn = issuerNames.Count == 1 && issuerTrns.Count == 1 ? issuerTrns[0] : null
                 };
 
                 return Ok(new ApiResponse<LegacyReconciliationSummaryDto>

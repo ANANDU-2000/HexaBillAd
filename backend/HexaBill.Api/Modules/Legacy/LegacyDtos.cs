@@ -135,6 +135,9 @@ namespace HexaBill.Api.Modules.Legacy
         public int CustomerOpeningReceivablesCount { get; set; }
         public decimal CustomerOpeningReceivablesTotal { get; set; }
         public decimal UnattributedOpenTotal { get; set; }
+        /// <summary>Original issuer of this tenant's archive; null when it has none or more than one.</summary>
+        public string? IssuerName { get; set; }
+        public string? IssuerTrn { get; set; }
     }
 
     public class UnifiedInvoiceSummaryDto

@@ -7,6 +7,7 @@ import { getTenantHost } from './tenantHost'
 import { useAuth } from '../hooks/useAuth'
 import { getSetting } from '../utils/settingsKeys'
 import { brandingLoadDecision } from './brandingLoadGate'
+import { isSystemAdmin } from '../utils/superAdmin'
 
 const BrandingContext = createContext()
 
@@ -29,7 +30,9 @@ export const useBranding = () => {
 }
 
 export const BrandingProvider = ({ children }) => {
-  const { impersonatedTenantId } = useAuth()
+  const { user, impersonatedTenantId } = useAuth()
+  // Before the session is restored `user` is null; the stored token already says who this is.
+  const platformAdmin = isSystemAdmin(user || {})
   const location = useLocation()
   const [branding, setBranding] = useState({
     companyName: 'HexaBill',
@@ -155,13 +158,14 @@ export const BrandingProvider = ({ children }) => {
     const decision = brandingLoadDecision({
       hostMode,
       impersonatedTenantId: impersonatedRef.current,
+      platformAdmin,
       force: options?.force === true,
       inFlight: inFlightRef.current > 0,
       lastAt: lastLoadedAtRef.current,
       now: Date.now(),
     })
     if (!decision.load) {
-      if (decision.reason === 'platform-host') setBranding(prev => (prev.loading ? { ...prev, companyName: 'HexaBill', companyLogo: null, loading: false } : prev))
+      if (decision.reason === 'platform-host' || decision.reason === 'platform-admin') setBranding(prev => (prev.loading ? { ...prev, companyName: 'HexaBill', companyLogo: null, loading: false } : prev))
       return
     }
     inFlightRef.current += 1
@@ -171,7 +175,7 @@ export const BrandingProvider = ({ children }) => {
       inFlightRef.current -= 1
       lastLoadedAtRef.current = Date.now()
     }
-  }, [loadBrandingNow])
+  }, [loadBrandingNow, platformAdmin])
 
   useEffect(() => {
     loadBranding()

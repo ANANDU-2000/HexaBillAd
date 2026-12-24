@@ -53,6 +53,7 @@ import { showToast } from '../../utils/toast'
 import { LoadingCard } from '../../components/Loading'
 import { Input } from '../../components/Form'
 import { legacyAPI, reportsAPI, productsAPI, customersAPI, profitAPI, paymentsAPI, adminAPI, returnsAPI } from '../../services/index'
+import { loadAllCustomerPages } from '../../utils/loadAllPages'
 import { localDateString } from '../../utils/dateFormat'
 import {
   AreaChart,
@@ -925,12 +926,19 @@ const ReportsPage = () => {
       } else if (activeTab === 'collections') {
         try {
           setLoading(true)
-          const res = await reportsAPI.getOutstandingCustomers({ days: 365 }, { signal: ticket.signal })
-          const list = (res?.success && res?.data) ? res.data : (Array.isArray(res?.data) ? res.data : [])
-          setReportData(prev => ({ ...prev, collectionsList: list }))
+          // days: 0 = everyone who owes money, however recent the invoice. Walk every page so the total is complete.
+          const { items, complete } = await loadAllCustomerPages(
+            (params) => reportsAPI.getOutstandingCustomers(params, { signal: ticket.signal }),
+            { extraParams: { days: 0 } }
+          )
+          if (!ticket.isCurrent()) return
+          if (!complete) toast.error('Some customers could not be loaded. This list and its total are incomplete.')
+          setReportData(prev => ({ ...prev, collectionsList: items }))
         } catch (error) {
+          if (!ticket.isCurrent()) return
           if (!error?._handledByInterceptor) toast.error(error?.response?.data?.message || 'Failed to load collections list')
-          setReportData(prev => ({ ...prev, collectionsList: [] }))
+          // null = unknown. A failed load must never read as "all balances are settled".
+          setReportData(prev => ({ ...prev, collectionsList: null }))
         } finally {
           setLoading(false)
         }
@@ -3642,6 +3650,12 @@ const ReportsPage = () => {
                         </tr>
                       </tfoot>
                     </table>
+                  </div>
+                ) : reportData.collectionsList === null ? (
+                  <div className="flex flex-col items-center justify-center py-12 text-neutral-500">
+                    <Phone className="h-12 w-12 mb-2 text-slate-500" />
+                    <p>Collections could not be loaded</p>
+                    <p className="text-sm mt-1">Refresh to try again.</p>
                   </div>
                 ) : (
                   <div className="flex flex-col items-center justify-center py-12 text-neutral-500">

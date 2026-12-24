@@ -342,7 +342,7 @@ function App() {
           </>
         )}
 
-        <Route path="*" element={<ErrorPage />} />
+        <Route path="*" element={<ErrorPage status={404} />} />
       </Routes>
       </Suspense>
     </ErrorBoundary>

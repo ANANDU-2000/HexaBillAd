@@ -2,14 +2,14 @@ import { useNavigate, useLocation } from 'react-router-dom'
 import { AlertTriangle, Home, RefreshCw, SearchX, Lock } from 'lucide-react'
 import { LoadingButton } from '../components/Loading'
 
-const ErrorPage = () => {
+const ErrorPage = ({ status }) => {
   const navigate = useNavigate()
   const location = useLocation()
   // Use location.state when navigated with error info; works with BrowserRouter (no data router)
   const error = location.state?.error || null
   const errorMessage = error?.statusText || location.state?.message || 'An unexpected error occurred'
   // This page is also the catch-all route: with no error handed to it, the address simply doesn't exist (404).
-  const errorStatus = error?.status || location.state?.status || 404
+  const errorStatus = error?.status || location.state?.status || status || 404
   const is404 = errorStatus === 404
   const Icon = is404 ? SearchX : errorStatus === 403 ? Lock : AlertTriangle
 

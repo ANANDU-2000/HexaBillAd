@@ -125,6 +125,7 @@ const LegacyInvoicesPage = () => {
   return (
     <div className="space-y-6">
       {/* Top Disclaimer Banner */}
+      {copy.hasArchive && (
       <div className="rounded-xl border border-warning-border bg-warning-bg p-4 shadow-sm">
         <div className="flex items-start gap-3">
           <ShieldAlert className="h-6 w-6 text-warning-fg shrink-0 mt-0.5" />
@@ -139,9 +140,10 @@ const LegacyInvoicesPage = () => {
           </div>
         </div>
       </div>
+      )}
 
       {/* Summary KPI Cards */}
-      {reconciliation && (
+      {copy.hasArchive && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="bg-white rounded-xl border border-neutral-200 p-4 shadow-sm">
             <div className="text-xs font-semibold text-neutral-500 ">Historical Total Sales</div>
@@ -207,7 +209,7 @@ const LegacyInvoicesPage = () => {
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by invoice number (e.g. 6996, 2158), customer name, or notes..."
+            placeholder="Search by invoice number, customer name, or notes..."
             aria-label="Search legacy invoices"
             className="w-full pl-9 pr-4 py-2 border border-neutral-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
           />
@@ -357,7 +359,7 @@ const LegacyInvoicesPage = () => {
                     Legacy Invoice #{selectedInvoice?.legacyInvoiceNumber}
                   </h2>
                   <span className="px-2 py-0.5 rounded text-xs font-semibold bg-warning-bg text-warning-fg">
-                    STARPLUS ARCHIVE ONLY
+                    HISTORICAL ARCHIVE ONLY
                   </span>
                 </div>
                 <p className="text-xs text-neutral-500 mt-1">

@@ -1556,7 +1556,9 @@ namespace HexaBill.Api.Modules.Reports
                 return Ok(new ApiResponse<PagedResponse<CustomerDto>>
                 {
                     Success = true,
-                    Message = "Customers with unpaid balance and at least one unpaid invoice dated on or before the cutoff (UTC) were retrieved successfully",
+                    Message = days == 0
+                        ? "All customers with an unpaid balance were retrieved successfully"
+                        : "Customers with unpaid balance and at least one unpaid invoice dated on or before the cutoff (UTC) were retrieved successfully",
                     Data = result
                 });
             }

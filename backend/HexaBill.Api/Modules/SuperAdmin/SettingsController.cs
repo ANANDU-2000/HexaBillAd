@@ -44,6 +44,13 @@ namespace HexaBill.Api.Modules.SuperAdmin
             _timeZoneService = timeZoneService;
         }
 
+        // A platform admin who has not entered a company has no company settings. That is a bad request, not a server fault.
+        private IActionResult WorkspaceRequired() => BadRequest(new ServiceResponse<object>
+        {
+            Success = false,
+            Message = "Enter a company workspace to read its settings."
+        });
+
         /// <summary>
         /// Get all company settings for current owner
         /// GET: api/settings
@@ -54,7 +61,8 @@ namespace HexaBill.Api.Modules.SuperAdmin
             try
             {
                 var tenantId = CurrentTenantId;
-                if (tenantId <= 0 && !IsSystemAdmin)
+                if (IsSystemAdmin && tenantId <= 0) return WorkspaceRequired();
+                if (tenantId <= 0)
                 {
                     return Forbid();
                 }
@@ -93,6 +101,7 @@ namespace HexaBill.Api.Modules.SuperAdmin
             try
             {
                 var tenantId = CurrentTenantId;
+                if (IsSystemAdmin && tenantId <= 0) return WorkspaceRequired();
                 var companySettings = await _settingsService.GetCompanySettingsAsync(tenantId);
                 
                 return Ok(new ServiceResponse<CompanySettings>
@@ -123,7 +132,8 @@ namespace HexaBill.Api.Modules.SuperAdmin
             try
             {
                 var tenantId = CurrentTenantId;
-                if (tenantId <= 0 && !IsSystemAdmin)
+                if (IsSystemAdmin && tenantId <= 0) return WorkspaceRequired();
+                if (tenantId <= 0)
                     return Forbid();
                 var dataUri = await _settingsService.GetSettingValueAsync(tenantId, "LOGO_BASE64_DATA_URI");
                 return Ok(new ServiceResponse<string?>

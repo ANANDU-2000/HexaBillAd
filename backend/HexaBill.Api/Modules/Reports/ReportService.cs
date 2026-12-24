@@ -1735,26 +1735,29 @@ namespace HexaBill.Api.Modules.Reports
                 // CRITICAL: Get customers with outstanding balance > 0.01 (PendingBalance = what they owe, #7)
                 // AUDIT-6 FIX: Add pagination to prevent memory exhaustion with many outstanding customers
                 pageSize = Math.Min(pageSize, 100); // Max 100 items per page
-                days = Math.Clamp(days, 1, 3650);
+                // days = 0: every customer who owes money, whatever the invoice age (collection calls).
+                days = Math.Clamp(days, 0, 3650);
+                var anyAge = days == 0;
                 var tol = SalePaymentHelpers.SettlementToleranceAed;
                 var overdueCutoff = DateTime.UtcNow.Date.AddDays(-days);
 
                 var query = _context.Customers
                     .Where(c => c.TenantId == tenantId && c.PendingBalance > 0.01m
-                        && _context.Sales.Any(s =>
+                        && (anyAge || _context.Sales.Any(s =>
                             !s.IsDeleted
                             && s.TenantId == tenantId
                             && s.CustomerId == c.Id
                             && s.PaymentStatus != SalePaymentStatus.Paid
                             && s.InvoiceDate <= overdueCutoff
                             && (s.GrandTotal - s.PaidAmount -
-                                (_context.SaleReturns.Where(r => r.SaleId == s.Id && r.TenantId == tenantId && r.Status == ReturnStatus.Approved).Sum(r => (decimal?)r.GrandTotal) ?? 0m)) > tol));
+                                (_context.SaleReturns.Where(r => r.SaleId == s.Id && r.TenantId == tenantId && r.Status == ReturnStatus.Approved).Sum(r => (decimal?)r.GrandTotal) ?? 0m)) > tol)));
                 
                 var totalCount = await query.CountAsync();
                 
                 var customers = await query
                     // Ordering only: SQLite cannot ORDER BY a decimal column, so sort on a double (same order for money amounts).
                     .OrderByDescending(c => (double)c.PendingBalance)
+                    .ThenBy(c => c.Id) // equal balances must not repeat or vanish between pages
                     .Skip((page - 1) * pageSize)
                     .Take(pageSize)
                     .Select(c => new CustomerDto
