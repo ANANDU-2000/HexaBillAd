@@ -1,3 +1,4 @@
+import { navTileColor } from '../../navigation/navTiles'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ChevronRight, Search } from 'lucide-react'
@@ -79,8 +80,8 @@ const MoreMenuSheet = ({ open, onClose }) => {
     : groups
 
   const box = (active) =>
-    `flex items-center gap-3 min-h-14 px-3 py-2.5 rounded-xl border shadow-sm transition-colors active:bg-neutral-50 ${
-      active ? 'border-primary-300 bg-primary-50' : 'border-neutral-200 bg-white'
+    `flex items-center gap-3 min-h-14 px-3.5 py-2.5 transition-colors active:bg-neutral-100 ${
+      active ? 'bg-primary-50' : 'bg-white'
     }`
 
   return (
@@ -101,7 +102,7 @@ const MoreMenuSheet = ({ open, onClose }) => {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search for a section…"
               autoFocus
-              className="w-full pl-10 pr-4 min-h-[44px] text-base border border-neutral-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+              className="w-full pl-10 pr-4 min-h-[44px] text-base border border-transparent rounded-xl bg-[rgba(118,118,128,0.12)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
             />
           </div>
         </div>
@@ -126,13 +127,13 @@ const MoreMenuSheet = ({ open, onClose }) => {
         {visible.length === 0 ? (
           <p className="px-4 py-8 text-center text-sm text-text-secondary">No results match your search.</p>
         ) : (
-          <div className="px-4 py-3 space-y-5">
+          <div className="space-y-5 bg-neutral-50 px-4 py-3">
             {visible.map((group) => (
               <section key={group.id}>
-                <h2 className="text-xs font-semibold text-neutral-500 mb-2 px-1">
+                <h2 className="mb-1.5 px-3 text-[13px] font-semibold uppercase tracking-[0.05em] text-neutral-600">
                   {group.label}
                 </h2>
-                <ul className="flex flex-col gap-2">
+                <ul className="flex flex-col divide-y divide-neutral-100 overflow-hidden rounded-2xl bg-white shadow-card">
                   {group.items.map((item) => {
                     const Icon = item.icon
                     const active = isItemActive(pathname, item)
@@ -144,21 +145,17 @@ const MoreMenuSheet = ({ open, onClose }) => {
                           onClick={() => (isSignOut ? signOut() : go(item.href))}
                           className={`${box(active)} w-full text-left`}
                         >
-                          <span
-                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
- isSignOut ? 'bg-red-50 text-error' : 'bg-primary-50 text-primary-600'
- }`}
-                          >
-                            <Icon className="h-5 w-5" aria-hidden />
+                          <span className="hb-tile h-9 w-9 rounded-[10px]" style={{ backgroundColor: navTileColor(item.id) }}>
+                            <Icon className="h-5 w-5" strokeWidth={2.1} aria-hidden />
                           </span>
                           <span className="min-w-0 flex-1">
                             <span
-                              className={`block text-sm ${isSignOut ? 'font-semibold text-error' : active ? 'font-semibold text-primary-700' : 'font-semibold text-text-primary'}`}
+                              className={`block text-[15px] ${isSignOut ? 'font-semibold text-error' : active ? 'font-semibold text-primary-700' : 'font-semibold text-text-primary'}`}
                             >
                               {item.label}
                             </span>
                             {item.description && (
-                              <span className="block text-xs leading-snug text-text-secondary">{item.description}</span>
+                              <span className="block text-[13px] leading-snug text-text-secondary">{item.description}</span>
                             )}
                           </span>
                           {!isSignOut && <ChevronRight className="h-4 w-4 shrink-0 text-slate-500" aria-hidden />}
