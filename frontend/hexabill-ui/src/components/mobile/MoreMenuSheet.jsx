@@ -1,4 +1,3 @@
-import { navTileColor } from '../../navigation/navTiles'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ChevronRight, Search } from 'lucide-react'
@@ -145,7 +144,7 @@ const MoreMenuSheet = ({ open, onClose }) => {
                           onClick={() => (isSignOut ? signOut() : go(item.href))}
                           className={`${box(active)} w-full text-left`}
                         >
-                          <span className="hb-tile h-9 w-9 rounded-[10px]" style={{ backgroundColor: navTileColor(item.id) }}>
+                          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[rgba(118,118,128,0.12)] text-neutral-600">
                             <Icon className="h-5 w-5" strokeWidth={2.1} aria-hidden />
                           </span>
                           <span className="min-w-0 flex-1">

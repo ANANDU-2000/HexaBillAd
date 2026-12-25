@@ -35,7 +35,6 @@ import { isSystemAdmin } from '../utils/superAdmin'  // Super Admin checking
 import { useBranding } from '../tenant/TenantBrandingContext'
 import { visibleSidebar, isItemActive } from '../navigation/moreMenuConfig'
 import { scheduler } from '../services/scheduler'
-import { navTileColor } from '../navigation/navTiles'
 
 // One width drives the rail, the content padding and the top-bar offset, so the three can never drift apart.
 const NAV_RAIL_PX = 92
@@ -545,7 +544,7 @@ const Layout = () => {
  ? 'items-center min-h-11 lg:min-h-[42px] px-2'
                             : `flex-col items-center justify-center gap-0.5 px-1 ${railLabels ? 'min-h-[60px] py-1' : 'min-h-[48px]'}`
                         } ${
-                          active ? 'bg-primary-600 text-white shadow-sm' : 'text-neutral-900 hover:bg-black/[0.05]'
+                          active ? 'bg-black/[0.07] font-semibold text-neutral-900' : 'text-neutral-900 hover:bg-black/[0.04]'
                         }`}
                         aria-label={item.label}
                         title={item.label}
@@ -555,8 +554,8 @@ const Layout = () => {
                         onFocus={(event) => showNavTip(event, item.label)}
                         onBlur={() => setNavTip(null)}
                       >
-                        <span className={`hb-tile ${labelsVisible ? 'mr-3 h-[30px] w-[30px] rounded-[8px]' : 'mb-1 h-8 w-8 rounded-[9px]'}`} style={{ backgroundColor: active ? 'rgba(255,255,255,0.22)' : navTileColor(item.id) }} aria-hidden>
-                          <Icon className="h-[18px] w-[18px]" strokeWidth={2.1} />
+                        <span className={`inline-flex shrink-0 items-center justify-center ${labelsVisible ? 'mr-2.5 h-7 w-7' : 'mb-0.5 h-7 w-7'} ${active ? 'text-primary-600' : 'text-neutral-500'}`} aria-hidden>
+                          <Icon className="h-[19px] w-[19px]" strokeWidth={active ? 2.1 : 1.8} />
                         </span>
                         {labelsVisible && <span className="truncate">{item.label}</span>}
                         {!labelsVisible && (railLabels ? <span className="w-full text-center text-xs font-medium leading-tight line-clamp-2 [overflow-wrap:normal] [word-break:keep-all] [hyphens:none]">{item.label}</span> : <span className="sr-only">{item.label}</span>)}
@@ -573,7 +572,7 @@ const Layout = () => {
  ? 'items-center min-h-11 lg:min-h-[42px] px-2'
                   : `flex-col items-center justify-center gap-0.5 px-1 ${railLabels ? 'min-h-[60px] py-1' : 'min-h-[48px]'}`
               } ${
-                location.pathname === '/more' ? 'bg-primary-600 text-white shadow-sm' : 'text-neutral-900 hover:bg-black/[0.05]'
+                location.pathname === '/more' ? 'bg-black/[0.07] font-semibold text-neutral-900' : 'text-neutral-900 hover:bg-black/[0.04]'
               }`}
               aria-label="More"
               title="More tools"
@@ -583,8 +582,8 @@ const Layout = () => {
               onFocus={(event) => showNavTip(event, 'More')}
               onBlur={() => setNavTip(null)}
             >
-              <span className={`hb-tile ${labelsVisible ? 'mr-3 h-[30px] w-[30px] rounded-[8px]' : 'mb-1 h-8 w-8 rounded-[9px]'}`} style={{ backgroundColor: location.pathname === '/more' ? 'rgba(255,255,255,0.22)' : navTileColor('more') }} aria-hidden>
-                <MoreHorizontal className="h-[18px] w-[18px]" strokeWidth={2.1} />
+              <span className={`inline-flex shrink-0 items-center justify-center ${labelsVisible ? 'mr-2.5 h-7 w-7' : 'mb-0.5 h-7 w-7'} ${location.pathname === '/more' ? 'text-primary-600' : 'text-neutral-500'}`} aria-hidden>
+                <MoreHorizontal className="h-[19px] w-[19px]" strokeWidth={1.8} />
               </span>
               {labelsVisible && <span className="truncate">More tools</span>}
               {!labelsVisible && (railLabels ? <span className="w-full text-center text-xs font-medium leading-tight">More</span> : <span className="sr-only">More</span>)}

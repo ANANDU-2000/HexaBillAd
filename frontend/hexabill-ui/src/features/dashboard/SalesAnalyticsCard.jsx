@@ -158,9 +158,9 @@ export default function SalesAnalyticsCard({ branchId = null, showProfit = false
               <div className="mt-3 h-10 w-56 animate-pulse rounded-lg bg-neutral-100" aria-hidden />
             ) : (
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-                <Money value={total} className="text-[32px] font-bold leading-[1.15] tracking-tight text-neutral-900 sm:text-[40px]" />
+                <Money value={total} className="text-[28px] font-semibold leading-[1.15] tracking-tight text-neutral-900 sm:text-[34px]" />
                 {change !== null && (
-                  <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-semibold ${change >= 0 ? 'bg-success-bg text-success-fg' : 'bg-error-bg text-error-fg'}`}>
+                  <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[13px] font-semibold ${change >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>
                     {change >= 0 ? <TrendingUp className="h-4 w-4" aria-hidden /> : <TrendingDown className="h-4 w-4" aria-hidden />}
                     {Math.abs(change).toFixed(0)}%
                   </span>
@@ -185,7 +185,7 @@ export default function SalesAnalyticsCard({ branchId = null, showProfit = false
             role="img"
             aria-label={`${win.title}: AED ${formatMoneyNumber(total)}. ${best ? `Best ${unit} ${best.long}, AED ${formatMoneyNumber(best.sales)}.` : ''} ${unit === 'day' ? 'Daily' : 'Monthly'} average AED ${formatMoneyNumber(avg, 0)}.`}
           >
-            <div className="relative h-[170px] sm:h-[220px]">
+            <div className="relative h-[150px] sm:h-[180px] lg:h-[230px]">
               {/* grid lines */}
               {[0.25, 0.5, 0.75, 1].map((f) => (
                 <div key={f} className="absolute inset-x-0 border-t border-neutral-100" style={{ bottom: `${f * 100}%` }} aria-hidden />
@@ -193,8 +193,8 @@ export default function SalesAnalyticsCard({ branchId = null, showProfit = false
               {/* average line */}
               {avg > 0 && (
                 <div className="pointer-events-none absolute inset-x-0 z-10" style={{ bottom: `${(avg / max) * 100}%` }} aria-hidden>
-                  <div className="border-t-2 border-dashed border-[#FF9500]/80" />
-                  <span className="absolute -top-6 right-0 rounded-md bg-white/90 px-1.5 text-[13px] font-semibold text-warning-fg">
+                  <div className="border-t border-dashed border-neutral-400" />
+                  <span className="absolute -top-6 right-0 rounded-md bg-white/90 px-1.5 text-[13px] font-medium text-neutral-500">
                     {unit === 'day' ? 'Daily' : 'Monthly'} average AED {formatMoneyNumber(avg, 0)}
                   </span>
                 </div>
@@ -212,10 +212,10 @@ export default function SalesAnalyticsCard({ branchId = null, showProfit = false
                         </div>
                       )}
                       {b.future ? (
-                        <div className="mx-auto h-[3px] w-full max-w-[22px] rounded-full bg-neutral-200" />
+                        <div className="mx-auto h-[3px] w-full max-w-[14px] rounded-full bg-neutral-200" />
                       ) : (
                         <div
-                          className={`mx-auto w-full max-w-[22px] rounded-t-[6px] rounded-b-[3px] transition-[height] duration-500 ${b.today ? 'bg-gradient-to-b from-[#4CD964] to-[#34C759]' : isBest ? 'bg-gradient-to-b from-[#0A6AD6] to-[#0058B8]' : 'bg-gradient-to-b from-[#6CB2FF] to-[#2E8CF0] group-hover:from-[#4C9EF8] group-hover:to-[#0071E3]'}`}
+                          className={`mx-auto w-full max-w-[14px] rounded-[4px] transition-[height,background-color] duration-500 ${b.today || isBest ? 'bg-[#0071E3]' : 'bg-[#0071E3]/25 group-hover:bg-[#0071E3]/45'}`}
                           style={{ height: `${h}%` }}
                         />
                       )}
@@ -226,7 +226,7 @@ export default function SalesAnalyticsCard({ branchId = null, showProfit = false
             </div>
             <div className="mt-2 flex gap-[3px] sm:gap-1.5" aria-hidden>
               {bars.map((b, i) => (
-                <span key={b.key} className={`min-w-0 flex-1 whitespace-nowrap text-center text-[13px] tabular-nums ${b.today ? 'font-semibold text-success-fg' : 'text-neutral-600'}`}>
+                <span key={b.key} className={`min-w-0 flex-1 whitespace-nowrap text-center text-[13px] tabular-nums ${b.today ? 'font-semibold text-neutral-900' : 'text-neutral-500'}`}>
                   {win.kind === 'month' ? ((i % labelEvery === 0 || (i === bars.length - 1 && (bars.length - 1) % labelEvery > 3)) ? b.label : '') : (win.kind === 'year' ? <span className="hidden sm:inline">{b.label}</span> : b.label)}
                 </span>
               ))}
@@ -247,15 +247,15 @@ export default function SalesAnalyticsCard({ branchId = null, showProfit = false
           </div>
         ) : (
           <>
-            <div className="mt-4 flex h-3 w-full overflow-hidden rounded-full bg-neutral-100" role="img" aria-label={`Paid AED ${formatMoneyNumber(paid)}, due AED ${formatMoneyNumber(due)}, overdue AED ${formatMoneyNumber(overdue)}`}>
-              <div className="h-full bg-[#34C759]" style={{ width: `${pct(paid)}%` }} />
-              <div className="h-full bg-[#FF9500]" style={{ width: `${pct(due)}%` }} />
+            <div className="mt-4 flex h-2 w-full overflow-hidden rounded-full bg-neutral-100" role="img" aria-label={`Paid AED ${formatMoneyNumber(paid)}, due AED ${formatMoneyNumber(due)}, overdue AED ${formatMoneyNumber(overdue)}`}>
+              <div className="h-full bg-[#0071E3]" style={{ width: `${pct(paid)}%` }} />
+              <div className="h-full bg-[#0071E3]/35" style={{ width: `${pct(due)}%` }} />
               <div className="h-full bg-[#FF3B30]" style={{ width: `${pct(overdue)}%` }} />
             </div>
             <ul className="mt-3 divide-y divide-neutral-100">
               {[
-                { label: 'Paid', sub: `${num(cur?.paidBills)} bills`, value: paid, color: '#34C759' },
-                { label: 'Not paid yet', sub: `${num(cur?.pendingBills)} bills`, value: due, color: '#FF9500' },
+                { label: 'Paid', sub: `${num(cur?.paidBills)} bills`, value: paid, color: '#0071E3' },
+                { label: 'Not paid yet', sub: `${num(cur?.pendingBills)} bills`, value: due, color: 'rgba(0,113,227,0.35)' },
                 { label: 'Overdue', sub: `${num(cur?.overdueCustomersCount)} customers`, value: overdue, color: '#FF3B30' },
               ].map((r) => (
                 <li key={r.label} className="flex items-center justify-between gap-3 py-2.5">
@@ -276,21 +276,21 @@ export default function SalesAnalyticsCard({ branchId = null, showProfit = false
             <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-neutral-100 pt-4">
               <div>
                 <dt className="text-[13px] text-neutral-600">Bills</dt>
-                <dd className="hb-num text-[22px] font-bold text-neutral-900">{billCount.toLocaleString('en-US')}</dd>
+                <dd className="hb-num text-[20px] font-semibold text-neutral-900">{billCount.toLocaleString('en-US')}</dd>
               </div>
               <div>
                 <dt className="text-[13px] text-neutral-600">Average bill</dt>
-                <dd><Money value={billCount ? total / billCount : 0} className="text-[22px] font-bold text-neutral-900" /></dd>
+                <dd><Money value={billCount ? total / billCount : 0} className="text-[20px] font-semibold text-neutral-900" /></dd>
               </div>
               {showProfit && grossPct !== null && (
                 <div>
                   <dt className="text-[13px] text-neutral-600">Gross profit</dt>
-                  <dd className={`hb-num text-[22px] font-bold ${grossPct >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>{grossPct.toFixed(1)}%</dd>
+                  <dd className={`hb-num text-[20px] font-semibold ${grossPct >= 0 ? 'text-neutral-900' : 'text-error-fg'}`}>{grossPct.toFixed(1)}%</dd>
                 </div>
               )}
               <div>
                 <dt className="text-[13px] text-neutral-600">Returns</dt>
-                <dd><Money value={num(cur?.returnsToday)} className="text-[22px] font-bold text-neutral-900" /></dd>
+                <dd><Money value={num(cur?.returnsToday)} className="text-[20px] font-semibold text-neutral-900" /></dd>
               </div>
             </dl>
           </>
