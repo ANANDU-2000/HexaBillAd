@@ -134,7 +134,7 @@ namespace HexaBill.Api.Modules.Expenses
                 var tenantId = CurrentTenantId;
                 if (tenantId <= 0 && !IsSystemAdmin) return Forbid();
                 var from = (fromDate ?? DateTime.UtcNow.AddMonths(-1)).ToUtcKind();
-                var to = (toDate ?? DateTime.UtcNow).ToUtcKind();
+                var to = toDate.HasValue ? ExpenseDateRange.InclusiveEnd(toDate.Value).ToUtcKind() : DateTime.UtcNow.ToUtcKind();
                 IReadOnlyList<int>? staffBranchIds = null;
                 if (IsStaff && User.FindFirst(ClaimTypes.NameIdentifier)?.Value is { } uidStr && int.TryParse(uidStr, out var uid))
                     staffBranchIds = await _context.BranchStaff.Where(bs => bs.UserId == uid).Select(bs => bs.BranchId).ToListAsync();
@@ -233,7 +233,7 @@ namespace HexaBill.Api.Modules.Expenses
             try
             {
                 var from = (fromDate ?? DateTime.UtcNow.AddMonths(-3)).ToUtcKind();
-                var to = (toDate ?? DateTime.UtcNow).ToUtcKind();
+                var to = toDate.HasValue ? ExpenseDateRange.InclusiveEnd(toDate.Value).ToUtcKind() : DateTime.UtcNow.ToUtcKind();
                 var tenantId = CurrentTenantId;
 
                 var expenses = await _context.Expenses

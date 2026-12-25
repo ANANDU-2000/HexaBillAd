@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Search, Eye, RefreshCw, Plus, Pencil, Trash2, Filter } from 'lucide-react'
 import { suppliersAPI, legacyAPI } from '../../services/index'
+import { loadLegacyArchive } from '../../hooks/useLegacyArchive'
 import { formatCurrency } from '../../utils/currency'
 import { moneyTone, moneyWord } from '../../utils/moneyTone'
 import { fixSupplierForm } from '../../utils/supplierFields'
@@ -176,10 +177,11 @@ const SuppliersPage = () => {
     try {
       setLoading(true)
       setLoadError('')
-      const isFrozenHub1 = user?.tenantId === 20 || (typeof window !== 'undefined' && window.location.hostname.includes('frozenhub'))
+      // UX-01: merge imported suppliers only for a tenant whose own data has an archive.
+      const { hasArchive: hasLegacyArchive } = await loadLegacyArchive()
       const [response, legacyRes] = await Promise.all([
         suppliersAPI.getAllSuppliersSummary({ includeInactive: showDeactivated }, { signal: ticket.signal }),
-        isFrozenHub1 ? legacyAPI.getSuppliers().catch(() => null) : Promise.resolve(null)
+        hasLegacyArchive ? legacyAPI.getSuppliers().catch(() => null) : Promise.resolve(null)
       ])
       if (!ticket.isCurrent()) return
       if (!response?.success || !Array.isArray(response?.data)) {

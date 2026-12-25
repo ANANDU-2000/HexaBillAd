@@ -102,6 +102,19 @@ namespace HexaBill.Api.Modules.Legacy
         public string? Notes { get; set; }
     }
 
+    /// <summary>Per-tenant archive presence and identity, read from the tenant's own legacy rows.</summary>
+    public class LegacyArchiveInfoDto
+    {
+        public bool HasArchive { get; set; }
+        public string IssuerName { get; set; } = string.Empty;
+        public string? IssuerTaxId { get; set; }
+        public int InvoiceCount { get; set; }
+        public int PendingInvoiceCount { get; set; }
+        public int PurchaseCount { get; set; }
+        public int ExpenseCount { get; set; }
+        public int PaymentCount { get; set; }
+    }
+
     public class LegacyReconciliationSummaryDto
     {
         public int TotalInvoices { get; set; }

@@ -1035,7 +1035,7 @@ const SalesLedgerPage = () => {
   }
 
   return (
-    <div className={`flex flex-col flex-1 min-h-0 ${mobilePageShellClass} overflow-y-auto overscroll-contain md:overflow-hidden bg-neutral-50`} data-testid="sales-ledger-scroll">
+    <div className={`flex flex-col flex-1 min-h-0 ${mobilePageShellClass} overflow-y-auto overscroll-contain lg:overflow-hidden bg-neutral-50`} data-testid="sales-ledger-scroll">
       {/* Header — full width, filters horizontal, export right */}
       <div className="flex-shrink-0 bg-white border-b border-neutral-200 px-2 sm:px-4 lg:px-6 py-2 md:py-3">
         <h1 className={`${mobilePageTitleClass} mb-2`}>Sales Ledger</h1>
@@ -1333,9 +1333,9 @@ const SalesLedgerPage = () => {
           <TableSkeleton rows={12} />
         </div>
       ) : (
-        <div className="flex flex-col md:flex-1 md:min-h-0 md:overflow-hidden bg-white w-full rounded-lg border border-neutral-200">
-          {/* Desktop Table — sticky header; Actions column sticky right. Below 1280 the card list is used so no inner horizontal scrollbar. */}
-          <div className="hidden md:flex md:flex-col md:flex-1 md:min-h-0 w-full">
+        <div className="flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-hidden bg-white w-full rounded-lg border border-neutral-200">
+          {/* Desktop Table — sticky header; Actions column sticky right. UX-04: below 1024 px (tablet portrait) the card list is used so money columns never sit off-screen. */}
+          <div className="hidden lg:flex lg:flex-col lg:flex-1 lg:min-h-0 w-full">
             <div className="flex-1 min-h-0 overflow-auto w-full">
             <table className="w-full min-w-0 xl:min-w-[1100px] divide-y divide-neutral-200 text-xs lg:text-sm">
               <thead className="bg-neutral-100 sticky top-0 z-20 border-b-2 border-neutral-300">
@@ -1728,8 +1728,8 @@ const SalesLedgerPage = () => {
             </div>
           </div>
 
-          {/* Card View — phones and tablets (no inner horizontal scroll) */}
-          <div className="md:hidden px-2 py-2 space-y-2">
+          {/* Card View — phones and tablet portrait (no inner horizontal scroll) */}
+          <div className="lg:hidden px-2 py-2 space-y-2">
             {displayedLedger.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12 text-neutral-500">
                 {ledgerLoadFailed ? ledgerLoadFailedNotice : (

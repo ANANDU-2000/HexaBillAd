@@ -85,7 +85,7 @@ export default function LegacyPurchaseDetailModal({ purchaseId, isOpen, onClose 
           {loading ? (
             <div className="py-20 text-center">
               <RefreshCw className="h-8 w-8 animate-spin mx-auto text-primary-600" />
-              <p className="mt-3 text-sm text-neutral-600">Retrieving Starplus historical purchase...</p>
+              <p className="mt-3 text-sm text-neutral-600">Loading historical purchase...</p>
             </div>
           ) : error ? (
             <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-center">
@@ -98,7 +98,7 @@ export default function LegacyPurchaseDetailModal({ purchaseId, isOpen, onClose 
               <div className="rounded-xl border border-warning-border bg-warning-bg/70 p-3.5 text-xs text-warning-fg flex items-start gap-3">
                 <ShieldCheck className="h-5 w-5 text-warning-fg shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-bold">Historical Purchase Record:</span> Preserved from the Starplus Foodstuff Trading ERP system.
+                  <span className="font-bold">Historical Purchase Record:</span> Imported from the previous billing system.
                   Maintained in read-only audit status with original line items, quantities, and supplier costs.
                 </div>
               </div>

@@ -21,6 +21,8 @@ import { saveOutcomeIsUncertain, uncertainSaveMessage } from '../../utils/apiErr
 import { useAuth } from '../../hooks/useAuth'
 import ProductPicker from './ProductPicker'
 import { legacyAPI } from '../../services/index'
+import { useLegacyArchive } from '../../hooks/useLegacyArchive'
+import { archiveTabLabel } from '../../utils/legacyArchive'
 import LegacyPurchaseDetailModal from '../../components/LegacyPurchaseDetailModal'
 import { savePurchaseDraft, loadPurchaseDraft, clearPurchaseDraft } from '../../utils/purchaseDraft'
 
@@ -48,8 +50,13 @@ const PurchasesPage = () => {
   const purchasesRequest = useRequestControl()
   const [currentPage, setCurrentPage] = useState(() => Number(searchParams.get('page')) || 1)
   const [totalPages, setTotalPages] = useState(1)
-  const isFrozenHub1 = authUser?.tenantId === 20 || (typeof window !== 'undefined' && window.location.hostname.includes('frozenhub'))
+  // UX-01: the Historical tab shows only for a tenant whose own data has an imported archive.
+  const { archive: legacyArchive, loading: legacyArchiveLoading } = useLegacyArchive()
+  const hasLegacyArchive = legacyArchive.hasArchive
   const [activeTab, setActiveTab] = useState(() => searchParams.get('tab') || 'operating')
+  useEffect(() => {
+    if (!legacyArchiveLoading && !hasLegacyArchive && activeTab === 'legacy') setActiveTab('operating')
+  }, [legacyArchiveLoading, hasLegacyArchive, activeTab])
   const [selectedLegacyPurchaseId, setSelectedLegacyPurchaseId] = useState(null)
   const [showLegacyModal, setShowLegacyModal] = useState(false)
   const [showForm, setShowForm] = useState(false)
@@ -944,7 +951,7 @@ const PurchasesPage = () => {
       <div className={`bg-white border-b border-neutral-200 px-3 sm:px-4 py-2 ${showForm ? '' : 'sticky top-0 z-20'}`}>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <h1 className="text-xl font-semibold text-neutral-900">Purchases</h1>
-          {isFrozenHub1 && (
+          {hasLegacyArchive && (
             <div className="flex items-center gap-3 border-b border-neutral-200 mt-1 sm:mt-0">
               <button
                 type="button"
@@ -963,7 +970,7 @@ const PurchasesPage = () => {
  }`}
               >
                 <span className="inline-block w-2 h-2 rounded-full bg-warning-fg"></span>
-                Historical (Starplus · 1,563)
+                {archiveTabLabel(legacyArchive, legacyArchive.purchaseCount)}
               </button>
             </div>
           )}

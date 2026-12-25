@@ -25,6 +25,7 @@ import {
 import { formatCurrency, roundMoney } from '../../utils/currency'
 import toast from 'react-hot-toast'
 import { useAuth } from '../../hooks/useAuth'
+import { useLegacyArchive } from '../../hooks/useLegacyArchive'
 import { isAdminOrOwner } from '../../utils/roles'
 import { useBranchesRoutes } from '../../contexts/BranchesRoutesContext'
 import { LoadingButton } from '../../components/Loading'
@@ -251,7 +252,9 @@ const ExpensesPage = () => {
   const [expenseView, setExpenseView] = useState('ledger')
   const [currentPage, setCurrentPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
-  const isFrozenHub1 = user?.tenantId === 20 || (typeof window !== 'undefined' && window.location.hostname.includes('frozenhub'))
+  // UX-01: imported expenses show only for a tenant whose own data has an archive.
+  const { archive: legacyArchive } = useLegacyArchive()
+  const hasLegacyArchive = legacyArchive.hasArchive
   const [activeTab, setActiveTab] = useState(() => searchParams.get('tab') || 'operating')
   const EXPENSES_DATE_RANGE_KEY = 'EXPENSES_DATE_RANGE'
   const EXPENSES_BRANCH_KEY = 'EXPENSES_BRANCH'
@@ -444,7 +447,7 @@ const ExpensesPage = () => {
       }
 
       let response
-      if (isFrozenHub1 && activeTab === 'legacy') {
+      if (hasLegacyArchive && activeTab === 'legacy') {
         response = await legacyAPI.getExpenses({
           page: currentPage,
           pageSize: 25,
@@ -555,7 +558,7 @@ const ExpensesPage = () => {
       }
       ticket.finish()
     }
-  }, [currentPage, dateRange, showAggregated, groupBy, selectedBranchId, startExpensesRequest])
+  }, [currentPage, dateRange, showAggregated, groupBy, selectedBranchId, startExpensesRequest, hasLegacyArchive, activeTab])
 
   const handleRefresh = useCallback(async () => {
     try {

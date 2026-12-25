@@ -7,6 +7,8 @@ import {
 } from 'lucide-react'
 import { legacyAPI } from '../../services/index'
 import { formatCurrency } from '../../utils/currency'
+import { useLegacyArchive } from '../../hooks/useLegacyArchive'
+import { archiveSourceLabel } from '../../utils/legacyArchive'
 import toast from 'react-hot-toast'
 
 const LegacyInvoicesPage = () => {
@@ -21,14 +23,17 @@ const LegacyInvoicesPage = () => {
   const [selectedInvoice, setSelectedInvoice] = useState(null)
   const [detailLoading, setDetailLoading] = useState(false)
   const [reconciliation, setReconciliation] = useState(null)
+  // UX-01: the archive's name, TRN and counts come from the signed-in tenant's own data only.
+  const { archive, loading: archiveLoading } = useLegacyArchive()
+  const hasArchive = archive.hasArchive
 
   useEffect(() => {
-    loadInvoices()
-  }, [page, pendingOnly])
+    if (hasArchive) loadInvoices()
+  }, [page, pendingOnly, hasArchive])
 
   useEffect(() => {
-    loadReconciliation()
-  }, [])
+    if (hasArchive) loadReconciliation()
+  }, [hasArchive])
 
   const loadReconciliation = async () => {
     try {
@@ -90,6 +95,33 @@ const LegacyInvoicesPage = () => {
     }
   }
 
+  if (archiveLoading) {
+    return (
+      <div className="py-16 text-center">
+        <RefreshCw className="h-8 w-8 animate-spin mx-auto text-slate-500" />
+        <p className="mt-2 text-sm text-neutral-500">Loading historical invoices...</p>
+      </div>
+    )
+  }
+
+  if (!hasArchive) {
+    return (
+      <div className="space-y-4">
+        <h1 className="text-2xl font-bold text-neutral-900 tracking-tight">Historical Invoices</h1>
+        <div className="rounded-xl border border-neutral-200 bg-white p-8 text-center">
+          <FileText className="h-12 w-12 mx-auto text-slate-500" />
+          <p className="mt-3 text-base font-medium text-neutral-800">This company has no imported invoice history.</p>
+          <p className="mt-1 text-sm text-neutral-500">Invoices you create in HexaBill are in Billing History.</p>
+          <Link to="/billing-history" className="mt-4 inline-flex min-h-[44px] items-center rounded-lg bg-primary-600 px-4 text-sm font-medium text-white hover:bg-primary-700">
+            Open Billing History
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
+  const sourceLabel = archiveSourceLabel(archive)
+
   return (
     <div className="space-y-6">
       {/* Top Disclaimer Banner */}
@@ -98,11 +130,11 @@ const LegacyInvoicesPage = () => {
           <ShieldAlert className="h-6 w-6 text-warning-fg shrink-0 mt-0.5" />
           <div className="space-y-1">
             <h3 className="text-sm font-bold text-warning-fg ">
-              Starplus Foodstuff Trading — Historical Legacy Archive
+              {archive.issuerName ? `${archive.issuerName} — Historical Archive` : 'Historical Archive'}
             </h3>
             <p className="text-xs text-warning-fg leading-relaxed">
-              These records are immutable historical data from Starplus (TRN: 100366253100003) migrated for reference and receivables cutover.
-              They are isolated from current FrozenHub accounting, live inventory counts, and current-period UAE VAT returns (FTA Form 201).
+              These read-only records were imported from {sourceLabel}{archive.issuerTaxId ? ` (TRN: ${archive.issuerTaxId})` : ''} for reference and opening balances.
+              They are kept apart from your current accounts, live stock and current-period VAT returns.
             </p>
           </div>
         </div>
@@ -138,7 +170,7 @@ const LegacyInvoicesPage = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-neutral-900 tracking-tight">Historical Invoices</h1>
-          <p className="text-sm text-neutral-500">5,109 historical Starplus invoices with complete line items and payment traces</p>
+          <p className="text-sm text-neutral-500">{archive.invoiceCount.toLocaleString('en-US')} imported invoices with their line items and payments</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -162,7 +194,7 @@ const LegacyInvoicesPage = () => {
                 : 'bg-white text-rose-700 border-rose-300 hover:bg-rose-50'
             }`}
           >
-            Pending Only (93 Invoices)
+            Pending Only ({archive.pendingInvoiceCount.toLocaleString('en-US')} Invoices)
           </button>
         </div>
       </div>
@@ -375,7 +407,7 @@ const LegacyInvoicesPage = () => {
                   </h3>
                   {selectedInvoice.items?.length === 0 ? (
                     <div className="p-4 bg-warning-bg border border-warning-border rounded-lg text-xs text-warning-fg">
-                      Note: This historical invoice was recorded in Starplus without line items. Financial grand total, paid amount, and tax balances are fully preserved from source records.
+                      Note: This historical invoice was recorded in the previous system without line items. Financial grand total, paid amount, and tax balances are fully preserved from source records.
                     </div>
                   ) : (
                     <div className="border border-neutral-200 rounded-lg overflow-hidden">
