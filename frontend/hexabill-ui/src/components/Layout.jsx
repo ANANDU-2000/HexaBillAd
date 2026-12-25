@@ -330,6 +330,10 @@ const Layout = () => {
     '/help': 'Help & Support',
     '/feedback': 'Feedback',
     '/returns/create': 'Returns',
+    '/profit-history': 'Profit History',
+    '/pending-bills': 'Pending Bills',
+    '/reports/outstanding': 'Outstanding Bills',
+    '/legacy/invoices': 'Historical Invoices',
   }
   const getPageTitle = (pathname) => {
     // Exact list routes first, so /quotations reads "Quotations", not the detail-page "Quotation".
