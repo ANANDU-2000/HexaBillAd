@@ -58,6 +58,7 @@ import { localDateString } from '../utils/dateFormat'
 import { useConfirmDialog } from '../hooks/useConfirmDialog'
 import { TabNavigation } from '../components/ui'
 import ErrorState from '../components/ui/ErrorState'
+import { copyText } from '../utils/clipboard.js'
 
 const SuperAdminTenantDetailPage = () => {
   const { id } = useParams()
@@ -654,7 +655,7 @@ const SuperAdminTenantDetailPage = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    navigator.clipboard?.writeText(String(tenant.id))
+                    copyText(String(tenant.id))
                     toast.success('Client ID copied')
                   }}
                   className="p-1 hover:bg-neutral-200 rounded"

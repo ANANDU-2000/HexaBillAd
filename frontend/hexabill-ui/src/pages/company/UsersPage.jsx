@@ -42,6 +42,7 @@ import { validateEmail } from '../../utils/validation'
 import { useBranchesRoutes } from '../../contexts/BranchesRoutesContext'
 import { describeAppActivity, JOB_TITLE_SUGGESTIONS } from '../../utils/appActivity'
 import StaffActivityPanel from './StaffActivityPanel'
+import { copyText } from '../../utils/clipboard.js'
 
 /** P1-02: whether the account may sign in. Not presence, not attendance. */
 function AccountBadge ({ enabled, compact = false }) {
@@ -746,7 +747,7 @@ const UsersPage = () => {
                     </div>
                   )}
                   <div className="mt-3 pt-3 border-t border-neutral-100 flex flex-wrap gap-2">
-                    <button type="button" onClick={() => { navigator.clipboard.writeText(user.email).then(() => toast.success('Email copied')) }} className="p-2 text-neutral-500 hover:bg-neutral-100 rounded" title="Copy email"><Copy className="h-4 w-4" /></button>
+                    <button type="button" onClick={() => { copyText(user.email).then(() => toast.success('Email copied')) }} className="p-2 text-neutral-500 hover:bg-neutral-100 rounded" title="Copy email"><Copy className="h-4 w-4" /></button>
                     <button type="button" onClick={() => openActivity(user)} className="inline-flex min-h-11 min-w-11 items-center justify-center p-2 text-neutral-500 hover:bg-slate-100 rounded" aria-label={`Activity for ${user.name}`} title="Activity"><Activity className="h-4 w-4" /></button>
                     {(isOwner(currentUser) || user.role?.toLowerCase() !== 'owner') && (
                       <>
@@ -914,7 +915,7 @@ const UsersPage = () => {
                           <button
                             onClick={() => {
                               const text = `Email: ${user.email}`
-                              navigator.clipboard.writeText(text).then(() => toast.success('Email copied'))
+                              copyText(text).then(() => toast.success('Email copied'))
                             }}
                             className="text-neutral-500 hover:text-neutral-800 p-2 hover:bg-neutral-100 rounded transition"
                             title="Copy email"
@@ -1035,7 +1036,7 @@ const UsersPage = () => {
               const text = createdCredentials?.password
                 ? `Email: ${createdCredentials.email}\nPassword: ${createdCredentials.password}`
                 : `Email: ${createdCredentials?.email}`
-              navigator.clipboard.writeText(text).then(() => toast.success('Credentials copied'))
+              copyText(text).then(() => toast.success('Credentials copied'))
             }}
             className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700"
           >

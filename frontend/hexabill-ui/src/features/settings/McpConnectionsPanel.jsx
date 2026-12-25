@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Check, Copy, Plug, Trash2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../../services/api'
+import { copyText } from '../../utils/clipboard.js'
 
 // Owner-only. Lets an AI tool (Claude, ChatGPT, Gemini or any MCP client) read THIS company's data through a secure token.
 // The token is shown once. It only opens the MCP address, with the Owner's own access: lookups and drafts, never approvals.
@@ -21,7 +22,7 @@ function CopyButton({ text, label = 'Copy' }) {
   const [done, setDone] = useState(false)
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(text)
+      await copyText(text)
       setDone(true)
       setTimeout(() => setDone(false), 1800)
     } catch {

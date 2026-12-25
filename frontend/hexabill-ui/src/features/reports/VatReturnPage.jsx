@@ -23,6 +23,7 @@ import { formatCurrency } from '../../utils/currency'
 import toast from 'react-hot-toast'
 import { reportsAPI } from '../../services/index'
 import VatProfitEstimateCard from './VatProfitEstimateCard'
+import { copyText } from '../../utils/clipboard.js'
 
 function trackVatEvent(eventType, data = {}) {
   reportsAPI.trackVatEvent({ eventType, page: 'VatReturn', ...data }).catch(() => {})
@@ -619,7 +620,7 @@ const VatReturnPage = () => {
             <div className="flex items-center gap-2">
               {actionError.correlationId && <button type="button" className="min-h-[44px] rounded border border-red-700 px-3 py-2 font-medium" onClick={async () => {
                 try {
-                  await navigator.clipboard.writeText(actionError.correlationId)
+                  await copyText(actionError.correlationId)
                   setCopiedCorrelationId(true)
                   window.setTimeout(() => setCopiedCorrelationId(false), 1800)
                 } catch (_) { /* Clipboard permissions may be unavailable. */ }
@@ -743,7 +744,7 @@ const VatReturnPage = () => {
                   className="min-h-11 rounded border border-red-300 px-3 py-2 font-medium hover:bg-red-100"
                   onClick={async () => {
                     try {
-                      await navigator.clipboard.writeText(loadError.correlationId)
+                      await copyText(loadError.correlationId)
                       setCopiedCorrelationId(true)
                     } catch {
                       setCopiedCorrelationId(false)

@@ -1,3 +1,4 @@
+import { generateUUID } from './uuid.js'
 // Keep an uncertain payment's original request across form closes and page reloads.
 // These records contain no credentials. Server host/JWT authorization is authoritative.
 export function ledgerPaymentScope({ origin, tenantId, userId, customerId }) {
@@ -59,7 +60,7 @@ export function ledgerPaymentForm(data, isAllocate) {
   })
 }
 
-export function createLedgerPaymentJournal(storage, newKey = () => crypto.randomUUID()) {
+export function createLedgerPaymentJournal(storage, newKey = () => generateUUID()) {
   const read = (scope) => {
     if (!scope) throw new Error('Select a tenant and customer before saving a payment.')
     let raw
@@ -115,7 +116,7 @@ export function paymentBatchScope(identity) {
 
 // Batch metadata records planned keys and confirmed progress. Each money request
 // still uses the same per-customer journal as single payments and the ledger.
-export function createPaymentBatchJournal(storage, newKey = () => crypto.randomUUID()) {
+export function createPaymentBatchJournal(storage, newKey = () => generateUUID()) {
   const save = (scope, batch) => {
     try { storage.setItem(scope, JSON.stringify(batch)) }
     catch { throw new Error('Bulk payment recovery storage is unavailable. Retry the saved batch before starting another.') }

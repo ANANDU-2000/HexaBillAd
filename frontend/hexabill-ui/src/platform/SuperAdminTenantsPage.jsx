@@ -28,6 +28,7 @@ import Modal from '../components/Modal'
 import { ModernTable, StatCard } from '../components/ui/index'
 import toast from 'react-hot-toast'
 import { useAuthedImageSrc } from '../utils/useAuthedImageSrc'
+import { copyText } from '../utils/clipboard.js'
 
 // UIX-003: storage logos are fetched with auth, so a raw <img> never 401s in the error log.
 // Shows the first letter while the logo loads or if it cannot be loaded.
@@ -328,7 +329,7 @@ const SuperAdminTenantsPage = () => {
 
   const copyClientId = (e, id) => {
     e?.stopPropagation?.()
-    navigator.clipboard?.writeText(String(id))
+    copyText(String(id))
     toast.success('Client ID copied')
   }
 
@@ -1171,7 +1172,7 @@ const SuperAdminTenantsPage = () => {
               type="button"
               onClick={() => {
                 const text = `Login URL: ${credentialsData?.clientAppLink || ''}\nOwner Email: ${credentialsData?.email || ''}\nInvite Link: ${credentialsData?.inviteUrl || ''}\n\nOpen the invite link, set your password, and sign in at your own address.`
-                navigator.clipboard.writeText(text).then(() => toast.success('Credentials copied to clipboard', { id: 'credentials-copy' })).catch(() => toast.error('Failed to copy to clipboard'))
+                copyText(text).then(() => toast.success('Credentials copied to clipboard', { id: 'credentials-copy' })).catch(() => toast.error('Failed to copy to clipboard'))
               }}
               className="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 text-sm font-medium"
             >

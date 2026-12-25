@@ -55,7 +55,7 @@ export function addInvoiceNumberWidthForUpdate(payload, data, initial) {
   const next = String(data?.invoiceNumberWidth ?? '').trim()
   const before = String(initial?.invoiceNumberWidth ?? '').trim()
   if (next !== before && next !== '') {
-    const hadStart = Object.hasOwn(payload, 'INVOICE_SERIES_START')
+    const hadStart = Object.prototype.hasOwnProperty.call(payload, 'INVOICE_SERIES_START')
     const start = payload.INVOICE_SERIES_START
     delete payload.INVOICE_SERIES_START
     payload.INVOICE_NUMBER_WIDTH = next

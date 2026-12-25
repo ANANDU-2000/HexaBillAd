@@ -1,6 +1,7 @@
 import api from './api'
 import { toYYYYMMDD } from '../utils/dateFormat'
 import { idempotencyHeaders } from './serviceErrors.js'
+import { generateUUID } from '../utils/uuid.js'
 
 /** Normalize fromDate/toDate in params to YYYY-MM-DD for API compatibility */
 const normalizeDateParams = (params = {}) => {
@@ -803,7 +804,7 @@ export const paymentsAPI = {
   createPayment: async (payment, idempotencyKey = null) => {
     const headers = {}
     // Generate idempotency key if not provided (for duplicate prevention)
-    const key = idempotencyKey || crypto.randomUUID()
+    const key = idempotencyKey || generateUUID()
     headers['Idempotency-Key'] = key
 
     try {
@@ -849,7 +850,7 @@ export const paymentsAPI = {
   },
 
   allocatePayment: async (allocation, idempotencyKey = null) => {
-    const key = idempotencyKey || crypto.randomUUID()
+    const key = idempotencyKey || generateUUID()
     const response = await api.post('/payments/allocate', allocation, { headers: { 'Idempotency-Key': key } })
     return response.data
   },

@@ -101,7 +101,7 @@ function App() {
         await fetch(`${apiBase}/health`, {
           method: 'GET',
           cache: 'no-cache',
-          signal: AbortSignal.timeout(5000) // 5 second timeout
+          signal: typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(5000) : undefined // 5 second timeout (older browsers: no timeout)
         }).catch(() => {
           // Silently fail - don't show errors for keep-alive pings
         })

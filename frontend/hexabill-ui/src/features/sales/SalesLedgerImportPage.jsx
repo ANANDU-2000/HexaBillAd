@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom'
 import { Upload, FileSpreadsheet, ArrowRight, CheckCircle2, AlertCircle, Loader2, Table2 } from 'lucide-react'
 import { importAPI } from '../../services/index'
 import toast from 'react-hot-toast'
+import { copyText } from '../../utils/clipboard.js'
 
 const FIELDS = [
   { key: 'invoiceNo', label: 'Invoice No', required: true },
@@ -117,7 +118,7 @@ export default function SalesLedgerImportPage() {
   const handleCopyErrors = () => {
     if (!result?.errors?.length) return
     const text = result.errors.map((err, i) => `Row ${i + 1}: ${err}`).join('\n')
-    navigator.clipboard.writeText(text).then(() => toast.success('Errors copied to clipboard'))
+    copyText(text).then(() => toast.success('Errors copied to clipboard'))
   }
 
   return (

@@ -80,6 +80,7 @@ import { localDateString } from '../../utils/dateFormat'
 import { normalizeLedgerTab, syncLedgerTabSearchParam } from '../../utils/customerLedgerUrl'
 import { getReturnLabel, showReturnToPrompt } from '../../utils/returnNavigation'
 import { customerLedgerScrollKey, readCustomerLedgerScroll, writeCustomerLedgerScroll } from '../../utils/customerLedgerScroll'
+import { copyText } from '../../utils/clipboard.js'
 
 // CRITICAL: Define status property name constants at top level to prevent minifier from creating 'st' variable
 // These must be defined before any component code to avoid TDZ errors
@@ -2358,7 +2359,7 @@ const CustomerLedgerPage = () => {
         }, 500)
       } else {
         // Copy to clipboard if no phone
-        navigator.clipboard.writeText(message)
+        copyText(message)
         toast.success('PDF downloaded. Statement summary copied to clipboard!', { id: 'statement-copy', duration: 3000 })
       }
     } catch (error) {
@@ -3058,7 +3059,7 @@ const CustomerLedgerPage = () => {
                             const lastBal = filteredEntries.length > 0 ? filteredEntries[filteredEntries.length - 1].balance : 0
                             const closingBalance = Number(lastBal) || 0
                             const message = `Customer Ledger Statement\n\nCustomer: ${selectedCustomer.name}\nTRN: ${selectedCustomer.trn || 'N/A'}\nPhone: ${selectedCustomer.phone || 'N/A'}\nPeriod: ${dateRange.from} to ${dateRange.to}\n\nSummary:\nTotal Sales: ${formatCurrency(totalDebit)}\nPayments Received: ${formatCurrency(totalCredit)}\nOutstanding: ${formatCurrency(totalDebit - totalCredit)}\nClosing Balance: ${formatBalancePlain(closingBalance)}\n\nGenerated on ${new Date().toLocaleString()}`
-                            await navigator.clipboard.writeText(message)
+                            await copyText(message)
                             toast.success('Statement summary copied to clipboard', { id: 'statement-summary-copy', duration: 3000 })
                             setShowSendStatementModal(false)
                           } catch (e) {
@@ -5096,7 +5097,7 @@ const PaymentsTab = ({ payments, user, onViewReceipt, onViewLegacyReceipt, onEdi
           <span>Mode</span>
           <select aria-label="Filter payments by mode" value={modeFilter} onChange={event => setModeFilter(event.target.value)} className="bg-transparent font-medium">
             <option value="ALL">All modes</option>
-            {availableModes.map(mode => <option key={mode} value={mode}>{mode.replaceAll('_', ' ')}</option>)}
+            {availableModes.map(mode => <option key={mode} value={mode}>{String(mode).replace(/_/g, ' ')}</option>)}
           </select>
         </label>
       </div>

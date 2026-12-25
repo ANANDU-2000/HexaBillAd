@@ -1,9 +1,7 @@
+import { generateUUID } from '../../../../utils/uuid.js'
 /** Stable invoice line identity — never use array index for ownership. */
 export function createRowId() {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID()
-  }
-  return `row_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`
+  return generateUUID()
 }
 
 export function ensureRowId(line) {

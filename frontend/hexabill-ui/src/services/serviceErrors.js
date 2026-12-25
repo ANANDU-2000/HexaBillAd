@@ -1,3 +1,4 @@
+import { generateUUID } from '../utils/uuid.js'
 // Pure helpers for the API client's error handling (P0-02). Kept free of React/axios so they
 // can be unit-tested with node --test.
 
@@ -49,7 +50,7 @@ function bodyHasExternalReference (data) {
  * One key per save attempt; the automatic retry of that same request reuses it and gets the saved record back.
  */
 export function idempotencyHeaders (idempotencyKey = null) {
-  return { 'Idempotency-Key': idempotencyKey || crypto.randomUUID() }
+  return { 'Idempotency-Key': idempotencyKey || generateUUID() }
 }
 
 /** True when the server can de-duplicate a repeated write (Idempotency-Key header or POS externalReference). */
