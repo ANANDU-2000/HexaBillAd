@@ -599,7 +599,7 @@ const DashboardTally = () => {
                 <p className="text-[13px] font-semibold uppercase tracking-[0.06em] text-neutral-600">
                     {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
                 </p>
-                <h1 className="mt-0.5 text-[30px] font-bold leading-[36px] tracking-tight text-neutral-900 xl:text-[34px] xl:leading-[41px]">Dashboard</h1>
+                <h1 data-keep-size className="mt-0.5 text-[30px] font-bold leading-[36px] tracking-tight text-neutral-900 xl:text-[34px] xl:leading-[41px]">Dashboard</h1>
             </div>
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <h1 className="sr-only md:hidden">Dashboard</h1>

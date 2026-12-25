@@ -39,7 +39,7 @@ import { navTileColor } from '../navigation/navTiles'
 
 // One width drives the rail, the content padding and the top-bar offset, so the three can never drift apart.
 const NAV_RAIL_PX = 92
-const NAV_EXPANDED_PX = 248
+const NAV_EXPANDED_PX = 232
 
 const Layout = () => {
   const { user, logout, impersonatedTenantId, stopImpersonation } = useAuth()
@@ -490,7 +490,7 @@ const Layout = () => {
             <Link to="/dashboard" className={`flex h-touch w-touch items-center gap-2 rounded-md xl:h-auto xl:w-auto ${labelsVisible ? 'pl-1' : ''}`} title={companyName} aria-label={`${companyName} — dashboard`}>
               <Logo size="small" showText={false} className="!space-x-0" />
               {labelsVisible && (
-                <span className="line-clamp-2 break-words text-[17px] font-bold leading-tight tracking-tight text-neutral-900">{companyName}</span>
+                <span className="line-clamp-2 text-[15px] font-bold leading-tight tracking-tight text-neutral-900 [overflow-wrap:anywhere]">{companyName}</span>
               )}
             </Link>
             <button
@@ -703,12 +703,12 @@ const Layout = () => {
         </header>
         )}
         {/* Page content — POS has no top header padding for full viewport */}
-        <main id="main-content" data-shell-title={shellOwnsTitle ? 'page' : undefined} data-comfort={!isPosRoute && location.pathname !== '/dashboard' && !location.pathname.startsWith('/billing-history') ? 'on' : undefined} className={`flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden bg-transparent ${routeShowsBottomNav ? 'pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:pb-6' : 'pb-[env(safe-area-inset-bottom,0px)] md:pb-6'} ${userIsSystemAdmin && selectedTenantId
+        <main id="main-content" data-route={isPosRoute ? 'pos' : undefined} data-shell-title={shellOwnsTitle ? 'page' : undefined} data-comfort={!isPosRoute && location.pathname !== '/dashboard' && !location.pathname.startsWith('/billing-history') ? 'on' : undefined} className={`flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden bg-transparent ${routeShowsBottomNav ? 'pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:pb-6' : 'pb-[env(safe-area-inset-bottom,0px)] md:pb-6'} ${userIsSystemAdmin && selectedTenantId
  ? (isPosRoute ? 'pt-24 md:pt-10' : 'pt-24 md:pt-[6.5rem]')
  : (isPosRoute ? 'pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] md:pt-0' : 'pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] md:pt-16')
           }`}>
           <div onScroll={isViewportShellRoute ? undefined : (e) => { const on = e.currentTarget.scrollTop > 56; if (on !== shellScrolled) setShellScrolled(on) }} className={`flex-1 min-h-0 ${isViewportShellRoute ? 'overflow-hidden flex flex-col' : 'overflow-auto'}`}>
-            <div className={`w-full max-w-[1520px] mx-auto px-4 sm:px-5 xl:px-6 ${isViewportShellRoute ? 'py-3 lg:py-5 min-h-0 flex-1 flex flex-col' : 'min-h-full py-3 lg:py-5'}`}>
+            <div className={`w-full max-w-[1520px] mx-auto px-4 sm:px-5 xl:px-5 ${isViewportShellRoute ? 'py-3 lg:py-5 min-h-0 flex-1 flex flex-col' : 'min-h-full py-3 lg:py-5'}`}>
               <div key={location.pathname} className="hb-page-in flex min-h-0 flex-1 flex-col"><RouteContent /></div>
             </div>
           </div>

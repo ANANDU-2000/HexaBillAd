@@ -26,11 +26,11 @@
 
   /* Compact 14px root only for mouse-class pointers. Tablets (touch, 820/1024/1180px) keep 16px so every rem-based
      control, including min-h-11, stays at the 44px touch minimum. */
-  /* Clarity: desktop root raised from 14px to 15px so body text reaches 15px and nothing falls below 13px
-     (audit UX-05: owners aged 45-65 found 12.25px body text hard to read). */
+  /* Compact 14px root for mouse-class pointers keeps the dense registers (ledgers, billing history) showing every
+     column. Clarity raises legibility through explicit sizes instead: text-xs is 13px, titles, cards and rows set px sizes. */
   @media (min-width: 641px) and (pointer: fine) {
     html {
-      font-size: 15px;
+      font-size: 14px;
     }
   }
   @media (min-width: 641px) and (pointer: fine) {
@@ -583,3 +583,35 @@ button, a, select, input, textarea, [role="button"], [role="tab"] {
 .hb-seg > * { border-radius: 8px; }
 .hb-seg-on { background: #fff; box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.04), 0 3px 8px rgb(0 0 0 / 0.12), 0 3px 1px rgb(0 0 0 / 0.04); }
 .hb-fill { background: rgb(118 118 128 / 0.12); }
+
+/* ===== Clarity page polish (applies to every page without editing each one) =====
+   1. Panels drawn as white + hairline border + rounded corners become Clarity cards (soft shadow, 16px corners).
+      Only block containers are touched; inputs, selects and buttons keep their borders.
+   2. Page titles (h1) use the Clarity large-title scale on tablet and desktop. */
+@media screen {
+  #main-content :is(div, section, article, aside, form).bg-white.border:is(.rounded-lg, .rounded-xl, .rounded-2xl):not([data-keep-border]) {
+    border-color: transparent;
+    box-shadow: var(--shadow-card);
+    border-radius: 16px;
+  }
+  #main-content :is(div, section, article, aside, form).bg-white.border.rounded-md:not([data-keep-border]):has(> table, > div > table, > ul, > h2, > h3) {
+    border-color: transparent;
+    box-shadow: var(--shadow-card);
+    border-radius: 14px;
+  }
+}
+@media (min-width: 640px) {
+  #main-content:not([data-route='pos']) h1:not([data-keep-size]) {
+    font-size: 24px;
+    line-height: 30px;
+    font-weight: 700;
+    letter-spacing: -0.022em;
+    color: #1d1d1f;
+  }
+}
+@media (min-width: 1280px) {
+  #main-content:not([data-route='pos']) h1:not([data-keep-size]) {
+    font-size: 28px;
+    line-height: 34px;
+  }
+}

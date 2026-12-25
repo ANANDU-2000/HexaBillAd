@@ -1833,16 +1833,16 @@ const PurchasesPage = () => {
         </div>
 
         <div className="mt-3 rounded-lg border border-neutral-200 bg-white p-3">
-          <h2 className="mb-2 text-sm font-semibold text-neutral-900">This period</h2>
+          <h2 className="mb-3 text-[17px] font-semibold tracking-tight text-neutral-900">This period</h2>
           {!analytics || !analytics.totalCount ? (
             <p className="text-sm text-neutral-500">No purchases in this period</p>
           ) : (
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <div>
                 <p className="mb-2 text-xs font-medium text-neutral-500">Daily trend</p>
-                <div className="flex h-24 items-end gap-1">
+                <div className="flex h-28 items-end gap-1.5">
                   {(analytics.dailyStats || []).map((d, i) => (
-                    <div key={i} className="flex-1 rounded-sm bg-neutral-400" style={{ height: `${Math.max(8, ((d.totalAmount || 0) / Math.max(...(analytics.dailyStats || []).map((x) => x.totalAmount || 0), 1)) * 100)}%` }} title={formatCurrency(d.totalAmount || 0)} />
+                    <div key={i} className="mx-auto w-full max-w-[22px] flex-1 rounded-t-[6px] rounded-b-[3px] bg-gradient-to-b from-[#6CB2FF] to-[#2E8CF0]" style={{ height: `${Math.max(8, ((d.totalAmount || 0) / Math.max(...(analytics.dailyStats || []).map((x) => x.totalAmount || 0), 1)) * 100)}%` }} title={formatCurrency(d.totalAmount || 0)} />
                   ))}
                 </div>
               </div>

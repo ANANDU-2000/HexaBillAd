@@ -2819,7 +2819,7 @@ const CustomerLedgerPage = () => {
         {/* CUSTOMER LIST — fills remaining viewport when no customer selected */}
         {(searchTerm || !selectedCustomer) && (
           <div className={`${selectedCustomer ? 'max-h-48 shrink-0 border-b shadow-sm' : 'flex-1 min-h-0'} overflow-y-auto overflow-x-hidden bg-white z-20`}>
-            <div className="p-1 space-y-0.5">
+            <div className="p-2 sm:p-3">
               {/* Cash Customer Option */}
               <button
                 type="button"
@@ -2827,12 +2827,12 @@ const CustomerLedgerPage = () => {
                 onClick={() => {
                   handleSelectCustomer({ id: 'cash', name: 'Cash Customer', balance: 0 })
                 }}
-                className={`w-full text-left px-2.5 py-1.5 rounded-md transition-colors text-sm border border-transparent ${selectedCustomer?.id === 'cash'
+                className={`mb-1 w-full min-h-[56px] text-left px-3 py-2 rounded-xl transition-colors text-sm border border-transparent ${selectedCustomer?.id === 'cash'
  ? 'bg-primary-600 text-white'
- : 'bg-neutral-50 hover:bg-neutral-100 text-neutral-900 border-neutral-200'
+ : 'bg-neutral-50 hover:bg-neutral-100 text-neutral-900'
                   }`}
               >
-                <div className="font-semibold text-sm">Cash Customer</div>
+                <div className="font-semibold text-[15px]">Cash Customer</div>
                 <div className={`text-micro ${selectedCustomer?.id === 'cash' ? 'text-primary-100' : 'text-neutral-500'}`}>
                   Cash sales • AED 0.00
                 </div>
@@ -2849,18 +2849,18 @@ const CustomerLedgerPage = () => {
                   key={customer.id}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleSelectCustomer(customer)}
-                  className={`w-full text-left px-2.5 py-1.5 rounded-md transition-colors text-sm border ${selectedCustomer?.id === customer.id
+                  className={`w-full min-h-[56px] text-left px-3 py-2 rounded-xl transition-colors text-sm border ${selectedCustomer?.id === customer.id
  ? 'bg-primary-600 text-white border-primary-600'
- : 'bg-white hover:bg-neutral-50 text-neutral-900 border-transparent border-b-neutral-100'
+ : 'bg-white hover:bg-neutral-50 text-neutral-900 border-transparent border-b-neutral-100 rounded-none first:rounded-t-xl last:rounded-b-xl'
                     }`}
                 >
                   <div className="flex justify-between items-center gap-2">
                     <div className="flex-1 min-w-0">
-                      <p className={`font-medium truncate text-sm ${selectedCustomer?.id === customer.id ? 'text-white' : 'text-neutral-900'}`}>{customer.name}</p>
+                      <p className={`font-semibold truncate text-[15px] ${selectedCustomer?.id === customer.id ? 'text-white' : 'text-neutral-900'}`}>{customer.name}</p>
                       {customer.phone && <p className={`text-micro truncate ${selectedCustomer?.id === customer.id ? 'text-primary-100' : 'text-neutral-500'}`}>{customer.phone}</p>}
                     </div>
                     <div className="flex-shrink-0 text-right">
-                      <p className={`text-xs font-semibold ${selectedCustomer?.id === customer.id ? 'text-white' : customer.balance < 0 ? 'text-success' : customer.balance > 0 ? 'text-error' : 'text-neutral-600'}`}>
+                      <p className={`text-[13px] sm:text-[15px] font-semibold tabular-nums ${selectedCustomer?.id === customer.id ? 'text-white' : customer.balance < 0 ? 'text-success' : customer.balance > 0 ? 'text-error-fg' : 'text-neutral-600'}`}>
                         {formatBalancePlain(customer.balance ?? 0)}
                       </p>
                     </div>
