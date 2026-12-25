@@ -239,7 +239,7 @@ const AlertNotifications = () => {
           {/* Phones: a full-width sheet under the 56 px top bar. From 640 px: a 384 px dropdown under the bell. */}
           <div
             data-testid="notifications-panel"
-            className="fixed left-2 right-2 top-14 sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 bg-white rounded-lg border border-surface-border shadow-sm z-50 max-h-[min(600px,80vh)] flex flex-col"
+            className="fixed left-2 right-2 top-14 sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 bg-white/95 backdrop-blur-xl rounded-2xl shadow-lg z-50 max-h-[min(600px,80vh)] flex flex-col"
           >
             {/* Header */}
             <div className="flex items-center justify-between p-4 border-b border-neutral-200">

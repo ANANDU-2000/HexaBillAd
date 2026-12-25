@@ -10,12 +10,13 @@ const toneOf = (type) => (type === 'success' || type === 'error' ? type : 'info'
 
 // Flat ERP toast: no bounce, no animated icon, no pill. Colour lives only in the left bar and icon.
 const toastStyle = {
-  background: '#ffffff',
-  color: '#1f2937',
-  borderRadius: '10px',
-  border: '1px solid #e5e7eb',
-  padding: '10px 10px 10px 12px',
-  boxShadow: '0 1px 2px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.06)',
+  background: 'rgba(255, 255, 255, 0.96)',
+  color: '#1d1d1f',
+  borderRadius: '16px',
+  border: '0.5px solid rgba(0, 0, 0, 0.06)',
+  padding: '12px 12px 12px 14px',
+  boxShadow: '0 0 0 0.5px rgba(0,0,0,0.04), 0 12px 32px -10px rgba(0, 0, 0, 0.22)',
+  backdropFilter: 'saturate(180%) blur(20px)',
   width: 'min(380px, calc(100vw - 24px))',
   maxWidth: 'none',
   fontSize: '14px',

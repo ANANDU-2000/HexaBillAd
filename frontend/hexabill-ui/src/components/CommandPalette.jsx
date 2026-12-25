@@ -125,7 +125,7 @@ const CommandPalette = ({ open, onClose }) => {
         role="dialog"
         aria-modal="true"
         aria-label="Search and go to"
-        className="w-full max-w-xl overflow-hidden rounded-lg border border-surface-border bg-white shadow-sm"
+        className="w-full max-w-xl overflow-hidden rounded-[20px] bg-white/95 shadow-lg backdrop-blur-xl"
         onMouseDown={(e) => e.stopPropagation()}
         onKeyDown={onKeyDown}
       >
