@@ -28,7 +28,7 @@ const StatCard = ({
       const n = Number(val) || 0
       return (
         <>
-          <span className="me-1 text-xs font-medium text-neutral-500">{currency}</span>
+          <span className="me-1 text-[0.6em] font-semibold text-neutral-500">{currency}</span>
           {n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </>
       )
@@ -46,12 +46,12 @@ const StatCard = ({
     <Tag
       type={onClick ? 'button' : undefined}
       onClick={onClick}
-      className={`min-w-0 rounded-lg border border-surface-border bg-white p-4 text-start ${onClick ? 'transition-colors duration-150 hover:border-neutral-300 hover:bg-neutral-50' : ''}`}
+      className={`min-w-0 rounded-2xl bg-white p-4 text-start shadow-card md:p-5 ${onClick ? 'transition-[transform,box-shadow] duration-150 hover:-translate-y-px hover:shadow-md' : ''}`}
     >
       <div className="flex items-start justify-between gap-2">
-        <p className="line-clamp-2 text-xs font-medium text-neutral-500">{title}</p>
+        <p className="line-clamp-2 text-[15px] font-semibold tracking-tight text-neutral-900">{title}</p>
         {Icon && (
-          <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-md bg-neutral-100 text-neutral-600 sm:flex" aria-hidden>
+          <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600 sm:flex" aria-hidden>
             <Icon className="h-4 w-4" strokeWidth={1.75} />
           </span>
         )}
@@ -59,7 +59,7 @@ const StatCard = ({
       {loading ? (
         <div className="skeleton mt-2 h-7 w-3/4" aria-hidden />
       ) : (
-        <p className="mt-1 text-lg font-semibold leading-tight tabular-nums text-text-primary [overflow-wrap:anywhere] sm:text-xl lg:text-2xl">{formatValue(value)}</p>
+        <p className="mt-2 text-xl font-bold leading-tight tracking-tight tabular-nums text-text-primary [overflow-wrap:anywhere] sm:text-2xl lg:text-[28px]">{formatValue(value)}</p>
       )}
       {change !== undefined && change !== null && !loading && (
         <p className={`mt-1 flex flex-wrap items-center gap-x-1 text-xs font-medium ${changeTone}`}>

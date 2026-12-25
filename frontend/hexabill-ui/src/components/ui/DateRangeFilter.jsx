@@ -25,8 +25,8 @@ export const DATE_PRESETS = [
   { key: 'all', label: 'All dates', range: () => ({ from: '', to: '' }) },
 ]
 
-const chip = 'shrink-0 whitespace-nowrap min-h-touch rounded-full border px-3 text-xs font-medium transition-colors xl:min-h-0 xl:h-7'
-const field = 'min-h-[44px] xl:min-h-0 xl:h-9 w-full min-w-0 rounded-md border bg-white px-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500'
+const chip = 'shrink-0 whitespace-nowrap min-h-touch rounded-full border px-3.5 text-sm font-medium transition-colors xl:min-h-0 xl:h-8'
+const field = 'min-h-[44px] xl:min-h-0 xl:h-9 w-full min-w-0 rounded-[10px] border bg-white px-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500'
 
 // Preset chips only, for pages that keep their own From/To inputs. onChange receives { from, to }.
 export function DatePresetChips({ from, to, onChange, className = '', presets }) {
@@ -36,7 +36,7 @@ export function DatePresetChips({ from, to, onChange, className = '', presets })
     <div role="group" aria-label="Quick date ranges" className={`scrollbar-hide flex flex-wrap items-center gap-1.5 md:flex-nowrap md:overflow-x-auto md:pb-0.5 ${className}`}>
       {list.map(p => (
         <button key={p.key} type="button" aria-pressed={active === p.key} onClick={() => onChange(p.range())}
-          className={`${chip} ${active === p.key ? 'border-primary-600 bg-primary-50 text-primary-700' : 'border-neutral-300 text-neutral-700 hover:bg-neutral-50'}`}>
+          className={`${chip} ${active === p.key ? 'border-transparent bg-neutral-900 text-white' : 'border-transparent bg-[rgba(118,118,128,0.12)] text-neutral-900 hover:bg-[rgba(118,118,128,0.18)]'}`}>
           {p.label}
         </button>
       ))}
@@ -65,7 +65,7 @@ export default function DateRangeFilter({ from, to, onChange, error, label = 'Da
         {DATE_PRESETS.map(p => (
           <button key={p.key} type="button" aria-pressed={active === p.key}
             onClick={() => onChange(p.range())}
-            className={`${chip} ${active === p.key ? 'border-primary-600 bg-primary-50 text-primary-700' : 'border-neutral-300 text-neutral-700 hover:bg-neutral-50'}`}>
+            className={`${chip} ${active === p.key ? 'border-transparent bg-neutral-900 text-white' : 'border-transparent bg-[rgba(118,118,128,0.12)] text-neutral-900 hover:bg-[rgba(118,118,128,0.18)]'}`}>
             {p.label}
           </button>
         ))}

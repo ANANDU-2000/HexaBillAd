@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useRef, lazy, Suspense } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import { buildCustomerLedgerHref } from '../../utils/customerLedgerUrl'
 import {
@@ -34,10 +34,12 @@ const num = (value) => {
     return Number.isFinite(n) ? n : 0
 }
 
-// Recharts is a ~550KB chunk; keep it out of the landing page's first paint.
-const SalesTrendChart = lazy(() => import('./SalesTrendChart'))
+import SalesAnalyticsCard from './SalesAnalyticsCard'
+import Money from '../../components/ui/Money'
 
-const surfaceClass = 'rounded-lg border border-[var(--border)] bg-[var(--bg-base)] text-[var(--text-primary)]'
+// Clarity: white 20px cards with a soft shadow; coloured icon tiles identify each figure.
+const surfaceClass = 'rounded-2xl bg-white shadow-card text-neutral-900'
+const tileStyle = (color) => ({ backgroundColor: color })
 const focusClass = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2'
 
 // On phones the helper line is hidden to keep the cards short (it returns from sm up).
@@ -52,39 +54,42 @@ const MetricCard = ({
     emphasis = false,
     className = '',
     accent = '',
-    tooltip = null
+    tooltip = null,
+    tile = '#8E8E93'
 }) => {
     const accentClass = '' // no colored side bars; the value colour carries the meaning
 
     const body = (
         <>
-            <div className="flex items-start justify-between gap-1">
-                <div className="flex items-center gap-1 min-w-0">
-                    <p className="truncate text-sm font-medium text-[var(--text-secondary)]">{label}</p>
-                    {tooltip && (
-                        <span className="cursor-help text-neutral-400 hover:text-neutral-600 shrink-0" title={tooltip} aria-label={tooltip}>
-                            <Info className="h-3 w-3" aria-hidden />
-                        </span>
-                    )}
-                </div>
-                {Icon && <Icon className="hidden h-4 w-4 shrink-0 text-[var(--text-tertiary)] sm:block" strokeWidth={2} aria-hidden />}
+            <div className="flex items-center gap-2 min-w-0 sm:gap-2.5">
+                {Icon && (
+                    <span className="hb-tile h-[26px] w-[26px] rounded-[7px] sm:h-8 sm:w-8 sm:rounded-[9px]" style={tileStyle(tile)} aria-hidden>
+                        <Icon className="h-[15px] w-[15px] sm:h-[17px] sm:w-[17px]" strokeWidth={2.1} />
+                    </span>
+                )}
+                <p className="min-w-0 text-[14px] font-semibold leading-tight tracking-tight text-neutral-900 line-clamp-2 sm:text-[17px]">{label}</p>
+                {tooltip && (
+                    <span className="cursor-help text-neutral-400 hover:text-neutral-600 shrink-0" title={tooltip} aria-label={tooltip}>
+                        <Info className="h-3.5 w-3.5" aria-hidden />
+                    </span>
+                )}
             </div>
             {loading ? (
-                <div className="mt-2 h-6 w-full max-w-28 animate-pulse rounded bg-[var(--bg-elevated)] sm:h-7" aria-hidden />
+                <div className="mt-3 h-8 w-full max-w-40 animate-pulse rounded-lg bg-neutral-100" aria-hidden />
             ) : (
-                <p className={`mt-1 font-bold tabular-nums leading-tight ${emphasis ? 'text-[22px] sm:text-[26px]' : 'text-[17px] sm:text-[21px]'} ${valueClass}`}>{formatCurrency(value)}</p>
+                <p className={`mt-3 font-bold leading-tight tracking-tight ${emphasis ? 'text-[24px] sm:text-[30px]' : 'text-[21px] sm:text-[26px] xl:text-[30px]'} ${valueClass || 'text-neutral-900'}`}><Money value={value} /></p>
             )}
-            {helper ? <p className="mt-1 hidden text-xs text-[var(--text-secondary)] sm:block truncate" title={helper}>{helper}</p> : null}
+            {helper ? <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-neutral-600 sm:mt-1.5 sm:truncate sm:text-sm" title={helper}>{helper}</p> : null}
         </>
     )
     if (!onClick) {
-        return <div className={`${surfaceClass} ${accentClass} min-w-0 p-2.5 sm:p-3 lg:p-4 ${className}`}>{body}</div>
+        return <div className={`${surfaceClass} ${accentClass} min-w-0 p-3 sm:p-5 ${className}`}>{body}</div>
     }
     return (
         <button
             type="button"
             onClick={onClick}
-            className={`${surfaceClass} ${accentClass} min-w-0 p-2.5 text-left transition-colors duration-150 hover:bg-[var(--bg-raised)] motion-reduce:transition-none sm:p-3 lg:p-4 ${focusClass} ${className}`}
+            className={`${surfaceClass} ${accentClass} flex min-w-0 flex-col justify-start p-3 text-left transition-[transform,box-shadow] duration-150 hover:-translate-y-px hover:shadow-md motion-reduce:transition-none sm:p-5 ${focusClass} ${className}`}
         >
             {body}
         </button>
@@ -94,7 +99,7 @@ const MetricCard = ({
 const AttentionRow = ({ label, count, unit, amount, action, tone = 'warning', onClick }) => {
     const accent = tone === 'danger' ? 'var(--error)' : tone === 'info' ? 'var(--info)' : 'var(--warning)'
     const labelClass = tone === 'danger' ? 'text-[var(--error)]' : tone === 'info' ? 'text-[var(--text-primary)]' : 'text-[var(--warning)]'
-    const className = `flex min-h-11 w-full items-center justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--bg-base)] px-3 py-2 text-left lg:items-start lg:py-3 ${onClick ? `transition-colors duration-150 hover:bg-[var(--bg-raised)] motion-reduce:transition-none ${focusClass}` : ''}`
+    const className = `flex min-h-11 w-full items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3 text-left shadow-card lg:items-start lg:py-4 ${onClick ? `transition-shadow duration-150 hover:shadow-md motion-reduce:transition-none ${focusClass}` : ''}`
     // Phones: one line per row (label, count and unit, amount, chevron). From lg up: the stacked card with a big count.
     const inner = (
         <>
@@ -120,10 +125,10 @@ const AttentionRow = ({ label, count, unit, amount, action, tone = 'warning', on
         </>
     )
     if (!onClick) {
-        return <div className={className} style={{ borderLeftWidth: 2, borderLeftColor: accent }}>{inner}</div>
+        return <div className={className} style={{ boxShadow: `inset 3px 0 0 ${accent}, var(--shadow-card)` }}>{inner}</div>
     }
     return (
-        <button type="button" onClick={onClick} className={className} style={{ borderLeftWidth: 2, borderLeftColor: accent }}>
+        <button type="button" onClick={onClick} className={className} style={{ boxShadow: `inset 3px 0 0 ${accent}, var(--shadow-card)` }}>
             {inner}
         </button>
     )
@@ -136,6 +141,7 @@ const DashboardTally = () => {
     const location = useLocation()
     const [searchParams, setSearchParams] = useSearchParams()
     const [refreshing, setRefreshing] = useState(true)
+    const [refreshTick, setRefreshTick] = useState(0)
     const [hasFigures, setHasFigures] = useState(false)
     const [summaryError, setSummaryError] = useState(false)
     const periodKey = user?.id ? `hb_dash_period_${user.id}` : null
@@ -298,6 +304,7 @@ const DashboardTally = () => {
         if (isFetchingRef.current) return
         lastFetchTimeRef.current = 0
         isFetchingRef.current = true
+        setRefreshTick((t) => t + 1)
         try {
             await fetchStats(true)
         } finally {
@@ -460,10 +467,8 @@ const DashboardTally = () => {
     }
 
     const periodChip = (active) =>
-        `min-h-[44px] rounded-md px-1 text-sm font-medium transition-colors sm:px-3 duration-150 motion-reduce:transition-none ${focusClass} ${
-            active
-                ? 'bg-primary-600 text-white'
-                : 'border border-[var(--border)] bg-[var(--bg-base)] text-[var(--text-primary)] hover:bg-[var(--bg-raised)]'
+        `min-h-[40px] rounded-[8px] px-3 text-[15px] font-medium text-neutral-900 transition-colors sm:min-h-[36px] sm:px-3.5 duration-150 motion-reduce:transition-none ${focusClass} ${
+            active ? 'hb-seg-on font-semibold' : 'hover:bg-white/60'
         }`
 
     const showProfit = isAdminOrOwner(user) && canShow('profitToday')
@@ -589,11 +594,17 @@ const DashboardTally = () => {
     ]
 
     return (
-        <div className={`${mobilePageShellClass} max-w-[1600px] space-y-4`}>
+        <div className={`${mobilePageShellClass} max-w-[1600px] space-y-4 lg:space-y-5`}>
+            <div className="hidden md:block">
+                <p className="text-[13px] font-semibold uppercase tracking-[0.06em] text-neutral-600">
+                    {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
+                </p>
+                <h1 className="mt-0.5 text-[30px] font-bold leading-[36px] tracking-tight text-neutral-900 xl:text-[34px] xl:leading-[41px]">Dashboard</h1>
+            </div>
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                <h1 className="sr-only">Dashboard</h1>
+                <h1 className="sr-only md:hidden">Dashboard</h1>
                 <div className="flex min-w-0 items-center gap-2">
-                    <div className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-none sm:flex-wrap sm:overflow-visible">
+                    <div className="hb-seg min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-none">
                         <button type="button" onClick={() => applyPeriod('today')} className={`${periodChip(dateRange === 'today')} shrink-0 whitespace-nowrap`} aria-pressed={dateRange === 'today'}>Today</button>
                         <button type="button" onClick={() => applyPeriod('week')} className={`${periodChip(dateRange === 'week')} shrink-0 whitespace-nowrap`} aria-pressed={dateRange === 'week'}>Week</button>
                         <button type="button" onClick={() => applyPeriod('last30')} className={`${periodChip(dateRange === 'last30')} shrink-0 whitespace-nowrap`} aria-pressed={dateRange === 'last30'}>30 Days</button>
@@ -606,7 +617,7 @@ const DashboardTally = () => {
                         <select
                             value={selectedBranchId || ''}
                             onChange={(e) => setSelectedBranchId(e.target.value ? parseInt(e.target.value, 10) : null)}
-                            className={`order-last min-h-[44px] basis-full rounded-md border border-[var(--border)] bg-[var(--bg-base)] px-3 text-sm text-[var(--text-primary)] sm:order-none sm:basis-auto ${focusClass}`}
+                            className={`order-last min-h-[44px] basis-full rounded-[10px] border border-neutral-300 bg-white px-3 text-sm text-[var(--text-primary)] sm:order-none sm:basis-auto ${focusClass}`}
                             aria-label="Branch"
                         >
                             <option value="">All branches</option>
@@ -617,7 +628,7 @@ const DashboardTally = () => {
                     )}
                     <Button
                         variant="secondary"
-                        className="!h-11 !w-11 !min-h-[44px] !min-w-[44px] !p-0"
+                        className="!h-11 !w-11 !min-h-[44px] !min-w-[44px] shrink-0 !bg-white !p-0 shadow-card"
                         onClick={handleRefresh}
                         disabled={refreshing}
                         aria-label="Refresh"
@@ -633,7 +644,7 @@ const DashboardTally = () => {
                         value={customFromDate}
                         onChange={(e) => applyPeriod('custom', e.target.value, customToDate)}
                         aria-label="From"
-                        className={`min-h-[44px] min-w-0 flex-1 rounded-md border border-[var(--border)] bg-[var(--bg-base)] px-2 text-base text-[var(--text-primary)] md:max-w-[11rem] md:flex-none md:text-sm ${focusClass}`}
+                        className={`min-h-[44px] min-w-0 flex-1 rounded-[10px] border border-neutral-300 bg-white px-2.5 text-base text-[var(--text-primary)] md:max-w-[11rem] md:flex-none md:text-sm ${focusClass}`}
                     />
                     <span className="text-sm text-[var(--text-tertiary)]" aria-hidden>–</span>
                     <input
@@ -641,7 +652,7 @@ const DashboardTally = () => {
                         value={customToDate}
                         onChange={(e) => applyPeriod('custom', customFromDate, e.target.value)}
                         aria-label="To"
-                        className={`min-h-[44px] min-w-0 flex-1 rounded-md border border-[var(--border)] bg-[var(--bg-base)] px-2 text-base text-[var(--text-primary)] md:max-w-[11rem] md:flex-none md:text-sm ${focusClass}`}
+                        className={`min-h-[44px] min-w-0 flex-1 rounded-[10px] border border-neutral-300 bg-white px-2.5 text-base text-[var(--text-primary)] md:max-w-[11rem] md:flex-none md:text-sm ${focusClass}`}
                     />
                 </div>
             )}
@@ -656,7 +667,7 @@ const DashboardTally = () => {
             )}
 
             {(hasFigures || showSkeleton) && (
-            <section className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-3" aria-label="KPI summary">
+            <section className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:gap-5" aria-label="KPI summary">
                 {canShow('netSalesToday') && (
                     <MetricCard
                         label={dateRange === 'today' ? 'Sales Today' : 'Period Sales'}
@@ -664,7 +675,8 @@ const DashboardTally = () => {
                         helper={`Gross ${formatCurrency(stats.salesToday)} · Returns ${formatCurrency(stats.returnsToday)} (${stats.returnsCountToday})`}
                         icon={ShoppingCart}
                         accent="success"
-                        valueClass="text-emerald-700"
+                        tile="#34C759"
+                        valueClass="text-neutral-900"
                         loading={showSkeleton}
                         onClick={canOpenSalesLedger ? () => navigate('/sales-ledger') : undefined}
                     />
@@ -676,7 +688,8 @@ const DashboardTally = () => {
                         helper="Branch & company"
                         icon={Wallet}
                         accent="error"
-                        valueClass="text-rose-700"
+                        tile="#FF2D55"
+                        valueClass="text-neutral-900"
                         loading={showSkeleton}
                         onClick={canOpenExpenses ? () => navigate('/expenses') : undefined}
                     />
@@ -688,8 +701,9 @@ const DashboardTally = () => {
                         helper="View Breakdown"
                         icon={TrendingUp}
                         accent="primary"
-                        className="cursor-pointer hover:ring-2 hover:ring-blue-500 transition"
-                        valueClass={stats.profitToday > 0 ? 'text-primary-700' : stats.profitToday < 0 ? 'text-rose-700' : ''}
+                        tile={stats.profitToday < 0 ? '#FF3B30' : '#0A84FF'}
+                        className="cursor-pointer"
+                        valueClass={stats.profitToday > 0 ? 'text-primary-700' : stats.profitToday < 0 ? 'text-error-fg' : ''}
                         tooltip={profitNote}
                         loading={showSkeleton}
                         onClick={canOpenReports ? () => { const r = getDateRange(); navigate(`/profit-history?preset=${dateRange}&from=${r.from}&to=${r.to}`) } : undefined}
@@ -702,7 +716,8 @@ const DashboardTally = () => {
                         helper="Supplier stock-in"
                         icon={Truck}
                         accent="warning"
-                        valueClass="text-warning-fg"
+                        tile="#30B0C7"
+                        valueClass="text-neutral-900"
                         loading={showSkeleton}
                         onClick={canOpenPurchases ? () => navigate('/purchases') : undefined}
                     />
@@ -714,6 +729,7 @@ const DashboardTally = () => {
                         helper={`${stats.pendingBills} ${stats.pendingBills === 1 ? 'bill' : 'bills'}${stats.overdueAmountTotal > 0 ? ` · Overdue ${formatCurrency(stats.overdueAmountTotal)}` : ''}`}
                         icon={DollarSign}
                         accent="amber"
+                        tile="#FF9500"
                         valueClass="text-warning-fg"
                         loading={showSkeleton}
                         onClick={canOpenReports ? () => navigate('/reports?tab=outstanding') : undefined}
@@ -726,6 +742,7 @@ const DashboardTally = () => {
                         helper={stats.creditInvoicedTotal > 0 ? `Credit ${formatCurrency(stats.creditInvoicedTotal)}` : 'Cash & collections'}
                         icon={Banknote}
                         accent="emerald"
+                        tile="#00C7BE"
                         valueClass="text-success-fg"
                         loading={showSkeleton}
                         onClick={canReceivePayment ? () => navigate('/payments') : undefined}
@@ -734,97 +751,106 @@ const DashboardTally = () => {
             </section>
             )}
 
+            {/* Clarity: sales bar chart and bill status for the week, month or year (client asked for the missing sales chart). */}
+            {(hasFigures || showSkeleton) && canShow('netSalesToday') && (
+                <SalesAnalyticsCard
+                    branchId={selectedBranchId && !isAdminOrOwner(user) ? selectedBranchId : null}
+                    showProfit={showProfit}
+                    refreshKey={refreshTick}
+                />
+            )}
+
             {/* Quick Actions — StarPlus 4-card action strip */}
             {canShow('quickActions') && (
-            <section className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3" aria-label="Quick actions">
+            <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5" aria-label="Quick actions">
                 {canOpenPos && (
                     <button
                         type="button"
                         onClick={() => navigate('/pos')}
-                        className={`flex items-center justify-between p-3 rounded-lg border border-neutral-200 bg-white hover:bg-neutral-50 transition-colors text-left ${focusClass}`}
+                        className={`flex min-h-[64px] items-center justify-between gap-2 rounded-2xl bg-white p-3 text-left shadow-card transition-[transform,box-shadow] duration-150 hover:-translate-y-px hover:shadow-md sm:p-4 ${focusClass}`}
                         aria-keyshortcuts="F3"
                     >
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="p-2 rounded-md bg-primary-50 text-primary-700 shrink-0">
-                                <ShoppingCart className="h-4 w-4" aria-hidden />
-                            </div>
+                            <span className="hb-tile h-10 w-10 rounded-[11px] sm:h-11 sm:w-11 sm:rounded-[12px]" style={tileStyle('#34C759')} aria-hidden>
+                                <ShoppingCart className="h-5 w-5" strokeWidth={2.1} />
+                            </span>
                             <div className="min-w-0">
-                                <p className="text-sm font-semibold leading-tight text-neutral-900 break-words">New Invoice</p>
-                                <p className="text-xs text-neutral-600">POS checkout</p>
+                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 break-words">New Invoice</p>
+                                <p className="mt-0.5 text-[13px] text-neutral-600">POS checkout</p>
                             </div>
                         </div>
-                        <span className="hidden sm:inline-block text-xs font-semibold px-2 py-0.5 rounded border border-neutral-200 bg-white text-neutral-600">F3</span>
+                        <span className="hidden shrink-0 rounded-md bg-neutral-100 px-2 py-0.5 text-[13px] font-semibold text-neutral-600 sm:inline-block">F3</span>
                     </button>
                 )}
                 {canOpenPurchases && (
                     <button
                         type="button"
                         onClick={() => navigate('/purchases?action=create')}
-                        className={`flex items-center justify-between p-3 rounded-lg border border-neutral-200 bg-white hover:bg-neutral-50 transition-colors text-left ${focusClass}`}
+                        className={`flex min-h-[64px] items-center justify-between gap-2 rounded-2xl bg-white p-3 text-left shadow-card transition-[transform,box-shadow] duration-150 hover:-translate-y-px hover:shadow-md sm:p-4 ${focusClass}`}
                         aria-keyshortcuts="F4"
                     >
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="p-2 rounded-md bg-primary-50 text-primary-700 shrink-0">
-                                <Truck className="h-4 w-4" aria-hidden />
-                            </div>
+                            <span className="hb-tile h-10 w-10 rounded-[11px] sm:h-11 sm:w-11 sm:rounded-[12px]" style={tileStyle('#30B0C7')} aria-hidden>
+                                <Truck className="h-5 w-5" strokeWidth={2.1} />
+                            </span>
                             <div className="min-w-0">
-                                <p className="text-sm font-semibold leading-tight text-neutral-900 break-words">New Purchase</p>
-                                <p className="text-xs text-neutral-600">Supplier bill</p>
+                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 break-words">New Purchase</p>
+                                <p className="mt-0.5 text-[13px] text-neutral-600">Supplier bill</p>
                             </div>
                         </div>
-                        <span className="hidden sm:inline-block text-xs font-semibold px-2 py-0.5 rounded border border-neutral-200 bg-white text-neutral-600">F4</span>
+                        <span className="hidden shrink-0 rounded-md bg-neutral-100 px-2 py-0.5 text-[13px] font-semibold text-neutral-600 sm:inline-block">F4</span>
                     </button>
                 )}
                 {canOpenCustomerLedger && (
                     <button
                         type="button"
                         onClick={() => navigate('/ledger')}
-                        className={`flex items-center justify-between p-3 rounded-lg border border-neutral-200 bg-white hover:bg-neutral-50 transition-colors text-left ${focusClass}`}
+                        className={`flex min-h-[64px] items-center justify-between gap-2 rounded-2xl bg-white p-3 text-left shadow-card transition-[transform,box-shadow] duration-150 hover:-translate-y-px hover:shadow-md sm:p-4 ${focusClass}`}
                         aria-keyshortcuts="F6"
                     >
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="p-2 rounded-md bg-primary-50 text-primary-700 shrink-0">
-                                <BookOpen className="h-4 w-4" aria-hidden />
-                            </div>
+                            <span className="hb-tile h-10 w-10 rounded-[11px] sm:h-11 sm:w-11 sm:rounded-[12px]" style={tileStyle('#FF9500')} aria-hidden>
+                                <BookOpen className="h-5 w-5" strokeWidth={2.1} />
+                            </span>
                             <div className="min-w-0">
-                                <p className="text-sm font-semibold leading-tight text-neutral-900 break-words">Customer Ledger</p>
-                                <p className="text-xs text-neutral-600">Accounts & bills</p>
+                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 break-words">Customer Ledger</p>
+                                <p className="mt-0.5 text-[13px] text-neutral-600">Accounts & bills</p>
                             </div>
                         </div>
-                        <span className="hidden sm:inline-block text-xs font-semibold px-2 py-0.5 rounded border border-neutral-200 bg-white text-neutral-600">F6</span>
+                        <span className="hidden shrink-0 rounded-md bg-neutral-100 px-2 py-0.5 text-[13px] font-semibold text-neutral-600 sm:inline-block">F6</span>
                     </button>
                 )}
                 {canBackup ? (
                     <button
                         type="button"
                         onClick={() => navigate('/backup')}
-                        className={`flex items-center justify-between p-3 rounded-lg border border-neutral-200 bg-white hover:bg-neutral-50 transition-colors text-left ${focusClass}`}
+                        className={`flex min-h-[64px] items-center justify-between gap-2 rounded-2xl bg-white p-3 text-left shadow-card transition-[transform,box-shadow] duration-150 hover:-translate-y-px hover:shadow-md sm:p-4 ${focusClass}`}
                         aria-keyshortcuts="Ctrl+B"
                     >
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="p-2 rounded-md bg-primary-50 text-primary-700 shrink-0">
-                                <Database className="h-4 w-4" aria-hidden />
-                            </div>
+                            <span className="hb-tile h-10 w-10 rounded-[11px] sm:h-11 sm:w-11 sm:rounded-[12px]" style={tileStyle('#5856D6')} aria-hidden>
+                                <Database className="h-5 w-5" strokeWidth={2.1} />
+                            </span>
                             <div className="min-w-0">
-                                <p className="text-sm font-semibold leading-tight text-neutral-900 break-words">Backup Now</p>
-                                <p className="text-xs text-neutral-600">Save snapshot</p>
+                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 break-words">Backup Now</p>
+                                <p className="mt-0.5 text-[13px] text-neutral-600">Save snapshot</p>
                             </div>
                         </div>
-                        <span className="hidden sm:inline-block text-xs font-semibold px-2 py-0.5 rounded border border-neutral-200 bg-white text-neutral-600">Ctrl+B</span>
+                        <span className="hidden shrink-0 rounded-md bg-neutral-100 px-2 py-0.5 text-[13px] font-semibold text-neutral-600 sm:inline-block">Ctrl+B</span>
                     </button>
                 ) : canReceivePayment ? (
                     <button
                         type="button"
                         onClick={() => navigate('/payments')}
-                        className={`flex items-center justify-between p-3 rounded-lg border border-neutral-200 bg-white hover:bg-neutral-50 transition-colors text-left ${focusClass}`}
+                        className={`flex min-h-[64px] items-center justify-between gap-2 rounded-2xl bg-white p-3 text-left shadow-card transition-[transform,box-shadow] duration-150 hover:-translate-y-px hover:shadow-md sm:p-4 ${focusClass}`}
                     >
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="p-2 rounded-md bg-primary-50 text-primary-700 shrink-0">
-                                <Banknote className="h-4 w-4" aria-hidden />
-                            </div>
+                            <span className="hb-tile h-10 w-10 rounded-[11px] sm:h-11 sm:w-11 sm:rounded-[12px]" style={tileStyle('#00C7BE')} aria-hidden>
+                                <Banknote className="h-5 w-5" strokeWidth={2.1} />
+                            </span>
                             <div className="min-w-0">
-                                <p className="text-sm font-semibold leading-tight text-neutral-900 break-words">Receive Payment</p>
-                                <p className="text-xs text-neutral-600">Record receipt</p>
+                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 break-words">Receive Payment</p>
+                                <p className="mt-0.5 text-[13px] text-neutral-600">Record receipt</p>
                             </div>
                         </div>
                     </button>
@@ -834,80 +860,80 @@ const DashboardTally = () => {
 
             {/* Operational & Status Cards — StarPlus 4-card register & alert strip */}
             {hasFigures && (
-            <section className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3" aria-label="Operational status">
+            <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5" aria-label="Operational status">
                 <div
                     onClick={canOpenSalesLedger ? () => navigate('/sales-ledger') : undefined}
-                    className={`${surfaceClass} p-3 flex items-center justify-between ${canOpenSalesLedger ? 'cursor-pointer hover:bg-[var(--bg-raised)]' : ''}`}
+                    className={`${surfaceClass} flex min-h-[64px] items-center justify-between gap-2 p-3 sm:p-4 ${canOpenSalesLedger ? 'cursor-pointer transition-shadow hover:shadow-md' : ''}`}
                 >
                     <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="p-2 rounded-md bg-neutral-100 text-neutral-700 shrink-0">
-                            <FileText className="h-4 w-4" aria-hidden />
-                        </div>
+                        <span className="hb-tile h-10 w-10 rounded-[11px]" style={tileStyle('#0A84FF')} aria-hidden>
+                            <FileText className="h-5 w-5" strokeWidth={2.1} />
+                        </span>
                         <div className="min-w-0">
-                            <p className="text-sm font-medium text-neutral-600">Sales Ledger</p>
-                            <p className="text-sm font-semibold leading-tight text-neutral-900 truncate">Open register</p>
+                            <p className="text-[13px] font-medium text-neutral-600">Sales Ledger</p>
+                            <p className="truncate text-[15px] font-semibold leading-tight text-neutral-900">Open register</p>
                         </div>
                     </div>
-                    <ChevronRight className="h-4 w-4 text-neutral-400 shrink-0" aria-hidden />
+                    <ChevronRight className="h-[18px] w-[18px] shrink-0 text-neutral-400" strokeWidth={2.2} aria-hidden />
                 </div>
 
                 <div
                     onClick={canOpenExpenses ? () => navigate('/expenses') : undefined}
-                    className={`${surfaceClass} p-3 flex items-center justify-between ${canOpenExpenses ? 'cursor-pointer hover:bg-[var(--bg-raised)]' : ''}`}
+                    className={`${surfaceClass} flex min-h-[64px] items-center justify-between gap-2 p-3 sm:p-4 ${canOpenExpenses ? 'cursor-pointer transition-shadow hover:shadow-md' : ''}`}
                 >
                     <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="p-2 rounded-md bg-neutral-100 text-neutral-700 shrink-0">
-                            <Wallet className="h-4 w-4" aria-hidden />
-                        </div>
+                        <span className="hb-tile h-10 w-10 rounded-[11px]" style={tileStyle('#FF2D55')} aria-hidden>
+                            <Wallet className="h-5 w-5" strokeWidth={2.1} />
+                        </span>
                         <div className="min-w-0">
-                            <p className="text-sm font-medium text-neutral-600">Expenses</p>
-                            <p className="text-sm font-semibold leading-tight text-neutral-900 truncate">Spending</p>
+                            <p className="text-[13px] font-medium text-neutral-600">Expenses</p>
+                            <p className="truncate text-[15px] font-semibold leading-tight text-neutral-900">Spending</p>
                         </div>
                     </div>
-                    <ChevronRight className="h-4 w-4 text-neutral-400 shrink-0" aria-hidden />
+                    <ChevronRight className="h-[18px] w-[18px] shrink-0 text-neutral-400" strokeWidth={2.2} aria-hidden />
                 </div>
 
                 <div
                     onClick={canOpenReports ? () => navigate('/pending-bills') : undefined}
-                    className={`p-3 rounded-lg border ${stats.pendingBills > 0 ? 'border-warning-border bg-white hover:bg-neutral-50' : 'border-[var(--border)] bg-[var(--bg-base)] hover:bg-[var(--bg-raised)]'} flex items-center justify-between cursor-pointer transition-colors`}
+                    className={`${surfaceClass} flex min-h-[64px] cursor-pointer items-center justify-between gap-2 p-3 transition-shadow hover:shadow-md sm:p-4`}
                 >
                     <div className="flex items-center gap-2.5 min-w-0">
-                        <div className={`p-2 rounded-md shrink-0 ${stats.pendingBills > 0 ? 'bg-warning-bg text-warning-fg' : 'bg-success-bg text-success-fg'}`}>
-                            {stats.pendingBills > 0 ? <AlertTriangle className="h-4 w-4" aria-hidden /> : <CheckCircle className="h-4 w-4" aria-hidden />}
-                        </div>
+                        <span className="hb-tile h-10 w-10 rounded-[11px]" style={tileStyle(stats.pendingBills > 0 ? '#FF9500' : '#34C759')} aria-hidden>
+                            {stats.pendingBills > 0 ? <AlertTriangle className="h-5 w-5" strokeWidth={2.1} /> : <CheckCircle className="h-5 w-5" strokeWidth={2.1} />}
+                        </span>
                         <div className="min-w-0">
-                            <p className="text-sm font-medium text-neutral-600">Unpaid Bills</p>
-                            <p className="text-sm font-bold text-neutral-900 tabular-nums truncate">
-                                {stats.pendingBills} <span className="text-xs font-normal text-neutral-600">({formatCurrency(stats.pendingBillsAmount)})</span>
+                            <p className="text-[13px] font-medium text-neutral-600">Unpaid Bills</p>
+                            <p className="truncate text-[15px] font-bold tabular-nums text-neutral-900">
+                                {stats.pendingBills} <span className="text-[13px] font-normal text-neutral-600">({formatCurrency(stats.pendingBillsAmount)})</span>
                             </p>
                         </div>
                     </div>
-                    <ChevronRight className="h-4 w-4 text-neutral-400 shrink-0" aria-hidden />
+                    <ChevronRight className="h-[18px] w-[18px] shrink-0 text-neutral-400" strokeWidth={2.2} aria-hidden />
                 </div>
 
                 <div
                     onClick={canOpenProducts ? () => navigate('/products?tab=lowStock') : undefined}
-                    className={`p-3 rounded-lg border ${stats.lowStockCount > 0 ? 'border-error-border bg-white hover:bg-neutral-50' : 'border-[var(--border)] bg-[var(--bg-base)] hover:bg-[var(--bg-raised)]'} flex items-center justify-between cursor-pointer transition-colors`}
+                    className={`${surfaceClass} flex min-h-[64px] cursor-pointer items-center justify-between gap-2 p-3 transition-shadow hover:shadow-md sm:p-4`}
                 >
                     <div className="flex items-center gap-2.5 min-w-0">
-                        <div className={`p-2 rounded-md shrink-0 ${stats.lowStockCount > 0 ? 'bg-error-bg text-error-fg' : 'bg-success-bg text-success-fg'}`}>
-                            {stats.lowStockCount > 0 ? <Package className="h-4 w-4" aria-hidden /> : <CheckCircle className="h-4 w-4" aria-hidden />}
-                        </div>
+                        <span className="hb-tile h-10 w-10 rounded-[11px]" style={tileStyle(stats.lowStockCount > 0 ? '#FF3B30' : '#34C759')} aria-hidden>
+                            {stats.lowStockCount > 0 ? <Package className="h-5 w-5" strokeWidth={2.1} /> : <CheckCircle className="h-5 w-5" strokeWidth={2.1} />}
+                        </span>
                         <div className="min-w-0">
-                            <p className="text-sm font-medium text-neutral-600">Low Stock</p>
-                            <p className="text-sm font-bold text-neutral-900 tabular-nums truncate">
-                                {stats.lowStockCount} <span className="text-xs font-normal text-neutral-600">{stats.lowStockCount === 1 ? 'item' : 'items'}</span>
+                            <p className="text-[13px] font-medium text-neutral-600">Low Stock</p>
+                            <p className="truncate text-[15px] font-bold tabular-nums text-neutral-900">
+                                {stats.lowStockCount} <span className="text-[13px] font-normal text-neutral-600">{stats.lowStockCount === 1 ? 'item' : 'items'}</span>
                             </p>
                         </div>
                     </div>
-                    <ChevronRight className="h-4 w-4 text-neutral-400 shrink-0" aria-hidden />
+                    <ChevronRight className="h-[18px] w-[18px] shrink-0 text-neutral-400" strokeWidth={2.2} aria-hidden />
                 </div>
             </section>
             )}
 
             {/* Compact Secondary Status Strip: Daily Close & VAT */}
             {(isAdminOrOwner(user) || (isOwner(user) && stats.netVatPayablePeriod !== 0)) && (
-                <div className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 py-2 rounded-lg border border-[var(--border)] bg-[var(--bg-base)] text-xs text-[var(--text-primary)]">
+                <div className={`${surfaceClass} flex flex-wrap items-center justify-between gap-2.5 px-4 py-3 text-sm`}>
                     <div className="flex items-center gap-2 min-w-0">
                         {isAdminOrOwner(user) && <DailyCloseStatusCard branchId={selectedBranchId} compact />}
                     </div>
@@ -917,7 +943,7 @@ const DashboardTally = () => {
                             <button
                                 type="button"
                                 onClick={() => navigate('/vat-return')}
-                                className="text-primary-700 font-semibold hover:underline"
+                                className="inline-flex min-h-[36px] items-center rounded-full bg-primary-50 px-3.5 font-semibold text-primary-700 hover:bg-primary-100"
                             >
                                 Open VAT return
                             </button>
@@ -932,7 +958,7 @@ const DashboardTally = () => {
               if (urgentRows.length === 0) return null
               return (
             <section className="space-y-2" aria-label="Needs attention">
-                <h2 className="text-sm font-semibold text-[var(--text-primary)]">Needs attention</h2>
+                <h2 className="px-1 text-[13px] font-semibold uppercase tracking-[0.05em] text-neutral-600">Needs attention</h2>
                 <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                     {urgentRows.map((row) => (
                         <AttentionRow
@@ -952,7 +978,7 @@ const DashboardTally = () => {
             })()}
 
             {showGetStarted && (
-                <div className={`${surfaceClass} relative p-4`}>
+                <div className={`${surfaceClass} relative p-4 sm:p-5`}>
                     <button
                         type="button"
                         onClick={handleDismissGetStarted}
@@ -985,55 +1011,31 @@ const DashboardTally = () => {
                 </div>
             )}
 
-            {/* A chart needs at least 3 days to show a trend; with fewer it is one lonely bar that repeats the Net sales card. */}
-            {(hasFigures || showSkeleton) && (showSkeleton || dailySalesTrend.length >= 3) && (
-            <section className={`${surfaceClass} p-4`}>
-                <h2 className="mb-3 text-sm font-semibold text-[var(--text-primary)]">Sales trend</h2>
-                {showSkeleton ? (
-                    <div className="h-[140px] animate-pulse rounded bg-[var(--bg-elevated)] md:h-[160px]" aria-hidden />
-                ) : trendHasSales ? (
-                    <div className="h-[140px] md:h-[160px]" role="img" aria-label={`Sales trend, ${rangeLabel}, ${formatCurrency(trendSales)}`}>
-                        <Suspense fallback={<div className="h-[140px] animate-pulse rounded bg-[var(--bg-elevated)] md:h-[160px]" aria-hidden />}>
-                            <SalesTrendChart data={dailySalesTrend} formatDisplayDate={formatDisplayDate} />
-                        </Suspense>
-                    </div>
-                ) : (
-                    <div className="flex flex-wrap items-center gap-3 py-2">
-                        <BarChart3 className="h-5 w-5 text-[var(--text-tertiary)]" aria-hidden />
-                        <p className="text-sm text-[var(--text-secondary)]">No sales in this period.</p>
-                        {canOpenPos && (
-                            <Button variant="ghost" className="text-primary-700" onClick={() => navigate('/pos')}>Create invoice</Button>
-                        )}
-                    </div>
-                )}
-            </section>
-            )}
-
             {(topCustomers.length > 0 || topProducts.length > 0) && (
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
                     {topCustomers.length > 0 && (
-                        <section className={`${surfaceClass} p-4`}>
+                        <section className={`${surfaceClass} p-4 sm:p-5`}>
                             <div className="mb-2 flex items-center justify-between gap-2">
-                                <h2 className="text-sm font-semibold text-[var(--text-primary)]">Top customers</h2>
+                                <h2 className="text-[17px] font-semibold tracking-tight text-neutral-900">Top customers</h2>
                                 {topCustomers.length > 3 && canAccessPage(user, 'customers') && (
                                     <button type="button" onClick={() => navigate('/customers')} className={`min-h-11 px-2 text-xs font-medium text-primary-700 lg:hidden ${focusClass}`}>See all</button>
                                 )}
                             </div>
-                            <div className="space-y-1">
+                            <div className="divide-y divide-neutral-100">
                                 {topCustomers.map((customer, idx) => (
                                     <button
                                         key={customer.customerId}
                                         type="button"
                                         onClick={() => navigate(buildCustomerLedgerHref({ customerId: customer.customerId }), { state: { returnTo: location.pathname + location.search } })}
-                                        className={`min-h-11 w-full items-center justify-between gap-3 rounded-md px-2 text-left text-sm hover:bg-[var(--bg-raised)] ${idx >= 3 ? 'hidden lg:flex' : 'flex'} ${focusClass}`}
+                                        className={`min-h-[52px] w-full items-center justify-between gap-3 rounded-lg px-1.5 text-left text-[15px] hover:bg-neutral-50 ${idx >= 3 ? 'hidden lg:flex' : 'flex'} ${focusClass}`}
                                     >
-                                        <span className="min-w-0 truncate">
-                                            <span className="text-[var(--text-tertiary)]">#{idx + 1} </span>
+                                        <span className="flex min-w-0 items-center gap-3 truncate">
+                                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-[13px] font-semibold text-neutral-600">{idx + 1}</span>
                                             {customer.customerName}
                                         </span>
-                                        <span className="shrink-0 tabular-nums text-[var(--text-secondary)]">
+                                        <span className="shrink-0 tabular-nums font-semibold text-neutral-900">
                                             {formatCurrency(customer.totalSales)}
-                                            <span className="ml-2 text-xs">({customer.invoiceCount})</span>
+                                            <span className="ml-2 text-[13px] font-normal text-neutral-600">({customer.invoiceCount})</span>
                                         </span>
                                     </button>
                                 ))}
@@ -1041,28 +1043,28 @@ const DashboardTally = () => {
                         </section>
                     )}
                     {topProducts.length > 0 && (
-                        <section className={`${surfaceClass} p-4`}>
+                        <section className={`${surfaceClass} p-4 sm:p-5`}>
                             <div className="mb-2 flex items-center justify-between gap-2">
-                                <h2 className="text-sm font-semibold text-[var(--text-primary)]">Top products</h2>
+                                <h2 className="text-[17px] font-semibold tracking-tight text-neutral-900">Top products</h2>
                                 {topProducts.length > 3 && canOpenProducts && (
                                     <button type="button" onClick={() => navigate('/products')} className={`min-h-11 px-2 text-xs font-medium text-primary-700 lg:hidden ${focusClass}`}>See all</button>
                                 )}
                             </div>
-                            <div className="space-y-1">
+                            <div className="divide-y divide-neutral-100">
                                 {topProducts.map((product, idx) => (
                                     <button
                                         key={product.productId}
                                         type="button"
                                         onClick={() => navigate(`/products?productId=${product.productId}`)}
-                                        className={`min-h-11 w-full items-center justify-between gap-3 rounded-md px-2 text-left text-sm hover:bg-[var(--bg-raised)] ${idx >= 3 ? 'hidden lg:flex' : 'flex'} ${focusClass}`}
+                                        className={`min-h-[52px] w-full items-center justify-between gap-3 rounded-lg px-1.5 text-left text-[15px] hover:bg-neutral-50 ${idx >= 3 ? 'hidden lg:flex' : 'flex'} ${focusClass}`}
                                     >
-                                        <span className="min-w-0 truncate">
-                                            <span className="text-[var(--text-tertiary)]">#{idx + 1} </span>
+                                        <span className="flex min-w-0 items-center gap-3 truncate">
+                                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-[13px] font-semibold text-neutral-600">{idx + 1}</span>
                                             {product.productName}
                                         </span>
-                                        <span className="shrink-0 tabular-nums text-[var(--text-secondary)]">
+                                        <span className="shrink-0 tabular-nums font-semibold text-neutral-900">
                                             {formatCurrency(product.totalSales)}
-                                            <span className="ml-2 text-xs">({product.totalQty} {product.unitType})</span>
+                                            <span className="ml-2 text-[13px] font-normal text-neutral-600">({product.totalQty} {product.unitType})</span>
                                         </span>
                                     </button>
                                 ))}
@@ -1073,8 +1075,8 @@ const DashboardTally = () => {
             )}
 
             {isAdminOrOwner(user) && branchBreakdown.length > 0 && (
-                <section className={`${surfaceClass} p-4`}>
-                    <h2 className="mb-2 text-sm font-semibold text-[var(--text-primary)]">Branches</h2>
+                <section className={`${surfaceClass} p-4 sm:p-5`}>
+                    <h2 className="mb-2 text-[17px] font-semibold tracking-tight text-neutral-900">Branches</h2>
                     <div className="space-y-2">
                         {branchBreakdown.map((branch) => (
                             <button

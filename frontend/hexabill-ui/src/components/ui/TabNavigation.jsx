@@ -57,10 +57,10 @@ const TabNavigation = ({ tabs, activeTab, onChange, className = '', ariaLabel = 
               role="tab"
               aria-selected={isActive}
               onClick={() => onChange(tab.id)}
-              className={`flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-sm font-medium transition-colors duration-150 md:min-h-[40px] ${
+              className={`flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-3 text-[15px] font-medium transition-colors duration-150 md:min-h-[40px] ${
                 isActive
-                  ? 'border-primary-600 text-primary-700'
-                  : 'border-transparent text-slate-600 hover:border-neutral-300 hover:text-neutral-900'
+                  ? 'border-primary-600 font-semibold text-primary-700'
+                  : 'border-transparent text-neutral-600 hover:border-neutral-300 hover:text-neutral-900'
               }`}
             >
               {Icon && <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden />}

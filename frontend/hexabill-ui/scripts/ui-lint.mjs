@@ -12,7 +12,10 @@ const root = join(fileURLToPath(new URL('.', import.meta.url)), '..')
 const src = join(root, 'src')
 const baselinePath = join(root, 'scripts', 'ui-lint-baseline.json')
 
-// Owner decision 2026-11-12: Dashboard home cards and every POS / billing / invoice-entry screen are NOT restyled.
+// Owner decision 2026-11-12: every POS / billing / invoice-entry screen keeps its layout and flow.
+// Owner decision 2026-12-25 (Clarity design): those screens and the Dashboard cards keep their layout but may be restyled;
+// Clarity (docs CLARITY-SPEC.md) uses soft card shadows, gradient icon tiles/chart bars and small caps kickers, so those
+// three checks from DESIGN-SYSTEM-V2 are retired.
 const PROTECTED = [
   'features/sales/pos/',
   'features/sales/PosPage.jsx',
@@ -28,9 +31,6 @@ const RULES = [
   ['raw amber-* (use the warning token)', /\b(?:bg|text|border|ring)-amber-\d/g],
   ['text under 12px', /text-\[(?:9|10|11)px\]/g],
   ['tinted KPI/card background (use white + border)', /\bbg-(?:emerald|blue|red|rose|green|sky|cyan|lime|yellow)-(?:50|100)\b/g],
-  ['ALL-CAPS label', /\buppercase\b/g],
-  ['card shadow (md/lg/xl)', /\bshadow-(?:md|lg|xl)\b/g],
-  ['gradient', /\bbg-gradient-/g],
   ['nested scroll area', /\bmax-h-\[|\boverflow-y-auto\b/g],
 ]
 

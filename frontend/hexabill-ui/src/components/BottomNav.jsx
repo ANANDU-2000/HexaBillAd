@@ -61,7 +61,7 @@ const BottomNav = ({ moreOpen, onOpenMore, onCloseMore, onOpenCreate }) => {
   return (
     <>
       <nav
-        className="fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-[#E5E7EB] safe-area-bottom shadow-[0_-1px_6px_rgba(15,23,42,0.06)] md:hidden"
+        className="hb-frost hb-hairline-t fixed bottom-0 left-0 right-0 z-50 safe-area-bottom md:hidden"
         aria-label="Main navigation"
       >
         <div className="relative max-w-screen-sm mx-auto px-1 pt-2.5 pb-1.5">
@@ -81,21 +81,21 @@ const BottomNav = ({ moreOpen, onOpenMore, onCloseMore, onOpenCreate }) => {
                     key={item.id}
                     type="button"
                     onClick={onOpenMore}
-                    className={`${linkClass} ${moreActive ? 'text-primary-600' : 'text-[#475569]'}`}
+                    className={`${linkClass} ${moreActive ? 'text-primary-600' : 'text-neutral-600'}`}
                     aria-label="More options"
                     aria-expanded={moreOpen}
                     aria-current={moreActive ? 'page' : undefined}
                   >
-                    <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${moreActive ? 'bg-primary-50' : ''}`}>
+                    <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${moreActive ? 'bg-transparent' : ''}`}>
                       <Icon
-                        className={`h-6 w-6 shrink-0 ${moreActive ? 'text-primary-600' : 'text-[#64748B]'}`}
+                        className={`h-6 w-6 shrink-0 ${moreActive ? 'text-primary-600' : 'text-neutral-500'}`}
                         strokeWidth={moreActive ? 2.2 : 1.9}
                         aria-hidden
                       />
                     </span>
                     <span
-                      className={`text-xs leading-tight text-center truncate max-w-full ${
- moreActive ? 'font-semibold text-primary-700' : 'font-medium text-[#475569]'
+                      className={`text-[12.5px] leading-tight text-center truncate max-w-full ${
+ moreActive ? 'font-semibold text-primary-700' : 'font-medium text-neutral-600'
  }`}
                     >
                       {item.name}
@@ -115,10 +115,10 @@ const BottomNav = ({ moreOpen, onOpenMore, onCloseMore, onOpenCreate }) => {
                     aria-label="Create new"
                     aria-haspopup="dialog"
                   >
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary-600 text-white shadow-sm transition-colors duration-150 active:bg-primary-700">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-600 text-white shadow-[0_6px_16px_-4px_rgba(0,113,227,0.55)] transition-colors duration-150 active:bg-primary-700">
                       <Icon className="h-6 w-6 shrink-0" strokeWidth={2.4} aria-hidden />
                     </span>
-                    <span className="max-w-full truncate px-0.5 text-xs font-medium leading-tight text-[#475569]">
+                    <span className="max-w-full truncate px-0.5 text-[12.5px] font-medium leading-tight text-neutral-600">
                       {item.name}
                     </span>
                   </button>
@@ -131,19 +131,19 @@ const BottomNav = ({ moreOpen, onOpenMore, onCloseMore, onOpenCreate }) => {
                   key={item.id}
                   to={item.href}
                   onClick={onCloseMore}
-                  className={`${linkClass} active:text-primary-600 ${active ? 'text-primary-600' : 'text-[#475569]'}`}
+                  className={`${linkClass} active:text-primary-600 ${active ? 'text-primary-600' : 'text-neutral-600'}`}
                   aria-current={active ? 'page' : undefined}
                 >
-                  <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${active ? 'bg-primary-50' : ''}`}>
+                  <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${active ? 'bg-transparent' : ''}`}>
                     <Icon
-                      className={`h-6 w-6 shrink-0 ${active ? 'text-primary-600' : 'text-[#64748B]'}`}
+                      className={`h-6 w-6 shrink-0 ${active ? 'text-primary-600' : 'text-neutral-500'}`}
                       strokeWidth={active ? 2.2 : 1.9}
                       aria-hidden
                     />
                   </span>
                   <span
-                    className={`text-xs leading-tight text-center truncate max-w-full ${
- active ? 'font-semibold text-primary-700' : 'font-medium text-[#475569]'
+                    className={`text-[12.5px] leading-tight text-center truncate max-w-full ${
+ active ? 'font-semibold text-primary-700' : 'font-medium text-neutral-600'
  }`}
                   >
                     {item.name}
