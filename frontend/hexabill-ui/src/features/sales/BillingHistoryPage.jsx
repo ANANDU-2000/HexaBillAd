@@ -577,13 +577,13 @@ const BillingHistoryPage = () => {
                             </button>
                           )}
                         </td>
-                        <td className="px-2 py-1.5 whitespace-nowrap font-semibold text-neutral-900">
-                          <button type="button" onClick={() => openInvoice(inv)} disabled={!inv.isLegacy && inv.isDeleted} className="hover:underline disabled:no-underline">
+                        <td className="px-2 py-1.5 whitespace-nowrap font-semibold text-neutral-900 max-w-[180px] truncate">
+                          <button type="button" onClick={() => openInvoice(inv)} disabled={!inv.isLegacy && inv.isDeleted} className="max-w-full truncate hover:underline disabled:no-underline" title={inv.invoiceNumber || ''}>
                             {renderInvoiceNumber(inv)}
                           </button>
                         </td>
                         <td className="px-2 py-1.5 whitespace-nowrap text-neutral-600">{formatDate(inv.invoiceDate)}</td>
-                        <td className="px-2 py-1.5 font-medium text-neutral-900 max-w-[200px] truncate" title={inv.customerName || ''}>
+                        <td className="px-2 py-1.5 font-medium text-neutral-900 max-w-[180px] truncate" title={inv.customerName || ''}>
                           {inv.customerName || <span className="text-neutral-400 italic">Cash customer</span>}
                         </td>
                         <td className="hidden xl:table-cell px-2 py-1.5 whitespace-nowrap text-right text-neutral-800 tabular-nums">{formatCurrency(inv.subtotal || 0)}</td>

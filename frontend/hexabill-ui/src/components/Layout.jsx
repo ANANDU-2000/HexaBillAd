@@ -39,7 +39,7 @@ import { navTileColor } from '../navigation/navTiles'
 
 // One width drives the rail, the content padding and the top-bar offset, so the three can never drift apart.
 const NAV_RAIL_PX = 92
-const NAV_EXPANDED_PX = 264
+const NAV_EXPANDED_PX = 248
 
 const Layout = () => {
   const { user, logout, impersonatedTenantId, stopImpersonation } = useAuth()
@@ -91,6 +91,12 @@ const Layout = () => {
   // Clarity: pages show their own large title, so the top bar title fades in only after the page scrolls (iOS large-title pattern).
   const [shellScrolled, setShellScrolled] = useState(false)
   useEffect(() => { setShellScrolled(false) }, [location.pathname])
+  // POS and Billing History keep their original density (owner decision: staff already use them), so they keep the 14px desktop root.
+  useEffect(() => {
+    const onPos = location.pathname === '/pos' || location.pathname.startsWith('/billing-history')
+    document.documentElement.classList.toggle('hb-compact-root', onPos)
+    return () => document.documentElement.classList.remove('hb-compact-root')
+  }, [location.pathname])
   const [moreOpen, setMoreOpen] = useState(false)
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [assistantOpen, setAssistantOpen] = useState(false)
@@ -702,7 +708,7 @@ const Layout = () => {
  : (isPosRoute ? 'pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] md:pt-0' : 'pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] md:pt-16')
           }`}>
           <div onScroll={isViewportShellRoute ? undefined : (e) => { const on = e.currentTarget.scrollTop > 56; if (on !== shellScrolled) setShellScrolled(on) }} className={`flex-1 min-h-0 ${isViewportShellRoute ? 'overflow-hidden flex flex-col' : 'overflow-auto'}`}>
-            <div className={`w-full max-w-[1520px] mx-auto px-4 sm:px-5 xl:px-8 ${isViewportShellRoute ? 'py-3 lg:py-5 min-h-0 flex-1 flex flex-col' : 'min-h-full py-3 lg:py-5'}`}>
+            <div className={`w-full max-w-[1520px] mx-auto px-4 sm:px-5 xl:px-6 ${isViewportShellRoute ? 'py-3 lg:py-5 min-h-0 flex-1 flex flex-col' : 'min-h-full py-3 lg:py-5'}`}>
               <div key={location.pathname} className="hb-page-in flex min-h-0 flex-1 flex-col"><RouteContent /></div>
             </div>
           </div>

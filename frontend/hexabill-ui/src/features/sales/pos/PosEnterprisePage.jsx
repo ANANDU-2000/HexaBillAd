@@ -2372,12 +2372,12 @@ const PosEnterprisePage = () => {
   const posHeader = (
       <>
       {/* Compact cashier header max 56px */}
-      <div className="bg-primary-900 text-white px-2 sm:px-3 min-h-14 py-1.5 flex flex-wrap items-center justify-between gap-2 flex-shrink-0 md:flex-nowrap md:px-2.5">
+      <div className="hb-frost hb-hairline-b text-neutral-900 px-2 sm:px-3 min-h-14 py-1.5 flex flex-wrap items-center justify-between gap-2 flex-shrink-0 md:flex-nowrap md:px-2.5">
         <div className="min-w-0 flex items-center gap-1.5 sm:gap-3 md:flex-1 md:gap-1.5 shrink">
-          <button type="button" onClick={() => navigate('/dashboard')} className="hidden md:inline-flex xl:hidden h-touch w-touch items-center justify-center rounded-lg border border-white/30 bg-white/10 hover:bg-white/20 xl:h-9 xl:w-9" title="Back to Dashboard" aria-label="Back to Dashboard"><ArrowLeft className="h-5 w-5" /></button>
+          <button type="button" onClick={() => navigate('/dashboard')} className="hidden md:inline-flex xl:hidden h-touch w-touch items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-neutral-800 hover:bg-[rgba(118,118,128,0.2)] xl:h-9 xl:w-9" title="Back to Dashboard" aria-label="Back to Dashboard"><ArrowLeft className="h-5 w-5" /></button>
           <span className="hidden sm:inline md:hidden xl:inline text-sm sm:text-base font-bold tracking-wide whitespace-nowrap">Tax Invoice</span>
           <span className="hidden md:inline xl:hidden text-sm font-bold whitespace-nowrap">Invoice</span>
-          <span className="md:hidden text-micro font-bold uppercase tracking-wide text-primary-200/70">INV</span>
+          <span className="md:hidden text-micro font-bold uppercase tracking-wide text-neutral-500">INV</span>
           {isEditMode ? (
             <span
               className="font-mono text-xs sm:text-sm truncate text-amber-200 max-w-[6rem] sm:max-w-[8rem]"
@@ -2390,7 +2390,7 @@ const PosEnterprisePage = () => {
               type="text"
               value={customInvoiceNo}
               onChange={(e) => setCustomInvoiceNo(e.target.value)}
-              className="font-mono text-xs sm:text-sm bg-white/10 border border-white/30 rounded px-2 py-1 w-16 min-w-0 sm:w-20 md:h-touch xl:h-9 lg:w-24 text-primary-100 placeholder:text-primary-200/60 focus:outline-none focus:ring-1 focus:ring-white/50"
+              className="font-mono text-xs sm:text-sm bg-[rgba(118,118,128,0.12)] border border-transparent rounded-[8px] px-2 py-1 w-16 min-w-0 sm:w-20 md:h-touch xl:h-9 lg:w-24 text-neutral-900 placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
               title="Invoice # (editable before save). Tab to continue · Enter to move to next field."
               placeholder={nextInvoiceNumberPreview || 'Auto'}
               maxLength={32}
@@ -2402,7 +2402,7 @@ const PosEnterprisePage = () => {
               type="button"
               onClick={() => handlePrintFormat('A4', printableSaleId)}
               title="Quick print invoice (A4)"
-              className="md:hidden min-h-11 min-w-11 p-1.5 rounded flex items-center justify-center hover:bg-white/10 text-white"
+              className="md:hidden min-h-11 min-w-11 p-1.5 rounded-full flex items-center justify-center hover:bg-black/5 text-neutral-700"
               aria-label="Quick print invoice"
             >
               <Printer className="h-4 w-4" />
@@ -2413,7 +2413,7 @@ const PosEnterprisePage = () => {
               type="button"
               onClick={() => handleDeliveryNotePrint('A4', printableSaleId)}
               title="Print delivery note (packing list, no prices)"
-              className="md:hidden min-h-11 min-w-11 p-1.5 rounded flex items-center justify-center hover:bg-white/10 text-white"
+              className="md:hidden min-h-11 min-w-11 p-1.5 rounded-full flex items-center justify-center hover:bg-black/5 text-neutral-700"
               aria-label="Print delivery note"
             >
               <Package className="h-4 w-4" />
@@ -2424,7 +2424,7 @@ const PosEnterprisePage = () => {
               type="button"
               onClick={() => handleDownloadPdf(printableSaleId, printableInvoiceNo)}
               title="Download invoice PDF"
-              className="md:hidden min-h-11 min-w-11 lg:min-h-9 lg:min-w-9 p-1.5 rounded flex items-center justify-center hover:bg-white/10 text-white"
+              className="md:hidden min-h-11 min-w-11 lg:min-h-9 lg:min-w-9 p-1.5 rounded-full flex items-center justify-center hover:bg-black/5 text-neutral-700"
               aria-label="Download invoice PDF"
             >
               <Download className="h-4 w-4" />
@@ -2441,7 +2441,7 @@ const PosEnterprisePage = () => {
                     setSelectedRouteId('')
                   }}
                   disabled={branchesRoutesLoading || branches.length === 0 || (!isAdminOrOwner(user) && branches.length === 1)}
-                  className="h-touch w-full min-w-0 pl-2 pr-6 rounded-lg border-0 bg-white text-xs font-bold text-primary-900 disabled:opacity-60 appearance-none truncate xl:h-9"
+                  className="h-touch w-full min-w-0 pl-2 pr-6 rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] text-[13px] font-semibold text-neutral-900 disabled:opacity-60 appearance-none truncate xl:h-9"
                   title="Branch"
                 >
                   <option value="">{branchesRoutesLoading ? '…' : 'Branch'}</option>
@@ -2449,7 +2449,7 @@ const PosEnterprisePage = () => {
                     <option key={b.id} value={b.id}>{b.name}</option>
                   ))}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-primary-700" aria-hidden />
+                <ChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-500" aria-hidden />
               </div>
               <div className="relative inline-flex min-w-0 w-[9rem] xl:w-[10rem] items-center">
                 <select
@@ -2457,7 +2457,7 @@ const PosEnterprisePage = () => {
                   aria-label="Route"
                   onChange={(e) => setSelectedRouteId(e.target.value)}
                   disabled={branchesRoutesLoading || routes.length === 0 || !selectedBranchId || (!isAdminOrOwner(user) && (selectedBranchId ? routes.filter(r => r.branchId === parseInt(selectedBranchId, 10)) : routes).length <= 1)}
-                  className="h-touch w-full min-w-0 pl-2 pr-6 rounded-lg border-0 bg-white text-xs font-bold text-primary-900 disabled:opacity-60 appearance-none truncate xl:h-9"
+                  className="h-touch w-full min-w-0 pl-2 pr-6 rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] text-[13px] font-semibold text-neutral-900 disabled:opacity-60 appearance-none truncate xl:h-9"
                   title="Route"
                 >
                   <option value="">Route</option>
@@ -2467,12 +2467,12 @@ const PosEnterprisePage = () => {
                       <option key={r.id} value={r.id}>{r.name}</option>
                     ))}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-primary-700" aria-hidden />
+                <ChevronDown className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-500" aria-hidden />
               </div>
             </div>
           )}
-          <label className="relative hidden md:inline-flex h-touch shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-white px-2 text-xs font-bold text-primary-900 hover:bg-primary-50 xl:h-9 xl:gap-1.5 xl:px-2.5" title="Invoice date">
-            <CalendarDays className="h-4 w-4 text-primary-700" aria-hidden />
+          <label className="relative hidden md:inline-flex h-touch shrink-0 cursor-pointer items-center gap-1 rounded-[10px] bg-[rgba(118,118,128,0.12)] px-2 text-[13px] font-semibold text-neutral-900 hover:bg-[rgba(118,118,128,0.2)] xl:h-9 xl:gap-1.5 xl:px-2.5" title="Invoice date">
+            <CalendarDays className="h-4 w-4 text-primary-600" aria-hidden />
             <span className="xl:hidden">{invoiceDate ? new Date(`${invoiceDate}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : 'Date'}</span>
             <span className="hidden xl:inline">{invoiceDate ? new Date(`${invoiceDate}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: '2-digit' }) : 'Date'}</span>
             <input
@@ -2492,7 +2492,7 @@ const PosEnterprisePage = () => {
               onClick={() => setPosMenu((m) => (m === 'hold' ? null : 'hold'))}
               aria-haspopup="menu"
               aria-expanded={posMenu === 'hold'}
-              className="relative inline-flex h-touch items-center gap-1 rounded-lg border border-white/40 bg-white/15 px-2.5 text-sm font-bold text-white hover:bg-white/25 xl:h-9"
+              className="relative inline-flex h-touch items-center gap-1 rounded-full border border-transparent bg-[rgba(118,118,128,0.12)] px-3.5 text-sm font-semibold text-neutral-900 hover:bg-[rgba(118,118,128,0.2)] xl:h-9"
               title="Hold (F6), resume a held bill, or repeat the last bill"
             >
               Hold
@@ -2502,7 +2502,7 @@ const PosEnterprisePage = () => {
               )}
             </button>
             {posMenu === 'hold' && (
-              <div role="menu" className="absolute right-0 top-11 z-[80] w-60 rounded-xl border border-neutral-200 bg-white p-1.5 text-neutral-900 shadow-xl">
+              <div role="menu" className="absolute right-0 top-11 z-[80] w-60 rounded-2xl bg-white/95 p-1.5 text-neutral-900 shadow-lg backdrop-blur">
                 <button role="menuitem" type="button" disabled={isFormDisabled || cart.filter(i => i.productId && (Number(i.qty) > 0)).length === 0} onClick={() => { setPosMenu(null); handleHold() }} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold hover:bg-neutral-100 disabled:opacity-40">
                   <Bookmark className="h-4 w-4 text-neutral-500" aria-hidden /> Hold this bill <span className="ml-auto text-xs font-normal text-neutral-500">F6</span>
                 </button>
@@ -2518,7 +2518,7 @@ const PosEnterprisePage = () => {
           <button
             type="button"
             onClick={handleNewInvoice}
-            className="inline-flex h-touch items-center gap-1 rounded-lg bg-white px-3 text-sm font-extrabold text-primary-900 hover:bg-primary-50 xl:h-9"
+            className="inline-flex h-touch items-center gap-1 rounded-full bg-primary-600 px-3.5 text-sm font-semibold text-white hover:bg-primary-700 xl:h-9"
             title="New invoice (F10)"
           >
             <Plus className="h-4 w-4" aria-hidden /> New
@@ -2530,13 +2530,13 @@ const PosEnterprisePage = () => {
               aria-haspopup="menu"
               aria-expanded={posMenu === 'more'}
               aria-label="More actions"
-              className="inline-flex h-touch w-touch items-center justify-center rounded-lg border border-white/40 bg-white/15 text-lg font-bold leading-none text-white hover:bg-white/25 xl:h-9 xl:w-9"
+              className="inline-flex h-touch w-touch items-center justify-center rounded-full border border-transparent bg-[rgba(118,118,128,0.12)] text-lg font-bold leading-none text-neutral-900 hover:bg-[rgba(118,118,128,0.2)] xl:h-9 xl:w-9"
               title="Print, delivery note, refresh"
             >
               ⋯
             </button>
             {posMenu === 'more' && (
-              <div role="menu" className="absolute right-0 top-11 z-[80] w-64 rounded-xl border border-neutral-200 bg-white p-1.5 text-neutral-900 shadow-xl">
+              <div role="menu" className="absolute right-0 top-11 z-[80] w-64 rounded-2xl bg-white/95 p-1.5 text-neutral-900 shadow-lg backdrop-blur">
                 <button role="menuitem" type="button" disabled={!printableSaleId} onClick={() => { setPosMenu(null); handlePrintFormat('A4', printableSaleId) }} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold hover:bg-neutral-100 disabled:opacity-40">
                   <Printer className="h-4 w-4 text-neutral-500" aria-hidden /> Print invoice {!printableSaleId && <span className="ml-auto text-xs font-normal text-neutral-500">save first</span>}
                 </button>
@@ -2563,7 +2563,7 @@ const PosEnterprisePage = () => {
               aria-haspopup="menu"
               aria-expanded={posMenu === 'hold'}
               aria-label="Hold, resume or repeat a bill"
-              className="relative inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-lg border border-white/30 bg-white/15 px-2.5 text-white transition-colors active:bg-white/25"
+              className="relative inline-flex h-11 min-w-11 items-center justify-center gap-1 rounded-full border border-transparent bg-[rgba(118,118,128,0.12)] px-2.5 text-neutral-900 transition-colors active:bg-[rgba(118,118,128,0.24)]"
             >
               <Bookmark className="h-4 w-4" aria-hidden />
               <ChevronDown className="h-3.5 w-3.5" aria-hidden />
@@ -2572,7 +2572,7 @@ const PosEnterprisePage = () => {
               )}
             </button>
             {posMenu === 'hold' && (
-              <div role="menu" className="absolute right-0 top-12 z-[80] w-56 rounded-xl border border-neutral-200 bg-white p-1.5 text-neutral-900 shadow-xl">
+              <div role="menu" className="absolute right-0 top-12 z-[80] w-56 rounded-2xl bg-white/95 p-1.5 text-neutral-900 shadow-lg backdrop-blur">
                 <button role="menuitem" type="button" disabled={isFormDisabled || cart.filter(i => i.productId && (Number(i.qty) > 0)).length === 0} onClick={() => { setPosMenu(null); handleHold() }} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-semibold hover:bg-neutral-100 disabled:opacity-40">
                   <Bookmark className="h-4 w-4 text-neutral-500" aria-hidden /> Hold this bill <span className="ml-auto text-xs font-normal text-neutral-500">F6</span>
                 </button>
@@ -2588,7 +2588,7 @@ const PosEnterprisePage = () => {
           <button
             onClick={handleNewInvoice}
             aria-label="New invoice"
-            className="inline-flex h-11 min-w-11 items-center justify-center rounded-lg bg-white px-3 text-xs font-bold text-primary-900 transition-colors active:bg-primary-50"
+            className="inline-flex h-11 min-w-11 items-center justify-center rounded-full bg-primary-600 px-3.5 text-[13px] font-semibold text-white transition-colors active:bg-primary-700"
           >
             New
           </button>
@@ -3583,11 +3583,11 @@ const PosEnterprisePage = () => {
                     <span className="text-sm font-bold text-error tabular-nums whitespace-nowrap">-{currency} {Number(discount).toFixed(2)}</span>
                   </div>
                 )}
-                <div className="mt-2 rounded-xl bg-primary-900 px-4 py-3 shadow-sm">
+                <div className="mt-2 rounded-2xl bg-neutral-900 px-4 py-3 shadow-sm">
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-micro font-bold uppercase tracking-wider text-primary-200">Grand total</p>
-                      <p className="text-micro text-primary-200/80">Total payable</p>
+                      <p className="text-micro font-bold uppercase tracking-wider text-white/70">Grand total</p>
+                      <p className="text-micro text-white/60">Total payable</p>
                     </div>
                     <p className="text-3xl font-extrabold leading-none text-white tabular-nums whitespace-nowrap">{currency} {totals.grandTotal.toFixed(2)}</p>
                   </div>
@@ -3963,11 +3963,11 @@ const PosEnterprisePage = () => {
                       <span className="font-bold tabular-nums">-{currency} {Number(discount).toFixed(2)}</span>
                     </div>
                   )}
-                  <div className="mt-2 rounded-xl bg-primary-900 px-4 py-3 shadow-sm">
+                  <div className="mt-2 rounded-2xl bg-neutral-900 px-4 py-3 shadow-sm">
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-micro font-bold uppercase tracking-wider text-primary-200">Grand total</p>
-                        <p className="text-micro text-primary-200/80">Total payable</p>
+                        <p className="text-micro font-bold uppercase tracking-wider text-white/70">Grand total</p>
+                        <p className="text-micro text-white/60">Total payable</p>
                       </div>
                       <p className="text-3xl font-extrabold leading-none tabular-nums text-white">{currency} {totals.grandTotal.toFixed(2)}</p>
                     </div>
