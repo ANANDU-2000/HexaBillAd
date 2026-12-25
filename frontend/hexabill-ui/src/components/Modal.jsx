@@ -109,14 +109,14 @@ const Modal = ({
       <div className={`flex ${isFullscreen ? 'h-full' : 'min-h-full items-end justify-center md:min-h-screen md:items-center md:p-4'}`}>
         {/* Overlay */}
         <div
-          className="hb-fade-in fixed inset-0 bg-neutral-900/50"
+          className="hb-fade-in fixed inset-0 bg-black/30 backdrop-blur-[2px]"
           onClick={closeOnOverlayClick ? onClose : undefined}
         />
 
         {/* Modal */}
         <div
           ref={modalRef}
-          className={`hb-dialog-in relative bg-white border border-surface-border shadow-sm w-full flex flex-col ${isFullscreen ? 'max-w-full h-full max-h-full m-0 rounded-none' : `${sizeClasses[size]} rounded-t-lg md:rounded-lg max-h-[92dvh] safe-area-bottom md:max-h-[calc(100dvh-2rem)]`}`}
+          className={`hb-dialog-in relative bg-white shadow-lg w-full flex flex-col ${isFullscreen ? 'max-w-full h-full max-h-full m-0 rounded-none' : `${sizeClasses[size]} rounded-t-[22px] md:rounded-[20px] max-h-[92dvh] safe-area-bottom md:max-h-[calc(100dvh-2rem)]`}`}
           onKeyDown={handleKeyDown}
           role="dialog"
           aria-modal="true"
@@ -124,9 +124,9 @@ const Modal = ({
         >
           {/* Header */}
           {(title || showCloseButton || allowFullscreen) && (
-            <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-200 shrink-0">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-neutral-100 shrink-0">
               {title && (
-                <h2 id={titleId} className="min-w-0 truncate text-base font-semibold text-text-primary md:text-lg">
+                <h2 id={titleId} className="min-w-0 truncate text-[17px] font-semibold tracking-tight text-text-primary md:text-[19px]">
                   {title}
                 </h2>
               )}
@@ -136,7 +136,7 @@ const Modal = ({
                     type="button"
                     aria-label={isFullscreen ? 'Exit full screen' : 'Full screen'}
                     onClick={() => setIsFullscreen(!isFullscreen)}
-                    className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-neutral-500 transition-colors duration-150 hover:bg-neutral-100 hover:text-neutral-700"
+                    className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-neutral-600 transition-colors duration-150 hover:bg-[rgba(118,118,128,0.2)] hover:text-neutral-900 max-md:min-h-[44px] max-md:min-w-[44px]"
                     title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
                   >
                     {isFullscreen ? <Minimize2 className="h-5 w-5" aria-hidden /> : <Maximize2 className="h-5 w-5" aria-hidden />}
@@ -146,7 +146,7 @@ const Modal = ({
                   <button
                     type="button"
                     onClick={onClose}
-                    className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-neutral-500 transition-colors duration-150 hover:bg-neutral-100 hover:text-neutral-700"
+                    className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-neutral-600 transition-colors duration-150 hover:bg-[rgba(118,118,128,0.2)] hover:text-neutral-900 max-md:min-h-[44px] max-md:min-w-[44px]"
                     aria-label="Close"
                   >
                     <X className="h-5 w-5" aria-hidden />
@@ -157,11 +157,11 @@ const Modal = ({
           )}
 
           {/* Content */}
-          <div className="p-4 overflow-y-auto min-h-0 flex-1">
+          <div className="p-5 overflow-y-auto min-h-0 flex-1">
             {children}
           </div>
           {footer && (
-            <div className="px-4 py-3 border-t border-neutral-200 shrink-0 bg-white">
+            <div className="px-5 py-3.5 border-t border-neutral-100 shrink-0 bg-white">
               {footer}
             </div>
           )}

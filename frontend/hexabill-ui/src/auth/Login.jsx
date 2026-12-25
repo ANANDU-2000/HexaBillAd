@@ -10,19 +10,19 @@ import { isSystemAdmin } from '../utils/superAdmin'
 import { getTenantHost } from '../tenant/tenantHost'
 
 const fieldClass = (invalid, hasIcon, hasEnd) =>
-  `block h-11 w-full rounded-md border bg-white px-3 text-base text-[#0F172A] shadow-none transition-colors placeholder:text-slate-500 focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500/20 disabled:bg-[#F3F4F6] disabled:opacity-40 lg:h-[38px] lg:text-sm dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:disabled:bg-[#1E293B] ${hasIcon ? 'ps-9' : ''} ${hasEnd ? 'pe-12' : ''} ${invalid ? 'border-red-300 focus:ring-red-500/20' : 'border-[#E5E7EB]'}`
+  `block h-12 w-full rounded-xl border bg-[rgba(118,118,128,0.12)] px-3.5 text-base text-[#1D1D1F] shadow-none transition-colors placeholder:text-neutral-500 focus:border-primary-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/25 disabled:bg-[#F3F4F6] disabled:opacity-40 lg:h-12 lg:text-[15px] dark:border-[#1E293B] dark:bg-[#0F172A] dark:text-[#F8FAFC] dark:disabled:bg-[#1E293B] ${hasIcon ? 'ps-11' : ''} ${hasEnd ? 'pe-12' : ''} ${invalid ? 'border-red-300 focus:ring-red-500/20' : 'border-transparent'}`
 
 const AuthField = forwardRef(function AuthField({ id, label, error, icon: Icon, end, className = '', ...props }, ref) {
   const errorId = error ? `${id}-error` : undefined
   return (
     <div className="space-y-1 text-start">
-      <label htmlFor={id} className="block text-xs font-medium leading-[1.4] text-neutral-700 dark:text-[#8B9BB4]">
+      <label htmlFor={id} className="block text-sm font-semibold leading-[1.4] text-neutral-800 dark:text-[#8B9BB4]">
         {label}
         <span className="ms-1 text-error" aria-hidden="true">*</span>
       </label>
       <div className="relative">
         {Icon && (
-          <Icon className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" strokeWidth={2} aria-hidden="true" />
+          <Icon className="pointer-events-none absolute start-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-neutral-500" strokeWidth={1.9} aria-hidden="true" />
         )}
         <input
           ref={ref}
@@ -75,17 +75,17 @@ function AuthAlert({ children, onRetry }) {
 function Mark({ name, logoSrc, onLogoError }) {
   if (logoSrc) {
     return (
-      <img src={logoSrc} alt="" className="h-8 w-8 object-contain" onError={onLogoError} />
+      <img src={logoSrc} alt="" className="h-10 w-10 object-contain" onError={onLogoError} />
     )
   }
   if (name) {
     return (
-      <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary-600 text-[20px] font-semibold leading-none text-white">
+      <span className="hb-tile h-10 w-10 rounded-[11px] bg-primary-600 text-[20px] font-semibold leading-none text-white">
         {name.charAt(0).toUpperCase()}
       </span>
     )
   }
-  return <img src="/hexabill-logo.svg" alt="" className="h-8 w-8 object-contain" />
+  return <img src="/hexabill-logo.svg" alt="" className="h-10 w-10 object-contain" />
 }
 
 function publicLogoSrc(logoUrl) {
@@ -248,9 +248,9 @@ const Login = ({ isSuperAdminLogin = false }) => {
     : (loading ? 'Signing in…' : 'Sign in')
 
   return (
-    <div className="auth-entry flex min-h-dvh w-full flex-col items-center justify-center overflow-x-hidden bg-[#F8FAFC] px-4 py-6 dark:bg-[#0B1220] md:px-6" dir={isRtl ? 'rtl' : 'ltr'} lang={lang}>
-      <main className="w-full max-w-[400px] rounded-lg border border-[#E5E7EB] bg-white p-6 dark:border-[#1E293B] dark:bg-[#121A22] lg:p-8">
-        <header className="mb-6 text-start">
+    <div className="auth-entry hb-clarity-bg flex min-h-dvh w-full flex-col items-center justify-center overflow-x-hidden px-4 py-6 dark:bg-[#0B1220] md:px-6" dir={isRtl ? 'rtl' : 'ltr'} lang={lang}>
+      <main className="w-full max-w-[440px] rounded-[28px] bg-white p-7 shadow-[0_0_0_0.5px_rgba(0,0,0,0.05),0_24px_60px_-20px_rgba(0,0,0,0.18)] dark:bg-[#121A22] sm:p-10">
+        <header className="mb-7 text-start">
           {showBrandSkeleton ? (
             <div className="space-y-2" aria-hidden="true">
               <div className="h-8 w-8 animate-pulse rounded-md bg-neutral-200 motion-reduce:animate-none dark:bg-[#1E293B]" />
@@ -263,8 +263,8 @@ const Login = ({ isSuperAdminLogin = false }) => {
                 logoSrc={isSuperAdminLogin ? null : logoSrc}
                 onLogoError={() => setLogoFailed(true)}
               />
-              <h1 className="mt-3 text-xl font-semibold leading-[1.25] text-[#0F172A] dark:text-[#F8FAFC]">{heading}</h1>
-              {context && <p className="mt-1 text-sm leading-[1.4] text-neutral-500 dark:text-[#8B9BB4]">{context}</p>}
+              <h1 className="mt-5 text-[28px] font-bold leading-[1.2] tracking-tight text-[#1D1D1F] dark:text-[#F8FAFC]">{heading}</h1>
+              {context && <p className="mt-1.5 text-[15px] leading-[1.4] text-neutral-600 dark:text-[#8B9BB4]">{context}</p>}
             </>
           )}
         </header>
@@ -317,7 +317,7 @@ const Login = ({ isSuperAdminLogin = false }) => {
             </button>
           </form>
         ) : (
-          <form className={`space-y-4 ${alert ? 'mt-4' : ''}`} onSubmit={handleSubmit(onSubmit)} noValidate>
+          <form className={`space-y-5 ${alert ? 'mt-4' : ''}`} onSubmit={handleSubmit(onSubmit)} noValidate>
             <AuthField
               id="email"
               label="Email address"
@@ -365,7 +365,7 @@ const Login = ({ isSuperAdminLogin = false }) => {
           </p>
         )}
       </main>
-      <p className="mt-6 text-center text-xs text-neutral-500 dark:text-[#8B9BB4]">{resolvedName ? <>Powered by HexaBill</> : <>© {new Date().getFullYear()} HexaBill</>}</p>
+      <p className="mt-6 text-center text-sm text-neutral-600 dark:text-[#8B9BB4]">{resolvedName ? <>Powered by HexaBill</> : <>© {new Date().getFullYear()} HexaBill</>}</p>
     </div>
   )
 }
@@ -375,7 +375,7 @@ function SubmitButton({ loading, locked, children, disabled }) {
     <button
       type="submit"
       disabled={disabled}
-      className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary-600 px-4 text-[15px] font-medium text-white hover:bg-primary-700 active:bg-primary-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 disabled:cursor-not-allowed disabled:opacity-40 lg:h-[38px] lg:text-sm"
+      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary-600 px-4 text-base font-semibold text-white shadow-[0_8px_20px_-8px_rgba(0,113,227,0.6)] hover:bg-primary-700 active:bg-primary-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40 disabled:cursor-not-allowed disabled:opacity-40"
     >
       {loading && <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-pulse" aria-hidden="true" />}
       {!loading && locked && <Lock className="h-4 w-4" strokeWidth={2} aria-hidden="true" />}
