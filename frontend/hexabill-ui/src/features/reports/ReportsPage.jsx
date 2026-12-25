@@ -1668,11 +1668,11 @@ const ReportsPage = () => {
                   {reportData.sales.length > 0 ? (
                     <ResponsiveContainer width="100%" height={400}>
                       <LineChart data={reportData.sales}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#E5E5E5" />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#ECECF0" />
                         <XAxis dataKey="date" axisLine={false} tickLine={false} />
                         <YAxis axisLine={false} tickLine={false} />
                         <Tooltip formatter={(value) => formatCurrency(value)} />
-                        <Line type="linear" dataKey="amount" stroke="#10B981" strokeWidth={2} />
+                        <Line type="linear" dataKey="amount" stroke="#0071E3" strokeWidth={2.5} dot={false} />
                       </LineChart>
                     </ResponsiveContainer>
                   ) : (
@@ -1715,11 +1715,11 @@ const ReportsPage = () => {
                     {reportData.sales.length > 0 ? (
                       <ResponsiveContainer width="100%" height={400}>
                         <BarChart data={reportData.sales}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#E5E5E5" />
+                          <CartesianGrid strokeDasharray="3 3" stroke="#ECECF0" />
                           <XAxis dataKey="date" axisLine={false} tickLine={false} />
                           <YAxis axisLine={false} tickLine={false} />
                           <Tooltip formatter={(value) => formatCurrency(value)} />
-                          <Bar dataKey="amount" fill="#10B981" />
+                          <Bar dataKey="amount" fill="#0071E3" radius={[6, 6, 2, 2]} />
                         </BarChart>
                       </ResponsiveContainer>
                     ) : (
@@ -1859,7 +1859,7 @@ const ReportsPage = () => {
                   {reportData.products && reportData.products.length > 0 ? (
                     <ResponsiveContainer width="100%" height={400}>
                       <BarChart data={reportData.products.slice(0, 10)}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#E5E5E5" />
+                        <CartesianGrid strokeDasharray="3 3" stroke="#ECECF0" />
                         <XAxis
                           dataKey="name"
                           angle={-45}
@@ -1871,7 +1871,7 @@ const ReportsPage = () => {
                         />
                         <YAxis axisLine={false} tickLine={false} />
                         <Tooltip formatter={(value) => formatCurrency(value)} />
-                        <Bar dataKey="sales" fill="#3B82F6" />
+                        <Bar dataKey="sales" fill="#0071E3" radius={[6, 6, 2, 2]} />
                       </BarChart>
                     </ResponsiveContainer>
                   ) : (
@@ -2234,9 +2234,9 @@ const ReportsPage = () => {
                         <YAxis tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
                         <Tooltip formatter={(v) => formatCurrency(v)} />
                         <Legend />
-                        <Bar dataKey="sales" name="Sales" fill="#3B82F6" />
-                        <Bar dataKey="expenses" name="Expenses" fill="#EF4444" />
-                        <Bar dataKey="profit" name="Profit" fill="#10B981" />
+                        <Bar dataKey="sales" name="Sales" fill="#0071E3" />
+                        <Bar dataKey="expenses" name="Expenses" fill="#FF3B30" />
+                        <Bar dataKey="profit" name="Profit" fill="#34C759" />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -2641,7 +2641,7 @@ const ReportsPage = () => {
                       <h3 className="text-lg font-semibold text-neutral-900 mb-4">Daily Profit Trend</h3>
                       <ResponsiveContainer width="100%" height={400}>
                         <LineChart data={reportData.profitLoss.dailyProfit}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#E5E5E5" />
+                          <CartesianGrid strokeDasharray="3 3" stroke="#ECECF0" />
                           <XAxis
                             dataKey="date"
                             tickFormatter={(value) => {
@@ -2666,9 +2666,9 @@ const ReportsPage = () => {
                             }}
                           />
                           <Legend />
-                          <Line type="linear" dataKey="profit" stroke="#10B981" strokeWidth={2} name="Profit" />
-                          <Line type="linear" dataKey="sales" stroke="#3B82F6" strokeWidth={2} name="Sales" />
-                          <Line type="linear" dataKey="expenses" stroke="#EF4444" strokeWidth={2} name="Expenses" />
+                          <Line type="linear" dataKey="profit" stroke="#34C759" strokeWidth={2} name="Profit" />
+                          <Line type="linear" dataKey="sales" stroke="#0071E3" strokeWidth={2} name="Sales" />
+                          <Line type="linear" dataKey="expenses" stroke="#FF3B30" strokeWidth={2} name="Expenses" />
                         </LineChart>
                       </ResponsiveContainer>
                     </div>
