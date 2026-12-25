@@ -116,8 +116,8 @@ const SignupPage = () => {
 
   if (step === 3) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4">
-        <div className="max-w-[400px] w-full bg-white rounded-lg border border-[#E5E7EB] p-8 text-center">
+      <div className="hb-clarity-bg min-h-screen flex items-center justify-center p-4">
+        <div className="max-w-[440px] w-full rounded-[28px] bg-white p-8 text-center shadow-[0_0_0_0.5px_rgba(0,0,0,0.05),0_24px_60px_-20px_rgba(0,0,0,0.18)]">
           <CheckCircle className="h-8 w-8 text-success-fg mx-auto mb-4" />
           <h2 className="text-xl font-semibold text-neutral-900 mb-2">Account created</h2>
           <p className="text-sm text-neutral-600 mb-6">
@@ -126,7 +126,7 @@ const SignupPage = () => {
           <button
             type="button"
             onClick={handleLoginAfterSignup}
-            className="w-full min-h-11 bg-primary-600 text-white rounded-md hover:bg-primary-700 text-sm font-medium"
+            className="w-full min-h-12 bg-primary-600 text-white rounded-full hover:bg-primary-700 text-base font-semibold"
           >
             Sign in
           </button>
@@ -136,8 +136,8 @@ const SignupPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center px-4 py-8">
-      <div className="max-w-[400px] w-full bg-white border border-[#E5E7EB] rounded-lg p-6 md:p-8">
+    <div className="hb-clarity-bg min-h-screen flex items-center justify-center px-4 py-8">
+      <div className="max-w-[440px] w-full rounded-[28px] bg-white p-7 shadow-[0_0_0_0.5px_rgba(0,0,0,0.05),0_24px_60px_-20px_rgba(0,0,0,0.18)] md:p-10">
         <div className="text-center mb-8">
           <div className="mx-auto flex justify-center mb-4">
             <Logo size="large" showText={true} />
@@ -258,7 +258,7 @@ const SignupPage = () => {
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="flex-1 min-h-11 px-3 border border-neutral-300 rounded-md text-sm text-neutral-700 hover:bg-neutral-50 flex items-center justify-center"
+                  className="flex-1 min-h-12 px-3 rounded-full bg-[rgba(118,118,128,0.12)] text-sm font-semibold text-neutral-900 hover:bg-[rgba(118,118,128,0.2)] flex items-center justify-center"
                 >
                   <ArrowLeft className="h-4 w-4" />
                   <span>Back</span>
@@ -268,7 +268,7 @@ const SignupPage = () => {
               <LoadingButton
                 type="submit"
                 loading={loading}
-                className="flex-[2] min-h-11 bg-primary-600 text-white px-4 rounded-md hover:bg-primary-700 text-sm font-medium flex items-center justify-center"
+                className="flex-[2] min-h-12 bg-primary-600 text-white px-4 rounded-full hover:bg-primary-700 text-base font-semibold flex items-center justify-center"
               >
                 <span>{step === 1 ? 'Continue' : 'Create account'}</span>
                 {step === 1 && <ArrowRight className="h-5 w-5" />}
