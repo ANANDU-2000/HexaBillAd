@@ -9,6 +9,7 @@ import { classifyServiceError, isAutoRetryable, shouldBlockWhileDisconnected } f
 import { formatApiErrorForToast } from '../utils/apiError.js'
 import { setSubscriptionGraceFromResponse } from '../components/SubscriptionGraceBanner'
 import { createRequestSession } from './requestSession.js'
+import { isCancelledRequest } from './cancelledRequest.js'
 
 const requestSession = createRequestSession(() => ({
   host: typeof window !== 'undefined' ? window.location.hostname : 'server',
@@ -65,7 +66,7 @@ function flushClientErrorsToBackend() {
 const pendingRequests = new Map()
 const inflightGets = new Map() // P-01: key -> shared promise for identical in-flight GETs
 const GET_TIMEOUT_MS = 30000 // Reads get 30 s; heavy ledgers/reports get longer below.
-// A large ledger (tenant 20 has 5,109 Starplus invoices and 5,330 payments) can exceed a
+// A large ledger (thousands of imported invoices and payments) can exceed a
 // 15 s mobile connection. These are read-only endpoints; a longer cap avoids false timeouts.
 const GET_TIMEOUT_OVERRIDES = [
   { path: '/reports/summary', timeout: 60000 },
@@ -799,6 +800,14 @@ api.interceptors.response.use(
     }
     // Handle connection blocked errors
     if (error.isConnectionBlocked) {
+      return Promise.reject(error)
+    }
+
+    // UX-02: a request the app cancelled itself (page left, filter changed, newer request won) is not a failure.
+    // It used to fall through to the generic branch and toast "An error occurred" on every page load.
+    if (isCancelledRequest(error)) {
+      if (error.config?._requestKey) pendingRequests.delete(error.config._requestKey)
+      error._handledByInterceptor = true
       return Promise.reject(error)
     }
 

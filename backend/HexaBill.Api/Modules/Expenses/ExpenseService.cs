@@ -86,7 +86,9 @@ namespace HexaBill.Api.Modules.Expenses
 
             if (toDate.HasValue)
             {
-                query = query.Where(e => e.Date <= toDate.Value);
+                // UX-03: a date-only end ("2026-12-25") means the whole day, as in the summary and aggregate calls.
+                var end = ExpenseDateRange.InclusiveEnd(toDate.Value);
+                query = query.Where(e => e.Date <= end);
             }
 
             var totalCount = await query.CountAsync();

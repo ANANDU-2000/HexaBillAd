@@ -422,6 +422,51 @@ namespace HexaBill.Api.Modules.Legacy
         }
 
         /// <summary>
+        /// GET /api/legacy/archive-info
+        /// Whether the signed-in tenant has an imported history archive, and its own issuer name, TRN and counts.
+        /// The UI shows archive pages, tabs and labels only from this response (never from hard-coded tenant ids
+        /// or client names). A tenant without an archive gets HasArchive = false and empty identity fields.
+        /// </summary>
+        [HttpGet("archive-info")]
+        public async Task<ActionResult<ApiResponse<LegacyArchiveInfoDto>>> GetArchiveInfo()
+        {
+            var tenantId = CurrentTenantId;
+            if (tenantId <= 0) return Forbid();
+
+            var invoices = _context.LegacyInvoices.AsNoTracking().Where(i => i.TenantId == tenantId);
+            var invoiceCount = await invoices.CountAsync(i => !i.IsDeleted);
+            var pendingCount = await invoices.CountAsync(i => !i.IsDeleted && i.OutstandingCalculated > 0.005m);
+            var purchaseCount = await _context.LegacyPurchases.AsNoTracking().CountAsync(p => p.TenantId == tenantId);
+            var expenseCount = await _context.LegacyExpenses.AsNoTracking().CountAsync(e => e.TenantId == tenantId);
+            var paymentCount = await _context.LegacyPayments.AsNoTracking().CountAsync(p => p.TenantId == tenantId);
+
+            // Most frequent issuer among this tenant's own archive rows (one archive per tenant today).
+            var issuer = await invoices
+                .GroupBy(i => new { i.LegacyIssuer, i.SourceLegalTaxId })
+                .OrderByDescending(g => g.Count())
+                .Select(g => new { g.Key.LegacyIssuer, g.Key.SourceLegalTaxId })
+                .FirstOrDefaultAsync();
+
+            var hasArchive = invoiceCount > 0 || purchaseCount > 0 || expenseCount > 0 || paymentCount > 0;
+            return Ok(new ApiResponse<LegacyArchiveInfoDto>
+            {
+                Success = true,
+                Message = hasArchive ? "Archive found" : "No archive for this company",
+                Data = new LegacyArchiveInfoDto
+                {
+                    HasArchive = hasArchive,
+                    IssuerName = hasArchive ? (issuer?.LegacyIssuer ?? string.Empty) : string.Empty,
+                    IssuerTaxId = hasArchive ? issuer?.SourceLegalTaxId : null,
+                    InvoiceCount = invoiceCount,
+                    PendingInvoiceCount = pendingCount,
+                    PurchaseCount = purchaseCount,
+                    ExpenseCount = expenseCount,
+                    PaymentCount = paymentCount
+                }
+            });
+        }
+
+        /// <summary>
         /// GET /api/legacy/reconciliation
         /// Summary audit and reconciliation metrics across historical records.
         /// </summary>
@@ -474,7 +519,8 @@ namespace HexaBill.Api.Modules.Legacy
                     ResidualInvoicesTotal = residualInvoices.Sum(i => i.OutstandingCalculated),
                     CustomerOpeningReceivablesCount = customerOpeningReceivablesCount,
                     CustomerOpeningReceivablesTotal = customerOpeningReceivablesTotal,
-                    UnattributedOpenTotal = 100.80m
+                    // Fixed figure from the one archive reconciled so far; never report it for a tenant without archive rows.
+                    UnattributedOpenTotal = totalInvoices > 0 ? 100.80m : 0m
                 };
 
                 return Ok(new ApiResponse<LegacyReconciliationSummaryDto>

@@ -102,7 +102,7 @@ export default function LegacyInvoiceDetailModal({ invoiceId, isOpen, onClose })
           {loading ? (
             <div className="py-20 text-center">
               <RefreshCw className="h-8 w-8 animate-spin mx-auto text-primary-600" />
-              <p className="mt-3 text-sm text-neutral-600">Retrieving Starplus historical invoice...</p>
+              <p className="mt-3 text-sm text-neutral-600">Loading historical invoice...</p>
             </div>
           ) : error ? (
             <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-center">
@@ -116,9 +116,11 @@ export default function LegacyInvoiceDetailModal({ invoiceId, isOpen, onClose })
                 <ShieldCheck className="h-5 w-5 text-warning-fg shrink-0 mt-0.5" />
                 <div>
                   <span className="font-bold">Historical Document Identity:</span> This invoice was originally issued by{' '}
-                  <span className="font-semibold">{invoice.legacyIssuer || 'STARPLUS FOODSTUFF TRADING'}</span> under TRN{' '}
-                  <span className="font-mono font-semibold">{invoice.sourceLegalTaxId || '100366253100003'}</span>. It is preserved
-                  in read-only status and never re-branded under FrozenHub.
+                  <span className="font-semibold">{invoice.legacyIssuer || 'the previous company'}</span>
+                  {invoice.sourceLegalTaxId ? (
+                    <> under TRN <span className="font-mono font-semibold">{invoice.sourceLegalTaxId}</span></>
+                  ) : null}
+                  . It is kept read-only and is never re-issued under your current company.
                 </div>
               </div>
 
@@ -195,7 +197,7 @@ export default function LegacyInvoiceDetailModal({ invoiceId, isOpen, onClose })
                   <div className="rounded-lg border border-warning-border bg-warning-bg p-4 text-center">
                     <AlertTriangle className="h-5 w-5 text-warning-fg mx-auto" />
                     <p className="mt-1 text-xs font-semibold text-warning-fg">
-                      Incomplete Source Data — Financial Totals Preserved from Starplus Ledger
+                      Incomplete Source Data — Financial Totals Kept from the Original Ledger
                     </p>
                     <p className="text-xs text-warning-fg mt-0.5">
                       Original transaction line items were not present in the legacy export, but total amount ({formatCurrency(invoice.grandTotal)}) and payments are verified.

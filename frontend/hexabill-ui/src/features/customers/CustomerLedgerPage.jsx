@@ -1441,7 +1441,7 @@ const CustomerLedgerPage = () => {
             itemCount: inv.itemCount,
             notes: inv.notes,
             isLegacy: true,
-            sourceCompany: inv.legacyIssuer || 'Starplus Foodstuff Trading'
+            sourceCompany: inv.legacyIssuer || 'Previous company'
           }))
         : []
 

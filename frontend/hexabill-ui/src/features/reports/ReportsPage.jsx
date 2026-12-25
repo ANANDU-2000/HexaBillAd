@@ -32,6 +32,7 @@ import {
   Truck
 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
+import { useLegacyArchive } from '../../hooks/useLegacyArchive'
 import { isAdminOrOwner } from '../../utils/roles'
 import { useBranchesRoutes } from '../../contexts/BranchesRoutesContext'
 import { formatCurrency, formatBalance } from '../../utils/currency'
@@ -167,7 +168,7 @@ const ReportsPage = () => {
         }).catch(err => console.warn('Legacy AR error:', err))
       }
     }
-  }, [reportSource, legacyMetrics, legacyArList.length])
+  }, [reportSource, legacyMetrics, legacyArList.length, isFrozenHub1])
 
   const [reportData, setReportData] = useState({
     summary: null,
@@ -231,7 +232,10 @@ const ReportsPage = () => {
   const tabDataCacheRef = useRef({}) // Lazy load: cache loaded tab data keyed by tab+params to avoid refetch on tab switch
 
   const { user } = useAuth()
-  const isFrozenHub1 = user?.tenantId === 20 || (user?.companyName?.toLowerCase()?.includes("frozenhub") && !user?.companyName?.includes("2"))
+  // UX-01: the Historical / Side-by-side views exist only for a tenant whose own data has an imported archive.
+  const { archive: legacyArchive } = useLegacyArchive()
+  const isFrozenHub1 = legacyArchive.hasArchive
+  const archiveName = legacyArchive.issuerName || 'Imported history'
 
   const tabs = [
     { id: 'summary', name: 'Summary', shortLabel: 'Summary', icon: BarChart3, group: 'Sales' },
@@ -1352,7 +1356,7 @@ const ReportsPage = () => {
  : 'text-neutral-700 bg-neutral-100 hover:bg-neutral-200'
  }`}
           >
-            Current FrozenHub (Active)
+            Current (Active)
           </button>
           <button
             type="button"
@@ -1363,7 +1367,7 @@ const ReportsPage = () => {
  : 'text-warning-fg bg-warning-bg hover:bg-warning-border'
  }`}
           >
-            <span>Legacy Starplus (Historical)</span>
+            <span>{archiveName} (Historical)</span>
             <span className={`text-xs font-bold px-1.5 py-0.2 rounded-full ${reportSource === 'legacy' ? 'bg-warning-fg text-white' : 'bg-warning-bg text-warning-fg'}`}>Archive</span>
           </button>
           <button
@@ -1387,10 +1391,10 @@ const ReportsPage = () => {
           <div className="rounded-xl border border-warning-border bg-warning-bg/80 p-4 text-xs text-warning-fg flex items-start gap-3 shadow-sm">
             <TrendingUp className="h-5 w-5 text-warning-fg shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-bold text-sm text-warning-fg ">Starplus Foodstuff Trading — Historical Analytics Suite</h3>
+              <h3 className="font-bold text-sm text-warning-fg ">{archiveName} — Historical Figures</h3>
               <p className="mt-1 text-warning-fg leading-relaxed">
-                Aggregated performance metrics from Starplus legacy archive (TRN 100366253100003). Preserved for business intelligence,
-                auditing, and customer opening receivables reconciliation.
+                Totals from your imported archive{legacyArchive.issuerTaxId ? ` (TRN ${legacyArchive.issuerTaxId})` : ''}. Kept for reference,
+                audits and customer opening balances.
               </p>
             </div>
           </div>
@@ -1461,7 +1465,7 @@ const ReportsPage = () => {
             <div>
               <h3 className="font-bold text-sm text-slate-700 ">Comparative Performance Overview</h3>
               <p className="mt-1 text-slate-700 leading-relaxed">
-                Direct side-by-side comparison between current FrozenHub 1 operating activity and Starplus legacy history.
+                Current activity next to the imported archive. Figures not yet available for current activity show a dash.
               </p>
             </div>
           </div>
@@ -1471,41 +1475,36 @@ const ReportsPage = () => {
               <thead className="bg-neutral-50 text-neutral-600 font-semibold">
                 <tr>
                   <th className="px-4 py-3 text-left ">Metric</th>
-                  <th className="px-4 py-3 text-right text-blue-700">Current FrozenHub 1</th>
-                  <th className="px-4 py-3 text-right text-warning-fg">Historical Starplus</th>
+                  <th className="px-4 py-3 text-right text-blue-700">Current</th>
+                  <th className="px-4 py-3 text-right text-warning-fg">Historical</th>
                   <th className="px-4 py-3 text-right text-neutral-900 font-bold">Combined Lifetime ERP</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-200 bg-white">
+                {/* Every figure comes from the API: no fixed numbers (previous rows were hard-coded). */}
                 <tr className="hover:bg-neutral-50">
                   <td className="px-4 py-3 font-semibold text-neutral-900">Total Invoices Issued</td>
-                  <td className="px-4 py-3 text-right font-medium text-blue-800">26 bills</td>
-                  <td className="px-4 py-3 text-right font-medium text-warning-fg">5,109 bills</td>
-                  <td className="px-4 py-3 text-right font-bold text-neutral-900">5,135 bills</td>
+                  <td className="px-4 py-3 text-right font-medium text-blue-800">—</td>
+                  <td className="px-4 py-3 text-right font-medium text-warning-fg">{legacyArchive.invoiceCount.toLocaleString('en-US')} bills</td>
+                  <td className="px-4 py-3 text-right font-bold text-neutral-900">—</td>
                 </tr>
                 <tr className="hover:bg-neutral-50">
-                  <td className="px-4 py-3 font-semibold text-neutral-900">Active Sales Revenue</td>
-                  <td className="px-4 py-3 text-right font-medium text-blue-800">{formatCurrency(reportData.summary?.totalSales || 2106)}</td>
+                  <td className="px-4 py-3 font-semibold text-neutral-900">Sales Revenue</td>
+                  <td className="px-4 py-3 text-right font-medium text-blue-800">{reportData.summary?.totalSales != null ? formatCurrency(reportData.summary.totalSales) : '—'}</td>
                   <td className="px-4 py-3 text-right font-medium text-warning-fg">{legacyMetrics ? formatCurrency(legacyMetrics.activeGrandTotal ?? 0) : '—'}</td>
-                  <td className="px-4 py-3 text-right font-bold text-neutral-900">{formatCurrency(3819462.88)}</td>
+                  <td className="px-4 py-3 text-right font-bold text-neutral-900">{legacyMetrics && reportData.summary?.totalSales != null ? formatCurrency(Number(reportData.summary.totalSales) + Number(legacyMetrics.activeGrandTotal ?? 0)) : '—'}</td>
                 </tr>
                 <tr className="hover:bg-neutral-50">
                   <td className="px-4 py-3 font-semibold text-neutral-900">Collections Received</td>
-                  <td className="px-4 py-3 text-right font-medium text-blue-800">{formatCurrency(23)}</td>
+                  <td className="px-4 py-3 text-right font-medium text-blue-800">—</td>
                   <td className="px-4 py-3 text-right font-medium text-warning-fg">{legacyMetrics ? formatCurrency(legacyMetrics.activePaidTotal ?? 0) : '—'}</td>
-                  <td className="px-4 py-3 text-right font-bold text-neutral-900">{formatCurrency(3747205.98)}</td>
+                  <td className="px-4 py-3 text-right font-bold text-neutral-900">—</td>
                 </tr>
                 <tr className="hover:bg-neutral-50">
                   <td className="px-4 py-3 font-semibold text-neutral-900">Receivables Outstanding</td>
-                  <td className="px-4 py-3 text-right font-bold text-rose-600">{formatCurrency(2106)}</td>
+                  <td className="px-4 py-3 text-right font-bold text-rose-600">—</td>
                   <td className="px-4 py-3 text-right font-bold text-warning-fg">{legacyMetrics ? formatCurrency(legacyMetrics.positiveOutstandingSum ?? 0) : '—'}</td>
-                  <td className="px-4 py-3 text-right font-bold text-rose-700">{formatCurrency(72284.09)}</td>
-                </tr>
-                <tr className="hover:bg-neutral-50">
-                  <td className="px-4 py-3 font-semibold text-neutral-900">Customer Base</td>
-                  <td className="px-4 py-3 text-right font-medium text-blue-800">81 mapped accounts</td>
-                  <td className="px-4 py-3 text-right font-medium text-warning-fg">81 accounts</td>
-                  <td className="px-4 py-3 text-right font-bold text-neutral-900">81 verified accounts</td>
+                  <td className="px-4 py-3 text-right font-bold text-rose-700">—</td>
                 </tr>
               </tbody>
             </table>
@@ -2882,8 +2881,8 @@ const ReportsPage = () => {
 
                 {reportData.outstandingBills && reportData.outstandingBills.length > 0 ? (
                   <>
-                  {/* CRITICAL FIX: Ensure table doesn't overflow on mobile/tablet - add horizontal scroll wrapper */}
-                  <div className="hidden md:block overflow-x-auto w-full">
+                  {/* UX-04: the 1000 px table is for 1024 px and wider; tablet portrait uses the cards so amounts stay visible. */}
+                  <div className="hidden lg:block overflow-x-auto w-full">
                     <table className="min-w-[1000px] w-full divide-y divide-neutral-200">
                       <thead className="bg-neutral-50 sticky top-0 z-10">
                         <tr>
@@ -2975,8 +2974,8 @@ const ReportsPage = () => {
                     </table>
                   </div>
 
-                  {/* Mobile outstanding-bills cards (md:hidden) */}
-                  <div className="md:hidden divide-y divide-neutral-100">
+                  {/* Phone and tablet-portrait outstanding-bills cards (lg:hidden) */}
+                  <div className="lg:hidden divide-y divide-neutral-100">
                     {reportData.outstandingBills.map((bill) => {
                       const daysOverdue = bill.daysOverdue ?? 0
                       return (

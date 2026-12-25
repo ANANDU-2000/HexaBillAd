@@ -421,7 +421,7 @@ const CustomerDetailPage = () => {
             <div className="flex items-center gap-2">
               <ShieldAlert className="h-5 w-5 text-warning-fg" />
               <h2 className="text-lg font-semibold text-neutral-900">
-                Starplus Legacy Archive ({legacyInvoices.length} historical bills)
+                Historical Archive ({legacyInvoices.length} historical bills)
               </h2>
             </div>
             <Link
@@ -433,8 +433,8 @@ const CustomerDetailPage = () => {
           </div>
 
           <div className="rounded-lg bg-warning-bg border border-warning-border p-3 text-xs text-warning-fg">
-            <strong>Historical Reference Only:</strong> These invoices were issued by Starplus Foodstuff Trading prior to cutover.
-            Approved opening balance was transferred to FrozenHub 1 without reissuing historical tax invoices.
+            <strong>Historical Reference Only:</strong> These invoices were issued by {legacyInvoices[0]?.legacyIssuer || 'the previous company'} before the move to HexaBill.
+            The approved opening balance was carried over without re-issuing the historical tax invoices.
           </div>
 
           <div className="overflow-x-auto border border-neutral-200 rounded-lg">
