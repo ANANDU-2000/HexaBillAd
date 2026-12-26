@@ -2832,7 +2832,7 @@ const CustomerLedgerPage = () => {
                 }}
                 className={`flex w-full min-h-[60px] items-center gap-3 px-4 py-2.5 text-left transition-colors ${selectedCustomer?.id === 'cash' ? 'bg-primary-50' : 'hover:bg-black/[0.02]'}`}
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold" style={{ backgroundColor: '#34C7591F', color: '#1E7D36' }} aria-hidden>$</span>
+                <span className="hb-navtile !h-9 !w-9 !rounded-full text-[14px] font-semibold" style={{ '--c': '#34C759' }} aria-hidden>$</span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15px] font-semibold text-text-primary">Cash Customer</span>
                   <span className="block text-[13px] text-neutral-500">Walk-in cash sales</span>
@@ -2852,7 +2852,7 @@ const CustomerLedgerPage = () => {
                   onClick={() => handleSelectCustomer(customer)}
                   className={`flex w-full min-h-[60px] items-center gap-3 px-4 py-2.5 text-left transition-colors ${selectedCustomer?.id === customer.id ? 'bg-primary-50' : 'hover:bg-black/[0.02]'}`}
                 >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-[13px] font-semibold text-neutral-600" aria-hidden>
+                  <span className="hb-avatar flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold" aria-hidden>
                     {String(customer.name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase()}
                   </span>
                   <span className="min-w-0 flex-1">

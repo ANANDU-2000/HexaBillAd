@@ -85,13 +85,13 @@ const MetricCard = ({
         <>
             <div className="flex items-center gap-1.5 min-w-0">
                 {Icon && <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={2.2} style={{ color: tintFor(label) }} aria-hidden />}
-                <p className="min-w-0 flex-1 truncate text-[14px] font-semibold leading-tight sm:text-[15px]" style={{ color: tintFor(label) }}>{label}</p>
+                <p className="min-w-0 flex-1 truncate text-[13px] font-semibold leading-tight sm:text-[15px]" style={{ color: tintFor(label) }}>{label}</p>
                 {tooltip && (
                     <span className="cursor-help text-neutral-400 hover:text-neutral-600 shrink-0" title={tooltip} aria-label={tooltip}>
                         <Info className="h-3.5 w-3.5" aria-hidden />
                     </span>
                 )}
-                {onClick && <ChevronRight className="h-4 w-4 shrink-0 text-neutral-300" strokeWidth={2.4} aria-hidden />}
+                {onClick && <ChevronRight className="hidden h-4 w-4 shrink-0 text-neutral-300 sm:block" strokeWidth={2.4} aria-hidden />}
             </div>
             {loading ? (
                 <div className="mt-3 h-8 w-full max-w-40 animate-pulse rounded-lg bg-neutral-100" aria-hidden />

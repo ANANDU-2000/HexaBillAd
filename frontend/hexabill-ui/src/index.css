@@ -729,3 +729,5 @@ button, a, select, input, textarea, [role="button"], [role="tab"] {
 }
 .hb-navtile-on { background: rgb(255 255 255 / 0.22); box-shadow: none; }
 .hb-tile-lg { width: 30px; height: 30px; border-radius: 8px; }
+/* People avatar (Apple style): initials on the People colour. */
+.hb-avatar { color: #fff; background: linear-gradient(180deg, #C77DEB, #AF52DE); }

@@ -26,7 +26,7 @@ export default function SalesTrendChart({ data, formatDisplayDate }) {
           labelFormatter={(label) => formatDisplayDate(label)}
           contentStyle={{ backgroundColor: 'var(--bg-raised)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text-primary)' }}
         />
-        <Bar dataKey="sales" fill="var(--primary)" radius={[4, 4, 0, 0]} isAnimationActive={false} />
+        <Bar dataKey="sales" fill="#34C759" radius={[4, 4, 0, 0]} isAnimationActive={false} />
       </BarChart>
     </ResponsiveContainer>
   )

@@ -1580,7 +1580,7 @@ const PurchasesPage = () => {
                 <p className="mb-2 text-xs font-medium text-neutral-500">Daily trend</p>
                 <div className="flex h-28 items-end gap-1.5">
                   {(analytics.dailyStats || []).map((d, i) => (
-                    <div key={i} className="mx-auto w-full max-w-[22px] flex-1 rounded-t-[6px] rounded-b-[3px] bg-gradient-to-b from-[#6CB2FF] to-[#2E8CF0]" style={{ height: `${Math.max(8, ((d.totalAmount || 0) / Math.max(...(analytics.dailyStats || []).map((x) => x.totalAmount || 0), 1)) * 100)}%` }} title={formatCurrency(d.totalAmount || 0)} />
+                    <div key={i} className="mx-auto w-full max-w-[22px] flex-1 rounded-t-[6px] rounded-b-[3px] bg-[#30B0C7]" style={{ height: `${Math.max(8, ((d.totalAmount || 0) / Math.max(...(analytics.dailyStats || []).map((x) => x.totalAmount || 0), 1)) * 100)}%` }} title={formatCurrency(d.totalAmount || 0)} />
                   ))}
                 </div>
               </div>

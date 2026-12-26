@@ -791,7 +791,7 @@ const CustomersPage = () => {
       mobile: 'title',
       render: (c) => (
         <div className="flex min-w-0 items-center gap-3">
-          <span aria-hidden className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-[13px] font-semibold text-neutral-700 md:flex">
+          <span aria-hidden className="hb-avatar hidden h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold md:flex">
             {initialsOf(c.name)}
           </span>
           <div className="min-w-0">

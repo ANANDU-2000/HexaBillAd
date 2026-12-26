@@ -51,7 +51,7 @@ const StatCard = ({
       <div className="flex items-start justify-between gap-2">
         <p className="line-clamp-2 text-[15px] font-semibold tracking-tight text-neutral-900">{title}</p>
         {Icon && (
-          <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-50 text-primary-600 sm:flex" aria-hidden>
+          <span className="hb-navtile hidden !h-8 !w-8 !rounded-[9px] sm:inline-flex" style={{ '--c': '#8E8E93' }} aria-hidden>
             <Icon className="h-4 w-4" strokeWidth={1.75} />
           </span>
         )}

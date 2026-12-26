@@ -91,14 +91,14 @@ const SuperAdminLayout = () => {
 
   // Super Admin navigation – enterprise structure (Dashboard, Companies, Subscriptions, Audit Logs, Infrastructure, Settings)
   const navigation = [
-    { name: 'Dashboard', href: '/superadmin/dashboard', icon: LayoutDashboard },
-    { name: 'Companies', href: '/superadmin/tenants', icon: Building2 },
-    { name: 'Global Search', href: '/superadmin/search', icon: Search },
-    { name: 'Audit Logs', href: '/superadmin/audit-logs', icon: ClipboardList },
-    { name: 'Error Logs', href: '/superadmin/error-logs', icon: AlertCircle },
-    { name: 'Infrastructure', href: '/superadmin/health', icon: Activity },
-    { name: 'AI Control', href: '/superadmin/ai', icon: Sparkles },
-    { name: 'Settings', href: '/superadmin/settings', icon: Shield },
+    { name: 'Dashboard', color: '#007AFF', href: '/superadmin/dashboard', icon: LayoutDashboard },
+    { name: 'Companies', color: '#AF52DE', href: '/superadmin/tenants', icon: Building2 },
+    { name: 'Global Search', color: '#8E8E93', href: '/superadmin/search', icon: Search },
+    { name: 'Audit Logs', color: '#8E8E93', href: '/superadmin/audit-logs', icon: ClipboardList },
+    { name: 'Error Logs', color: '#FF3B30', href: '/superadmin/error-logs', icon: AlertCircle },
+    { name: 'Infrastructure', color: '#30B0C7', href: '/superadmin/health', icon: Activity },
+    { name: 'AI Control', color: '#5856D6', href: '/superadmin/ai', icon: Sparkles },
+    { name: 'Settings', color: '#8E8E93', href: '/superadmin/settings', icon: Shield },
   ]
 
   const isActive = (href) => location.pathname === href
@@ -188,11 +188,11 @@ const SuperAdminLayout = () => {
                     to={item.href}
                     onClick={() => setSidebarOpen(false)}
                     className={`flex items-center px-3 py-3 text-[17px] font-medium rounded-[12px] touch-manipulation transition-all duration-200 ${isActive(item.href)
- ? 'bg-black/[0.07] font-semibold text-neutral-900'
+ ? 'bg-[#007AFF] font-semibold text-white'
  : 'text-neutral-900 hover:bg-black/[0.05] active:bg-black/[0.08]'
                       }`}
                   >
-                    <Icon className={`mr-4 h-5 w-5 ${isActive(item.href) ? 'text-primary-600' : 'text-neutral-500'}`} />
+                    <span className={`hb-navtile mr-3 !h-7 !w-7 !rounded-[8px] ${isActive(item.href) ? 'hb-navtile-on' : ''}`} style={{ '--c': item.color }}><Icon className="h-4 w-4" strokeWidth={2.2} /></span>
                     {item.name}
                   </Link>
                 )
@@ -257,11 +257,11 @@ const SuperAdminLayout = () => {
                   title={sidebarCollapsed ? item.name : undefined}
                   className={`group flex items-center rounded-[10px] transition-all duration-200 ${sidebarCollapsed ? 'px-3 py-2 justify-center' : 'px-3 py-2'
  } ${isActive(item.href)
- ? 'bg-black/[0.07] font-semibold text-neutral-900'
+ ? 'bg-[#007AFF] font-semibold text-white'
                       : 'text-neutral-900 hover:bg-black/[0.05]'
                     }`}
                 >
-                  <Icon className={`h-5 w-5 flex-shrink-0 ${isActive(item.href) ? 'text-primary-600' : 'text-neutral-500 group-hover:text-neutral-900'}`} />
+                  <span className={`hb-navtile ${isActive(item.href) ? 'hb-navtile-on' : ''}`} style={{ '--c': item.color }}><Icon className="h-[62%] w-[62%]" strokeWidth={2.2} /></span>
                   {!sidebarCollapsed && <span className="ml-3 text-[14px]">{item.name}</span>}
                 </Link>
               )

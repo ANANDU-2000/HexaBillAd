@@ -1671,7 +1671,7 @@ const ReportsPage = () => {
                         <XAxis dataKey="date" axisLine={false} tickLine={false} />
                         <YAxis axisLine={false} tickLine={false} />
                         <Tooltip formatter={(value) => formatCurrency(value)} />
-                        <Line type="linear" dataKey="amount" stroke="#0071E3" strokeWidth={2.5} dot={false} />
+                        <Line type="linear" dataKey="amount" stroke="#34C759" strokeWidth={2.5} dot={false} />
                       </LineChart>
                     </ResponsiveContainer>
                   ) : (
@@ -1718,7 +1718,7 @@ const ReportsPage = () => {
                           <XAxis dataKey="date" axisLine={false} tickLine={false} />
                           <YAxis axisLine={false} tickLine={false} />
                           <Tooltip formatter={(value) => formatCurrency(value)} />
-                          <Bar dataKey="amount" fill="#0071E3" radius={[6, 6, 2, 2]} />
+                          <Bar dataKey="amount" fill="#34C759" radius={[6, 6, 2, 2]} />
                         </BarChart>
                       </ResponsiveContainer>
                     ) : (
@@ -1870,7 +1870,7 @@ const ReportsPage = () => {
                         />
                         <YAxis axisLine={false} tickLine={false} />
                         <Tooltip formatter={(value) => formatCurrency(value)} />
-                        <Bar dataKey="sales" fill="#0071E3" radius={[6, 6, 2, 2]} />
+                        <Bar dataKey="sales" fill="#34C759" radius={[6, 6, 2, 2]} />
                       </BarChart>
                     </ResponsiveContainer>
                   ) : (
@@ -2233,9 +2233,9 @@ const ReportsPage = () => {
                         <YAxis tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
                         <Tooltip formatter={(v) => formatCurrency(v)} />
                         <Legend />
-                        <Bar dataKey="sales" name="Sales" fill="#0071E3" />
-                        <Bar dataKey="expenses" name="Expenses" fill="#FF3B30" />
-                        <Bar dataKey="profit" name="Profit" fill="#34C759" />
+                        <Bar dataKey="sales" name="Sales" fill="#34C759" />
+                        <Bar dataKey="expenses" name="Expenses" fill="#FF2D55" />
+                        <Bar dataKey="profit" name="Profit" fill="#5856D6" />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -2665,9 +2665,9 @@ const ReportsPage = () => {
                             }}
                           />
                           <Legend />
-                          <Line type="linear" dataKey="profit" stroke="#34C759" strokeWidth={2} name="Profit" />
-                          <Line type="linear" dataKey="sales" stroke="#0071E3" strokeWidth={2} name="Sales" />
-                          <Line type="linear" dataKey="expenses" stroke="#FF3B30" strokeWidth={2} name="Expenses" />
+                          <Line type="linear" dataKey="profit" stroke="#5856D6" strokeWidth={2} name="Profit" />
+                          <Line type="linear" dataKey="sales" stroke="#34C759" strokeWidth={2} name="Sales" />
+                          <Line type="linear" dataKey="expenses" stroke="#FF2D55" strokeWidth={2} name="Expenses" />
                         </LineChart>
                       </ResponsiveContainer>
                     </div>

@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import { ChevronRight, LayoutGrid } from 'lucide-react'
+import { navTileColor } from '../../navigation/navTiles'
 import { useAuth } from '../../hooks/useAuth'
 import { visibleMoreMenu, isItemActive } from '../../navigation/moreMenuConfig'
 
@@ -47,14 +48,14 @@ const MorePage = () => {
                       <Link
                         to={item.href}
                         aria-current={active ? 'page' : undefined}
-                        className={`group flex h-full items-center gap-4 rounded-xl border p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${
+                        className={`group flex h-full items-center gap-4 rounded-2xl border p-4 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${
  active
  ? 'border-primary-300 bg-primary-50'
                             : 'border-neutral-200 bg-white hover:border-primary-300'
                         }`}
                       >
-                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-600 transition-colors group-hover:bg-primary-600 group-hover:text-white">
-                          <Icon className="h-6 w-6" aria-hidden />
+                        <span className="hb-navtile !h-10 !w-10 !rounded-[11px]" style={{ '--c': navTileColor(item.id) }}>
+                          <Icon className="h-5 w-5" strokeWidth={2.2} aria-hidden />
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className={`block text-sm font-semibold ${active ? 'text-primary-700' : 'text-text-primary'}`}>
