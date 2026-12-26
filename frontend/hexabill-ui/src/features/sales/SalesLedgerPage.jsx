@@ -13,13 +13,10 @@ import {
   Banknote,
   Printer,
   Trash2,
-  ChevronDown
+  CalendarDays
 } from 'lucide-react'
 import { formatCurrency, formatBalance } from '../../utils/currency'
 import toast from 'react-hot-toast'
-import { mobileFormFieldClass, mobilePageShellClass, mobileFilterGridClass } from '../../components/tallyFormClasses'
-import { mobilePageTitleClass, MobileActionStrip } from '../../components/mobilePageUi'
-import { Input, Select } from '../../components/Form'
 import PaymentModal from '../../components/PaymentModal'
 import EditPaymentModal from '../../components/EditPaymentModal'
 import ReceiptPreviewModal from '../../components/ReceiptPreviewModal'
@@ -37,6 +34,7 @@ import { onPaymentSaved } from '../../utils/paymentEventBus'
 import { patchSalesLedgerAfterPayment } from '../../utils/paymentInvoiceSync'
 import { useRequestControl } from '../../hooks/useRequestControl'
 import LoadStatusNotice from '../../components/LoadStatusNotice'
+import { ListToolbar, SearchField, Segmented, FilterChip, FilterSelect, StatStrip, Money } from '../../components/ui'
 
 // Literal class names so Tailwind keeps them in the build.
 const SALES_KPI_ACCENT = {
@@ -299,6 +297,7 @@ const SalesLedgerPage = () => {
   })
   // Day-to-day filters stay visible; branch/route/staff and the amount ranges are one tap away.
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false)
+  const [showDates, setShowDates] = useState(false)
   const [sortOrder, setSortOrder] = useState(() => {
     const fromUrl = searchParams.get('sort')
     if (fromUrl === 'oldest' || fromUrl === 'newest') return fromUrl
@@ -1034,297 +1033,161 @@ const SalesLedgerPage = () => {
     }
   }
 
+  const kpis = buildSalesLedgerKpis(filteredSummary, { rowCount: filteredLedger.length, returnCount: returnEntries.length })
+  const kpi = (key) => kpis.find((k) => k.key === key)?.value ?? 0
+  const fieldClass = 'mt-1 block h-10 w-full rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px] text-text-primary'
+  const advancedCount = ['date', 'invoiceNo', 'branchId', 'routeId', 'staffId', 'realPendingMin', 'realPendingMax', 'realGotPaymentMin', 'realGotPaymentMax'].filter((k) => filters[k] !== '' && filters[k] != null).length
+  const toggleFilters = () => {
+    const next = !showFilters
+    setShowFilters(next)
+    try { localStorage.setItem(SHOW_FILTERS_KEY, String(next)) } catch (_) { }
+  }
+
   return (
-    <div className={`flex flex-col flex-1 min-h-0 ${mobilePageShellClass} overflow-y-auto overscroll-contain lg:overflow-hidden bg-neutral-50`} data-testid="sales-ledger-scroll">
-      {/* Header — full width, filters horizontal, export right */}
-      <div className="flex-shrink-0 px-2 sm:px-1 py-2 md:py-3">
-        <h1 className={`${mobilePageTitleClass} mb-2`}>Sales Ledger</h1>
-        {isNarrow && !showFilters && (
-          <button
-            type="button"
-            onClick={() => {
-              setShowFilters(true)
-              try { localStorage.setItem(SHOW_FILTERS_KEY, 'true') } catch (_) { }
-            }}
-            aria-expanded={false}
-            aria-label="Show date range and filters"
-            className={`mb-2 flex w-full min-h-11 items-center gap-2 rounded-lg border px-3 text-sm ${hasActiveFilters ? 'border-primary-500 bg-primary-50 text-primary-700' : 'border-neutral-300 bg-white text-neutral-700'}`}
-          >
-            <Filter className="h-4 w-4 shrink-0" />
-            <span className="shrink-0 font-semibold">Filters</span>
-            <span className="truncate text-xs text-neutral-500">{rangeLabel}</span>
-            {hasActiveFilters && <span className="ml-auto shrink-0 rounded-full bg-primary-600 px-2 py-0.5 text-xs font-medium text-white">Filtered</span>}
+    <div className={`flex flex-col flex-1 min-h-0 gap-3 md:gap-4 overflow-y-auto overscroll-contain lg:overflow-hidden bg-neutral-50`} data-testid="sales-ledger-scroll">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 md:items-end" data-page-header>
+        <div className="min-w-0">
+          <h1 data-keep-size className="sr-only md:not-sr-only md:text-[28px] md:font-bold md:leading-[34px] md:tracking-[-0.022em] md:text-text-primary">Sales Ledger</h1>
+          <p className="text-[14px] tabular-nums text-neutral-500 md:mt-0.5 md:text-[15px]">
+            {filteredLedger.length.toLocaleString()} entries · {Number(kpi('invoices')).toLocaleString()} invoices · VAT {formatCurrency(kpi('vat'))} · Returns {formatCurrency(kpi('returns'))}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button type="button" aria-label="Export Excel" onClick={handleExportExcel} className="btn btn-secondary max-md:!min-h-[40px] max-md:!px-4">
+            <FileText className="h-4 w-4" aria-hidden /><span>Excel</span>
           </button>
-        )}
-        {(!isNarrow || showFilters) && <div className={`${mobileFilterGridClass} mb-2 md:hidden`}>
-          <input
-            type="date"
-            value={dateRange.from}
-            onChange={(e) => setDateRange(prev => ({ ...prev, from: e.target.value }))}
-            aria-label="From date"
-            className={`${mobileFormFieldClass} min-w-0 px-1.5 text-base tabular-nums [&::-webkit-calendar-picker-indicator]:ml-0.5 [&::-webkit-calendar-picker-indicator]:shrink-0`}
-          />
-          <input
-            type="date"
-            value={dateRange.to}
-            onChange={(e) => setDateRange(prev => ({ ...prev, to: e.target.value }))}
-            aria-label="To date"
-            className={`${mobileFormFieldClass} min-w-0 px-1.5 text-base tabular-nums [&::-webkit-calendar-picker-indicator]:ml-0.5 [&::-webkit-calendar-picker-indicator]:shrink-0`}
-          />
-        </div>}
-        <MobileActionStrip className="md:flex-nowrap md:overflow-x-auto">
-            <div className="hidden md:flex md:flex-nowrap items-center gap-1.5 sm:gap-2 min-w-0 overflow-x-auto">
-              <input aria-label="Date"
-                type="date"
-                value={dateRange.from}
-                onChange={(e) => setDateRange(prev => ({ ...prev, from: e.target.value }))}
-                className={`${mobileFormFieldClass} hidden xl:block xl:min-h-0 xl:py-1.5 xl:text-xs xl:w-36`}
-              />
-              <input aria-label="Date"
-                type="date"
-                value={dateRange.to}
-                onChange={(e) => setDateRange(prev => ({ ...prev, to: e.target.value }))}
-                className={`${mobileFormFieldClass} hidden xl:block xl:min-h-0 xl:py-1.5 xl:text-xs xl:w-36`}
-              />
-            </div>              <button
-                type="button"
-                onClick={() => setOverdueOnly((v) => !v)}
-                className={`inline-flex items-center justify-center gap-1 shrink-0 min-h-10 md:min-h-8 px-2.5 border rounded-lg text-xs font-medium whitespace-nowrap ${overdueOnly ? 'bg-warning-fg text-white border-warning' : 'bg-white text-neutral-700 hover:bg-neutral-50'}`}
-                title="Show only overdue invoices (unpaid balance, invoice date before today)"
-              >
-                Overdue
-              </button>
-            <div className="flex shrink-0 rounded-lg border border-neutral-300 overflow-hidden text-xs font-medium" role="group" aria-label="Sort order">
-              <button
-                type="button"
-                onClick={() => setSortOrderPersist('newest')}
-                title="Sorted by latest customer activity"
-                className={`min-h-10 md:min-h-8 px-2.5 ${sortOrder === 'newest' ? 'bg-primary-600 text-white' : 'bg-white text-neutral-700 hover:bg-neutral-50'}`}
-              >
-                Newest
-              </button>
-              <button
-                type="button"
-                onClick={() => setSortOrderPersist('oldest')}
-                className={`min-h-10 md:min-h-8 px-2.5 border-l border-neutral-300 ${sortOrder === 'oldest' ? 'bg-primary-600 text-white' : 'bg-white text-neutral-700 hover:bg-neutral-50'}`}
-              >
-                Oldest
-              </button>
-            </div>
-            <button
-              onClick={() => {
-                const next = !showFilters
-                setShowFilters(next)
-                try { localStorage.setItem(SHOW_FILTERS_KEY, String(next)) } catch (_) { }
-              }}
-              aria-label={showFilters ? 'Hide filters' : 'Show filters'}
-              aria-expanded={showFilters}
-              className={`inline-flex items-center justify-center gap-1 shrink-0 min-h-10 md:min-h-8 px-2.5 border rounded-lg text-xs font-medium whitespace-nowrap ${hasActiveFilters ? 'border-primary-500 text-primary-700 bg-primary-50' : 'border-neutral-300 text-neutral-700 bg-white hover:bg-neutral-50'}`}
-            >
-              <Filter className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Filters</span>
-            </button>
-            <button
-              aria-label="Export Excel"
-              onClick={handleExportExcel}
-              className="inline-flex items-center justify-center gap-1 shrink-0 min-h-10 md:min-h-8 px-2.5 border rounded-lg text-xs font-medium whitespace-nowrap border-success text-success-fg hover:bg-success-bg"
-            >
-              <FileText className="w-4 h-4" />
-              <span className="hidden sm:inline">Excel</span>
-            </button>
-            <button
-              onClick={handleExport}
-              aria-label="Export PDF"
-              className={`inline-flex items-center justify-center gap-1 shrink-0 min-h-10 md:min-h-8 px-2.5 border rounded-lg text-xs font-medium whitespace-nowrap border-primary-600 bg-primary-600 text-white hover:bg-primary-700`}
-            >
-              <Download className="w-4 h-4" />
-              <span className="hidden sm:inline">PDF</span>
-            </button>
-        </MobileActionStrip>
+          <button type="button" aria-label="Export PDF" onClick={handleExport} className="btn btn-secondary max-md:!min-h-[40px] max-md:!px-4">
+            <Download className="h-4 w-4" aria-hidden /><span>PDF</span>
+          </button>
+        </div>
       </div>
 
-      {/* Filters - Collapsible */}
-      {showFilters && (
-        <div className="flex-shrink-0 bg-neutral-50 border-b border-neutral-200 px-3 py-2">
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Filter className="h-4 w-4 text-primary-600" />
-              <h3 className="text-sm lg:text-base font-semibold text-neutral-900">Filters</h3>
-              {hasActiveFilters && (
-                <span className="rounded-full bg-primary-600 px-2 py-0.5 text-xs font-medium text-white">
-                  {activeFilterCount} active
-                </span>
-              )}
-            </div>
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setShowAdvancedFilters((v) => !v)}
-                aria-expanded={showAdvancedFilters}
-                className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50"
-              >
-                {showAdvancedFilters ? 'Fewer filters' : 'More filters'}
-                <ChevronDown className={`h-3.5 w-3.5 transition-transform ${showAdvancedFilters ? 'rotate-180' : ''}`} aria-hidden />
-              </button>
-              {hasActiveFilters && (
-                <button
-                  type="button"
-                  onClick={clearAllFilters}
-                  className="inline-flex min-h-8 items-center rounded-lg px-2.5 text-xs font-medium text-neutral-600 hover:bg-neutral-100"
-                >
-                  Clear all
-                </button>
-              )}
-            </div>
-          </div>
-          {/* Date presets live here, not in the toolbar: no sideways scroller above the list. */}
-          <div className="mb-3">
-            <DatePresetChips from={dateRange.from} to={dateRange.to} onChange={(r) => setDateRange(r)} />
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 lg:gap-3">
-            <Input
-              label="Date"
-              type="date"
-              value={filters.date}
-              onChange={(e) => setFilters(prev => ({ ...prev, date: e.target.value }))}
-            />
-            <Input
-              label="Customer Name"
-              type="text"
-              placeholder="Search..."
-              value={filters.name}
-              onChange={(e) => setFilters(prev => ({ ...prev, name: e.target.value }))}
-            />
-            <Select
-              label="Type"
-              options={[
-                { value: '', label: 'All Types' },
-                { value: 'Sale', label: 'Sale' },
-                { value: 'Return', label: 'Return' },
-                { value: 'Payment', label: 'Payment' }
-              ]}
+      <div className="shrink-0">
+        <ListToolbar
+          tabs={(
+            <Segmented
+              label="Entry type"
               value={filters.type}
-              onChange={(e) => setFilters(prev => ({ ...prev, type: e.target.value }))}
+              onChange={(v) => setFilters((prev) => ({ ...prev, type: v }))}
+              options={[{ value: '', label: 'All' }, { value: 'Sale', label: 'Sales' }, { value: 'Payment', label: 'Payments' }, { value: 'Return', label: 'Returns' }]}
             />
-            <Select
-              label="Status"
-              options={[
-                { value: '', label: 'All Status' },
-                { value: 'Paid', label: 'Paid' },
-                { value: 'Partial', label: 'Partial' },
-                { value: 'Unpaid', label: 'Unpaid' }
-              ]}
-              value={filters.status}
-              onChange={(e) => setFilters(prev => ({ ...prev, status: e.target.value }))}
-            />
-            <Input
-              label="Invoice No"
-              type="text"
-              placeholder="Search..."
-              value={filters.invoiceNo}
-              onChange={(e) => setFilters(prev => ({ ...prev, invoiceNo: e.target.value }))}
-            />
-            {showAdvancedFilters && (
-              <>
-            {branches.length > 0 && (
-              <Select
-                label="Branch"
-                options={[
-                  ...(isAdminOrOwner(user) ? [{ value: '', label: 'All branches' }] : []),
-                  ...branches.map(b => ({ value: String(b.id), label: b.name }))
-                ]}
-                value={filters.branchId}
-                onChange={(e) => setFilters(prev => ({ ...prev, branchId: e.target.value, routeId: '' }))}
-                disabled={!isAdminOrOwner(user) && branches.length === 1}
-                className={(!isAdminOrOwner(user) && branches.length === 1) ? 'bg-neutral-100 text-neutral-500 cursor-not-allowed' : ''}
+          )}
+          search={<SearchField label="Search customer" placeholder="Search customer" value={filters.name} onChange={(v) => setFilters((prev) => ({ ...prev, name: v }))} />}
+          filters={(
+            <>
+              <FilterChip active={showDates} aria-expanded={showDates} aria-label="Show date range" onClick={() => setShowDates((v) => !v)}>
+                <CalendarDays className="h-4 w-4" aria-hidden />{rangeLabel}
+              </FilterChip>
+              <FilterChip active={overdueOnly} aria-pressed={overdueOnly} onClick={() => setOverdueOnly((v) => !v)} title="Show only overdue invoices (unpaid balance, invoice date before today)">Overdue</FilterChip>
+              <FilterSelect
+                label="Status"
+                value={filters.status}
+                onChange={(v) => setFilters((prev) => ({ ...prev, status: v }))}
+                options={[{ value: '', label: 'Any status' }, { value: 'Paid', label: 'Paid' }, { value: 'Partial', label: 'Partial' }, { value: 'Unpaid', label: 'Unpaid' }]}
               />
-            )}
-            {(branches.length > 0 || filters.branchId) && (
-              <Select
-                label="Route"
-                options={[
-                  ...(isAdminOrOwner(user) ? [{ value: '', label: filters.branchId ? 'All routes' : 'Select branch first' }] : []),
-                  ...(filters.branchId ? routesForBranch : []).map(r => ({ value: String(r.id), label: r.name }))
-                ]}
-                value={filters.routeId}
-                onChange={(e) => setFilters(prev => ({ ...prev, routeId: e.target.value }))}
-                disabled={!filters.branchId || (!isAdminOrOwner(user) && routesForBranch.length <= 1)}
-                className={(!filters.branchId || (!isAdminOrOwner(user) && routesForBranch.length <= 1)) ? 'bg-neutral-100 text-neutral-500 cursor-not-allowed' : ''}
+              <FilterSelect
+                label="Sort order"
+                idleValue="newest"
+                value={sortOrder}
+                onChange={setSortOrderPersist}
+                options={[{ value: 'newest', label: 'Newest first' }, { value: 'oldest', label: 'Oldest first' }]}
               />
-            )}
-            {staffUsers.length > 0 && (
-              <Select
-                label="Staff"
-                options={[
-                  ...(isAdminOrOwner(user) ? [{ value: '', label: 'All staff' }] : []),
-                  ...staffUsers.map(u => ({ value: String(u.id), label: u.name || u.email || 'Staff' }))
-                ]}
-                value={filters.staffId}
-                onChange={(e) => setFilters(prev => ({ ...prev, staffId: e.target.value }))}
-                disabled={!isAdminOrOwner(user)}
-                className={!isAdminOrOwner(user) ? 'bg-neutral-100 text-neutral-500 cursor-not-allowed' : ''}
-              />
-            )}
-            <div className="col-span-2 sm:col-span-1">
-              <label className="block text-xs font-medium text-neutral-700 mb-1" title="Filter by unpaid invoice amount">Outstanding Balance (Min–Max)</label>
-              <div className="flex gap-1">
-                <Input
-                  type="number"
-                  placeholder="Min"
-                  value={filters.realPendingMin}
-                  onChange={(e) => setFilters(prev => ({ ...prev, realPendingMin: e.target.value }))}
-                />
-                <Input
-                  type="number"
-                  placeholder="Max"
-                  value={filters.realPendingMax}
-                  onChange={(e) => setFilters(prev => ({ ...prev, realPendingMax: e.target.value }))}
-                />
-              </div>
-            </div>
-            <div className="col-span-2 sm:col-span-1">
-              <label className="block text-xs font-medium text-neutral-700 mb-1" title="Filter by payment/received amount">Amount Received (Min–Max)</label>
-              <div className="flex gap-1">
-                <Input
-                  type="number"
-                  placeholder="Min"
-                  value={filters.realGotPaymentMin}
-                  onChange={(e) => setFilters(prev => ({ ...prev, realGotPaymentMin: e.target.value }))}
-                />
-                <Input
-                  type="number"
-                  placeholder="Max"
-                  value={filters.realGotPaymentMax}
-                  onChange={(e) => setFilters(prev => ({ ...prev, realGotPaymentMax: e.target.value }))}
-                />
-              </div>
-            </div>
+              <FilterChip active={advancedCount > 0} aria-expanded={showFilters} aria-label={showFilters ? 'Hide filters' : 'Show filters'} onClick={toggleFilters}>
+                <Filter className="h-4 w-4" aria-hidden />More filters{advancedCount > 0 ? ` · ${advancedCount}` : ''}
+              </FilterChip>
+              {hasActiveFilters && (
+                <button type="button" onClick={clearAllFilters} className="shrink-0 rounded-full px-3 py-2 text-[14px] font-medium text-primary-600 hover:bg-black/[0.04]">Clear all</button>
+              )}
             </>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* KPI strip: same filtered figures as the table footer. Phones scroll it sideways to keep the table high on screen. */}
-      <section className="flex-shrink-0 bg-white border-b border-neutral-200" aria-label="Ledger totals">
-        <div className="flex gap-2 overflow-x-auto px-2 py-1.5 md:grid md:grid-cols-4 md:overflow-visible md:px-4 xl:grid-cols-8">
-          {buildSalesLedgerKpis(filteredSummary, {
-            rowCount: filteredLedger.length,
-            returnCount: returnEntries.length
-          }).map((card) => (
-            <div
-              key={card.key}
-              className={`shrink-0 min-w-[7.5rem] md:min-w-0 rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 ${SALES_KPI_ACCENT[card.accent]}`}
-            >
-              <p className="truncate text-xs font-semibold text-neutral-500">{card.label}</p>
-              <p className="truncate text-sm font-bold tabular-nums text-neutral-900">
-                {card.format === 'balance' ? formatBalance(card.value) : card.format === 'count' ? card.value.toLocaleString() : formatCurrency(card.value)}
-              </p>
-              {card.helper ? <p className="hidden truncate text-xs text-neutral-500 md:block">{card.helper}</p> : null}
+          )}
+          below={(showDates || showFilters) ? (
+            <div className="flex flex-col gap-3 rounded-2xl bg-white p-3 shadow-card sm:p-4">
+              {showDates && (
+                <div className="flex flex-wrap items-end gap-2">
+                  <label className="text-[13px] text-neutral-500">From
+                    <input type="date" aria-label="From date" value={dateRange.from} onChange={(e) => setDateRange((prev) => ({ ...prev, from: e.target.value }))} className={`${fieldClass} !w-auto`} />
+                  </label>
+                  <label className="text-[13px] text-neutral-500">To
+                    <input type="date" aria-label="To date" value={dateRange.to} onChange={(e) => setDateRange((prev) => ({ ...prev, to: e.target.value }))} className={`${fieldClass} !w-auto`} />
+                  </label>
+                  <DatePresetChips from={dateRange.from} to={dateRange.to} onChange={(r) => setDateRange(r)} className="lg:w-auto" />
+                </div>
+              )}
+              {showFilters && (
+                <div className="grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-3 lg:grid-cols-5">
+                  <label className="text-[13px] text-neutral-500">Date
+                    <input type="date" value={filters.date} onChange={(e) => setFilters((prev) => ({ ...prev, date: e.target.value }))} className={fieldClass} />
+                  </label>
+                  <label className="text-[13px] text-neutral-500">Invoice no
+                    <input type="text" placeholder="Any" value={filters.invoiceNo} onChange={(e) => setFilters((prev) => ({ ...prev, invoiceNo: e.target.value }))} className={fieldClass} />
+                  </label>
+                  {branches.length > 0 && (
+                    <label className="text-[13px] text-neutral-500">Branch
+                      <select
+                        value={filters.branchId}
+                        onChange={(e) => setFilters((prev) => ({ ...prev, branchId: e.target.value, routeId: '' }))}
+                        disabled={!isAdminOrOwner(user) && branches.length === 1}
+                        className={`${fieldClass} disabled:opacity-60`}
+                      >
+                        {isAdminOrOwner(user) && <option value="">All branches</option>}
+                        {branches.map((b) => <option key={b.id} value={String(b.id)}>{b.name}</option>)}
+                      </select>
+                    </label>
+                  )}
+                  {(branches.length > 0 || filters.branchId) && (
+                    <label className="text-[13px] text-neutral-500">Route
+                      <select
+                        value={filters.routeId}
+                        onChange={(e) => setFilters((prev) => ({ ...prev, routeId: e.target.value }))}
+                        disabled={!filters.branchId || (!isAdminOrOwner(user) && routesForBranch.length <= 1)}
+                        className={`${fieldClass} disabled:opacity-60`}
+                      >
+                        {isAdminOrOwner(user) && <option value="">{filters.branchId ? 'All routes' : 'Select branch first'}</option>}
+                        {(filters.branchId ? routesForBranch : []).map((r) => <option key={r.id} value={String(r.id)}>{r.name}</option>)}
+                      </select>
+                    </label>
+                  )}
+                  {staffUsers.length > 0 && (
+                    <label className="text-[13px] text-neutral-500">Staff
+                      <select
+                        value={filters.staffId}
+                        onChange={(e) => setFilters((prev) => ({ ...prev, staffId: e.target.value }))}
+                        disabled={!isAdminOrOwner(user)}
+                        className={`${fieldClass} disabled:opacity-60`}
+                      >
+                        {isAdminOrOwner(user) && <option value="">All staff</option>}
+                        {staffUsers.map((u) => <option key={u.id} value={String(u.id)}>{u.name || u.email || 'Staff'}</option>)}
+                      </select>
+                    </label>
+                  )}
+                  <div className="text-[13px] text-neutral-500" title="Filter by unpaid invoice amount">Outstanding (min–max)
+                    <div className="flex gap-1">
+                      <input type="number" aria-label="Outstanding minimum" placeholder="Min" value={filters.realPendingMin} onChange={(e) => setFilters((prev) => ({ ...prev, realPendingMin: e.target.value }))} className={fieldClass} />
+                      <input type="number" aria-label="Outstanding maximum" placeholder="Max" value={filters.realPendingMax} onChange={(e) => setFilters((prev) => ({ ...prev, realPendingMax: e.target.value }))} className={fieldClass} />
+                    </div>
+                  </div>
+                  <div className="text-[13px] text-neutral-500" title="Filter by payment/received amount">Received (min–max)
+                    <div className="flex gap-1">
+                      <input type="number" aria-label="Received minimum" placeholder="Min" value={filters.realGotPaymentMin} onChange={(e) => setFilters((prev) => ({ ...prev, realGotPaymentMin: e.target.value }))} className={fieldClass} />
+                      <input type="number" aria-label="Received maximum" placeholder="Max" value={filters.realGotPaymentMax} onChange={(e) => setFilters((prev) => ({ ...prev, realGotPaymentMax: e.target.value }))} className={fieldClass} />
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
-          ))}
-        </div>
-      </section>
+          ) : null}
+        />
+      </div>
+
+      <StatStrip
+        className="shrink-0"
+        items={[
+          { label: 'Sales', value: <Money value={kpi('sales')} /> },
+          { label: 'Received', value: <Money value={kpi('received')} /> },
+          { label: 'Unpaid', value: <Money value={kpi('unpaid')} />, tone: kpi('unpaid') > 0.005 ? 'danger' : undefined },
+          { label: 'Balance', value: formatBalance(kpi('balance')) },
+        ]}
+      />
 
       <LoadStatusNotice phase={ledgerRequest.phase} onCancel={ledgerRequest.cancel} onRetry={() => fetchSalesLedgerRef.current?.()} className="mb-2" />
       {/* Table - Scrollable (fills remaining viewport height) */}
@@ -1333,7 +1196,7 @@ const SalesLedgerPage = () => {
           <TableSkeleton rows={12} />
         </div>
       ) : (
-        <div className="flex flex-col lg:flex-1 lg:min-h-0 lg:overflow-hidden bg-white w-full rounded-lg border border-neutral-200">
+        <div className="flex flex-col lg:flex-1 lg:min-h-0 overflow-hidden bg-white w-full rounded-2xl shadow-card">
           {/* Desktop Table — sticky header; Actions column sticky right. UX-04: below 1024 px (tablet portrait) the card list is used so money columns never sit off-screen. */}
           <div className="hidden lg:flex lg:flex-col lg:flex-1 lg:min-h-0 w-full">
             <div className="flex-1 min-h-0 overflow-auto w-full">
