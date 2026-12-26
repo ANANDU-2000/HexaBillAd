@@ -135,7 +135,7 @@ const ModernTable = ({
             sortedData.map((row, index) => {
               const Body = onRowClick ? 'button' : 'div'
               return (
-                <li key={keyOf(row, index)} className="p-3">
+                <li key={keyOf(row, index)} className="px-4 py-3">
                   <Body
                     type={onRowClick ? 'button' : undefined}
                     onClick={onRowClick ? () => onRowClick(row) : undefined}
@@ -143,21 +143,21 @@ const ModernTable = ({
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <div className="truncate text-base font-semibold text-text-primary">{cell(titleCol, row)}</div>
-                        {subtitleCol && <div className="truncate text-sm text-neutral-600">{cell(subtitleCol, row)}</div>}
+                        <div className="truncate text-[15px] font-semibold text-text-primary">{cell(titleCol, row)}</div>
+                        {subtitleCol && <div className="truncate text-[13px] text-neutral-500">{cell(subtitleCol, row)}</div>}
                       </div>
                       {amountCol && (
-                        <div className="shrink-0 text-end text-base font-semibold tabular-nums text-text-primary">
+                        <div className="shrink-0 text-end text-[15px] font-semibold tabular-nums text-text-primary">
                           {cell(amountCol, row)}
                         </div>
                       )}
                     </div>
                     {detailCols.length > 0 && (
-                      <dl className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
+                      <dl className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[13px]">
                         {detailCols.map((column) => (
-                          <div key={column.key} className="min-w-0">
-                            <dt className="text-neutral-600">{column.label}</dt>
-                            <dd className={`truncate text-text-primary ${column.align === 'right' ? 'tabular-nums' : ''}`}>
+                          <div key={column.key} className="flex min-w-0 items-baseline gap-1">
+                            <dt className="text-neutral-500">{column.label}</dt>
+                            <dd className={`truncate text-neutral-800 ${column.align === 'right' ? 'tabular-nums' : ''}`}>
                               {cell(column, row)}
                             </dd>
                           </div>
@@ -165,7 +165,7 @@ const ModernTable = ({
                       </dl>
                     )}
                   </Body>
-                  {actions && <div className="mt-2 flex flex-wrap justify-end gap-2">{actions(row)}</div>}
+                  {actions && <div className="mt-2 flex flex-wrap justify-end gap-1.5 [&_button]:min-h-9 [&_a]:min-h-9">{actions(row)}</div>}
                 </li>
               )
             })

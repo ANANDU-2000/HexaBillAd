@@ -638,22 +638,22 @@ const BillingHistoryPage = () => {
                 const outstanding = Number(inv.outstandingBalance) || 0
                 const collectable = collectionTargetFor(inv) !== undefined
                 return (
-                  <li key={inv.id} className="flex items-center gap-2 px-3 py-2">
+                  <li key={inv.id} className="flex items-center gap-2 px-4 py-3">
                     <button type="button" onClick={() => openInvoice(inv)} className="min-w-0 flex-1 text-start">
                       <span className="flex items-center justify-between gap-2">
-                        <span className="min-w-0 truncate text-sm font-semibold text-neutral-900">{renderInvoiceNumber(inv)}</span>
-                        <span className="shrink-0 text-sm font-semibold tabular-nums text-neutral-900">{formatCurrency(inv.grandTotal || 0)}</span>
+                        <span className="min-w-0 truncate text-[15px] font-semibold text-neutral-900">{renderInvoiceNumber(inv)}</span>
+                        <span className="shrink-0 text-[15px] font-semibold tabular-nums text-neutral-900">{formatCurrency(inv.grandTotal || 0)}</span>
                       </span>
-                      <span className="mt-0.5 flex items-center justify-between gap-2 text-xs">
-                        <span className="break-words text-neutral-600">{inv.customerName || 'Cash customer'}</span>
-                        <span className="flex shrink-0 items-center gap-1.5">
-                          <span className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${badge.colorClass}`}>{badge.label}</span>
-                          <span className="tabular-nums text-neutral-500">{formatDate(inv.invoiceDate)}</span>
+                      <span className="mt-0.5 block truncate text-[13px] text-neutral-600">{inv.customerName || 'Cash customer'}</span>
+                      <span className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[13px]">
+                        <span className="flex min-w-0 items-center gap-1.5">
+                          <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${badge.colorClass}`}>{badge.label}</span>
+                          <span className="whitespace-nowrap tabular-nums text-neutral-500">{formatDate(inv.invoiceDate)}</span>
                         </span>
+                        {outstanding > 0 && !inv.isDeleted && (
+                          <span className="shrink-0 whitespace-nowrap tabular-nums text-neutral-600">Due {formatCurrency(outstanding)}</span>
+                        )}
                       </span>
-                      {outstanding > 0 && !inv.isDeleted && (
-                        <span className="mt-0.5 block text-xs text-neutral-600 tabular-nums">Due {formatCurrency(outstanding)}</span>
-                      )}
                     </button>
                     {collectable && (
                       <button type="button" onClick={() => openCustomerLedger(inv)} className="btn btn-secondary btn-sm shrink-0 text-xs min-h-11 lg:min-h-0">

@@ -139,35 +139,35 @@ const PriceList = () => {
 
       <div className="p-4">
         {/* Summary Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-4">
-            <div className="flex items-center">
-              <DollarSign className="h-8 w-8 text-success" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-success">Total Products</p>
-                <p className="text-2xl font-bold text-green-900">{products.length}</p>
+        <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-4 sm:mb-6">
+          <div className="bg-white rounded-2xl shadow-card px-3 py-3 sm:p-4">
+            <div className="flex items-center min-w-0">
+              <DollarSign className="hidden sm:block h-8 w-8 shrink-0 text-success" />
+              <div className="min-w-0 sm:ml-4">
+                <p className="truncate text-[13px] font-medium text-neutral-500 sm:text-sm">Total Products</p>
+                <p className="truncate text-[17px] font-semibold tracking-tight text-neutral-900 sm:text-2xl">{products.length}</p>
               </div>
             </div>
           </div>
           
-          <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-4">
-            <div className="flex items-center">
-              <TrendingUp className="h-8 w-8 text-primary-600" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-primary-600">Average Price</p>
-                <p className="text-2xl font-bold text-primary-900">
+          <div className="bg-white rounded-2xl shadow-card px-3 py-3 sm:p-4">
+            <div className="flex items-center min-w-0">
+              <TrendingUp className="hidden sm:block h-8 w-8 shrink-0 text-primary-600" />
+              <div className="min-w-0 sm:ml-4">
+                <p className="truncate text-[13px] font-medium text-neutral-500 sm:text-sm">Average Price</p>
+                <p className="truncate text-[17px] font-semibold tracking-tight text-neutral-900 sm:text-2xl">
                   {formatCurrency(averagePrice)}
                 </p>
               </div>
             </div>
           </div>
           
-          <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-4">
-            <div className="flex items-center">
-              <Search className="h-8 w-8 text-slate-700" />
-              <div className="ml-4">
-                <p className="text-sm font-medium text-slate-700">Search Results</p>
-                <p className="text-2xl font-bold text-slate-700">{filteredProducts.length}</p>
+          <div className="bg-white rounded-2xl shadow-card px-3 py-3 sm:p-4">
+            <div className="flex items-center min-w-0">
+              <Search className="hidden sm:block h-8 w-8 shrink-0 text-slate-700" />
+              <div className="min-w-0 sm:ml-4">
+                <p className="truncate text-[13px] font-medium text-neutral-500 sm:text-sm">Search Results</p>
+                <p className="truncate text-[17px] font-semibold tracking-tight text-neutral-900 sm:text-2xl">{filteredProducts.length}</p>
               </div>
             </div>
           </div>

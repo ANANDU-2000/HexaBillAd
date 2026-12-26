@@ -977,10 +977,10 @@ const UsersPage = () => {
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
-          <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4">
+        <div className="grid grid-cols-3 gap-2 sm:gap-4 mt-6">
+          <div className="bg-white rounded-2xl shadow-card px-3 py-3 sm:p-4">
             <div className="flex items-center">
-              <Shield className="h-8 w-8 text-yellow-500 mr-3" />
+              <Shield className="hidden sm:block h-8 w-8 text-yellow-500 mr-3" />
               <div>
                 <p className="text-sm font-medium text-neutral-600">Admins</p>
                 <p className="text-xl font-semibold text-neutral-900">
@@ -989,9 +989,9 @@ const UsersPage = () => {
               </div>
             </div>
           </div>
-          <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4">
+          <div className="bg-white rounded-2xl shadow-card px-3 py-3 sm:p-4">
             <div className="flex items-center">
-              <User className="h-8 w-8 text-primary-500 mr-3" />
+              <User className="hidden sm:block h-8 w-8 text-primary-500 mr-3" />
               <div>
                 <p className="text-sm font-medium text-neutral-600">Staff</p>
                 <p className="text-xl font-semibold text-neutral-900">
@@ -1000,9 +1000,9 @@ const UsersPage = () => {
               </div>
             </div>
           </div>
-          <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4">
+          <div className="bg-white rounded-2xl shadow-card px-3 py-3 sm:p-4">
             <div className="flex items-center">
-              <UserPlus className="h-8 w-8 text-green-500 mr-3" />
+              <UserPlus className="hidden sm:block h-8 w-8 text-green-500 mr-3" />
               <div>
                 <p className="text-sm font-medium text-neutral-600">Total</p>
                 <p className="text-xl font-semibold text-neutral-900">{users.length}</p>

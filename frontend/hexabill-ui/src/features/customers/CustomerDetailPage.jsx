@@ -159,11 +159,11 @@ const CustomerDetailPage = () => {
             <p className="text-sm text-neutral-500">Customer Details</p>
           </div>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <Link
             to={buildCustomerLedgerHref({ customerId: customer.id, tab: 'payments', openPayment: true })}
             state={{ returnTo }}
-            className="inline-flex min-h-[44px] items-center rounded-md border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-800 shadow-sm hover:bg-neutral-50"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-full border-0 bg-[rgba(118,118,128,0.12)] px-4 py-2 text-sm font-medium text-neutral-800 hover:bg-[rgba(118,118,128,0.2)]"
           >
             <DollarSign className="h-4 w-4 mr-2 shrink-0" aria-hidden />
             Record payment
@@ -171,7 +171,7 @@ const CustomerDetailPage = () => {
           <Link
             to={buildCustomerLedgerHref({ customerId: customer.id })}
             state={{ returnTo }}
-            className="inline-flex min-h-[44px] items-center rounded-md border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-transparent bg-primary-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-primary-700"
           >
             <CreditCard className="h-4 w-4 mr-2 shrink-0" aria-hidden />
             Open ledger
@@ -179,14 +179,14 @@ const CustomerDetailPage = () => {
           <button
             type="button"
             onClick={() => navigate(`/customers?edit=${customer.id}`)}
-            className="inline-flex min-h-[44px] items-center rounded-md border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 shadow-sm hover:bg-neutral-50"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-full border-0 bg-[rgba(118,118,128,0.12)] px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-[rgba(118,118,128,0.2)]"
           >
             <Edit className="h-4 w-4 mr-2 shrink-0" aria-hidden />
             Edit
           </button>
           <Link
             to="/reports?tab=overdue"
-            className="inline-flex min-h-[44px] items-center rounded-md border border-warning-border bg-warning-bg px-4 py-2 text-sm font-medium text-warning-fg hover:bg-warning-border"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-warning-border bg-warning-bg px-4 py-2 text-sm font-medium text-warning-fg hover:bg-warning-border"
           >
             Overdue report
           </Link>
@@ -233,7 +233,7 @@ const CustomerDetailPage = () => {
       {/* Customer Info Card */}
       <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-6">
         <h2 className="text-lg font-semibold text-neutral-900 mb-4">Customer Information</h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-4 sm:gap-6">
           <div>
             <label className="text-sm font-medium text-neutral-500">Phone</label>
             <div className="mt-1 flex items-center gap-2">

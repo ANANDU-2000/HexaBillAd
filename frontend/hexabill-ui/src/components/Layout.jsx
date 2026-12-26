@@ -376,7 +376,9 @@ const Layout = () => {
   const routeShowsBottomNav = shouldShowBottomNav({ pathname: location.pathname })
   const bottomNavVisible = routeShowsBottomNav && !keyboardOpen && !overlayOpen
   // Data-heavy pages: fill viewport height, internal scroll (no airy document scroll)
-  const isViewportShellRoute =
+  // Clarity (Dec 26): on phones these list pages scroll as one page, so the list is not squeezed into a small inner box.
+  const phonePageScroll = !isDesktopNav && ['/payments', '/customers', '/billing-history', '/products', '/purchases', '/audit', '/stock-adjustments', '/users', '/reports', '/suppliers', '/branches', '/routes', '/quotations', '/agreements', '/salary-certificates', '/delivery-notes'].includes(location.pathname)
+  const isViewportShellRoute = !phonePageScroll && (
     isSalesLedger ||
     isExpensesLedger ||
     isPosRoute ||
@@ -402,11 +404,11 @@ const Layout = () => {
     location.pathname.startsWith('/quotations') ||
     location.pathname.startsWith('/agreements') ||
     location.pathname.startsWith('/salary-certificates') ||
-    location.pathname.startsWith('/delivery-notes')
+    location.pathname.startsWith('/delivery-notes'))
 
   // List pages whose header/filters stay put while only the list scrolls: the shell is capped at the screen
   // height (instead of growing with the content) so the page's own scroll area is the one that scrolls.
-  const isBoundedListRoute = ['/payments', '/audit', '/stock-adjustments', '/billing-history', '/sales-ledger', '/customers', '/products', '/purchases'].includes(location.pathname)
+  const isBoundedListRoute = !phonePageScroll && ['/payments', '/audit', '/stock-adjustments', '/billing-history', '/sales-ledger', '/customers', '/products', '/purchases'].includes(location.pathname)
 
   const showNavTip = (event, label) => {
     if (labelsVisible) return
