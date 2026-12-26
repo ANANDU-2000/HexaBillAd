@@ -48,7 +48,7 @@ import { LoadingCard, LoadingButton } from '../../components/Loading'
 import { Input, Select } from '../../components/Form'
 import Modal from '../../components/Modal'
 import ConfirmDangerModal from '../../components/ConfirmDangerModal'
-import { OverflowMenu } from '../../components/ui'
+import { OverflowMenu, Money } from '../../components/ui'
 import { customersAPI, paymentsAPI, salesAPI, reportsAPI, adminAPI, returnsAPI, subscriptionAPI, legacyAPI, openLegacyInvoicePdf, legacyPdfErrorMessage } from '../../services/index'
 import {
   computeInvoiceSettlementShortfall,
@@ -2644,11 +2644,11 @@ const CustomerLedgerPage = () => {
   }
 
   return (
-    <div className={`flex w-full max-w-full flex-col overflow-x-hidden bg-neutral-50 ${mobilePageShellClass}`}>
+    <div className={`flex w-full max-w-full flex-col overflow-x-hidden ${mobilePageShellClass}`}>
       {ledgerNotice}
       {/* TOP BAR (UX-L01): back + title; record actions live in one menu once a customer is open.
           Phones show it only for an open customer — the shell top bar already names the page. */}
-      <div className={`${selectedCustomer ? 'hidden' : 'hidden md:block'} bg-white border-b border-neutral-200 px-3 sm:px-6 py-2 shrink-0`}>
+      <div className={`${selectedCustomer ? 'hidden' : 'hidden md:block'} shrink-0 pb-1`}>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -2659,7 +2659,7 @@ const CustomerLedgerPage = () => {
               }
               navigate(returnTo || '/customers')
             }}
-            className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg text-neutral-600 hover:bg-neutral-100"
+            className="hidden"
             aria-label={
               selectedCustomer
                 ? 'Back to customer list'
@@ -2671,7 +2671,10 @@ const CustomerLedgerPage = () => {
             <ArrowLeft className="h-5 w-5" aria-hidden />
           </button>
           <div className="min-w-0 flex-1">
-            <h1 className={mobilePageTitleClass}>Customer Ledger</h1>
+            <h1 data-keep-size className="text-[28px] font-bold leading-[34px] tracking-[-0.022em] text-text-primary">Customer Ledger</h1>
+            <p className="text-[15px] tabular-nums text-neutral-500" aria-live="polite">
+              {searchDropdownLoading ? 'Searching…' : (searchTerm ? `${searchDropdownTotal} matching customers` : `${customersTotal || customers.length} customers · pick one to open the statement`)}
+            </p>
           </div>
           {returnTo && (
             <button
@@ -2703,10 +2706,10 @@ const CustomerLedgerPage = () => {
       </div>
 
       {/* MAIN CONTENT AREA */}
-      <div className="flex w-full flex-col bg-white">
+      <div className="flex w-full flex-col">
         {/* Customer picker: only show full search bar when no customer is selected */}
         {!selectedCustomer && (
-          <div className="shrink-0 border-b border-neutral-200 bg-neutral-50 px-3 py-2">
+          <div className="shrink-0 py-2">
           <div className="flex items-center gap-2">
             {selectedCustomer && (
               <button
@@ -2739,7 +2742,7 @@ const CustomerLedgerPage = () => {
                 }
               }}
               aria-label="Search customer"
-              className="input w-full pl-9"
+              className="h-10 w-full rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] pl-9 pr-3 text-[15px] text-text-primary placeholder:text-neutral-500"
             />
             </div>
             {!selectedCustomer && (
@@ -2805,7 +2808,7 @@ const CustomerLedgerPage = () => {
               </select>
             </div>
           )}
-          <div className="mt-1 flex items-center gap-2 text-xs text-neutral-600">
+          <div className="mt-1 flex items-center gap-2 text-xs text-neutral-600 md:hidden">
             {selectedCustomer && (
               <span className="hidden md:inline min-w-0 truncate font-semibold text-primary-800" title={selectedCustomer.name}>{selectedCustomer.name}</span>
             )}
@@ -2818,8 +2821,8 @@ const CustomerLedgerPage = () => {
 
         {/* CUSTOMER LIST — fills remaining viewport when no customer selected */}
         {(searchTerm || !selectedCustomer) && (
-          <div className={`${selectedCustomer ? 'max-h-48 shrink-0 border-b shadow-sm' : 'flex-1 min-h-0'} overflow-y-auto overflow-x-hidden bg-white z-20`}>
-            <div className="p-2 sm:p-3">
+          <div className={`${selectedCustomer ? 'max-h-48 shrink-0' : 'flex-1 min-h-0'} overflow-y-auto overflow-x-hidden rounded-2xl bg-white shadow-card z-20`}>
+            <div className="divide-y divide-black/[0.05]">
               {/* Cash Customer Option */}
               <button
                 type="button"
@@ -2827,15 +2830,13 @@ const CustomerLedgerPage = () => {
                 onClick={() => {
                   handleSelectCustomer({ id: 'cash', name: 'Cash Customer', balance: 0 })
                 }}
-                className={`mb-1 w-full min-h-[56px] text-left px-3 py-2 rounded-xl transition-colors text-sm border border-transparent ${selectedCustomer?.id === 'cash'
- ? 'bg-primary-600 text-white'
- : 'bg-neutral-50 hover:bg-neutral-100 text-neutral-900'
-                  }`}
+                className={`flex w-full min-h-[60px] items-center gap-3 px-4 py-2.5 text-left transition-colors ${selectedCustomer?.id === 'cash' ? 'bg-primary-50' : 'hover:bg-black/[0.02]'}`}
               >
-                <div className="font-semibold text-[15px]">Cash Customer</div>
-                <div className={`text-micro ${selectedCustomer?.id === 'cash' ? 'text-primary-100' : 'text-neutral-500'}`}>
-                  Cash sales • AED 0.00
-                </div>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold" style={{ backgroundColor: '#34C7591F', color: '#1E7D36' }} aria-hidden>$</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] font-semibold text-text-primary">Cash Customer</span>
+                  <span className="block text-[13px] text-neutral-500">Walk-in cash sales</span>
+                </span>
               </button>
               {searchDropdownLoading && searchDropdownResults.length === 0 && (
                 <div className="px-2.5 py-2 text-sm text-neutral-500">Searching…</div>
@@ -2849,22 +2850,22 @@ const CustomerLedgerPage = () => {
                   key={customer.id}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => handleSelectCustomer(customer)}
-                  className={`w-full min-h-[56px] text-left px-3 py-2 rounded-xl transition-colors text-sm border ${selectedCustomer?.id === customer.id
- ? 'bg-primary-600 text-white border-primary-600'
- : 'bg-white hover:bg-neutral-50 text-neutral-900 border-transparent border-b-neutral-100 rounded-none first:rounded-t-xl last:rounded-b-xl'
-                    }`}
+                  className={`flex w-full min-h-[60px] items-center gap-3 px-4 py-2.5 text-left transition-colors ${selectedCustomer?.id === customer.id ? 'bg-primary-50' : 'hover:bg-black/[0.02]'}`}
                 >
-                  <div className="flex justify-between items-center gap-2">
-                    <div className="flex-1 min-w-0">
-                      <p className={`font-semibold truncate text-[15px] ${selectedCustomer?.id === customer.id ? 'text-white' : 'text-neutral-900'}`}>{customer.name}</p>
-                      {customer.phone && <p className={`text-micro truncate ${selectedCustomer?.id === customer.id ? 'text-primary-100' : 'text-neutral-500'}`}>{customer.phone}</p>}
-                    </div>
-                    <div className="flex-shrink-0 text-right">
-                      <p className={`text-[13px] sm:text-[15px] font-semibold tabular-nums ${selectedCustomer?.id === customer.id ? 'text-white' : customer.balance < 0 ? 'text-success' : customer.balance > 0 ? 'text-error-fg' : 'text-neutral-600'}`}>
-                        {formatBalancePlain(customer.balance ?? 0)}
-                      </p>
-                    </div>
-                  </div>
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-[13px] font-semibold text-neutral-600" aria-hidden>
+                    {String(customer.name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase()}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[15px] font-semibold text-text-primary">{customer.name}</span>
+                    {customer.phone && <span className="block truncate text-[13px] text-neutral-500">{customer.phone}</span>}
+                  </span>
+                  <span className="shrink-0 text-right" title={formatBalancePlain(customer.balance ?? 0)}>
+                    <span className="block text-[15px] font-semibold tabular-nums text-text-primary"><Money value={Math.abs(Number(customer.balance) || 0)} /></span>
+                    <span className={`flex items-center justify-end gap-1 text-[12.5px] font-medium ${(customer.balance ?? 0) > 0 ? 'text-warning-fg' : (customer.balance ?? 0) < 0 ? 'text-info-fg' : 'text-success-fg'}`}>
+                      <span className={`h-1.5 w-1.5 rounded-full ${(customer.balance ?? 0) > 0 ? 'bg-warning' : (customer.balance ?? 0) < 0 ? 'bg-info' : 'bg-success'}`} aria-hidden />
+                      {(customer.balance ?? 0) > 0 ? 'Owes you' : (customer.balance ?? 0) < 0 ? 'In credit' : 'Settled'}
+                    </span>
+                  </span>
                 </button>
               ))}
               {!searchDropdownLoading && searchDropdownResults.length > 0 && searchDropdownResults.length < searchDropdownTotal && (
