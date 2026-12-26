@@ -1,10 +1,24 @@
+import { useEffect, useRef } from 'react'
+
 /**
  * Segmented control for the one filter people use most on a list (usually status).
- * options: [{ value, label, count? }]. Scrolls sideways on narrow screens instead of wrapping.
+ * options: [{ value, label, count? }]. Scrolls sideways on narrow screens instead of wrapping,
+ * and keeps the chosen option in view.
  */
 export default function Segmented({ options = [], value, onChange, label, className = '' }) {
+  const scrollRef = useRef(null)
+  const layoutKey = options.map((o) => `${o.value}:${o.count ?? ''}`).join('|')
+  useEffect(() => {
+    const box = scrollRef.current
+    const active = box?.querySelector('[aria-pressed="true"]')
+    if (!box || !active) return
+    const left = active.getBoundingClientRect().left - box.getBoundingClientRect().left + box.scrollLeft
+    const right = left + active.offsetWidth
+    if (left < box.scrollLeft) box.scrollLeft = Math.max(0, left - 8)
+    else if (right > box.scrollLeft + box.clientWidth) box.scrollLeft = right - box.clientWidth + 8
+  }, [value, layoutKey])
   return (
-    <div className={`-mx-1 min-w-0 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${className}`}>
+    <div ref={scrollRef} className={`-mx-1 min-w-0 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${className}`}>
       <div role="group" aria-label={label} className="inline-flex shrink-0 rounded-[10px] bg-[rgba(118,118,128,0.12)] p-0.5">
         {options.map((o) => {
           const active = o.value === value

@@ -24,7 +24,8 @@ import { TableSkeleton } from './TableSkeleton'
  * `mobileCards` (opt-in): below md each row renders as a plain list row inside the same surface.
  *   Column roles for that row: mobile 'title' (left, bold), 'subtitle' and 'meta' (one grey line under
  *   the title, joined with a dot), the first right-aligned column or 'trailing' (right, bold),
- *   'trailingSub' (right, under the amount, e.g. a status), 'hidden'. Columns with no role are shown
+ *   'trailingSub' (right, under the amount, e.g. a status), 'leading' (before the title, e.g. a
+ *   checkbox), 'hidden'. Columns with no role are shown
  *   as "Label value" pairs (older pages). `mobileActions(row)` renders a compact control at the row's
  *   end (e.g. a RowMenu); without it `actions(row)` sits under the row.
  * Pagination: `currentPage`, `totalPages`, `onPageChange`, plus optional `totalCount`, `pageSize`,
@@ -123,6 +124,7 @@ const ModernTable = ({
   const amountCol = columns.find((c) => c.mobile === 'trailing')
     || columns.find((c) => c.align === 'right' && c !== titleCol && !c.mobile)
   const trailingSubCol = columns.find((c) => c.mobile === 'trailingSub')
+  const leadingCol = columns.find((c) => c.mobile === 'leading')
   const detailCols = columns.filter(
     (c) => c !== titleCol && c !== subtitleCol && c !== amountCol && !c.mobile
   )
@@ -150,6 +152,7 @@ const ModernTable = ({
               return (
                 <li key={keyOf(row, index)} className="relative ps-4 after:absolute after:bottom-0 after:end-0 after:start-4 after:h-px after:bg-black/[0.06] last:after:hidden">
                   <div className="flex items-center gap-2 py-3 pe-2">
+                    {leadingCol && <div className="-ms-1 flex shrink-0 items-center" onClick={(e) => e.stopPropagation()}>{cell(leadingCol, row)}</div>}
                     <Body
                       type={onRowClick ? 'button' : undefined}
                       onClick={onRowClick ? () => onRowClick(row) : undefined}

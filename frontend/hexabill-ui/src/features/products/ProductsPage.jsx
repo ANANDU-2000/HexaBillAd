@@ -1,9 +1,8 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useSearchParams, Link, useNavigate } from 'react-router-dom'
 import { useCreateIntent } from '../../hooks/useCreateIntent'
-import { Plus, Edit, Trash2, Package, AlertTriangle, Search, Filter, RefreshCw, Download, Upload, MoreVertical, RotateCw, Tag, Image as ImageIcon, X, History, ArrowUpCircle, ArrowDownCircle, Eye, ScanBarcode, Printer, Share2, Wand2 } from 'lucide-react'
+import { Plus, Edit, Trash2, Package, AlertTriangle, Search, Filter, RefreshCw, Download, Upload, MoreVertical, RotateCw, Tag, Image as ImageIcon, X, History, ArrowUpCircle, ArrowDownCircle, Eye, ScanBarcode, Printer, Share2, Wand2, CalendarDays } from 'lucide-react'
 import { productsAPI, stockAdjustmentsAPI, productCategoriesAPI } from '../../services/index'
-import ProductsTable from './ProductsTable'
 import ProductForm from '../../components/ProductForm'
 import LoadStatusNotice from '../../components/LoadStatusNotice'
 import ListState from '../../components/ui/ListState'
@@ -12,8 +11,8 @@ import { useRequestControl } from '../../hooks/useRequestControl'
 import ProductImage from '../../components/ProductImage'
 import StockAdjustmentModal from '../../components/StockAdjustmentModal'
 import ConfirmDangerModal from '../../components/ConfirmDangerModal'
-import { TabNavigation, FilterPanel, OverflowMenu, Badge, Alert, TableSkeleton } from '../../components/ui/index'
-import { MobileFilterSheet } from '../../components/mobile/index'
+import { OverflowMenu, Badge, Alert, TableSkeleton, ModernTable, Money, RowMenu, ListPage, ListToolbar, SearchField, Segmented, FilterSelect, FilterChip } from '../../components/ui/index'
+import DateRangeFilter from '../../components/ui/DateRangeFilter'
 import { useDebounce } from '../../hooks/useDebounce'
 import { useAuth } from '../../hooks/useAuth'
 import { isAdminOrOwner } from '../../utils/roles'
@@ -38,6 +37,7 @@ const ProductsPage = () => {
   const [hasLoaded, setHasLoaded] = useState(false)
   const rowAction = useRowAction()
   const [searchTerm, setSearchTerm] = useState(() => searchParams.get('search') || '')
+  const [showMovementDates, setShowMovementDates] = useState(false)
   const [currentPage, setCurrentPage] = useState(() => Number(searchParams.get('page')) || 1)
   const [pageSize, setPageSize] = useState(10)
   const [totalPages, setTotalPages] = useState(1)
@@ -765,32 +765,200 @@ const ProductsPage = () => {
     }
   }
 
-  return (
-    <div className="w-full space-y-3 h-full min-h-0 flex flex-col overflow-y-auto">
-      {/* Header: one primary action; maintenance actions live in the More menu. */}
-      <div className="px-1 py-1 shrink-0">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+  const movementDatesSet = Boolean(movementsFilter.fromDate || movementsFilter.toDate)
+  const UNIT_OPTIONS = ['KG', 'CRTN', 'CTN', 'PIECE', 'PCS', 'BOX', 'PKG', 'BAG', 'PC', 'UNIT']
+  const filtersActive = Boolean(debouncedSearchTerm || activeFilters.unitType || activeFilters.categoryId || activeTab !== 'all')
+  const setFilter = (key, value) => { setActiveFilters((prev) => ({ ...prev, [key]: value })); setCurrentPage(1) }
+  const selectedOnPage = products.filter((p) => selectedIds.has(p.id)).length
+  const allOnPage = products.length > 0 && selectedOnPage === products.length
+  const zeroStockCount = products.filter(p => (p.stockQty ?? 0) === 0).length
+  const imageSrc = (url) => (url.startsWith('http') || url.startsWith('/') ? url : `/uploads/${url}`)
+
+  const productMenuItems = (product) => {
+    const inactive = product.isActive === false
+    return [
+      { label: 'Edit product', icon: Edit, hidden: !canManageInventory, onClick: () => navigate(`/products/${product.id}?edit=1`) },
+      { label: 'View details', icon: Eye, onClick: () => navigate(`/products/${product.id}`) },
+      { label: 'Adjust stock', icon: Package, hidden: !canAdjustStock, onClick: () => handleStockAdjustment(product) },
+      { label: 'Stock history', icon: History, hidden: !canAdjustStock, onClick: () => navigate(`/stock-adjustments?productId=${product.id}`) },
+      { label: 'Print barcode', icon: Printer, hidden: !product.barcode, onClick: () => handleBarcodePdfForProducts([product.id], { share: false }) },
+      inactive
+        ? { label: 'Activate', icon: RotateCw, hidden: !canManageInventory, onClick: () => handleActivateProduct(product.id) }
+        : { label: 'Deactivate', icon: Trash2, danger: true, separatorBefore: true, hidden: !canManageInventory, onClick: () => handleDeleteClick(product) },
+    ]
+  }
+
+  const stockState = (product) => {
+    const stock = product.stockQty ?? 0
+    if (stock <= 0) return { label: 'Out of stock', variant: 'error' }
+    if (stock <= (product.reorderLevel || 0)) return { label: 'Low stock', variant: 'warning' }
+    return null
+  }
+  const expiryText = (expiryDate) => {
+    if (!expiryDate) return null
+    const days = Math.ceil((new Date(expiryDate) - new Date()) / 86400000)
+    if (days < 0) return { text: 'Expired', danger: true }
+    if (days <= 30) return { text: `${days}d left`, danger: false }
+    return { text: new Date(expiryDate).toLocaleDateString('en-GB'), danger: false }
+  }
+
+  const productColumns = [
+    {
+      key: 'select',
+      mobile: canManageInventory ? 'leading' : 'hidden',
+      width: '3rem',
+      label: (
+        <label className="-m-2 flex h-10 w-10 cursor-pointer items-center justify-center">
+          <input
+            type="checkbox"
+            aria-label="Select all products on this page"
+            className="h-[18px] w-[18px] rounded-[5px] border-neutral-300"
+            checked={allOnPage}
+            ref={(el) => { if (el) el.indeterminate = selectedOnPage > 0 && !allOnPage }}
+            onChange={(e) => togglePage(e.target.checked)}
+            disabled={!canManageInventory || products.length === 0}
+          />
+        </label>
+      ),
+      render: (p) => (
+        <label className="-m-1 flex h-11 w-11 cursor-pointer items-center justify-center md:-m-2 md:h-10 md:w-10" onClick={(e) => e.stopPropagation()}>
+          <input
+            type="checkbox"
+            aria-label={`Select ${p.nameEn || p.sku}`}
+            className="h-[18px] w-[18px] rounded-[5px] border-neutral-300"
+            checked={selectedIds.has(p.id)}
+            disabled={!canManageInventory}
+            onChange={() => toggleOne(p.id)}
+          />
+        </label>
+      )
+    },
+    {
+      key: 'nameEn',
+      label: 'Product',
+      sortable: true,
+      mobile: 'title',
+      render: (p) => (
+        <div className="flex min-w-0 items-center gap-3">
+          <span className="hidden h-10 w-10 shrink-0 overflow-hidden rounded-[10px] bg-[rgba(118,118,128,0.10)] md:flex md:items-center md:justify-center">
+            {p.imageUrl
+              ? <ProductImage productId={p.id} src={imageSrc(p.imageUrl)} alt="" className="h-10 w-10 object-cover" onError={(e) => { e.target.style.visibility = 'hidden' }} />
+              : <Package className="h-4 w-4 text-neutral-400" aria-hidden />}
+          </span>
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h1 className="hidden md:block text-h2 font-semibold text-text-primary">Products</h1>
-              <Badge variant="info">{totalCount} total</Badge>
+            <div className={`font-medium [overflow-wrap:anywhere] ${p.isActive === false ? 'text-neutral-500' : 'text-text-primary'}`} title={p.nameEn}>
+              {p.nameEn}
+              {p.isActive === false && <span className="ms-2 align-middle text-[12px] font-medium text-neutral-500">Inactive</span>}
             </div>
-            <p className="hidden md:block text-sm text-neutral-500 mt-0.5">Manage your inventory</p>
+            <div className="hidden md:block">
+              <div className="truncate text-[13px] text-neutral-500">{[p.sku, p.unitType].filter(Boolean).join(' · ') || 'No SKU'}</div>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            {canManageInventory && (
-              <button type="button" onClick={() => setShowImportModal(true)} className="btn btn-secondary flex-1 md:flex-none">
-                <Upload className="h-4 w-4" aria-hidden />
-                Import
+        </div>
+      )
+    },
+    {
+      key: 'phoneMeta',
+      label: 'Details',
+      mobile: 'meta',
+      desktop: false,
+      render: (p) => [p.sku, p.categoryName].filter(Boolean).join(' · ') || p.unitType || ''
+    },
+    { key: 'categoryName', label: 'Category', sortable: true, hideBelow: 'lg', mobile: 'hidden', width: '10rem', render: (p) => <span className="text-neutral-600">{p.categoryName || '—'}</span> },
+    { key: 'barcode', label: 'Barcode', hideBelow: 'xl', mobile: 'hidden', width: '10rem', render: (p) => <span className="font-mono text-[13px] text-neutral-500">{p.barcode || '—'}</span> },
+    {
+      key: 'stockQty',
+      label: 'Stock',
+      align: 'right',
+      sortable: true,
+      mobile: 'trailingSub',
+      width: '9rem',
+      render: (p) => {
+        const state = stockState(p)
+        return (
+          <>
+            <span className="md:hidden">
+              {state ? <Badge variant={state.variant} plain>{`${state.label} · ${p.stockQty ?? 0}`}</Badge> : <span className="text-[13px] tabular-nums text-neutral-500">{p.stockQty ?? 0} in stock</span>}
+            </span>
+            <span className="hidden md:block">
+              <span className="tabular-nums">{p.stockQty ?? 0}</span>
+              <span className="ms-1 text-[13px] text-neutral-500">{p.unitType || ''}</span>
+              {state && <span className="mt-0.5 flex justify-end"><Badge variant={state.variant} dot size="sm">{state.label}</Badge></span>}
+            </span>
+          </>
+        )
+      }
+    },
+    { key: 'sellPrice', label: 'Price', align: 'right', sortable: true, mobile: 'trailing', width: '8.5rem', render: (p) => <span className="font-semibold"><Money value={p.sellPrice} currency={currency || 'AED'} /></span> },
+    {
+      key: 'expiryDate',
+      label: 'Expiry',
+      sortable: true,
+      hideBelow: 'xl',
+      mobile: 'hidden',
+      width: '7.5rem',
+      render: (p) => { const e = expiryText(p.expiryDate); return e ? <span className={e.danger ? 'font-medium text-error-fg' : 'text-neutral-600'}>{e.text}</span> : <span className="text-neutral-400">—</span> }
+    },
+  ]
+
+  const movementType = (t) => ({ Sale: 'neutral', Purchase: 'success', Adjustment: 'info', Return: 'warning' }[t] || 'neutral')
+  const movementColumns = [
+    { key: 'createdAt', label: 'Date', mobile: 'hidden', width: '10rem', render: (m) => <span className="whitespace-nowrap tabular-nums text-neutral-600">{new Date(m.createdAt).toLocaleDateString('en-GB')} {new Date(m.createdAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span> },
+    {
+      key: 'productName',
+      label: 'Product',
+      mobile: 'title',
+      render: (m) => (
+        <div className="min-w-0">
+          <div className="font-medium text-text-primary [overflow-wrap:anywhere]">{m.productName}</div>
+          <div className="hidden md:block"><div className="truncate text-[13px] text-neutral-500">{m.productSku || 'No SKU'}</div></div>
+        </div>
+      )
+    },
+    { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (m) => [new Date(m.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), m.reason].filter(Boolean).join(' · ') },
+    { key: 'transactionType', label: 'Type', mobile: 'trailingSub', width: '9rem', render: (m) => (<><span className="md:hidden"><Badge variant={movementType(m.transactionType)} plain>{m.transactionType}</Badge></span><span className="hidden md:inline-flex"><Badge variant={movementType(m.transactionType)} dot size="sm">{m.transactionType}</Badge></span></>) },
+    { key: 'changeQty', label: 'Change', align: 'right', mobile: 'trailing', width: '7rem', render: (m) => <span className="font-semibold tabular-nums">{m.changeQty > 0 ? '+' : m.changeQty < 0 ? '\u2212' : ''}{Math.abs(m.changeQty)}</span> },
+    { key: 'reason', label: 'Reason', hideBelow: 'lg', mobile: 'hidden', render: (m) => <span className="text-neutral-600">{m.reason || '—'}</span> },
+    { key: 'refId', label: 'Ref', hideBelow: 'xl', mobile: 'hidden', width: '6rem', render: (m) => <span className="tabular-nums text-neutral-500">{m.refId || '—'}</span> },
+  ]
+
+  const productTabs = [
+    { value: 'all', label: 'All' },
+    { value: 'lowStock', label: 'Low stock', count: tabs[1].badge || null },
+    { value: 'missingBarcode', label: 'Missing barcode', count: tabs[2].badge },
+    { value: 'inactive', label: 'Inactive', count: tabs[3].badge || null },
+    { value: 'movements', label: 'Stock movement', count: tabs[4].badge },
+  ]
+
+  return (
+    <div className="flex min-h-0 w-full flex-1 flex-col">
+      <ListPage
+        fill
+        title="Products"
+        count={activeTab === 'movements'
+          ? `${movementsTotalCount} movement${movementsTotalCount !== 1 ? 's' : ''}`
+          : `${totalCount} product${totalCount === 1 ? '' : 's'}`}
+        notices={(canManageInventory && zeroStockCount > 0 && activeTab !== 'movements') ? (
+          <Alert
+            tone="warning"
+            title={`${zeroStockCount} product${zeroStockCount !== 1 ? 's' : ''} show zero stock`}
+            action={
+              <button type="button" onClick={handleRecomputeStock} className="btn btn-secondary min-h-[36px] px-3">
+                <RotateCw className="h-4 w-4" aria-hidden />
+                Recompute stock
               </button>
-            )}
-            <button type="button" onClick={() => setShowForm(true)} className="btn btn-primary flex-1 whitespace-nowrap md:flex-none">
-              <Plus className="h-4 w-4" aria-hidden />
-              Add product
-            </button>
+            }
+          >
+            If purchases were recorded, recompute stock from purchase and sales movements.
+          </Alert>
+        ) : null}
+        actions={(
+          <>
             <OverflowMenu
+              label="More product actions"
               items={[
                 { label: 'Refresh', icon: RefreshCw, onClick: () => loadProducts() },
+                { label: 'Import products', icon: Upload, hidden: !canManageInventory, onClick: () => setShowImportModal(true) },
                 {
                   label: 'Categories',
                   icon: Tag,
@@ -805,458 +973,184 @@ const ProductsPage = () => {
                 { label: 'Reset all stock to zero', icon: Trash2, hidden: !canManageInventory, danger: true, separatorBefore: true, onClick: handleResetAllStock },
               ]}
             />
-          </div>
-        </div>
-
-        {/* Banner: any products with 0 stock after purchases → run Recompute Stock */}
-        {products.length > 0 && (() => {
-          const zeroCount = products.filter(p => (p.stockQty ?? 0) === 0).length
-          const showBanner = zeroCount > 0 && canManageInventory
-          if (!showBanner) return null
-          return (
-            <Alert
-              tone="warning"
-              className="mt-3"
-              title={`${zeroCount} product${zeroCount !== 1 ? 's' : ''} show zero stock`}
-              action={
-                <button type="button" onClick={handleRecomputeStock} className="btn btn-secondary btn-sm">
-                  <RotateCw className="h-4 w-4" aria-hidden />
-                  Recompute stock
-                </button>
-              }
-            >
-              If purchases were recorded, recompute stock from purchase and sales movements.
-            </Alert>
-          )
-        })()}
-
-        {/* Modern Tabs */}
-        <div className="mt-4">
-          <TabNavigation
-            tabs={tabs}
-            activeTab={activeTab}
-            onChange={(tab) => {
-              setActiveTab(tab)
-              setCurrentPage(1)
-            }}
-          />
-        </div>
-      </div>
-
-      {activeTab === 'movements' ? (
-        /* Stock Movement Tab Content */
-        <div className="space-y-4">
-          <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4">
-            <div className="flex flex-wrap items-center gap-3 mb-4">
-              <div>
-                <label className="block text-xs font-medium text-neutral-600 mb-1">From</label>
-                <input aria-label="From" type="date" value={movementsFilter.fromDate} onChange={(e) => { setMovementsFilter(f => ({ ...f, fromDate: e.target.value })); setMovementsPage(1) }} className="border border-neutral-300 rounded px-2 py-1.5 text-sm" />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-neutral-600 mb-1">To</label>
-                <input aria-label="To" type="date" value={movementsFilter.toDate} onChange={(e) => { setMovementsFilter(f => ({ ...f, toDate: e.target.value })); setMovementsPage(1) }} className="border border-neutral-300 rounded px-2 py-1.5 text-sm" />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-neutral-600 mb-1">Type</label>
-                <select aria-label="Types" value={movementsFilter.transactionType} onChange={(e) => { setMovementsFilter(f => ({ ...f, transactionType: e.target.value })); setMovementsPage(1) }} className="border border-neutral-300 rounded px-2 py-1.5 text-sm">
-                  <option value="">All Types</option>
-                  <option value="Sale">Sale</option>
-                  <option value="Purchase">Purchase</option>
-                  <option value="Adjustment">Adjustment</option>
-                  <option value="Return">Return</option>
-                  <option value="PurchaseReturn">Purchase Return</option>
-                </select>
-              </div>
-              <div className="flex items-end">
-                <button onClick={() => { setMovementsFilter({ fromDate: '', toDate: '', transactionType: '' }); setMovementsPage(1) }} className="px-3 py-1.5 text-xs bg-neutral-100 hover:bg-neutral-200 border border-neutral-300 rounded text-neutral-700 font-medium mt-4">
-                  Clear
-                </button>
-              </div>
-              <div className="ml-auto text-sm text-neutral-500">
-                {movementsTotalCount} movement{movementsTotalCount !== 1 ? 's' : ''}
-              </div>
-            </div>
-
-            {movementsLoading ? (
-              <TableSkeleton rows={6} className="border-0 rounded-none" />
-            ) : movements.length === 0 ? (
-              <div className="text-center py-12 text-neutral-500">
-                <History className="h-10 w-10 mx-auto mb-2 text-slate-500" />
-                <p className="font-medium">No stock movements found</p>
-                <p className="text-sm mt-1">Stock movements are recorded when sales, purchases, adjustments, or returns occur.</p>
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-neutral-200 bg-neutral-50">
-                      <th className="px-3 py-2.5 text-left font-semibold text-neutral-700">Date</th>
-                      <th className="px-3 py-2.5 text-left font-semibold text-neutral-700">Product</th>
-                      <th className="px-3 py-2.5 text-left font-semibold text-neutral-700">SKU</th>
-                      <th className="px-3 py-2.5 text-center font-semibold text-neutral-700">Type</th>
-                      <th className="px-3 py-2.5 text-right font-semibold text-neutral-700">Qty Change</th>
-                      <th className="px-3 py-2.5 text-left font-semibold text-neutral-700">Reason</th>
-                      <th className="px-3 py-2.5 text-center font-semibold text-neutral-700">Ref</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {movements.map((m) => (
-                      <tr key={m.id} className="border-b border-neutral-100 hover:bg-neutral-50">
-                        <td className="px-3 py-2.5 text-neutral-600 whitespace-nowrap">{new Date(m.createdAt).toLocaleDateString('en-GB')} {new Date(m.createdAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</td>
-                        <td className="px-3 py-2.5 font-medium text-neutral-900">{m.productName}</td>
-                        <td className="px-3 py-2.5 text-neutral-500">{m.productSku || '—'}</td>
-                        <td className="px-3 py-2.5 text-center">
-                          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
- m.transactionType === 'Sale' ? 'bg-red-100 text-error-fg' :
- m.transactionType === 'Purchase' ? 'bg-green-100 text-success-fg' :
-                            m.transactionType === 'Adjustment' ? 'bg-primary-100 text-primary-700' :
-                            m.transactionType === 'Return' ? 'bg-warning-bg text-warning-fg' :
-                            'bg-neutral-100 text-neutral-700'
-                          }`}>
-                            {m.transactionType}
-                          </span>
-                        </td>
-                        <td className="px-3 py-2.5 text-right font-mono font-semibold">
-                          <span className={`inline-flex items-center gap-1 ${m.changeQty > 0 ? 'text-success' : 'text-error'}`}>
-                            {m.changeQty > 0 ? <ArrowUpCircle className="h-3.5 w-3.5" /> : <ArrowDownCircle className="h-3.5 w-3.5" />}
-                            {m.changeQty > 0 ? '+' : ''}{m.changeQty}
-                          </span>
-                        </td>
-                        <td className="px-3 py-2.5 text-neutral-600 max-w-xs truncate">{m.reason || '—'}</td>
-                        <td className="px-3 py-2.5 text-center text-slate-500">{m.refId || '—'}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+            {canManageInventory && (
+              <button type="button" onClick={() => setShowImportModal(true)} className="btn btn-secondary max-sm:hidden">
+                <Upload className="h-4 w-4" aria-hidden />
+                Import
+              </button>
             )}
-
-            {movementsTotalPages > 1 && (
-              <div className="flex justify-center items-center gap-4 mt-4 pt-4 border-t border-neutral-100">
-                <button onClick={() => setMovementsPage(p => Math.max(1, p - 1))} disabled={movementsPage === 1} className="px-4 py-2 border border-neutral-300 rounded-lg text-sm font-medium text-neutral-700 bg-white hover:bg-neutral-50 disabled:opacity-50">
-                  Previous
-                </button>
-                <span className="text-sm text-neutral-600">Page {movementsPage} of {movementsTotalPages}</span>
-                <button onClick={() => setMovementsPage(p => Math.min(movementsTotalPages, p + 1))} disabled={movementsPage === movementsTotalPages} className="px-4 py-2 border border-neutral-300 rounded-lg text-sm font-medium text-neutral-700 bg-white hover:bg-neutral-50 disabled:opacity-50">
-                  Next
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      ) : (
-      <>
-      {activeTab === 'missingBarcode' && canManageInventory && (
-        <div className="mb-4 flex flex-wrap items-center gap-2 rounded-sm border border-neutral-200 bg-white px-3 py-2.5">
-          <ScanBarcode className="h-4 w-4 text-warning-fg shrink-0" />
-          <p className="text-sm text-warning-fg flex-1 min-w-[12rem]">
-            Products without a barcode ({totalCount}). Auto-fill uses SKU when unique, otherwise HB(tenant)-id. Then print or share labels.
-          </p>
-          <button
-            type="button"
-            onClick={handleAutoFillMissingBarcodes}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg bg-warning-fg text-white hover:bg-warning-fg"
-          >
-            <Wand2 className="h-4 w-4" />
-            Auto-fill missing
-          </button>
-          <button
-            type="button"
-            onClick={() => handlePrintMissingBarcodes({ share: false })}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg border border-warning-border bg-white text-warning-fg hover:bg-warning-border"
-          >
-            <Printer className="h-4 w-4" />
-            Print PDF
-          </button>
-          <button
-            type="button"
-            onClick={() => handlePrintMissingBarcodes({ share: true })}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg border border-warning-border bg-white text-warning-fg hover:bg-warning-border"
-          >
-            <Share2 className="h-4 w-4" />
-            Share PDF
-          </button>
-        </div>
-      )}
-      {/* Modern Search & Filters — desktop/tablet */}
-      <div data-sticky-toolbar className="hidden md:block sticky top-0 z-20 bg-[#F8FAFC] pt-1">
-        <FilterPanel
-          searchPlaceholder="Search products by name, SKU..."
-          onSearchChange={(value) => {
-            setSearchTerm(value)
-            setCurrentPage(1)
-          }}
-          filters={[
-            {
-              key: 'unitType', label: 'Qty Type', options: [
-                { value: 'KG', label: 'KG' },
-                { value: 'CRTN', label: 'CRTN' },
-                { value: 'CTN', label: 'CTN' },
-                { value: 'PIECE', label: 'PIECE' },
-                { value: 'PCS', label: 'PCS' },
-                { value: 'BOX', label: 'BOX' },
-                { value: 'PKG', label: 'PKG' },
-                { value: 'BAG', label: 'BAG' },
-                { value: 'PC', label: 'PC' },
-                { value: 'UNIT', label: 'UNIT' }
-              ]
-            },
-            {
-              key: 'categoryId', label: 'Category', options: [
-                { value: '', label: 'All Categories' },
-                ...categories.map(cat => ({ value: cat.id.toString(), label: cat.name }))
-              ]
-            }
-          ]}
-          activeFilters={activeFilters}
-          onFilterChange={setActiveFilters}
-        />
-      </div>
-
-      {/* Mobile search + filter trigger (md:hidden) */}
-      <div data-sticky-toolbar className="md:hidden flex items-center gap-2 mb-3 sticky top-0 z-20 bg-[#F8FAFC] py-1">
-        <div className="relative flex-1 min-w-0">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" aria-hidden />
-          <input
-            type="search"
-            value={searchTerm}
-            onChange={(e) => { setSearchTerm(e.target.value); setCurrentPage(1) }}
-            placeholder="Search products..."
-            aria-label="Search products"
-            className="w-full pl-10 pr-3 min-h-[44px] text-base border border-neutral-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-          />
-        </div>
-        <button
-          type="button"
-          onClick={() => setMobileFiltersOpen(true)}
-          className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-lg border border-neutral-300 bg-white text-neutral-700 font-medium text-sm relative"
-          aria-label="Open filters"
-        >
-          <Filter className="h-4 w-4" aria-hidden />
-          <span className="hidden sm:inline">Filters</span>
-          {activeFilterCount > 0 && (
-            <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-primary-600 text-white text-micro font-bold flex items-center justify-center">
-              {activeFilterCount}
-            </span>
-          )}
-        </button>
-      </div>
-
-      {/* Mobile filter sheet (md:hidden) */}
-      <MobileFilterSheet
-        open={mobileFiltersOpen}
-        onClose={() => setMobileFiltersOpen(false)}
-        title="Filter products"
-        searchTerm={searchTerm}
-        onSearchChange={(value) => { setSearchTerm(value); setCurrentPage(1) }}
-        fields={[
-          {
-            key: 'unitType', label: 'Qty Type', placeholder: 'All types', options: [
-              { value: 'KG', label: 'KG' },
-              { value: 'CRTN', label: 'CRTN' },
-              { value: 'CTN', label: 'CTN' },
-              { value: 'PIECE', label: 'PIECE' },
-              { value: 'PCS', label: 'PCS' },
-              { value: 'BOX', label: 'BOX' },
-              { value: 'PKG', label: 'PKG' },
-              { value: 'BAG', label: 'BAG' },
-              { value: 'PC', label: 'PC' },
-              { value: 'UNIT', label: 'UNIT' }
-            ]
-          },
-          {
-            key: 'categoryId', label: 'Category', placeholder: 'All categories', options: [
-              { value: '', label: 'All Categories' },
-              ...categories.map(cat => ({ value: cat.id.toString(), label: cat.name }))
-            ]
-          }
-        ]}
-        values={activeFilters}
-        onChange={(key, value) => setActiveFilters((prev) => ({ ...prev, [key]: value }))}
-        onReset={() => { setActiveFilters({}); setSearchTerm(''); setCurrentPage(1) }}
-        onApply={() => setMobileFiltersOpen(false)}
-      />
-
-      {/* Modern Products Table — shown from 1280px; narrower screens use the card list below (its row actions fit) */}
-      {canManageInventory && products.length > 0 && (
-        <label className="md:hidden flex min-h-[44px] items-center gap-2 text-sm text-neutral-700">
-          <input type="checkbox" aria-label="Select all products on this page" checked={products.every(p => selectedIds.has(p.id))} onChange={(e) => togglePage(e.target.checked)} className="h-5 w-5 rounded border-neutral-400" />
-          Select all {products.length} on this page
-        </label>
-      )}
-      {selectedIds.size > 0 && canManageInventory && (
-        <div className="sticky top-0 z-20 mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-primary-300 bg-primary-50 px-3 py-2 text-sm" role="region" aria-label="Bulk actions">
-          <span className="font-semibold text-primary-900">{selectedIds.size} selected</span>
-          {totalCount > products.length && <span className="text-xs text-primary-800">on this page of {totalCount}</span>}
-          <span className="mx-1 hidden h-5 w-px bg-primary-200 sm:block" />
-          <button type="button" disabled={bulkBusy} onClick={() => handleBarcodePdfForProducts(products.filter((p) => selectedIds.has(p.id) && p.barcode).map((p) => p.id))} className="inline-flex items-center gap-1.5 rounded-md border border-neutral-300 bg-white px-3 py-1.5 font-medium text-neutral-800 hover:bg-neutral-50 disabled:opacity-50"><Printer className="h-4 w-4" />Print barcodes</button>
-          <button type="button" disabled={bulkBusy} onClick={() => runBulk([...selectedIds], 'activate')} className="inline-flex items-center gap-1.5 rounded-md border border-neutral-300 bg-white px-3 py-1.5 font-medium text-neutral-800 hover:bg-neutral-50 disabled:opacity-50"><RotateCw className="h-4 w-4" />Activate</button>
-          <button type="button" disabled={bulkBusy} onClick={() => handleDeleteClick(products.filter((p) => selectedIds.has(p.id)))} className="inline-flex items-center gap-1.5 rounded-md border border-error/40 bg-white px-3 py-1.5 font-medium text-error hover:bg-error/10 disabled:opacity-50"><Trash2 className="h-4 w-4" />Deactivate</button>
-          <button type="button" onClick={clearSelection} className="ms-auto inline-flex items-center gap-1 rounded-md px-2 py-1.5 font-medium text-neutral-700 hover:bg-primary-100"><X className="h-4 w-4" />Clear</button>
-        </div>
-      )}
-
-      {!loadError && <LoadStatusNotice phase={productsRequest.phase} onCancel={productsRequest.cancel} onRetry={loadProducts} className="mb-2" />}
-      <ListState
-        loading={loading}
-        error={loadError}
-        hasLoaded={hasLoaded}
-        count={products.length}
-        onRetry={loadProducts}
-        errorTitle="Products could not be loaded"
-        emptyProps={{
-          title: (debouncedSearchTerm || activeFilters.unitType || activeFilters.categoryId || activeTab !== 'all') ? 'No products match these filters' : 'No products yet',
-          description: (debouncedSearchTerm || activeFilters.unitType || activeFilters.categoryId || activeTab !== 'all') ? 'Try a different search, tab or filter.' : 'Add your first product to start billing.',
-        }}
-      >
-      <div className="hidden md:block">
-        <ProductsTable
-          products={products}
-          loading={loading}
-          currency={currency}
-          selectedIds={selectedIds}
-          onToggleOne={toggleOne}
-          onTogglePage={togglePage}
-          canManageInventory={canManageInventory}
-          canAdjustStock={canAdjustStock}
-          onAdjustStock={handleStockAdjustment}
-          onDeactivate={handleDeleteClick}
-          onActivate={handleActivateProduct}
-          onPrintBarcode={(ids) => handleBarcodePdfForProducts(ids, { share: false })}
-        />
-      </div>
-
-      {/* Product cards (below 1280px: phones, tablets, small laptops) */}
-      {products.length > 0 && (
-        <div className="md:hidden space-y-2.5">
-          {products.map((product) => {
-            const lowStock = (product.stockQty ?? 0) <= (product.reorderLevel || 0)
-            const outOfStock = (product.stockQty ?? 0) <= 0
-            return (
-              <div
-                key={product.id}
-                onClick={() => navigate(`/products/${product.id}`)}
-                className="bg-white rounded-2xl shadow-card px-4 py-3 cursor-pointer active:bg-neutral-50 transition-colors"
-              >
-                <div className="flex items-start justify-between gap-2 mb-2">
-                  {canManageInventory && (
-                    <label className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center" onClick={(e) => e.stopPropagation()}>
-                      <input type="checkbox" aria-label={`Select ${product.nameEn || product.sku}`} checked={selectedIds.has(product.id)} onChange={() => toggleOne(product.id)} className="h-5 w-5 rounded border-neutral-400" />
-                    </label>
-                  )}
-                  <button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); navigate(`/products/${product.id}`) }}
-                    className="text-left min-w-0 flex-1"
-                  >
-                    {product.imageUrl ? (
-                      <ProductImage
-                        productId={product.id}
-                        src={product.imageUrl.startsWith('http') || product.imageUrl.startsWith('/') ? product.imageUrl : `/uploads/${product.imageUrl}`}
-                        alt={product.nameEn}
-                        className="h-9 w-9 object-cover rounded border border-neutral-200 mb-1.5"
-                        onError={(e) => { e.target.style.display = 'none' }}
-                      />
-                    ) : null}
-                    <span className="text-[15px] font-semibold text-neutral-900 leading-snug line-clamp-2">{product.nameEn}</span>
+            <button type="button" onClick={() => setShowForm(true)} className="btn btn-primary whitespace-nowrap">
+              <Plus className="h-4 w-4" aria-hidden />
+              Add product
+            </button>
+          </>
+        )}
+        toolbar={activeTab === 'movements' ? (
+          <ListToolbar
+            tabs={<Segmented label="Product lists" value={activeTab} onChange={(tab) => { setActiveTab(tab); setCurrentPage(1) }} options={productTabs} />}
+            filters={(
+              <>
+                <FilterSelect
+                  label="Movement type"
+                  value={movementsFilter.transactionType}
+                  onChange={(v) => { setMovementsFilter(f => ({ ...f, transactionType: v })); setMovementsPage(1) }}
+                  options={[
+                    { value: '', label: 'All types' },
+                    { value: 'Sale', label: 'Sale' },
+                    { value: 'Purchase', label: 'Purchase' },
+                    { value: 'Adjustment', label: 'Adjustment' },
+                    { value: 'Return', label: 'Return' },
+                    { value: 'PurchaseReturn', label: 'Purchase return' },
+                  ]}
+                />
+                <FilterChip
+                  active={movementDatesSet}
+                  aria-expanded={showMovementDates}
+                  onClick={() => setShowMovementDates(v => !v)}
+                >
+                  <CalendarDays className="h-4 w-4" aria-hidden />
+                  {movementDatesSet ? `${movementsFilter.fromDate || 'Any'} – ${movementsFilter.toDate || 'Any'}` : 'Dates'}
+                </FilterChip>
+                {(movementsFilter.fromDate || movementsFilter.toDate || movementsFilter.transactionType) && (
+                  <button type="button" onClick={() => { setMovementsFilter({ fromDate: '', toDate: '', transactionType: '' }); setMovementsPage(1) }} className="shrink-0 px-2 text-[14px] font-medium text-primary-600 hover:underline">
+                    Clear
                   </button>
-                  <span className="text-[15px] font-semibold text-neutral-900 tabular-nums shrink-0">{currency} {Number(product.sellPrice || 0).toFixed(2)}</span>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-1.5 mb-2">
-                  {product.categoryName && <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[rgba(118,118,128,0.12)] text-neutral-700">{product.categoryName}</span>}
-                  {product.sku && <span className="text-xs text-neutral-500 font-mono">{product.sku}</span>}
-                  {product.isActive === false && (
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-neutral-100 text-neutral-600">Inactive</span>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-neutral-600">
-                  <span className={`tabular-nums ${lowStock || outOfStock ? 'text-error font-medium' : ''}`}>
-                    Stock {product.stockQty ?? 0} {product.unitType || ''}
-                    {lowStock && <AlertTriangle className="h-3.5 w-3.5 inline ml-1 text-red-500" />}
-                  </span>
-                  {product.expiryDate ? (() => {
-                      const days = Math.ceil((new Date(product.expiryDate) - new Date()) / (1000 * 60 * 60 * 24))
-                      return <span className={days < 0 ? 'text-error font-medium' : 'text-neutral-600'}>{days < 0 ? 'Expired' : days <= 30 ? `${days}d left` : new Date(product.expiryDate).toLocaleDateString()}</span>
-                    })() : null}
-                </div>
-
-                <div className="flex items-center gap-2 mt-2.5">
-                  {canManageInventory && (
-                    <button
-                      type="button"
-                      onClick={(e) => { e.stopPropagation(); navigate(`/products/${product.id}?edit=1`) }}
-                      className="inline-flex items-center gap-1.5 bg-[rgba(118,118,128,0.12)] text-neutral-900 border-0 hover:bg-[rgba(118,118,128,0.2)] rounded-full px-4 min-h-[36px] text-sm font-medium"
-                      aria-label={`Edit ${product.nameEn}`}
-                    >
-                      <Edit className="h-4 w-4" /> Edit
-                    </button>
-                  )}
-                  {/* The actions the desktop table has, so tablets and phones can reach them too. */}
-                  <span className="ms-auto" onClick={(e) => e.stopPropagation()}>
-                    <OverflowMenu
-                      label={`More actions for ${product.nameEn}`}
-                      items={[
-                        { label: 'Print barcode', icon: Printer, hidden: !product.barcode, onClick: () => handleBarcodePdfForProducts([product.id], { share: false }) },
-                        { label: 'Adjust stock', icon: Package, hidden: !canAdjustStock, onClick: () => handleStockAdjustment(product) },
-                        { label: 'Stock history', icon: History, hidden: !canAdjustStock, onClick: () => navigate(`/stock-adjustments?productId=${product.id}`) },
-                        product.isActive === false
-                          ? { label: 'Activate', icon: RotateCw, hidden: !canManageInventory, onClick: () => handleActivateProduct(product.id) }
-                          : { label: 'Deactivate', icon: Trash2, danger: true, separatorBefore: true, hidden: !canManageInventory, onClick: () => handleDeleteClick(product) },
-                      ]}
-                    />
-                  </span>
-                </div>
+                )}
+              </>
+            )}
+            below={showMovementDates && (
+              <div className="rounded-2xl bg-white p-3 shadow-card sm:p-4">
+                <DateRangeFilter
+                  label="Movement dates"
+                  from={movementsFilter.fromDate}
+                  to={movementsFilter.toDate}
+                  onChange={({ from, to }) => { setMovementsFilter(f => ({ ...f, fromDate: from, toDate: to })); setMovementsPage(1) }}
+                />
               </div>
-            )
-          })}
-        </div>
-      )}
-      </ListState>
-
-      {/* Pagination */}
-      {
-        (totalPages > 1 || totalCount > 10) && (
-          <div className="flex flex-wrap justify-center items-center gap-4">
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-neutral-600">Rows per page:</span>
-              <select
-                value={pageSize}
-                onChange={(e) => {
-                  setPageSize(Number(e.target.value))
-                  setCurrentPage(1)
-                }}
-                className="border border-neutral-300 rounded px-2 py-1 text-sm"
-              >
-                {[10, 20, 50, 100].map((n) => (
-                  <option key={n} value={n}>{n}</option>
-                ))}
-              </select>
-            </div>
-            <div className="flex space-x-2">
-              <button
-                onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                disabled={currentPage === 1}
-                className="px-4 py-2 border border-neutral-300 rounded-lg text-sm font-medium text-neutral-700 bg-white hover:bg-neutral-50 disabled:opacity-50"
-              >
-                Previous
-              </button>
-              <span className="flex items-center px-4 text-sm text-neutral-600">
-                Page {currentPage} of {totalPages}
-              </span>
-              <button
-                onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                disabled={currentPage === totalPages}
-                className="px-4 py-2 border border-neutral-300 rounded-lg text-sm font-medium text-neutral-700 bg-white hover:bg-neutral-50 disabled:opacity-50"
-              >
-                Next
-              </button>
-            </div>
-          </div>
-        )
-      }
-      </>)}
+            )}
+          />
+        ) : (
+          <ListToolbar
+            tabs={<Segmented label="Product lists" value={activeTab} onChange={(tab) => { setActiveTab(tab); setCurrentPage(1) }} options={productTabs} />}
+            search={(
+              <div data-sticky-toolbar>
+                <SearchField label="Search products" placeholder="Search by name, SKU or barcode" value={searchTerm} onChange={(v) => { setSearchTerm(v); setCurrentPage(1) }} />
+              </div>
+            )}
+            filters={(
+              <>
+                <FilterSelect
+                  label="Category"
+                  value={activeFilters.categoryId || ''}
+                  onChange={(v) => setFilter('categoryId', v)}
+                  options={[{ value: '', label: 'All categories' }, ...categories.map(cat => ({ value: cat.id.toString(), label: cat.name }))]}
+                />
+                <FilterSelect
+                  label="Unit"
+                  value={activeFilters.unitType || ''}
+                  onChange={(v) => setFilter('unitType', v)}
+                  options={[{ value: '', label: 'All units' }, ...UNIT_OPTIONS.map(u => ({ value: u, label: u }))]}
+                />
+                {(activeFilters.unitType || activeFilters.categoryId || searchTerm) && (
+                  <button type="button" onClick={() => { setActiveFilters({}); setSearchTerm(''); setCurrentPage(1) }} className="shrink-0 px-2 text-[14px] font-medium text-primary-600 hover:underline">
+                    Clear
+                  </button>
+                )}
+              </>
+            )}
+            below={(
+              <>
+                {activeTab === 'missingBarcode' && canManageInventory && (
+                  <Alert
+                    tone="warning"
+                    title={`${totalCount} product${totalCount === 1 ? '' : 's'} without a barcode`}
+                    action={(
+                      <div className="flex flex-wrap gap-2">
+                        <button type="button" onClick={handleAutoFillMissingBarcodes} className="btn btn-primary min-h-[36px] px-3"><Wand2 className="h-4 w-4" aria-hidden />Auto-fill missing</button>
+                        <button type="button" onClick={() => handlePrintMissingBarcodes({ share: false })} className="btn btn-secondary min-h-[36px] px-3"><Printer className="h-4 w-4" aria-hidden />Print PDF</button>
+                        <button type="button" onClick={() => handlePrintMissingBarcodes({ share: true })} className="btn btn-secondary min-h-[36px] px-3"><Share2 className="h-4 w-4" aria-hidden />Share PDF</button>
+                      </div>
+                    )}
+                  >
+                    Auto-fill uses the SKU when it is unique, otherwise HB(tenant)-id. Then print or share labels.
+                  </Alert>
+                )}
+                {selectedIds.size > 0 && canManageInventory && (
+                  <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-white px-4 py-2.5 shadow-card" role="region" aria-label="Bulk actions">
+                    <span className="text-[15px] font-semibold text-text-primary">{selectedIds.size} selected</span>
+                    {totalCount > products.length && <span className="text-[13px] text-neutral-500">on this page of {totalCount}</span>}
+                    <div className="ms-auto flex flex-wrap items-center gap-2">
+                      <button type="button" disabled={bulkBusy} onClick={() => handleBarcodePdfForProducts(products.filter((p) => selectedIds.has(p.id) && p.barcode).map((p) => p.id))} className="btn btn-secondary min-h-[36px] px-3 disabled:opacity-50"><Printer className="h-4 w-4" aria-hidden />Print barcodes</button>
+                      <button type="button" disabled={bulkBusy} onClick={() => runBulk([...selectedIds], 'activate')} className="btn btn-secondary min-h-[36px] px-3 disabled:opacity-50"><RotateCw className="h-4 w-4" aria-hidden />Activate</button>
+                      <button type="button" disabled={bulkBusy} onClick={() => handleDeleteClick(products.filter((p) => selectedIds.has(p.id)))} className="btn btn-secondary min-h-[36px] px-3 text-error-fg disabled:opacity-50"><Trash2 className="h-4 w-4" aria-hidden />Deactivate</button>
+                      <button type="button" onClick={clearSelection} className="btn btn-ghost min-h-[36px] px-3"><X className="h-4 w-4" aria-hidden />Clear</button>
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+          />
+        )}
+      >
+        {activeTab === 'movements' ? (
+          movementsLoading ? (
+            <TableSkeleton rows={6} />
+          ) : (
+            <ModernTable
+              fill
+              stickyHeader
+              mobileCards
+              caption="Stock movements"
+              data={movements}
+              columns={movementColumns}
+              totalCount={movementsTotalCount}
+              currentPage={movementsPage}
+              totalPages={movementsTotalPages}
+              onPageChange={(n) => setMovementsPage(n)}
+              emptyTitle="No stock movements found"
+              emptyDescription="Stock movements are recorded when sales, purchases, adjustments or returns happen."
+            />
+          )
+        ) : (
+          <>
+            {!loadError && <LoadStatusNotice phase={productsRequest.phase} onCancel={productsRequest.cancel} onRetry={loadProducts} className="shrink-0" />}
+            <ListState
+              className="flex min-h-0 flex-col"
+              loading={loading}
+              error={loadError}
+              hasLoaded={hasLoaded}
+              count={products.length}
+              onRetry={loadProducts}
+              errorTitle="Products could not be loaded"
+              emptyProps={{
+                title: filtersActive ? 'No products match these filters' : 'No products yet',
+                description: filtersActive ? 'Try a different search, tab or filter.' : 'Add your first product to start billing.',
+              }}
+            >
+              <ModernTable
+                fill
+                stickyHeader
+                mobileCards
+                busy={loading && products.length > 0}
+                caption="Products"
+                data={products}
+                columns={productColumns}
+                rowClassName={(p) => (selectedIds.has(p.id) ? 'bg-primary-50/60' : '')}
+                onRowClick={(p) => navigate(`/products/${p.id}`)}
+                actions={(p) => <RowMenu label={`More actions for ${p.nameEn}`} items={productMenuItems(p)} />}
+                mobileActions={(p) => <RowMenu label={`Actions for ${p.nameEn}`} items={productMenuItems(p)} />}
+                totalCount={totalCount}
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={(n) => setCurrentPage(n)}
+                pageSize={pageSize}
+                pageSizeOptions={[10, 20, 50, 100]}
+                onPageSizeChange={(n) => { setPageSize(n); setCurrentPage(1) }}
+              />
+            </ListState>
+          </>
+        )}
+      </ListPage>
 
       {/* Product Form Modal */}
       {

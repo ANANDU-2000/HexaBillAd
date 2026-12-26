@@ -65,7 +65,7 @@ export default function ListState ({
           )}
         </div>
       )}
-      <div aria-busy={view === 'refreshing' || undefined} className={`transition-opacity duration-ui ${view === 'refreshing' ? 'opacity-70' : 'opacity-100'}`}>
+      <div aria-busy={view === 'refreshing' || undefined} className={`flex min-h-0 flex-col transition-opacity duration-ui ${view === 'refreshing' ? 'opacity-70' : 'opacity-100'}`}>
         {children}
       </div>
     </div>
