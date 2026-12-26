@@ -326,7 +326,7 @@ const DailyClosePage = () => {
   }
 
   return (
-    <div data-shell-hides-nav className="p-4 md:p-6 space-y-6 xl:grid xl:grid-cols-2 xl:items-start xl:gap-6 xl:space-y-0">
+    <div data-shell-hides-nav className="space-y-5 xl:grid xl:grid-cols-2 xl:items-start xl:gap-5 xl:space-y-0">
       <div className="xl:col-span-2">
         {returnTo && (
           <button
@@ -338,14 +338,22 @@ const DailyClosePage = () => {
             Back to {getReturnLabel(returnTo)}
           </button>
         )}
-        <h1 className="text-xl font-semibold text-neutral-900">Daily close</h1>
-        <p className="text-sm text-neutral-600 mt-1">Compare the expected cash to your physical count.</p>
+        <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px]">Daily close</h1>
+        <p className="mt-0.5 text-[14px] text-neutral-500 md:text-[15px]">
+          {preview ? (
+            <>
+              <span className="font-semibold tabular-nums text-neutral-900">{money(preview.expectedCash)}</span> expected in the drawer
+              {closedForDate && <span className="font-medium text-warning-fg"> · day closed</span>}
+              {!closedForDate && variance != null && Math.abs(variance) > 0.01 && <span className={`font-medium ${variance < 0 ? 'text-error-fg' : 'text-warning-fg'}`}> · {money(variance)} difference</span>}
+            </>
+          ) : 'Compare the expected cash to your physical count.'}
+        </p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 xl:col-span-2">
         <label className="block text-sm">
           <span className="font-medium text-neutral-700">Business date</span>
-          <input type="date" className="mt-1 w-full min-h-[44px] border rounded-lg px-3" value={businessDate} onChange={(e) => setBusinessDate(e.target.value)} />
+          <input type="date" className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={businessDate} onChange={(e) => setBusinessDate(e.target.value)} />
         </label>
         <div className="text-sm">
           <label className="block">
@@ -354,7 +362,7 @@ const DailyClosePage = () => {
               type="number"
               step="0.01"
               inputMode="decimal"
-              className="mt-1 w-full min-h-[44px] border rounded-lg px-3"
+              className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3"
               value={openingCash}
               onChange={(e) => { openingTouchedRef.current = true; setOpeningCash(e.target.value) }}
               disabled={Boolean(closedForDate)}
@@ -375,7 +383,7 @@ const DailyClosePage = () => {
               type="text"
               maxLength={500}
               aria-label="Why is opening cash different"
-              className="mt-1 w-full min-h-[44px] border rounded-lg px-3"
+              className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3"
               value={openingCashReason}
               onChange={(e) => setOpeningCashReason(e.target.value)}
               placeholder={`Last close counted ${money(preview.suggestedOpeningCash)}`}
@@ -385,8 +393,8 @@ const DailyClosePage = () => {
         )}
         {branches?.length > 0 && (
           <label className="block text-sm sm:col-span-2">
-            <span className="font-medium text-neutral-700">Branch (optional)</span>
-            <select className="mt-1 w-full sm:max-w-md min-h-[44px] border rounded-lg px-3 bg-white" value={branchId} onChange={(e) => setBranchId(e.target.value)}>
+            <span className="block font-medium text-neutral-700">Branch (optional)</span>
+            <select className="mt-1 w-full sm:max-w-md min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={branchId} onChange={(e) => setBranchId(e.target.value)}>
               <option value="">All branches (company cash)</option>
               {branches.map((b) => (
                 <option key={b.id} value={String(b.id)}>{b.name}</option>
@@ -405,11 +413,11 @@ const DailyClosePage = () => {
         </div>
       )}
       {loading && !preview ? <LoadingCard message="Calculating expected cash…" /> : preview && (
-        <div className="border rounded-lg p-4 bg-neutral-50 space-y-2 text-sm">
+        <div className="rounded-2xl bg-white p-4 shadow-card space-y-2 text-sm">
           <div className="flex justify-between"><span>Customer cash (cleared)</span><strong>{money(preview.collectionsCashReceived ?? preview.cashReceived)}</strong></div>
           <div className="flex justify-between"><span>Operating cash paid out</span><strong>{money(preview.collectionsCashPaidOut ?? preview.cashPaidOut)}</strong></div>
           <p className="text-xs text-neutral-500">Settlement adjustments are excluded from cash received.</p>
-          <div className="flex justify-between pt-2 border-t font-semibold text-base"><span>Expected in drawer</span><span>{money(preview.expectedCash)}</span></div>
+          <div className="flex items-baseline justify-between border-t border-black/[0.06] pt-2"><span className="font-semibold">Expected in drawer</span><span className="text-[22px] font-semibold tabular-nums">{money(preview.expectedCash)}</span></div>
           <p className="text-xs text-neutral-500">{preview.cashReceiptCount} cash receipt(s), {preview.expenseCount} expense(s), {preview.supplierCashPaymentCount} supplier cash payment(s)</p>
           {(preview.ownerCapitalIn > 0 || preview.ownerDrawing > 0 || preview.bankToDrawer > 0 || preview.drawerToBank > 0) && (
             <div className="pt-2 mt-2 border-t border-dashed space-y-1 text-xs text-neutral-600">
@@ -439,7 +447,7 @@ const DailyClosePage = () => {
       )}
 
       {preview && tenders.length > 0 && (
-        <section className="border rounded-lg p-4 space-y-2" aria-labelledby="tenders-h">
+        <section className="rounded-2xl bg-white p-4 shadow-card space-y-2" aria-labelledby="tenders-h">
           <h2 id="tenders-h" className="text-sm font-semibold text-neutral-800">Collected today by method</h2>
           <ul className="divide-y text-sm" data-testid="tender-list">
             {tenders.map((t) => (
@@ -457,7 +465,7 @@ const DailyClosePage = () => {
       )}
 
       {preview && cashiers.length > 0 && (
-        <section className="border rounded-lg p-4 space-y-2" aria-labelledby="cashiers-h">
+        <section className="rounded-2xl bg-white p-4 shadow-card space-y-2" aria-labelledby="cashiers-h">
           <h2 id="cashiers-h" className="text-sm font-semibold text-neutral-800">Cash collected by person</h2>
           <ul className="divide-y text-sm" data-testid="cashier-list">
             {cashiers.map((c) => (
@@ -475,13 +483,13 @@ const DailyClosePage = () => {
       )}
 
       {canManageClose && !closedForDate && (
-        <div className="border rounded-lg p-4 space-y-3">
+        <div className="rounded-2xl bg-white p-4 shadow-card space-y-3">
           <h2 className="text-sm font-semibold text-neutral-800">Capital &amp; transfers</h2>
           <p className="text-xs text-neutral-500">Record owner float, drawings, or bank↔drawer moves. These adjust expected cash; they are not sales.</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <label className="block text-sm sm:col-span-1">
               <span className="font-medium text-neutral-700">Type</span>
-              <select className="mt-1 w-full min-h-[44px] border rounded-lg px-3 bg-white" value={movementKind} onChange={(e) => setMovementKind(e.target.value)}>
+              <select className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={movementKind} onChange={(e) => setMovementKind(e.target.value)}>
                 <option value="OwnerCapitalIn">Owner capital in</option>
                 <option value="OwnerDrawing">Owner drawing</option>
                 <option value="BankToDrawer">Bank → drawer</option>
@@ -490,16 +498,16 @@ const DailyClosePage = () => {
             </label>
             <label className="block text-sm">
               <span className="font-medium text-neutral-700">Amount ({cashUnit})</span>
-              <input type="number" step="0.01" inputMode="decimal" className="mt-1 w-full min-h-[44px] border rounded-lg px-3" value={movementAmount} onChange={(e) => setMovementAmount(e.target.value)} />
+              <input type="number" step="0.01" inputMode="decimal" className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={movementAmount} onChange={(e) => setMovementAmount(e.target.value)} />
             </label>
             <label className="block text-sm sm:col-span-3">
               <span className="font-medium text-neutral-700">Note</span>
-              <input type="text" className="mt-1 w-full min-h-[44px] border rounded-lg px-3" value={movementNote} onChange={(e) => setMovementNote(e.target.value)} />
+              <input type="text" className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={movementNote} onChange={(e) => setMovementNote(e.target.value)} />
             </label>
           </div>
-          <LoadingButton type="button" loading={saving} onClick={addMovement} className="min-h-[44px] px-4 bg-slate-800 text-white rounded-lg">Add movement</LoadingButton>
+          <LoadingButton type="button" loading={saving} onClick={addMovement} className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] px-4 text-sm font-medium !text-neutral-800 hover:bg-[rgba(118,118,128,0.2)] disabled:opacity-50">Add movement</LoadingButton>
           {movements.length > 0 && (
-            <ul className="text-sm divide-y border rounded-lg">
+            <ul className="text-sm divide-y divide-black/[0.06] rounded-xl bg-black/[0.03]">
               {movements.map((m) => (
                 <li key={m.id} className="px-3 py-2 flex justify-between gap-2 items-center">
                   <span>{m.kind} · {money(m.amount)}</span>
@@ -513,7 +521,7 @@ const DailyClosePage = () => {
 
       <div className="space-y-3">
         {!closedForDate && (
-          <details className="border rounded-lg p-4 text-sm" data-testid="cash-counter">
+          <details className="rounded-2xl bg-white p-4 text-sm shadow-card" data-testid="cash-counter">
             <summary className="cursor-pointer font-medium text-neutral-800 min-h-[44px] flex items-center">Count notes and coins (optional)</summary>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3">
               {AED_DENOMINATIONS.map((d) => (
@@ -525,7 +533,7 @@ const DailyClosePage = () => {
                     step="1"
                     inputMode="numeric"
                     aria-label={`${d.kind} ${d.label} quantity`}
-                    className="mt-1 w-full min-h-[44px] border rounded-lg px-3"
+                    className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3"
                     value={coinCounts[d.value] ?? ''}
                     onChange={(e) => setCoinCounts((prev) => ({ ...prev, [d.value]: e.target.value }))}
                   />
@@ -535,11 +543,11 @@ const DailyClosePage = () => {
             <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
               <span>Total <strong className="tabular-nums" data-testid="cash-counter-total">{money(countTotal)}</strong></span>
               <span className="flex gap-2">
-                <button type="button" className="min-h-[44px] px-3 border rounded-lg text-neutral-700" onClick={() => setCoinCounts({})}>Clear</button>
+                <button type="button" className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] px-4 text-sm font-medium text-neutral-800 hover:bg-[rgba(118,118,128,0.2)] disabled:opacity-50" onClick={() => setCoinCounts({})}>Clear</button>
                 <button
                   type="button"
                   disabled={!hasCashCount(coinCounts)}
-                  className="min-h-[44px] px-4 bg-slate-800 text-white rounded-lg disabled:opacity-50"
+                  className="inline-flex min-h-[40px] items-center rounded-full bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50"
                   onClick={() => setCountedCash(countTotal.toFixed(2))}
                 >
                   Use this total
@@ -551,7 +559,7 @@ const DailyClosePage = () => {
         )}
         <label className="block text-sm">
           <span className="font-medium text-neutral-700">Counted cash ({cashUnit})</span>
-          <input aria-label="Physical count" type="number" step="0.01" inputMode="decimal" className="mt-1 w-full min-h-[48px] border rounded-lg px-3 text-base" value={countedCash} onChange={(e) => setCountedCash(e.target.value)} placeholder="Physical count" />
+          <input aria-label="Physical count" type="number" step="0.01" inputMode="decimal" className="mt-1 w-full min-h-[48px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3 text-base" value={countedCash} onChange={(e) => setCountedCash(e.target.value)} placeholder="Physical count" />
         </label>
         {variance != null && Math.abs(variance) > 0.01 && (
           <p className={`text-sm font-medium ${variance < 0 ? 'text-error-fg' : 'text-warning-fg'}`}>
@@ -560,11 +568,11 @@ const DailyClosePage = () => {
         )}
         <label className="block text-sm">
           <span className="font-medium text-neutral-700">Variance reason</span>
-          <input type="text" className="mt-1 w-full min-h-[44px] border rounded-lg px-3" value={varianceReason} onChange={(e) => setVarianceReason(e.target.value)} />
+          <input type="text" className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={varianceReason} onChange={(e) => setVarianceReason(e.target.value)} />
         </label>
         <label className="block text-sm">
           <span className="font-medium text-neutral-700">Comment</span>
-          <textarea className="mt-1 w-full border rounded-lg px-3 py-2 min-h-[72px]" value={comment} onChange={(e) => setComment(e.target.value)} />
+          <textarea className="mt-1 w-full rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3 py-2 min-h-[72px]" value={comment} onChange={(e) => setComment(e.target.value)} />
         </label>
       </div>
 
@@ -598,16 +606,16 @@ const DailyClosePage = () => {
           onClick={loadPreview}
           aria-label="Refresh expected"
           title="Refresh expected"
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-neutral-300 bg-white text-neutral-800 disabled:opacity-50 md:h-auto md:w-auto md:px-4 md:min-h-[44px]"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-sm font-medium text-neutral-800 disabled:opacity-50 md:h-auto md:w-auto md:px-4 md:min-h-[40px]"
         >
           <RefreshCw className="h-4 w-4 md:hidden" aria-hidden />
           <span className="hidden md:inline">{loading ? 'Refreshing…' : 'Refresh expected'}</span>
         </button>
         {!closedForDate && (
           <>
-            <button type="button" disabled={saving} onClick={() => submit(false)} className="min-h-[44px] flex-1 rounded-lg border border-neutral-300 bg-white px-4 text-sm font-medium text-neutral-800 disabled:opacity-50 md:flex-none">{saving ? 'Saving…' : 'Save draft'}</button>
+            <button type="button" disabled={saving} onClick={() => submit(false)} className="min-h-[44px] flex-1 rounded-full bg-[rgba(118,118,128,0.12)] px-4 text-sm font-medium text-neutral-800 disabled:opacity-50 md:min-h-[40px] md:flex-none">{saving ? 'Saving…' : 'Save draft'}</button>
             {canManageClose ? (
-              <button type="button" disabled={saving} onClick={() => submit(true)} className="min-h-[44px] flex-1 rounded-lg bg-success px-4 text-sm font-medium text-white disabled:opacity-50 md:flex-none">{saving ? 'Submitting…' : 'Submit close'}</button>
+              <button type="button" disabled={saving} onClick={() => submit(true)} className="min-h-[44px] flex-1 rounded-full bg-success px-4 text-sm font-semibold text-white disabled:opacity-50 md:min-h-[40px] md:flex-none">{saving ? 'Submitting…' : 'Submit close'}</button>
             ) : (
               <p className="min-w-0 flex-1 text-xs text-neutral-500 md:flex-none md:self-center">Submit close requires owner or admin.</p>
             )}
@@ -618,9 +626,9 @@ const DailyClosePage = () => {
       {history.length > 0 && (
         <div className="xl:col-span-2">
           <h2 className="text-sm font-semibold text-neutral-800 mb-2">Recent closes</h2>
-          <ul className="text-sm divide-y border rounded-lg">
+          <ul className="text-sm divide-y divide-black/[0.06] rounded-2xl bg-white shadow-card">
             {history.slice(0, 10).map((row) => (
-              <li key={row.id} className="px-3 py-2">
+              <li key={row.id} className="px-4 py-2.5">
                 <div className="flex justify-between gap-2">
                   <span>{formatBusinessDay(row.businessDate)} · v{row.version} · {row.status}</span>
                   <span>{money(row.countedCash)} / {money(row.expectedCash)}</span>
