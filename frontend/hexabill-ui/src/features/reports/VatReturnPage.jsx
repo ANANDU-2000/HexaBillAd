@@ -7,8 +7,6 @@ import {
   Lock,
   Send,
   Download,
-  ArrowLeft,
-  Calendar,
   ShieldCheck,
   AlertTriangle,
   CheckCircle,
@@ -571,25 +569,21 @@ const VatReturnPage = () => {
   }
 
   return (
-    <div className="w-full space-y-3 px-4 py-4 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => navigate('/dashboard')}
-            className="p-2 text-neutral-600 hover:bg-neutral-100 rounded-lg"
-            aria-label="Back to Dashboard"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </button>
-          <div>
-            <h1 className="text-lg font-semibold text-neutral-900">VAT Management Report</h1>
-            <p className="text-xs text-neutral-500">Internal management report · not an FTA filing</p>
-          </div>
-        </div>
-      </div>
-      <div role="note" className="rounded-md border border-neutral-200 bg-white px-3 py-2 text-xs font-medium text-neutral-700">
-        Management report. Not an FTA filing.
+    <div className="w-full space-y-4">
+      <div className="min-w-0">
+        <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px]">VAT report</h1>
+        <p className="mt-0.5 text-[14px] text-neutral-500 md:text-[15px]">
+          {v ? (
+            <>
+              <span className={`font-semibold tabular-nums ${netVatPayable > 0 ? 'text-error-fg' : 'text-neutral-900'}`}>{formatCurrency(Math.abs(netVatPayable))}</span>
+              {netVatPayable >= 0 ? ' VAT to pay' : ' VAT to reclaim'}
+              {v?.dueDate && <> by {new Date(v.dueDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</>}
+              {daysUntilDue != null && daysUntilDue <= 0 && <span className="font-medium text-error-fg"> · overdue</span>}
+              {daysUntilDue != null && daysUntilDue > 0 && <> · {daysUntilDue} days left</>}
+              <span className="max-sm:block"><span className="sm:inline hidden"> · </span>Management report, not an FTA filing</span>
+            </>
+          ) : 'Management report, not an FTA filing'}
+        </p>
       </div>
       {actionAcknowledgement && (
         <div role="status" className="rounded-sm border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-800">
@@ -632,51 +626,59 @@ const VatReturnPage = () => {
       )}
 
       {/* Period selector */}
-      <div className="rounded-lg border border-neutral-200 bg-white p-2.5">
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-neutral-500" />
-            <span className="text-sm font-medium text-neutral-700">Period</span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {[1, 2, 3, 4].map(q => (
-              <button
-                key={q}
-                type="button"
-                onClick={() => handlePeriodPreset(`Q${q}`)}
-                className={`px-3 py-1.5 text-sm border rounded-md hover:bg-neutral-50 ${activePreset === `Q${q}` ? 'border-primary-600 bg-primary-50 text-primary-800' : 'border-neutral-300'}`}
-              >
-                Q{q}
-              </button>
+      <div>
+        <div className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Period">
+          <select
+            aria-label="Year"
+            value={year}
+            onChange={(e) => setYear(parseInt(e.target.value, 10))}
+            className="h-9 shrink-0 rounded-full border-0 bg-[rgba(118,118,128,0.12)] pl-3.5 pr-8 text-sm font-medium text-neutral-800"
+          >
+            {[2024, 2025, 2026, 2027].map(y => (
+              <option key={y} value={y}>{y}</option>
             ))}
+          </select>
+          {[1, 2, 3, 4].map(q => (
             <button
+              key={q}
               type="button"
-              onClick={() => handlePeriodPreset('thisYear')}
-              className={`px-3 py-1.5 text-sm border rounded-md hover:bg-neutral-50 ${activePreset === 'thisYear' ? 'border-primary-600 bg-primary-50 text-primary-800' : 'border-neutral-300'}`}
+              aria-pressed={activePreset === `Q${q}`}
+              onClick={() => handlePeriodPreset(`Q${q}`)}
+              className={`inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition-colors ${activePreset === `Q${q}` ? 'bg-primary-600 text-white' : 'bg-[rgba(118,118,128,0.12)] text-neutral-700 hover:bg-[rgba(118,118,128,0.2)]'}`}
             >
-              This Year
+              Q{q}
             </button>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <input aria-label="Date"
-              type="date"
-              value={fromDate}
-              onChange={(e) => setFromDate(e.target.value)}
-              onBlur={handleFromToChange}
-              className="border border-neutral-300 rounded-md px-3 py-2 text-sm"
-            />
-            <span className="text-neutral-500">to</span>
-            <input aria-label="Date"
-              type="date"
-              value={toDate}
-              onChange={(e) => setToDate(e.target.value)}
-              onBlur={handleFromToChange}
-              className="border border-neutral-300 rounded-md px-3 py-2 text-sm"
-            />
+          ))}
+          <button
+            type="button"
+            aria-pressed={activePreset === 'thisYear'}
+            onClick={() => handlePeriodPreset('thisYear')}
+            className={`inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition-colors ${activePreset === 'thisYear' ? 'bg-primary-600 text-white' : 'bg-[rgba(118,118,128,0.12)] text-neutral-700 hover:bg-[rgba(118,118,128,0.2)]'}`}
+          >
+            This Year
+          </button>
+        </div>
+        <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:flex sm:flex-wrap">
+          <input aria-label="Date"
+            type="date"
+            value={fromDate}
+            onChange={(e) => setFromDate(e.target.value)}
+            onBlur={handleFromToChange}
+            className="h-10 min-w-0 rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3 text-sm"
+          />
+          <span className="text-sm text-neutral-500">to</span>
+          <input aria-label="Date"
+            type="date"
+            value={toDate}
+            onChange={(e) => setToDate(e.target.value)}
+            onBlur={handleFromToChange}
+            className="h-10 min-w-0 rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3 text-sm"
+          />
+          <div className="col-span-3 flex gap-2">
             <button
               type="button"
               onClick={handleCustomApply}
-              className="px-4 py-2 bg-neutral-800 text-white rounded-md text-sm hover:bg-neutral-700"
+              className="inline-flex min-h-[36px] items-center rounded-full bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700"
             >
               Apply
             </button>
@@ -685,23 +687,13 @@ const VatReturnPage = () => {
                 type="button"
                 onClick={() => fetchVatReturn(fromDate, toDate)}
                 disabled={loading}
-                className="px-4 py-2 border border-neutral-300 rounded-md text-sm hover:bg-neutral-50 disabled:opacity-50"
+                className="inline-flex min-h-[36px] items-center rounded-full bg-[rgba(118,118,128,0.12)] px-3.5 text-sm font-medium text-neutral-800 hover:bg-[rgba(118,118,128,0.2)] disabled:opacity-50"
                 title="Refresh VAT data"
               >
                 {loading ? 'Loading…' : 'Refresh'}
               </button>
             )}
           </div>
-          <select
-            aria-label="Year"
-            value={year}
-            onChange={(e) => setYear(parseInt(e.target.value, 10))}
-            className="border border-neutral-300 rounded-md px-3 py-2 text-sm"
-          >
-            {[2024, 2025, 2026, 2027].map(y => (
-              <option key={y} value={y}>{y}</option>
-            ))}
-          </select>
         </div>
         <p className="mt-1.5 text-[11px] text-neutral-500">
           Q1–Q4 = Feb–Apr, May–Jul, Aug–Oct, Nov–Jan. Use a full quarter or full year range.
