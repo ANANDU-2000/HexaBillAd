@@ -1,0 +1,80 @@
+import groovy.json.JsonSlurper
+
+plugins {
+    id 'com.android.application'
+}
+
+// One version for every HexaBill app lives in apps/VERSION (for example 1.2.3).
+def appsDir = file('../..')
+def versionText = (project.findProperty('appVersion') ?: new File(appsDir, 'VERSION').text).toString().trim()
+def parts = versionText.tokenize('.').collect { it.replaceAll('[^0-9]', '') as int }
+while (parts.size() < 3) parts << 0
+// 1.2.3 -> 10203. Every release must have a higher number than the last.
+def computedVersionCode = parts[0] * 10000 + parts[1] * 100 + parts[2]
+def appConfig = new JsonSlurper().parse(new File(appsDir, 'app-config.json'))
+
+// Release signing comes from environment variables (GitHub secrets in CI).
+def keystorePath = System.getenv('ANDROID_KEYSTORE_FILE')
+def hasReleaseKey = keystorePath && new File(keystorePath).exists()
+
+android {
+    namespace 'company.hexabill.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'company.hexabill.app'
+        minSdk 23
+        targetSdk 35
+        versionCode computedVersionCode
+        versionName versionText
+        buildConfigField 'String', 'BASE_DOMAIN', "\"${appConfig.baseDomain}\""
+        buildConfigField 'String', 'GITHUB_OWNER', "\"${appConfig.githubOwner}\""
+        buildConfigField 'String', 'GITHUB_REPO', "\"${appConfig.githubRepo}\""
+        manifestPlaceholders = [defaultUrl: "https://${appConfig.baseDomain}/"]
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseKey) {
+                storeFile file(keystorePath)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig hasReleaseKey ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main {
+            assets.srcDirs += layout.buildDirectory.dir('generated/launcherAssets').get().asFile
+        }
+    }
+}
+
+// Ship the shared company picker page (apps/launcher) inside the app.
+def copyLauncher = tasks.register('copyLauncher', Copy) {
+    from new File(appsDir, 'launcher')
+    into layout.buildDirectory.dir('generated/launcherAssets/launcher')
+}
+tasks.named('preBuild') { dependsOn copyLauncher }
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+    implementation 'androidx.core:core:1.13.1'
+}

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="change_company"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_change_company">
+        <intent
+            android:action="company.hexabill.app.CHANGE_COMPANY"
+            android:targetPackage="company.hexabill.app"
+            android:targetClass="company.hexabill.app.CompanyActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="check_updates"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_check_updates">
+        <intent
+            android:action="company.hexabill.app.CHECK_UPDATES"
+            android:targetPackage="company.hexabill.app"
+            android:targetClass="company.hexabill.app.MainActivity" />
+    </shortcut>
+</shortcuts>

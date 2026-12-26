@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HexaBill</string>
+    <string name="shortcut_change_company">Change company</string>
+    <string name="shortcut_check_updates">Check for updates</string>
+    <string name="update_channel_name">App updates</string>
+    <string name="update_ready_title">HexaBill update ready</string>
+    <string name="update_ready_text">Version %1$s is ready. Tap to install.</string>
+    <string name="update_dialog_title">Update ready</string>
+    <string name="update_dialog_text">HexaBill %1$s is downloaded. Install it now?</string>
+    <string name="update_install">Install</string>
+    <string name="update_later">Later</string>
+    <string name="update_allow_installs">To update HexaBill, allow it to install apps on the next screen, then come back.</string>
+    <string name="update_checking">Checking for updates…</string>
+    <string name="update_none">HexaBill is up to date.</string>
+    <string name="update_downloading">Downloading HexaBill %1$s…</string>
+    <string name="update_failed">Could not check for updates right now.</string>
+</resources>

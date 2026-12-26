@@ -1,0 +1,207 @@
+name: Apps (Windows + Android)
+
+# Builds the HexaBill Windows installer and Android app on every push that touches apps/.
+# Publishes a GitHub release (which the installed apps update from) when:
+#   - apps/VERSION changes on main and that version has not been released yet, or
+#   - someone runs this workflow by hand with "Publish a release" ticked.
+
+on:
+  push:
+    branches: [main, feature/native-apps]
+    paths:
+      - 'apps/**'
+      - '.github/workflows/apps.yml'
+  pull_request:
+    paths:
+      - 'apps/**'
+      - '.github/workflows/apps.yml'
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Publish a release for the version in apps/VERSION'
+        type: boolean
+        default: false
+
+concurrency:
+  group: apps-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Read version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      release: ${{ steps.v.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MANUAL_RELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.release }}
+        run: |
+          VERSION="$(tr -d '[:space:]' < apps/VERSION)"
+          if ! echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "apps/VERSION must look like 1.2.3 (found '$VERSION')"; exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          RELEASE=false
+          if [ "$MANUAL_RELEASE" = "true" ] || { [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/main" ]; }; then
+            if gh release view "v$VERSION" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+              echo "v$VERSION is already released. Raise apps/VERSION to publish a new one."
+            else
+              RELEASE=true
+            fi
+          fi
+          echo "release=$RELEASE" >> "$GITHUB_OUTPUT"
+          echo "### HexaBill apps $VERSION" >> "$GITHUB_STEP_SUMMARY"
+          echo "Publish release: $RELEASE" >> "$GITHUB_STEP_SUMMARY"
+
+  windows:
+    name: Windows installer
+    needs: version
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - name: Set version
+        run: npm version "${{ needs.version.outputs.version }}" --no-git-tag-version --allow-same-version
+      - name: Build installer
+        run: npm run dist:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          if-no-files-found: error
+          path: |
+            apps/desktop/dist/*.exe
+            apps/desktop/dist/*.exe.blockmap
+            apps/desktop/dist/latest.yml
+
+  android:
+    name: Android app
+    needs: version
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Load signing key
+        id: key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/hexabill-release.jks"
+            echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/hexabill-release.jks" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::ANDROID_KEYSTORE_BASE64 is not set. This Android build is a test build and is not published. See apps/README.md."
+          fi
+      - name: Build APK and app bundle
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon assembleRelease bundleRelease -PappVersion="${{ needs.version.outputs.version }}"
+      - name: Name the files
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          SIGNED: ${{ steps.key.outputs.signed }}
+        run: |
+          mkdir -p out
+          SUFFIX=""; [ "$SIGNED" = "true" ] || SUFFIX="-test"
+          cp app/build/outputs/apk/release/app-release.apk "out/HexaBill-$VERSION$SUFFIX.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "out/HexaBill-$VERSION$SUFFIX.aab"
+          echo "$SIGNED" > out/signed.txt
+          FINGERPRINT="$(keytool -printcert -jarfile "out/HexaBill-$VERSION$SUFFIX.apk" | grep -m1 'SHA256:' | sed 's/.*SHA256: *//')"
+          echo "$FINGERPRINT" > out/sha256-fingerprint.txt
+          {
+            echo "### Android $VERSION"
+            echo "Signed with your release key: $SIGNED"
+            echo ""
+            echo "Signing certificate SHA-256 (put this in assetlinks.json, see apps/README.md):"
+            echo ""
+            echo "\`$FINGERPRINT\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          if-no-files-found: error
+          path: apps/android/out/*
+
+  release:
+    name: Publish release
+    needs: [version, windows, android]
+    if: needs.version.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+      - name: Prepare files
+        id: prep
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          REPO: ${{ github.repository }}
+        run: |
+          mkdir upload
+          cp files/windows/* upload/
+          SIGNED="$(cat files/android/signed.txt)"
+          echo "android_signed=$SIGNED" >> "$GITHUB_OUTPUT"
+          if [ "$SIGNED" = "true" ]; then
+            cp "files/android/HexaBill-$VERSION.apk" "files/android/HexaBill-$VERSION.aab" upload/
+            IFS=. read -r MA MI PA <<< "$VERSION"
+            CODE=$((MA * 10000 + MI * 100 + PA))
+            SHA="$(sha256sum "upload/HexaBill-$VERSION.apk" | cut -d' ' -f1)"
+            cat > upload/android-latest.json <<EOF
+          {
+            "versionCode": $CODE,
+            "versionName": "$VERSION",
+            "apkUrl": "https://github.com/$REPO/releases/download/v$VERSION/HexaBill-$VERSION.apk",
+            "sha256": "$SHA"
+          }
+          EOF
+          fi
+          ls -la upload
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+          SIGNED: ${{ steps.prep.outputs.android_signed }}
+        run: |
+          NOTES="HexaBill apps $VERSION
+
+          - Windows: download HexaBill-Setup-$VERSION.exe. Installed copies update themselves.
+          - Android: download HexaBill-$VERSION.apk on the phone or tablet. Installed copies offer the update themselves."
+          if [ "$SIGNED" != "true" ]; then
+            NOTES="$NOTES
+
+          Android is not in this release because the signing key secrets are not set yet (see apps/README.md)."
+          fi
+          gh release create "v$VERSION" upload/* \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "HexaBill apps $VERSION" \
+            --notes "$NOTES" \
+            --latest

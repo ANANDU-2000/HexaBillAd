@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'" />
+  <title>HexaBill</title>
+  <link rel="stylesheet" href="launcher.css" />
+</head>
+<body>
+  <main class="card" id="pick">
+    <img class="logo" src="logo.svg" alt="" width="72" height="72" />
+    <h1>Welcome to HexaBill</h1>
+    <p class="sub">Enter your company's HexaBill address to sign in.</p>
+    <form id="form" novalidate>
+      <label for="company">Company address</label>
+      <div class="field">
+        <input id="company" name="company" autocomplete="off" autocapitalize="none" spellcheck="false"
+               inputmode="url" placeholder="yourcompany" required />
+        <span class="suffix" id="suffix">.hexabill.company</span>
+      </div>
+      <p class="hint" id="hint">You can also paste the full link, like https://yourcompany.hexabill.company</p>
+      <p class="error" id="error" role="alert" hidden></p>
+      <button type="submit" id="go">Continue</button>
+    </form>
+  </main>
+  <main class="card" id="offline" hidden>
+    <img class="logo" src="logo.svg" alt="" width="72" height="72" />
+    <h1>Can't reach HexaBill</h1>
+    <p class="sub" id="offlineText">Check your internet connection and try again.</p>
+    <button type="button" id="retry">Try again</button>
+    <button type="button" class="secondary" id="change">Change company</button>
+  </main>
+  <footer id="version"></footer>
+  <script src="launcher.js"></script>
+</body>
+</html>

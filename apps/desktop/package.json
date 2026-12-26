@@ -1,0 +1,76 @@
+{
+  "name": "hexabill-desktop",
+  "productName": "HexaBill",
+  "version": "1.0.0",
+  "description": "HexaBill for Windows",
+  "author": "HexaStack Solutions",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "prepare-app": "node scripts/prepare.js",
+    "start": "npm run prepare-app && electron .",
+    "test": "node --test tests/*.test.js",
+    "dist": "npm run prepare-app && electron-builder --publish never",
+    "dist:win": "npm run prepare-app && electron-builder --win nsis --x64 --publish never",
+    "release:win": "npm run prepare-app && electron-builder --win nsis --x64 --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "company.hexabill.desktop",
+    "productName": "HexaBill",
+    "copyright": "HexaStack Solutions",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "generated/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "artifactName": "HexaBill-Setup-${version}.${ext}",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowElevation": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "HexaBill",
+      "deleteAppDataOnUninstall": false
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "build/icon.png",
+      "category": "Office"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "ANANDU-2000",
+        "repo": "HexaBillAd",
+        "releaseType": "release"
+      }
+    ]
+  }
+}

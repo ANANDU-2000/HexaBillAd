@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.HexaBill" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/hb_background</item>
+        <item name="android:statusBarColor">@color/hb_background</item>
+        <item name="android:navigationBarColor">@color/hb_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">@color/hb_blue</item>
+    </style>
+    <!-- Invisible while the app hands over to the browser engine -->
+    <style name="Theme.HexaBill.Launcher" parent="Theme.HexaBill">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+</resources>
