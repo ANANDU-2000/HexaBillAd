@@ -48,7 +48,7 @@ import { LoadingCard, LoadingButton } from '../../components/Loading'
 import { Input, Select } from '../../components/Form'
 import Modal from '../../components/Modal'
 import ConfirmDangerModal from '../../components/ConfirmDangerModal'
-import { OverflowMenu, Money } from '../../components/ui'
+import { OverflowMenu, Money, Segmented, ModernTable, RowMenu, Badge } from '../../components/ui'
 import { customersAPI, paymentsAPI, salesAPI, reportsAPI, adminAPI, returnsAPI, subscriptionAPI, legacyAPI, openLegacyInvoicePdf, legacyPdfErrorMessage } from '../../services/index'
 import {
   computeInvoiceSettlementShortfall,
@@ -2902,41 +2902,44 @@ const CustomerLedgerPage = () => {
                 </div>
               )}
               {/* Compact customer + balance + actions */}
-              <div className="relative z-20 w-full border-b border-neutral-200 bg-white px-3 py-2 sm:px-4">
+              <div className="relative z-20 w-full rounded-2xl bg-white px-4 py-3 shadow-card sm:px-5 sm:py-4">
                 <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 sm:items-center">
                   <div className="flex w-full min-w-0 items-center gap-2.5 sm:flex-1 sm:basis-auto">
                     <button
                       type="button"
                       onClick={() => clearSelectedCustomer({ keepSearch: false })}
-                      className="inline-flex min-h-9 min-w-9 shrink-0 items-center justify-center rounded-md border border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50"
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-neutral-700 hover:bg-[rgba(118,118,128,0.18)]"
                       title="Back to customer list"
                       aria-label="Back to customer list"
                     >
                       <ArrowLeft className="h-4 w-4" aria-hidden />
                     </button>
                     <div className="min-w-0 flex-1">
-                      <h1 data-keep-mobile className="truncate text-lg font-bold leading-tight text-slate-900 sm:text-xl">{selectedCustomer.name}</h1>
+                      <h1 data-keep-mobile data-keep-size className="truncate text-[22px] font-bold leading-tight tracking-[-0.02em] text-text-primary sm:text-[28px]">{selectedCustomer.name}</h1>
                     </div>
                       {selectedCustomer.id !== 'cash' && selectedCustomer.phone && (
-                        <span className="hidden whitespace-nowrap rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 sm:inline sm:text-sm">{selectedCustomer.phone}</span>
+                        <span className="hidden whitespace-nowrap text-[14px] tabular-nums text-neutral-500 sm:inline">{selectedCustomer.phone}</span>
                       )}
                       <button
                         type="button"
                         onClick={() => clearSelectedCustomer({ keepSearch: true })}
-                        className="hidden whitespace-nowrap text-xs font-semibold text-blue-600 hover:underline sm:inline"
+                        className="hidden whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium text-primary-600 hover:bg-black/[0.04] sm:inline"
                         title="Switch customer (F2)"
                       >
                         Switch (F2)
                       </button>
                   </div>
-                  <div className="flex items-center gap-2 bg-red-50 border border-red-200 px-3 py-1.5 rounded-lg flex-shrink-0">
+                  <div className="flex flex-shrink-0 items-center gap-3">
                     <div>
-                      <span className="text-xs font-bold text-red-600 block leading-none">Balance Due</span>
+                      <span className="block text-[13px] leading-none text-neutral-500">Balance due</span>
                       {balanceRefreshSkeleton ? (
-                        <span className="text-sm text-red-500 animate-pulse">Refreshing…</span>
+                        <span className="text-sm text-neutral-500 animate-pulse">Refreshing…</span>
                       ) : (
-                        <span className="text-base sm:text-lg font-extrabold text-red-700 tabular-nums">
-                          {formatCurrency(Math.abs(selectedCustomer.balance ?? 0))} {(selectedCustomer.balance ?? 0) < 0 ? 'We owe customer' : (selectedCustomer.balance ?? 0) > 0 ? 'Customer owes' : ''}
+                        <span className="mt-1 flex items-baseline gap-2">
+                          <span className="text-[20px] font-semibold tabular-nums tracking-[-0.02em] text-text-primary sm:text-[24px]"><Money value={Math.abs(selectedCustomer.balance ?? 0)} /></span>
+                          <span className={`text-[13px] font-medium ${(selectedCustomer.balance ?? 0) > 0 ? 'text-error-fg' : (selectedCustomer.balance ?? 0) < 0 ? 'text-info-fg' : 'text-success-fg'}`}>
+                            {(selectedCustomer.balance ?? 0) < 0 ? 'We owe customer' : (selectedCustomer.balance ?? 0) > 0 ? 'Customer owes' : 'Settled'}
+                          </span>
                         </span>
                       )}
                     </div>
@@ -2949,7 +2952,7 @@ const CustomerLedgerPage = () => {
                           setFilterDraft(prev => ({ ...prev, from: '', to: '' }))
                         }}
                         title="View unpaid bills"
-                        className="bg-warning-bg text-warning-fg border border-warning-border text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap"
+                        className="inline-flex min-h-[32px] items-center gap-1.5 whitespace-nowrap rounded-full bg-warning-bg px-3 text-[13px] font-semibold text-warning-fg"
                       >
                         {outstandingInvoices.length} Unpaid
                       </button>
@@ -3077,7 +3080,7 @@ const CustomerLedgerPage = () => {
                 </Modal>
               )}
 
-              <div className="ledger-quick-dates shrink-0 bg-slate-50 border-b border-neutral-200 px-3 py-2 flex flex-wrap items-center gap-2">
+              <div className="ledger-quick-dates shrink-0 py-3 flex items-center gap-2 max-md:-mx-1 max-md:overflow-x-auto max-md:px-1 max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden md:flex-wrap">
                   <DatePresetChips from={filterDraft.from} to={filterDraft.to} onChange={(r) => setFilterDraft(prev => ({ ...prev, from: r.from, to: r.to }))} />
                   <label className="hidden xl:flex items-center gap-1 text-xs text-neutral-600">
                     <span className="text-micro font-medium text-neutral-500 shrink-0">From date</span>
@@ -3085,7 +3088,7 @@ const CustomerLedgerPage = () => {
                       type="date"
                       value={filterDraft.from}
                       onChange={(e) => setFilterDraft(prev => ({ ...prev, from: e.target.value }))}
-                      className="h-8 text-xs px-2 rounded-md border bg-white"
+                      className="h-9 rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-2.5 text-[14px]"
                     />
                   </label>
                   <label className="hidden xl:flex items-center gap-1 text-xs text-neutral-600">
@@ -3094,17 +3097,17 @@ const CustomerLedgerPage = () => {
                       type="date"
                       value={filterDraft.to}
                       onChange={(e) => setFilterDraft(prev => ({ ...prev, to: e.target.value }))}
-                      className="h-8 text-xs px-2 rounded-md border bg-white"
+                      className="h-9 rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-2.5 text-[14px]"
                     />
                   </label>
                   <button
                     type="button"
                     onClick={() => setLedgerFiltersOpen((v) => !v)}
-                    className="inline-flex items-center gap-1 h-8 px-2.5 text-xs font-semibold rounded-md border bg-white text-neutral-700 hover:bg-neutral-100"
+                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 text-[14px] font-medium ${ledgerFiltersOpen ? 'bg-primary-50 text-primary-700' : 'bg-[rgba(118,118,128,0.12)] text-text-primary hover:bg-[rgba(118,118,128,0.18)]'}`}
                     aria-expanded={ledgerFiltersOpen}
                   >
                     <Filter className="h-3.5 w-3.5 shrink-0 text-neutral-500" aria-hidden />
-                    Filters {ledgerFiltersOpen ? '▲' : '▼'}
+                    Filters
                   </button>
                   {ledgerFiltersOpen && (
                     <div className="flex flex-wrap items-center gap-2 w-full">
@@ -3154,18 +3157,20 @@ const CustomerLedgerPage = () => {
 
               {/* TAB SECTIONS - Full Width, natural document scroll (no tablet 1-row slit) */}
               <div className="flex w-full min-w-0 flex-col">
-                <MobileIconTabBar
-                  className="sticky top-0 z-10 shrink-0"
-                  activeId={activeTab}
-                  onChange={handleLedgerTabChange}
-                  tabs={[
-                    { id: 'pending', label: 'Unpaid & Partial', shortLabel: `Unpaid (${outstandingInvoices.length})`, icon: Clock },
-                    { id: 'invoices', label: 'All Bills', shortLabel: 'Bills', icon: FileText },
-                    { id: 'payments', label: 'Payments Received', shortLabel: 'Payments', icon: CreditCard },
-                    { id: 'ledger', label: 'Full Statement', shortLabel: 'Ledger', icon: FileText },
-                    { id: 'reports', label: 'Summary & Stats', shortLabel: 'Stats', icon: TrendingUp }
-                  ]}
-                />
+                <div className="sticky top-0 z-10 shrink-0 pb-3">
+                  <Segmented
+                    label="Ledger sections"
+                    value={activeTab}
+                    onChange={handleLedgerTabChange}
+                    options={[
+                      { value: 'pending', label: 'Unpaid & partial', count: outstandingInvoices.length },
+                      { value: 'invoices', label: 'All bills' },
+                      { value: 'payments', label: 'Payments' },
+                      { value: 'ledger', label: 'Statement' },
+                      { value: 'reports', label: 'Summary' }
+                    ]}
+                  />
+                </div>
 
                 {/* TAB CONTENT — primary scroll region */}
                 <div
@@ -5309,158 +5314,78 @@ const PendingPartialTab = ({ outstandingInvoices, onPayInvoice, onViewInvoice, o
 
   if (rows.length === 0) {
     return (
-      <div className="p-1">
-        <div className="rounded-lg border border-neutral-200 bg-white p-8 text-center text-neutral-500 text-sm">
-          This customer has no unpaid or partially-paid invoices. 🎉
-        </div>
+      <div className="rounded-2xl bg-white px-6 py-10 text-center shadow-card">
+        <p className="text-[15px] font-semibold text-success-fg">All paid</p>
+        <p className="mt-1 text-[14px] text-neutral-500">This customer has no unpaid or partially paid invoices.</p>
       </div>
     )
   }
 
+  const shape = (inv) => {
+    const paid = Number(inv.paidAmount) || 0
+    const total = Number(inv.grandTotal || inv.total) || 0
+    const balance = Number(inv.balanceAmount) || Math.max(0, total - paid)
+    const daysOverdue = daysDueOf(inv)
+    const no = inv.invoiceNo || inv.invoiceNumber || inv.legacyInvoiceNumber || `#${inv.id}`
+    return { paid, total, balance, daysOverdue, no }
+  }
+  const menu = (inv) => {
+    const { no } = shape(inv)
+    return [
+      { label: 'View invoice', icon: Eye, onClick: () => onViewInvoice(inv.id, inv) },
+      { label: 'Print / PDF', icon: Printer, onClick: () => onViewPDF(inv.id, inv) },
+      { label: `Edit ${no}`, icon: Edit, hidden: !(canEdit && onEditInvoice && !inv.isLegacy && !inv.isLocked), onClick: () => onEditInvoice(inv.id) },
+    ]
+  }
+  const statusOf = (inv) => {
+    const { paid, daysOverdue } = shape(inv)
+    if (daysOverdue > 0) return <Badge plain variant="error">{daysOverdue} days overdue</Badge>
+    return <Badge plain variant="warning">{paid > 0 ? 'Partial' : 'Unpaid'}</Badge>
+  }
+  const columns = [
+    { key: 'no', label: 'Invoice', mobile: 'title', render: (inv) => (
+      <span className="inline-flex items-center gap-2">
+        <span className="font-medium text-text-primary">{shape(inv).no}</span>
+        {inv.isLegacy ? <span className="rounded-full bg-neutral-100 px-2 py-px text-[12px] text-neutral-600">Historical</span> : null}
+        {shape(inv).paid > 0 ? <span className="hidden rounded-full bg-warning-bg px-2 py-px text-[12px] font-medium text-warning-fg md:inline">Partial</span> : null}
+      </span>
+    ) },
+    { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (inv) => [fmtDate(inv.invoiceDate || inv.date), shape(inv).paid > 0 ? `paid ${formatCurrency(shape(inv).paid)}` : null].filter(Boolean).join(' · ') },
+    { key: 'date', label: 'Date', mobile: 'hidden', render: (inv) => <span className="whitespace-nowrap text-neutral-600">{fmtDate(inv.invoiceDate || inv.date)}</span> },
+    { key: 'total', label: 'Total', align: 'right', mobile: 'hidden', hideBelow: 'lg', render: (inv) => <Money value={shape(inv).total} className="text-neutral-600" /> },
+    { key: 'paid', label: 'Paid', align: 'right', mobile: 'hidden', hideBelow: 'lg', render: (inv) => <Money value={shape(inv).paid} className="text-neutral-600" /> },
+    { key: 'balance', label: 'Balance due', align: 'right', mobile: 'trailing', render: (inv) => <Money value={shape(inv).balance} className="font-semibold" /> },
+    { key: 'status', label: 'Status', mobile: 'trailingSub', render: statusOf },
+  ]
+
   return (
-    <div className="space-y-3 p-1">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-lg border border-neutral-200 bg-white px-4 py-2.5">
-        <p className="text-sm font-semibold text-neutral-900">
-          {rows.length} unpaid invoice{rows.length === 1 ? '' : 's'}
-        </p>
-        <p className="text-lg font-bold text-red-600 tabular-nums">Total due: {formatCurrency(totalDue)}</p>
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-2xl bg-white px-4 py-3 shadow-card sm:px-5">
+        <p className="text-[14px] text-neutral-500">{rows.length} unpaid invoice{rows.length === 1 ? '' : 's'}, oldest first</p>
+        <p className="text-[14px] text-neutral-500">Total due <span className="ms-1 text-[20px] font-semibold tabular-nums tracking-[-0.02em] text-error-fg"><Money value={totalDue} /></span></p>
       </div>
-
-      {/* Tablet and up: one dense table so many invoices fit on screen (phones keep the card list below). */}
-      <div className="hidden md:block overflow-hidden rounded-lg border border-neutral-200 bg-white">
-        <table className="w-full table-fixed border-collapse text-[13px]">
-          <thead className="bg-neutral-100 text-xs text-neutral-600">
-            <tr className="border-b border-neutral-300">
-              <th className="w-[24%] px-2 py-2 text-left font-semibold">Invoice</th>
-              <th className="w-[16%] px-2 py-2 text-left font-semibold">Date</th>
-              <th className="w-[24%] px-2 py-2 text-right font-semibold">Balance</th>
-              <th className="w-[36%] px-2 py-2 text-right font-semibold">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((inv) => {
-              const paid = Number(inv.paidAmount) || 0
-              const total = Number(inv.grandTotal || inv.total) || 0
-              const balance = Number(inv.balanceAmount) || Math.max(0, total - paid)
-              const daysOverdue = daysDueOf(inv)
-              const no = inv.invoiceNo || inv.invoiceNumber || inv.legacyInvoiceNumber || `#${inv.id}`
-              return (
-                <tr key={inv.id} className="border-b border-neutral-200 last:border-b-0 odd:bg-white even:bg-neutral-50/60">
-                  <td className="px-3 py-2.5">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="truncate font-bold text-neutral-900">{no}</span>
-                      {inv.isLegacy ? <span className="shrink-0 rounded bg-neutral-200 px-1.5 py-0.5 text-xs font-semibold text-neutral-700">Old</span> : null}
-                      {paid > 0 ? <span className="shrink-0 rounded bg-warning-bg px-1.5 py-0.5 text-xs font-semibold text-warning-fg">Partial</span> : null}
-                    </div>
-                    {daysOverdue > 0 ? <div className="text-xs font-semibold text-red-700">{daysOverdue} days overdue</div> : null}
-                  </td>
-                  <td className="px-2 py-2 text-[11px] text-neutral-700">{new Date(inv.invoiceDate || inv.date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit' })}</td>
-                  <td className="px-2 py-2 text-right font-bold tabular-nums text-red-600">{balance.toFixed(2)}</td>
-                  <td className="px-2 py-1.5">
-                    <div className="flex items-center justify-end gap-1">
-                      {!inv.isLegacy ? (
-                        <button type="button" onClick={() => onPayInvoice(inv.id)}
-                          className="inline-flex min-h-[36px] items-center justify-center rounded-md bg-emerald-600 px-2.5 text-xs font-bold text-white">
-                          Pay
-                        </button>
-                      ) : null}
-                      {canEdit && onEditInvoice && !inv.isLegacy && !inv.isLocked ? (
-                        <button type="button" onClick={() => onEditInvoice(inv.id)} title="Edit bill" aria-label={`Edit invoice ${no}`}
-                          className="inline-flex min-h-[36px] items-center justify-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2 text-xs font-bold text-blue-700">
-                          <Edit className="h-3.5 w-3.5" aria-hidden /> Edit
-                        </button>
-                      ) : null}
-                      <OverflowMenu
-                        label={`More actions for invoice ${no}`}
-                        buttonClassName="!h-9 !min-h-9 px-2"
-                        items={[
-                          { label: 'View invoice', icon: Eye, onClick: () => onViewInvoice(inv.id, inv) },
-                          { label: 'Print / PDF', icon: Printer, onClick: () => onViewPDF(inv.id, inv) }
-                        ]}
-                      />
-                    </div>
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
-
-      <ul className="space-y-2 md:hidden">
-        {rows.map((inv) => {
-          const paid = Number(inv.paidAmount) || 0
-          const total = Number(inv.grandTotal || inv.total) || 0
-          const balance = Number(inv.balanceAmount) || Math.max(0, total - paid)
-          const status = paid > 0 ? 'Partial' : 'Unpaid'
-          const daysOverdue = daysDueOf(inv)
-          const no = inv.invoiceNo || inv.invoiceNumber || inv.legacyInvoiceNumber || `#${inv.id}`
-          return (
-            <li key={inv.id} className="rounded-lg border border-neutral-200 bg-white p-3">
-              <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[16px] font-bold text-neutral-900 break-words">{no}</span>
-                    {inv.isLegacy ? <span className="rounded-full bg-neutral-200 px-2 py-0.5 text-xs font-semibold text-neutral-700">Historical</span> : null}
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${status === 'Partial' ? 'bg-warning-bg text-warning-fg' : 'bg-red-100 text-red-700'}`}>{status}</span>
-                  </div>
-                  <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-neutral-700">
-                    <span>{fmtDate(inv.invoiceDate || inv.date)}</span>
-                    {daysOverdue > 0 ? (
-                      <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-700">{daysOverdue} days overdue</span>
-                    ) : null}
-                    {inv.dueDate ? <span className="text-neutral-500">due {fmtDate(inv.dueDate)}</span> : null}
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-3 grid grid-cols-3 gap-2 text-right">
-                <div>
-                  <div className="text-micro text-neutral-500">Total</div>
-                  <div className="text-[15px] font-bold tabular-nums text-neutral-900">{formatCurrency(total)}</div>
-                </div>
-                <div>
-                  <div className="text-micro text-neutral-500">Paid</div>
-                  <div className="text-[15px] font-bold tabular-nums text-emerald-700">{formatCurrency(paid)}</div>
-                </div>
-                <div>
-                  <div className="text-micro text-neutral-500">Balance due</div>
-                  <div className="text-[16px] font-bold tabular-nums text-red-600">{formatCurrency(balance)}</div>
-                </div>
-              </div>
-
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                {!inv.isLegacy ? (
-                  <>
-                    <button type="button" onClick={() => onPayInvoice(inv.id)}
-                      className="inline-flex items-center justify-center gap-1 rounded-md bg-emerald-600 px-3.5 py-2 text-sm font-bold text-white min-h-[40px]">
-                      + Pay Full
-                    </button>
-                    <button type="button" onClick={() => onPayInvoice(inv.id)}
-                      className="inline-flex items-center justify-center rounded-md border border-primary-600 px-3 py-1.5 text-sm font-semibold text-primary-700 min-h-[40px]">
-                      Partial Pay
-                    </button>
-                  </>
-                ) : null}
-                {canEdit && onEditInvoice && !inv.isLegacy && !inv.isLocked ? (
-                  <button type="button" onClick={() => onEditInvoice(inv.id)}
-                    className="inline-flex min-h-[40px] items-center justify-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700">
-                    <Edit className="h-4 w-4" /> Edit
-                  </button>
-                ) : null}
-                <button type="button" onClick={() => onViewPDF(inv.id, inv)}
-                  className="inline-flex items-center justify-center gap-1 rounded-md border border-neutral-300 px-2.5 py-1.5 text-xs font-semibold text-neutral-700 min-h-[36px]">
-                  <Printer className="h-4 w-4" /> PDF
-                </button>
-                <button type="button" onClick={() => onViewInvoice(inv.id, inv)}
-                  className="inline-flex items-center justify-center gap-1 rounded-md border border-neutral-300 px-2.5 py-1.5 text-xs font-semibold text-neutral-700 min-h-[36px]">
-                  <Eye className="h-4 w-4" /> View
-                </button>
-              </div>
-            </li>
-          )
-        })}
-      </ul>
+      <ModernTable
+        mobileCards
+        caption="Unpaid and partly paid invoices"
+        data={rows}
+        columns={columns}
+        actions={(inv) => (
+          <div className="flex items-center justify-end gap-1">
+            {!inv.isLegacy ? (
+              <button type="button" onClick={() => onPayInvoice(inv.id)} className="btn btn-primary min-h-[32px] px-3.5 text-[13px] max-xl:min-h-[40px]" aria-label={`Pay invoice ${shape(inv).no}`}>Pay</button>
+            ) : null}
+            <RowMenu label={`More actions for invoice ${shape(inv).no}`} items={menu(inv)} />
+          </div>
+        )}
+        mobileActions={(inv) => (
+          <div className="flex items-center gap-1">
+            {!inv.isLegacy ? (
+              <button type="button" onClick={() => onPayInvoice(inv.id)} className="btn btn-primary !min-h-[36px] px-3.5 text-[13px]" aria-label={`Pay invoice ${shape(inv).no}`}>Pay</button>
+            ) : null}
+            <RowMenu label={`More actions for invoice ${shape(inv).no}`} items={menu(inv)} />
+          </div>
+        )}
+      />
     </div>
   )
 }

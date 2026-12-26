@@ -33,10 +33,10 @@ export function DatePresetChips({ from, to, onChange, className = '', presets })
   const list = presets ? DATE_PRESETS.filter(p => presets.includes(p.key)) : DATE_PRESETS
   const active = DATE_PRESETS.find(p => { const r = p.range(); return r.from === (from || '') && r.to === (to || '') })?.key
   return (
-    <div role="group" aria-label="Quick date ranges" className={`scrollbar-hide flex flex-wrap items-center gap-1.5 md:flex-nowrap md:overflow-x-auto md:pb-0.5 ${className}`}>
+    <div role="group" aria-label="Quick date ranges" className={`scrollbar-hide flex min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto pb-0.5 ${className}`}>
       {list.map(p => (
         <button key={p.key} type="button" aria-pressed={active === p.key} onClick={() => onChange(p.range())}
-          className={`${chip} ${active === p.key ? 'border-transparent bg-neutral-900 text-white' : 'border-transparent bg-[rgba(118,118,128,0.12)] text-neutral-900 hover:bg-[rgba(118,118,128,0.18)]'}`}>
+          className={`${chip} shrink-0 ${active === p.key ? 'border-transparent bg-primary-600 text-white' : 'border-transparent bg-[rgba(118,118,128,0.12)] text-neutral-900 hover:bg-[rgba(118,118,128,0.18)]'}`}>
           {p.label}
         </button>
       ))}
@@ -65,7 +65,7 @@ export default function DateRangeFilter({ from, to, onChange, error, label = 'Da
         {DATE_PRESETS.map(p => (
           <button key={p.key} type="button" aria-pressed={active === p.key}
             onClick={() => onChange(p.range())}
-            className={`${chip} ${active === p.key ? 'border-transparent bg-neutral-900 text-white' : 'border-transparent bg-[rgba(118,118,128,0.12)] text-neutral-900 hover:bg-[rgba(118,118,128,0.18)]'}`}>
+            className={`${chip} shrink-0 ${active === p.key ? 'border-transparent bg-primary-600 text-white' : 'border-transparent bg-[rgba(118,118,128,0.12)] text-neutral-900 hover:bg-[rgba(118,118,128,0.18)]'}`}>
             {p.label}
           </button>
         ))}
