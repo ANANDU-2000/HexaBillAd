@@ -5,6 +5,7 @@ import { useDebounce } from '../../hooks/useDebounce'
 import { useRequestControl } from '../../hooks/useRequestControl'
 import LoadStatusNotice from '../../components/LoadStatusNotice'
 import ReportSwitcher from '../../components/ui/ReportSwitcher'
+import StatStrip from '../../components/ui/StatStrip'
 import {
   Download,
   Filter,
@@ -1339,8 +1340,23 @@ const ReportsPage = () => {
   )
 
   return (
-    <div className="flex min-h-0 w-full max-w-full flex-1 flex-col gap-2">
-      <h1 className="sr-only">Reports & Analytics</h1>
+    <div className="flex min-h-0 w-full max-w-full flex-1 flex-col gap-3">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 md:items-end" data-page-header>
+        <div className="min-w-0">
+          <h1 data-keep-size className="sr-only md:not-sr-only md:text-[28px] md:font-bold md:leading-[34px] md:tracking-[-0.022em] md:text-text-primary">Reports</h1>
+          <p className="text-[14px] tabular-nums text-neutral-500 md:mt-0.5 md:text-[15px]">{dateRange.from === dateRange.to ? dateRange.from : `${dateRange.from} to ${dateRange.to}`}</p>
+        </div>
+        {reportSource === 'operating' && (
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => fetchReportData()} title="Refresh" aria-label="Refresh" className="flex h-10 w-10 items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-neutral-700 hover:bg-[rgba(118,118,128,0.18)]">
+              <RefreshCw className="h-4 w-4" aria-hidden />
+            </button>
+            <button type="button" aria-label="Export PDF" onClick={() => handleExport('pdf')} className="btn btn-secondary">
+              <Download className="h-4 w-4" aria-hidden />Export PDF
+            </button>
+          </div>
+        )}
+      </div>
 
       {/* Row 1: report switcher + refresh/export */}
       {/* Reporting Source Selector */}
@@ -1519,21 +1535,10 @@ const ReportsPage = () => {
         groups={tabGroups}
         activeId={activeTab}
         onChange={handleTabChange}
-        right={(
-          <>
-            <button type="button" onClick={() => fetchReportData()} title="Refresh" aria-label="Refresh" className="inline-flex h-9 w-9 items-center justify-center rounded text-neutral-600 hover:bg-neutral-100">
-              <RefreshCw className="h-4 w-4" />
-            </button>
-            <button type="button" aria-label="Export PDF" onClick={() => handleExport('pdf')} className="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary-600 px-3 text-[13px] font-medium text-white hover:bg-primary-700">
-              <Download className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Export PDF</span>
-            </button>
-          </>
-        )}
       />
 
       {/* Row 2: period chips (scroll sideways on phones) + one Filters button. Everything applies as soon as it changes. */}
-      <div className="flex shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white p-2">
+      <div className="flex shrink-0 items-center gap-2">
         <div role="group" aria-label="Period" className="scrollbar-hide flex min-w-0 flex-1 gap-1.5 overflow-x-auto">
           {[['today', 'Today'], ['yesterday', 'Yesterday'], ['last7', '7 days'], ['month', 'This month'], ['lastMonth', 'Last month'], ['year', 'This year']].map(([id, label]) => {
             const r = periodPresets.find((x) => x.id === id)?.range()
@@ -1541,7 +1546,7 @@ const ReportsPage = () => {
             return (
               <button key={id} type="button" aria-pressed={active}
                 onClick={() => r && setDateRange(r)}
-                className={`h-10 shrink-0 whitespace-nowrap rounded-lg border px-3.5 text-sm font-medium transition-colors ${active ? 'border-primary-600 bg-primary-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}`}>
+                className={`h-9 shrink-0 whitespace-nowrap rounded-full px-3.5 text-[14px] font-medium transition-colors ${active ? 'bg-primary-600 text-white' : 'bg-[rgba(118,118,128,0.12)] text-text-primary hover:bg-[rgba(118,118,128,0.18)]'}`}>
                 {label}
               </button>
             )
@@ -1551,7 +1556,7 @@ const ReportsPage = () => {
         <div className="relative shrink-0">
           <button type="button" aria-expanded={filtersExpanded}
             onClick={() => setFiltersExpanded((v) => !v)}
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50">
+            className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[rgba(118,118,128,0.12)] px-3.5 text-[14px] font-medium text-text-primary hover:bg-[rgba(118,118,128,0.18)]">
             <Filter className="h-4 w-4" aria-hidden />
             <span>Filters</span>
             {(moreFilterCount + (filters.branch ? 1 : 0) + (filters.route ? 1 : 0)) > 0 && (
@@ -1635,12 +1640,11 @@ const ReportsPage = () => {
           )}
         </div>
       </div>
-      <p className="-mt-1 shrink-0 px-1 text-xs text-slate-500">{dateRange.from === dateRange.to ? dateRange.from : `${dateRange.from} to ${dateRange.to}`}</p>
 
       {/* Report body fills the remaining height and scrolls on its own */}
       <LoadStatusNotice phase={reportRequest.phase} onCancel={reportRequest.cancel} onRetry={() => fetchReportDataRef.current?.(true)} className="mb-2" />
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white">
-        <div className="min-h-0 flex-1 overflow-auto p-3 sm:p-4">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className="min-h-0 flex-1 overflow-auto p-0.5">
           {loading ? (
             <TabContentSkeleton />
           ) : (
@@ -1648,19 +1652,14 @@ const ReportsPage = () => {
           {/* Summary Tab */}
           {activeTab === 'summary' && reportData.summary && (
             <div className="space-y-6">
-              <div className="hb-stagger grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
-                {[
-                  ['Total sales', reportData.summary.totalSales, 'text-slate-900'],
-                  ['Total purchases', reportData.summary.totalPurchases, 'text-slate-900'],
-                  ['Total expenses', reportData.summary.totalExpenses, 'text-slate-900'],
-                  ['Net profit', reportData.summary.netProfit, (reportData.summary.netProfit || 0) < 0 ? 'text-error' : 'text-success'],
-                ].map(([label, value, tone]) => (
-                  <div key={label} className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
-                    <p className="text-xs font-medium text-slate-600 sm:text-sm">{label}</p>
-                    <p className={`mt-1 truncate text-xl font-semibold tabular-nums sm:text-2xl ${tone}`}><CountUp value={value || 0} format={formatCurrency} /></p>
-                  </div>
-                ))}
-              </div>
+              <StatStrip
+                items={[
+                  { label: 'Total sales', value: <CountUp value={reportData.summary.totalSales || 0} format={formatCurrency} /> },
+                  { label: 'Total purchases', value: <CountUp value={reportData.summary.totalPurchases || 0} format={formatCurrency} /> },
+                  { label: 'Total expenses', value: <CountUp value={reportData.summary.totalExpenses || 0} format={formatCurrency} /> },
+                  { label: 'Net profit', value: <span className={(reportData.summary.netProfit || 0) < 0 ? 'text-error' : 'text-success'}><CountUp value={reportData.summary.netProfit || 0} format={formatCurrency} /></span> },
+                ]}
+              />
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="bg-white border border-neutral-200 rounded-lg p-6">
