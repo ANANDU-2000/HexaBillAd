@@ -8,7 +8,7 @@ import { TableSkeleton } from './TableSkeleton'
  *
  * columns: [{
  *   key, label, render?(row), align?: 'right', sortable?, mobile?: 'title' | 'subtitle' | 'hidden',
- *   hideBelow?: 'sm' | 'md' | 'lg' | 'xl'   hide this column under that breakpoint (low-priority columns on small tablets),
+ *   hideBelow?: 'sm' | 'md' | 'lg' | 'xl' | '2xl'   hide this column under that breakpoint (low-priority columns on small tablets),
  *   sticky?: 'start'                        keep this column visible while the table scrolls sideways,
  *   width?: string                          e.g. '9rem'
  *   desktop?: false                         phone-list only (e.g. a combined subtitle line)
@@ -35,7 +35,8 @@ const HIDE_BELOW = {
   sm: 'hidden sm:table-cell',
   md: 'hidden md:table-cell',
   lg: 'hidden lg:table-cell',
-  xl: 'hidden xl:table-cell'
+  xl: 'hidden xl:table-cell',
+  '2xl': 'hidden 2xl:table-cell'
 }
 
 const pageWindow = (current, total) => {

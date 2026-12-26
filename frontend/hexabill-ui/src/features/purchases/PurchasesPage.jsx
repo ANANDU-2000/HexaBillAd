@@ -2,12 +2,13 @@
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import { statusTone } from '../../utils/statusTone'
 import { useCreateIntent } from '../../hooks/useCreateIntent'
-import { Plus, Edit, Trash2, Eye, Save, Search, X, RefreshCw, ExternalLink, Users, CreditCard, Filter, ChevronDown } from 'lucide-react'
+import { Plus, Edit, Trash2, Eye, Save, Search, X, RefreshCw, ExternalLink, Users, CreditCard, Filter, ChevronDown, Download } from 'lucide-react'
 import { purchasesAPI, productsAPI, settingsAPI, suppliersAPI } from '../../services/index'
 import { formatCurrency } from '../../utils/currency'
 import toast from 'react-hot-toast'
 import ConfirmDangerModal from '../../components/ConfirmDangerModal'
 import OverflowMenu from '../../components/ui/OverflowMenu'
+import { ModernTable, Money, Badge, RowMenu, ListToolbar, SearchField, Segmented, FilterSelect, StatStrip, Alert } from '../../components/ui'
 import Modal from '../../components/Modal'
 import { localDateString } from '../../utils/dateFormat'
 import { mobilePageShellClass } from '../../components/tallyFormClasses'
@@ -50,6 +51,7 @@ const PurchasesPage = () => {
   const purchasesRequest = useRequestControl()
   const [currentPage, setCurrentPage] = useState(() => Number(searchParams.get('page')) || 1)
   const [totalPages, setTotalPages] = useState(1)
+  const [totalCount, setTotalCount] = useState(null)
   // UX-01: the Historical tab shows only for a tenant whose own data has an imported archive.
   const { archive: legacyArchive, loading: legacyArchiveLoading } = useLegacyArchive()
   const hasLegacyArchive = legacyArchive.hasArchive
@@ -309,6 +311,7 @@ const PurchasesPage = () => {
         if (response?.success && response?.data) {
           setPurchases(response.data.items || [])
           setTotalPages(response.data.totalPages || 1)
+          setTotalCount(Number.isFinite(Number(response.data.totalCount)) ? Number(response.data.totalCount) : null)
           setListError(false)
         } else {
           setListError(true)
@@ -320,6 +323,7 @@ const PurchasesPage = () => {
           // The API can answer success without items (empty filter / older shape); never store undefined.
           setPurchases(response.data?.items || [])
           setTotalPages(response.data?.totalPages || 1)
+          setTotalCount(Number.isFinite(Number(response.data?.totalCount)) ? Number(response.data.totalCount) : null)
           setListError(false)
         } else {
           setListError(true)
@@ -943,158 +947,158 @@ const PurchasesPage = () => {
     )
   }
 
+  const purchaseStatusVariant = (p) => (p.isOverdue ? 'error' : ({ paid: 'success', partial: 'warning' }[String(p.paymentStatus || '').toLowerCase()] || 'neutral'))
+  const purchaseStatusLabel = (p) => (p.isOverdue ? 'Overdue' : (p.paymentStatus || 'Unpaid'))
+  const expandedPurchase = expandedPurchaseId != null ? purchases.find((p) => p.id === expandedPurchaseId) : null
+  const purchaseColumns = [
+    {
+      key: 'invoiceNo',
+      label: 'Invoice',
+      mobile: 'title',
+      render: (p) => (
+        <div className="min-w-0">
+          <div className="font-medium text-text-primary [overflow-wrap:anywhere]">{p.invoiceNo}</div>
+          <div className="hidden md:block lg:hidden"><div className="text-[13px] text-neutral-500">{formatDate(p.purchaseDate)}</div></div>
+        </div>
+      )
+    },
+    { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (p) => [p.supplierName, formatDate(p.purchaseDate)].filter(Boolean).join(' · ') },
+    { key: 'supplierName', label: 'Supplier', mobile: 'hidden', render: (p) => <div className="min-w-[9rem]">{p.supplierName}</div> },
+    { key: 'purchaseDate', label: 'Date', hideBelow: 'lg', mobile: 'hidden', render: (p) => <span className="whitespace-nowrap text-neutral-600">{formatDate(p.purchaseDate)}</span> },
+    { key: 'subtotal', label: 'Subtotal', align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (p) => (p.subtotal ? <span className="text-neutral-600"><Money value={p.subtotal} /></span> : <span className="text-neutral-400">—</span>) },
+    { key: 'vatTotal', label: `VAT ${vatPercent}%`, align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (p) => (p.vatTotal ? <span className="text-neutral-600"><Money value={p.vatTotal} /></span> : <span className="text-neutral-400">—</span>) },
+    { key: 'itc', label: 'ITC', hideBelow: 'xl', mobile: 'hidden', render: (p) => <span className="text-neutral-600" title="VAT Return: Input Tax Credit claimable">{(p.isTaxClaimable ?? p.IsTaxClaimable) !== false ? 'Yes' : 'No'}</span> },
+    { key: 'totalAmount', label: 'Total', align: 'right', mobile: 'trailing', render: (p) => <span className="font-semibold"><Money value={p.totalAmount} /></span> },
+    { key: 'vendorDiscountAmount', label: 'Discount', align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (p) => ((p.vendorDiscountAmount ?? 0) > 0 ? <span className="text-neutral-600"><Money value={p.vendorDiscountAmount} /></span> : <span className="text-neutral-400">—</span>) },
+    { key: 'paidAmount', label: 'Paid', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (p) => <span className="text-neutral-600"><Money value={p.paidAmount ?? 0} /></span> },
+    { key: 'balanceAmount', label: 'Balance', align: 'right', hideBelow: 'lg', mobile: 'hidden', render: (p) => { const b = p.balanceAmount ?? p.totalAmount ?? 0; return <span className={b > 0 ? 'font-medium' : 'text-neutral-400'}><Money value={b} /></span> } },
+    {
+      key: 'paymentStatus',
+      label: 'Status',
+      mobile: 'trailingSub',
+      render: (p) => (
+        <>
+          <span className="md:hidden"><Badge variant={purchaseStatusVariant(p)} plain>{purchaseStatusLabel(p)}</Badge></span>
+          <span className="hidden md:inline-flex"><Badge variant={purchaseStatusVariant(p)} dot size="sm">{purchaseStatusLabel(p)}</Badge></span>
+        </>
+      )
+    },
+    { key: 'items', label: 'Items', align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (p) => <span className="text-neutral-600">{p.items?.length || 0}</span> },
+  ]
+  const renderPurchaseActions = (p) => (
+    <div className="flex items-center justify-end gap-1">
+      {canPayPurchase(p) && (
+        <button type="button" onClick={() => openPay(p)} className="btn btn-secondary min-h-[32px] px-3 text-[13px] max-xl:min-h-[40px]" title={`Pay ${formatCurrency(p.balanceAmount ?? p.totalAmount ?? 0)}`}>
+          Pay
+        </button>
+      )}
+      {activeTab === 'legacy' ? (
+        <button type="button" onClick={() => { setSelectedLegacyPurchaseId(p.id); setShowLegacyModal(true) }} className="btn btn-secondary min-h-[32px] px-3 text-[13px]">View</button>
+      ) : (
+        <RowMenu label={`More actions for ${p.invoiceNo}`} items={[{ label: 'View items', icon: Eye, onClick: () => setExpandedPurchaseId(p.id) }, ...purchaseMenuItems(p)]} />
+      )}
+    </div>
+  )
+
   // Purchase page
   useCreateIntent(handleNewPurchase)
 
   return (
-    <div className={`h-full min-h-0 bg-neutral-50 overflow-x-hidden w-full flex flex-col ${mobilePageShellClass}`}>
-      <div className={`bg-white border-b border-neutral-200 px-3 sm:px-4 py-2 ${showForm ? '' : 'sticky top-0 z-20'}`}>
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <h1 className="text-xl font-semibold text-neutral-900">Purchases</h1>
-          {hasLegacyArchive && (
-            <div className="flex items-center gap-3 border-b border-neutral-200 mt-1 sm:mt-0">
-              <button
-                type="button"
-                onClick={() => { setActiveTab('operating'); setCurrentPage(1); }}
-                className={`pb-1 text-xs sm:text-sm font-semibold border-b-2 transition-colors ${
- activeTab === 'operating' ? 'border-primary-600 text-primary-700' : 'border-transparent text-neutral-500 hover:text-neutral-700'
- }`}
-              >
-                Operating
-              </button>
-              <button
-                type="button"
-                onClick={() => { setActiveTab('legacy'); setCurrentPage(1); }}
-                className={`pb-1 text-xs sm:text-sm font-semibold border-b-2 transition-colors flex items-center gap-1 ${
- activeTab === 'legacy' ? 'border-warning-border text-warning-fg' : 'border-transparent text-neutral-500 hover:text-neutral-700'
- }`}
-              >
-                <span className="inline-block w-2 h-2 rounded-full bg-warning-fg"></span>
-                {archiveTabLabel(legacyArchive, legacyArchive.purchaseCount)}
-              </button>
+    <div className={`flex min-h-0 w-full flex-1 flex-col overflow-x-hidden overflow-y-auto ${mobilePageShellClass}`}>
+      <div className="flex w-full flex-col gap-4">
+        {!showForm && (
+          <>
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 md:items-end" data-page-header>
+              <div className="min-w-0">
+                <h1 data-keep-size className="sr-only md:not-sr-only md:text-[28px] md:font-bold md:leading-[34px] md:tracking-[-0.022em] md:text-text-primary">Purchases</h1>
+                <p className="text-[15px] tabular-nums text-neutral-500 md:mt-0.5" aria-live="polite">
+                  {loading && purchases.length === 0 ? 'Loading…' : `${totalCount ?? purchases.length} purchase${(totalCount ?? purchases.length) === 1 ? '' : 's'}`}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={() => { loadPurchases(); loadAnalytics(); loadPendingSummary() }} className="flex h-10 w-10 items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-neutral-700 hover:bg-[rgba(118,118,128,0.18)]" aria-label="Refresh" title="Refresh">
+                  <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+                </button>
+                <OverflowMenu
+                  label="More purchase actions"
+                  items={[
+                    { label: 'Add supplier', icon: Users, onClick: () => navigate('/suppliers') },
+                    { label: exportingCsv ? 'Exporting…' : 'Export CSV', icon: Download, disabled: exportingCsv, onClick: handleExportCsv },
+                    { label: 'VAT Return', icon: ExternalLink, onClick: () => navigate('/vat-return') },
+                    { label: bulkFixingItc ? 'Updating…' : 'Mark VAT purchases as claimable', disabled: bulkFixingItc || loading, separatorBefore: true, onClick: handleBulkSetTaxClaimable },
+                  ]}
+                />
+                <button type="button" onClick={handleNewPurchase} className="btn btn-primary max-md:min-h-[40px]">
+                  <Plus className="h-4 w-4" />
+                  New Purchase
+                </button>
+              </div>
             </div>
-          )}
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <button
-              type="button"
-              onClick={() => { loadPurchases(); loadAnalytics(); loadPendingSummary() }}
-              className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-neutral-300 bg-white"
-              aria-label="Refresh"
-            >
-              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/suppliers')}
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-md border border-neutral-300 bg-white px-3 text-sm font-medium text-neutral-800 md:flex-none"
-            >
-              <Users className="h-4 w-4" />
-              Add Supplier
-            </button>
-            <button
-              type="button"
-              onClick={handleNewPurchase}
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-md bg-primary-600 px-3 text-sm font-medium text-white md:flex-none"
-            >
-              <Plus className="h-4 w-4" />
-              New Purchase
-            </button>
-          </div>
-        </div>
-      </div>
 
-      <div className="p-2 sm:p-4 w-full">
-        {!showForm && (<>
-        <div className="mb-3 rounded-lg border border-neutral-200 bg-white p-3">
-          {/* Below 1024px the filters sit behind one button (count of active filters), as on Expenses */}
-          <button
-            type="button"
-            onClick={() => setMobileFiltersOpen((v) => !v)}
-            aria-expanded={mobileFiltersOpen}
-            aria-controls="purchase-filters"
-            className="btn btn-secondary mb-2 flex w-full items-center justify-between lg:hidden"
-          >
-            <span className="inline-flex items-center gap-2">
-              <Filter className="h-4 w-4" aria-hidden />
-              Filters
-              {activeFilterCount > 0 && (
-                <span className="rounded-full bg-primary-100 px-1.5 text-xs tabular-nums text-primary-700">{activeFilterCount}</span>
+            <ListToolbar
+              tabs={(
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                  {hasLegacyArchive && (
+                    <Segmented
+                      label="Purchase records"
+                      value={activeTab}
+                      onChange={(v) => { setActiveTab(v); setCurrentPage(1) }}
+                      options={[{ value: 'operating', label: 'Recorded here' }, { value: 'legacy', label: archiveTabLabel(legacyArchive, legacyArchive.purchaseCount) }]}
+                    />
+                  )}
+                  <Segmented
+                    label="Payment status"
+                    value={statusFilter}
+                    onChange={(v) => { setCurrentPage(1); setStatusFilter(v) }}
+                    options={[
+                      { value: 'all', label: 'All' },
+                      { value: 'unpaid', label: 'Unpaid', count: pendingSummary?.unpaidCount ?? null },
+                      { value: 'partial', label: 'Partial', count: pendingSummary?.partialCount ?? null },
+                      { value: 'paid', label: 'Paid', count: pendingSummary?.paidCount ?? null },
+                      { value: 'overdue', label: 'Overdue', count: pendingSummary?.overdueCount ?? null },
+                      { value: 'pending', label: 'Pending' },
+                    ]}
+                  />
+                </div>
               )}
-            </span>
-            <ChevronDown className={`h-4 w-4 transition-transform duration-150 ${mobileFiltersOpen ? 'rotate-180' : ''}`} aria-hidden />
-          </button>
-          <div id="purchase-filters" className={`${mobileFiltersOpen ? 'block' : 'hidden'} lg:block`}>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-6 lg:items-end">
-            <label className="text-xs font-medium text-neutral-500 lg:col-span-2">
-              Supplier
-              <input type="search" aria-label="Search supplier" placeholder="Search supplier or invoice" className="mt-1 block min-h-[44px] w-full rounded-md border border-neutral-300 px-2 text-base md:text-sm" value={supplierSearch} onChange={(e) => { setCurrentPage(1); setSupplierSearch(e.target.value) }} />
-            </label>
-            <label className="text-xs font-medium text-neutral-500">
-              Status
-              <select aria-label="Status" className="mt-1 block min-h-[44px] w-full rounded-md border border-neutral-300 bg-white px-2 text-base md:text-sm" value={statusFilter} onChange={(e) => { setCurrentPage(1); setStatusFilter(e.target.value) }}>
-                <option value="all">All</option>
-                <option value="pending">Pending</option>
-                <option value="unpaid">Unpaid</option>
-                <option value="partial">Partial</option>
-                <option value="paid">Paid</option>
-                <option value="overdue">Overdue</option>
-              </select>
-            </label>
-            <label className="text-xs font-medium text-neutral-500">
-              Period
-              <select aria-label="Period" className="mt-1 block min-h-[44px] w-full rounded-md border border-neutral-300 bg-white px-2 text-base md:text-sm" value={filterPeriod} onChange={(e) => { setCurrentPage(1); setFilterPeriod(e.target.value) }}>
-                <option value="all">All time</option>
-                <option value="today">Today</option>
-                <option value="yesterday">Yesterday</option>
-                <option value="week">This week</option>
-                <option value="lastWeek">Last week</option>
-                <option value="month">This month</option>
-                <option value="custom">Custom</option>
-              </select>
-            </label>
-            <label className="text-xs font-medium text-neutral-500">
-              Category
-              <select aria-label="Category" className="mt-1 block min-h-[44px] w-full rounded-md border border-neutral-300 bg-white px-2 text-base md:text-sm" value={categoryFilter} onChange={(e) => { setCurrentPage(1); setCategoryFilter(e.target.value) }}>
-                <option value="">All categories</option>
-                <option value="Inventory">Inventory</option>
-                <option value="Supplies">Supplies</option>
-                <option value="Equipment">Equipment</option>
-                <option value="Maintenance">Maintenance</option>
-                <option value="Other">Other</option>
-              </select>
-            </label>
-            <div className="flex gap-2">
-              <button type="button" onClick={handleExportCsv} disabled={exportingCsv} className="min-h-[44px] flex-1 rounded-md border border-neutral-300 bg-white px-2 text-sm">{exportingCsv ? 'Exporting…' : 'Export'}</button>
-              <button type="button" onClick={clearPurchaseFilters} className="min-h-[44px] flex-1 rounded-md border border-neutral-300 bg-white px-2 text-sm">Clear</button>
-            </div>
-          </div>
-          {filterPeriod === 'custom' && (
-            <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <label className="text-xs font-medium text-neutral-500">From
-                <input type="date" aria-label="From" className="mt-1 block min-h-[44px] w-full rounded-md border border-neutral-300 px-2 text-base md:text-sm" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-              </label>
-              <label className="text-xs font-medium text-neutral-500">To
-                <input type="date" aria-label="To" className="mt-1 block min-h-[44px] w-full rounded-md border border-neutral-300 px-2 text-base md:text-sm" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
-              </label>
-            </div>
-          )}
-          </div>
-          {loading && <p className="mt-2 text-xs text-neutral-500">Loading…</p>}
-        </div>
+              search={<SearchField label="Search supplier" placeholder="Search supplier or invoice" value={supplierSearch} onChange={(v) => { setCurrentPage(1); setSupplierSearch(v) }} />}
+              filters={(
+                <>
+                  <FilterSelect
+                    label="Period"
+                    value={filterPeriod === 'all' ? '' : filterPeriod}
+                    onChange={(v) => { setCurrentPage(1); setFilterPeriod(v || 'all') }}
+                    options={[{ value: '', label: 'All time' }, { value: 'today', label: 'Today' }, { value: 'yesterday', label: 'Yesterday' }, { value: 'week', label: 'This week' }, { value: 'lastWeek', label: 'Last week' }, { value: 'month', label: 'This month' }, { value: 'custom', label: 'Custom dates' }]}
+                  />
+                  <FilterSelect
+                    label="Category"
+                    value={categoryFilter}
+                    onChange={(v) => { setCurrentPage(1); setCategoryFilter(v) }}
+                    options={[{ value: '', label: 'All categories' }, { value: 'Inventory', label: 'Inventory' }, { value: 'Supplies', label: 'Supplies' }, { value: 'Equipment', label: 'Equipment' }, { value: 'Maintenance', label: 'Maintenance' }, { value: 'Other', label: 'Other' }]}
+                  />
+                  {activeFilterCount > 0 && <button type="button" onClick={clearPurchaseFilters} className="shrink-0 px-2 text-[14px] font-medium text-primary-600 hover:underline">Clear</button>}
+                </>
+              )}
+              below={filterPeriod === 'custom' ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <input type="date" aria-label="From" className="h-10 rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px]" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+                  <span className="text-[14px] text-neutral-500">to</span>
+                  <input type="date" aria-label="To" className="h-10 rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px]" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
+                </div>
+              ) : null}
+            />
 
-        {pendingSummary && (
-          <div className="mb-3 grid grid-cols-4 gap-2 lg:grid-cols-5">
-            <button type="button" onClick={() => { setCurrentPage(1); setStatusFilter(statusFilter === 'pending' ? 'all' : 'pending') }} aria-pressed={statusFilter === 'pending'} className={`col-span-4 min-h-[44px] rounded-md border px-3 text-left lg:col-span-1 ${statusFilter === 'pending' ? 'border-primary-600 bg-primary-50' : 'border-neutral-200 bg-white'}`}>
-              <span className="block text-xs text-neutral-500">Pending</span>
-              <span className="block text-sm font-semibold tabular-nums text-neutral-900">{formatCurrency(pendingSummary.totalPendingToPay ?? 0)}</span>
-            </button>
-            {statusChip('unpaid', 'Unpaid', pendingSummary.unpaidCount ?? 0)}
-            {statusChip('partial', 'Partial', pendingSummary.partialCount ?? 0)}
-            {statusChip('paid', 'Paid', pendingSummary.paidCount ?? 0)}
-            {statusChip('overdue', 'Overdue', pendingSummary.overdueCount ?? 0)}
-          </div>
+            {pendingSummary && (
+              <StatStrip
+                items={[
+                  { label: 'Pending to pay', value: <Money value={pendingSummary.totalPendingToPay ?? 0} /> },
+                  { label: 'Unpaid bills', value: pendingSummary.unpaidCount ?? 0 },
+                  { label: 'Overdue bills', value: pendingSummary.overdueCount ?? 0, tone: (pendingSummary.overdueCount ?? 0) > 0 ? 'danger' : 'muted' },
+                ]}
+              />
+            )}
+          </>
         )}
-        </>)}
 
         {/* Purchase Form - Tally Style - mobile: single column, no horizontal scroll */}
         {showForm && (
@@ -1503,336 +1507,70 @@ const PurchasesPage = () => {
 
         {/* Purchases List */}
         {!showForm && (<>
-        <div className="bg-white rounded-lg border-2 border-neutral-200 shadow-sm w-full overflow-hidden">
-          <div className="p-3 sm:p-4 border-b-2 border-neutral-200 bg-neutral-50">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="min-w-0 truncate text-sm font-bold text-primary-800">Purchase List</h3>
-              <div className="flex shrink-0 items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => navigate('/vat-return')}
-                  className="px-2 py-1 rounded text-xs font-medium bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 flex items-center gap-1 whitespace-nowrap"
-                  title="VAT Return – track and fix zero values"
-                >
-                  <ExternalLink className="h-3 w-3" /> VAT Return
-                </button>
-                <OverflowMenu
-                  label="More list actions"
-                  items={[
-                    {
-                      label: bulkFixingItc ? 'Updating…' : 'Mark VAT purchases as claimable',
-                      onClick: handleBulkSetTaxClaimable,
-                      disabled: bulkFixingItc || loading,
-                    },
-                  ]}
-                />
-              </div>
-            </div>
-          </div>
-          {!listError && <LoadStatusNotice phase={purchasesRequest.phase} onCancel={purchasesRequest.cancel} onRetry={() => loadPurchases()} className="m-2" />}
+          {!listError && <LoadStatusNotice phase={purchasesRequest.phase} onCancel={purchasesRequest.cancel} onRetry={() => loadPurchases()} />}
           {listError && !loading && (
-            <div role="alert" className="flex flex-wrap items-center justify-between gap-2 border-b border-error-border bg-error-bg px-3 py-2 text-sm">
-              <p className="text-error-fg">
-                {purchases.length > 0
-                  ? 'Could not refresh. Showing the last loaded purchases.'
-                  : 'Purchases could not be loaded. Check your connection, then try again.'}
-              </p>
-              <button type="button" onClick={() => loadPurchases()} className="btn btn-secondary">Try again</button>
-            </div>
+            <Alert tone="error" action={<button type="button" onClick={() => loadPurchases()} className="btn btn-secondary min-h-[36px] px-3">Try again</button>}>
+              {purchases.length > 0 ? 'Could not refresh. Showing the last loaded purchases.' : 'Purchases could not be loaded. Check your connection, then try again.'}
+            </Alert>
           )}
-          {/* UI-STATES: skeleton only on the first load; a refresh keeps rows (faded); a failed load never shows "no purchases". */}
           {loading && purchases.length === 0 ? (
-            <div className="p-3" aria-busy="true" aria-label="Loading purchases">
+            <div aria-busy="true" aria-label="Loading purchases">
               <TableSkeleton rows={6} className="hidden md:block" />
               <ListSkeleton count={6} className="md:hidden" />
             </div>
           ) : listError && purchases.length === 0 ? null : (
-            <div aria-busy={loading || undefined} className={`transition-opacity duration-ui ${loading ? 'opacity-70' : 'opacity-100'}`}>
-              {/* Desktop Table - scroll contained, no page overflow */}
-              <div className="hidden md:block overflow-x-auto max-w-full" style={{ WebkitOverflowScrolling: 'touch' }}>
-                <table className="w-full text-sm xl:text-xs min-w-[520px] xl:min-w-[700px]">
-                  <thead className="bg-neutral-50">
-                    <tr>
-                      <th className="px-3 py-2 border-r border-neutral-200 text-left">Invoice No</th>
-                      <th className="px-3 py-2 border-r border-neutral-200 text-left">Supplier</th>
-                      <th className="px-3 py-2 border-r border-neutral-200 text-left">Date</th>
-                      <th className="hidden xl:table-cell px-3 py-2 border-r border-neutral-200 text-right">Subtotal</th>
-                      <th className="hidden xl:table-cell px-3 py-2 border-r border-neutral-200 text-right">VAT ({vatPercent}%)</th>
-                      <th className="hidden xl:table-cell px-3 py-2 border-r border-neutral-200 text-center" title="VAT Return: Tax claimable (ITC)">ITC</th>
-                      <th className="px-3 py-2 border-r border-neutral-200 text-right">Total</th>
-                      <th className="hidden xl:table-cell px-3 py-2 border-r border-neutral-200 text-right" title="Vendor discount / ledger credits">V.Disc</th>
-                      <th className="hidden xl:table-cell px-3 py-2 border-r border-neutral-200 text-right">Paid</th>
-                      <th className="px-3 py-2 border-r border-neutral-200 text-right">Balance</th>
-                      <th className="px-3 py-2 border-r border-neutral-200 text-center">Status</th>
-                      <th className="hidden xl:table-cell px-3 py-2 border-r border-neutral-200 text-center">Items</th>
-                      <th className="px-3 py-2 text-center">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-lime-200">
-                    {purchases.length === 0 && !listError ? (
-                      <tr>
-                        <td colSpan="13" className="px-4 py-8 text-center">
-                          <div className="text-primary-500">
-                            {statusFilter && statusFilter !== 'all' ? (
-                              <>
-                                <p className="font-medium text-primary-700 mb-1">No {statusFilter} purchases found</p>
-                                <p className="text-sm">Try a different status filter or clear filters</p>
-                              </>
-                            ) : filterPeriod === 'today' ? (
-                              <>
-                                <p className="font-medium text-primary-700 mb-1">No purchases found for today</p>
-                                <p className="text-sm">Change filter to "All Time" to see all purchases or create a new purchase</p>
-                              </>
-                            ) : filterPeriod !== 'all' ? (
-                              <>
-                                <p className="font-medium text-primary-700 mb-1">No purchases found for selected period</p>
-                                <p className="text-sm">Try changing the date range or clear filters</p>
-                              </>
-                            ) : (
-                              <>
-                                <p className="font-medium text-primary-700 mb-1">No purchases found</p>
-                                <p className="text-sm text-neutral-600">Create your first purchase to get started</p>
-                              </>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ) : (
-                      purchases.map((purchase) => (
-                        <tr key={purchase.id} className="hover:bg-neutral-50">
-                          <td className="whitespace-nowrap px-3 py-2 font-medium text-neutral-900">{purchase.invoiceNo}</td>
-                          <td className="px-3 py-2">{purchase.supplierName}</td>
-                          <td className="px-3 py-2">{new Date(purchase.purchaseDate).toLocaleDateString('en-GB')}</td>
-                          <td className="hidden xl:table-cell whitespace-nowrap px-3 py-2 text-right tabular-nums">
-                            {purchase.subtotal ? (
-                              <span className="text-neutral-900">{formatCurrency(purchase.subtotal)}</span>
-                            ) : (
-                              <span className="text-primary-400 text-xs">-</span>
-                            )}
-                          </td>
-                          <td className="hidden xl:table-cell whitespace-nowrap px-3 py-2 text-right tabular-nums">
-                            {purchase.vatTotal ? (
-                              <span className="text-neutral-900">{formatCurrency(purchase.vatTotal)}</span>
-                            ) : (
-                              <span className="text-primary-400 text-xs">-</span>
-                            )}
-                          </td>
-                          <td className="hidden xl:table-cell px-3 py-2 text-center">
-                            <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${
- (purchase.isTaxClaimable ?? purchase.IsTaxClaimable) !== false ? 'bg-green-100 text-green-800' : 'bg-neutral-100 text-neutral-500'
- }`} title="VAT Return: Input Tax Credit claimable">
-                              {(purchase.isTaxClaimable ?? purchase.IsTaxClaimable) !== false ? 'Yes' : 'No'}
-                            </span>
-                          </td>
-                          <td className="whitespace-nowrap px-3 py-2 text-right font-semibold tabular-nums text-neutral-900">{formatCurrency(purchase.totalAmount)}</td>
-                          <td className="hidden xl:table-cell whitespace-nowrap px-3 py-2 text-right tabular-nums text-neutral-900">
-                            {(purchase.vendorDiscountAmount ?? 0) > 0 ? formatCurrency(purchase.vendorDiscountAmount) : <span className="text-primary-400">-</span>}
-                          </td>
-                          <td className="hidden xl:table-cell whitespace-nowrap px-3 py-2 text-right tabular-nums text-neutral-900">{formatCurrency(purchase.paidAmount ?? 0)}</td>
-                          <td className="whitespace-nowrap px-3 py-2 text-right font-medium tabular-nums text-neutral-900">{formatCurrency(purchase.balanceAmount ?? purchase.totalAmount ?? 0)}</td>
-                          <td className="px-3 py-2 text-center">
-                            <span className={`px-1.5 py-0.5 rounded text-xs font-medium ${
- statusTone(purchase.paymentStatus || 'Unpaid', 'invoice')
- }`}>
-                              {purchase.paymentStatus || 'Unpaid'}
-                            </span>
-                          </td>
-                          <td className="hidden xl:table-cell px-3 py-2 text-center">{purchase.items?.length || 0}</td>
-                          <td className="whitespace-nowrap px-3 py-2">
-                            <div className="flex items-center justify-center gap-1">
-                              {canPayPurchase(purchase) && (
-                                <button
-                                  type="button"
-                                  onClick={() => openPay(purchase)}
-                                  className="inline-flex min-h-[40px] items-center gap-1 rounded-md border border-neutral-300 bg-white px-2.5 text-xs font-medium text-neutral-800"
-                                  title={`Pay ${formatCurrency(purchase.balanceAmount ?? purchase.totalAmount ?? 0)}`}
-                                >
-                                  <CreditCard className="h-3.5 w-3.5" aria-hidden /> Pay supplier
-                                </button>
-                              )}
-                              {activeTab === 'legacy' ? (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setSelectedLegacyPurchaseId(purchase.id)
-                                    setShowLegacyModal(true)
-                                  }}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-warning-fg bg-warning-bg hover:bg-warning-border rounded-md border border-warning-border"
-                                >
-                                  <Eye className="h-3.5 w-3.5" /> View
-                                </button>
-                              ) : (
-                                <OverflowMenu label={`More actions for ${purchase.invoiceNo}`} items={purchaseMenuItems(purchase)} />
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
+            <ModernTable
+              mobileCards
+              busy={loading}
+              caption="Purchases"
+              data={purchases}
+              columns={purchaseColumns}
+              onRowClick={activeTab === 'legacy' ? (p) => { setSelectedLegacyPurchaseId(p.id); setShowLegacyModal(true) } : (p) => setExpandedPurchaseId(p.id)}
+              actions={renderPurchaseActions}
+              mobileActions={(p) => (activeTab === 'legacy' ? null : <RowMenu label={`Actions for ${p.invoiceNo}`} items={[{ label: 'Pay supplier', icon: CreditCard, hidden: !canPayPurchase(p), onClick: () => openPay(p) }, { label: 'View items', icon: Eye, onClick: () => setExpandedPurchaseId(p.id) }, ...purchaseMenuItems(p)]} />)}
+              totalCount={totalCount}
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={(n) => setCurrentPage(n)}
+              emptyTitle={statusFilter && statusFilter !== 'all' ? `No ${statusFilter} purchases found` : filterPeriod !== 'all' ? 'No purchases in this period' : 'No purchases found'}
+              emptyDescription={activeFilterCount > 0 ? 'Try a different filter or clear the filters.' : 'Create your first purchase to get started.'}
+              emptyAction={activeFilterCount > 0 ? { label: 'Clear filters', onClick: clearPurchaseFilters } : { label: 'New Purchase', icon: Plus, onClick: handleNewPurchase }}
+            />
+          )}
 
-              {/* Mobile Cards */}
-              <div className="md:hidden space-y-3 p-4">
-                {purchases.length === 0 && !listError ? (
-                  <div className="text-center py-8">
-                    <div className="text-primary-500">
-                      {statusFilter && statusFilter !== 'all' ? (
-                        <>
-                          <p className="font-medium text-primary-700 mb-1">No {statusFilter} purchases found</p>
-                          <p className="text-sm">Try a different status filter or clear filters</p>
-                        </>
-                      ) : filterPeriod === 'today' ? (
-                        <>
-                          <p className="font-medium text-primary-700 mb-1">No purchases found for today</p>
-                          <p className="text-sm">Change filter to "All Time" to see all purchases or create a new purchase</p>
-                        </>
-                      ) : filterPeriod !== 'all' ? (
-                        <>
-                          <p className="font-medium text-primary-700 mb-1">No purchases found for selected period</p>
-                          <p className="text-sm">Try changing the date range or clear filters</p>
-                        </>
-                      ) : (
-                        <>
-                          <p className="font-medium text-primary-700 mb-1">No purchases found</p>
-                          <p className="text-sm text-neutral-600">Create your first purchase to get started</p>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                ) : (
-                  purchases.map((purchase) => {
-                    const isExpanded = expandedPurchaseId === purchase.id
-                    const status = (purchase.paymentStatus || '').toLowerCase()
-                    const balance = purchase.balanceAmount ?? purchase.totalAmount ?? 0
-                    const statusClass = statusTone(purchase.isOverdue ? 'overdue' : (status || 'unpaid'), 'invoice')
-                    return (
-                    <div key={purchase.id} className="rounded-lg border border-neutral-200 bg-white">
-                      <button
-                        type="button"
-                        onClick={() => setExpandedPurchaseId(isExpanded ? null : purchase.id)}
-                        aria-expanded={isExpanded}
-                        className="flex w-full flex-col gap-1 px-3 py-2.5 text-left"
-                      >
-                        <span className="flex items-baseline justify-between gap-2">
-                          <span className="min-w-0 truncate text-sm font-semibold text-neutral-900">{purchase.invoiceNo}</span>
-                          <span className="shrink-0 text-sm font-semibold tabular-nums text-neutral-900">{formatCurrency(purchase.totalAmount || 0)}</span>
-                        </span>
-                        <span className="flex items-center justify-between gap-2 text-xs text-neutral-500">
-                          <span className="min-w-0 truncate">{purchase.supplierName} · {formatDate(purchase.purchaseDate)}</span>
-                          <span className={`shrink-0 rounded px-1.5 py-0.5 font-medium ${statusClass}`}>{purchase.isOverdue ? 'Overdue' : (purchase.paymentStatus || 'Unpaid')}</span>
-                        </span>
-                        {balance > 0 && (
-                          <span className="text-xs tabular-nums text-neutral-600">{formatCurrency(balance)} due</span>
-                        )}
-                      </button>
-                      {isExpanded && (
-                        <div className="space-y-3 border-t border-neutral-100 px-3 py-3">
-                          {purchase.items?.length > 0 && (
-                            <div className="space-y-1">
-                              <p className="text-xs font-medium text-neutral-600">Items</p>
-                              {purchase.items.map((item, idx) => (
-                                <div key={idx} className="flex flex-col gap-1 text-xs sm:flex-row sm:justify-between">
-                                  <span className="min-w-0 break-words text-neutral-800">{item.productName || item.product?.nameEn || 'Item'}</span>
-                                  <span className="tabular-nums text-neutral-700">{item.qty} × {formatCurrency(item.unitCost || 0)} = {formatCurrency((item.qty || 0) * (item.unitCost || 0))}</span>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                          <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
-                            <div>
-                              <dt className="text-neutral-500">Paid</dt>
-                              <dd className="font-medium tabular-nums text-neutral-900">{formatCurrency(purchase.paidAmount ?? 0)}</dd>
-                            </div>
-                            <div>
-                              <dt className="text-neutral-500">Balance</dt>
-                              <dd className="font-medium tabular-nums text-neutral-900">{formatCurrency(balance)}</dd>
-                            </div>
-                            {purchase.subtotal != null && purchase.vatTotal != null && (
-                              <>
-                                <div>
-                                  <dt className="text-neutral-500">Subtotal</dt>
-                                  <dd className="font-medium tabular-nums text-neutral-900">{formatCurrency(purchase.subtotal)}</dd>
-                                </div>
-                                <div>
-                                  <dt className="text-neutral-500">VAT ({vatPercent}%)</dt>
-                                  <dd className="font-medium tabular-nums text-neutral-900">{formatCurrency(purchase.vatTotal)}</dd>
-                                </div>
-                              </>
-                            )}
-                            <div>
-                              <dt className="text-neutral-500">Claimable VAT (ITC)</dt>
-                              <dd className="font-medium text-neutral-900">{(purchase.isTaxClaimable ?? purchase.IsTaxClaimable) !== false ? 'Yes' : 'No'}</dd>
-                            </div>
-                          </dl>
-                          <div className="flex flex-wrap justify-end gap-2 border-t border-neutral-100 pt-3">
-                            {canPayPurchase(purchase) && (
-                              <button
-                                type="button"
-                                onClick={() => openPay(purchase)}
-                                className="inline-flex min-h-[44px] items-center gap-1 rounded-md bg-primary-600 px-3 text-xs font-medium text-white"
-                                title={`Pay ${formatCurrency(balance)}`}
-                              >
-                                <CreditCard className="h-3.5 w-3.5" aria-hidden /> Pay supplier
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => navigate(`/suppliers/${encodeURIComponent(purchase.supplierName || '')}`, { state: { returnTo: location.pathname + location.search } })}
-                              className="inline-flex min-h-[44px] items-center gap-1 rounded-md border border-neutral-300 bg-white px-3 text-xs font-medium text-neutral-800"
-                            >
-                              <Eye className="h-3.5 w-3.5" aria-hidden /> Supplier ledger
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleEditPurchase(purchase)}
-                              className="inline-flex min-h-[44px] items-center gap-1 rounded-md border border-neutral-300 bg-white px-3 text-xs font-medium text-neutral-800"
-                            >
-                              <Edit className="h-3.5 w-3.5" aria-hidden /> Edit
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDeletePurchase(purchase)}
-                              className="inline-flex min-h-[44px] items-center gap-1 rounded-md border border-red-300 bg-white px-3 text-xs font-medium text-error-fg"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" aria-hidden /> Delete
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                    )
-                  })
+          {expandedPurchase && (
+            <Modal isOpen onClose={() => setExpandedPurchaseId(null)} title={`Purchase ${expandedPurchase.invoiceNo || ''}`} size="md">
+              <div className="space-y-4">
+                <p className="text-[15px] text-neutral-600">{expandedPurchase.supplierName} · {formatDate(expandedPurchase.purchaseDate)}</p>
+                {expandedPurchase.items?.length > 0 && (
+                  <ul className="divide-y divide-black/[0.06] rounded-xl bg-[rgba(118,118,128,0.06)]">
+                    {expandedPurchase.items.map((item, idx) => (
+                      <li key={idx} className="flex items-start justify-between gap-3 px-3 py-2 text-[14px]">
+                        <span className="min-w-0 [overflow-wrap:anywhere]">{item.productName || item.product?.nameEn || 'Item'}</span>
+                        <span className="shrink-0 tabular-nums text-neutral-600">{item.qty} × {formatCurrency(item.unitCost || 0)} = <span className="font-medium text-text-primary">{formatCurrency((item.qty || 0) * (item.unitCost || 0))}</span></span>
+                      </li>
+                    ))}
+                  </ul>
                 )}
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-[14px]">
+                  {expandedPurchase.subtotal != null && <div><dt className="text-neutral-500">Subtotal</dt><dd className="font-medium tabular-nums">{formatCurrency(expandedPurchase.subtotal)}</dd></div>}
+                  {expandedPurchase.vatTotal != null && <div><dt className="text-neutral-500">VAT ({vatPercent}%)</dt><dd className="font-medium tabular-nums">{formatCurrency(expandedPurchase.vatTotal)}</dd></div>}
+                  <div><dt className="text-neutral-500">Total</dt><dd className="font-semibold tabular-nums">{formatCurrency(expandedPurchase.totalAmount || 0)}</dd></div>
+                  <div><dt className="text-neutral-500">Paid</dt><dd className="font-medium tabular-nums">{formatCurrency(expandedPurchase.paidAmount ?? 0)}</dd></div>
+                  <div><dt className="text-neutral-500">Balance</dt><dd className="font-medium tabular-nums">{formatCurrency(expandedPurchase.balanceAmount ?? expandedPurchase.totalAmount ?? 0)}</dd></div>
+                  <div><dt className="text-neutral-500">Claimable VAT (ITC)</dt><dd className="font-medium">{(expandedPurchase.isTaxClaimable ?? expandedPurchase.IsTaxClaimable) !== false ? 'Yes' : 'No'}</dd></div>
+                </dl>
+                <div className="flex flex-wrap justify-end gap-2">
+                  {canPayPurchase(expandedPurchase) && (
+                    <button type="button" onClick={() => { setExpandedPurchaseId(null); openPay(expandedPurchase) }} className="btn btn-primary"><CreditCard className="h-4 w-4" aria-hidden /> Pay supplier</button>
+                  )}
+                  <button type="button" onClick={() => { const p = expandedPurchase; setExpandedPurchaseId(null); handleEditPurchase(p) }} className="btn btn-secondary"><Edit className="h-4 w-4" aria-hidden /> Edit</button>
+                </div>
               </div>
-            </div>
+            </Modal>
           )}
 
-          {totalPages > 1 && (
-            <div className="p-4 border-t border-neutral-200 flex justify-center space-x-2">
-              <button
-                onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                disabled={currentPage === 1}
-                className="px-3 py-1 border border-neutral-200 rounded text-xs disabled:opacity-50"
-              >
-                Previous
-              </button>
-              <span className="px-4 py-1 text-xs">
-                Page {currentPage} of {totalPages}
-              </span>
-              <button
-                onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                disabled={currentPage === totalPages}
-                className="px-3 py-1 border border-neutral-200 rounded text-xs disabled:opacity-50"
-              >
-                Next
-              </button>
-            </div>
-          )}
-        </div>
-
-        <div className="mt-3 rounded-lg border border-neutral-200 bg-white p-3">
+        <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
           <h2 className="mb-3 text-[17px] font-semibold tracking-tight text-neutral-900">This period</h2>
           {!analytics || !analytics.totalCount ? (
             <p className="text-sm text-neutral-500">No purchases in this period</p>
@@ -1852,7 +1590,7 @@ const PurchasesPage = () => {
                   {(analytics.supplierStats || []).slice(0, 5).map((s, i) => (
                     <li key={i} className="flex items-center justify-between gap-2 text-sm">
                       <span className="min-w-0 truncate">{s.supplierName}</span>
-                      <span className="tabular-nums">{formatCurrency(s.totalAmount || 0)}</span>
+                      <Money value={s.totalAmount || 0} />
                     </li>
                   ))}
                 </ul>
