@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useConfirmDialog } from '../../hooks/useConfirmDialog'
 import { Plus, ScrollText, Pencil, Printer, Trash2, Download } from 'lucide-react'
 import { agreementsAPI } from '../../services/documentsApi'
+import { ModernTable, RowMenu, ListPage, Alert, TableSkeleton, EmptyState, Badge } from '../../components/ui'
 
 function downloadBlob(blob, filename) {
   const url = window.URL.createObjectURL(blob)
@@ -77,113 +78,61 @@ export default function AgreementsPage() {
     }
   }
 
+  const agMenu = (r) => [
+    { label: 'Edit', icon: Pencil, disabled: busyId === r.id, onClick: () => navigate(`/agreements/${r.id}`) },
+    { label: 'Print full document', icon: Printer, disabled: busyId === r.id, onClick: () => handlePdf(r, 'A4', 'print', 'full') },
+    { label: 'Download PDF', icon: Download, disabled: busyId === r.id, onClick: () => handlePdf(r, 'A4', 'download', 'full') },
+    { label: 'Delete', icon: Trash2, danger: true, disabled: busyId === r.id, onClick: () => handleDelete(r) },
+  ]
+  const agColumns = [
+    { key: 'agreementNo', label: 'Agreement', mobile: 'title', render: (r) => <span className="font-medium text-text-primary">{r.agreementNo}</span> },
+    { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (r) => [r.secondPartyName || '—', String(r.agreementDate || '').slice(0, 10)].filter(Boolean).join(' · ') },
+    { key: 'agreementDate', label: 'Date', mobile: 'hidden', render: (r) => <span className="whitespace-nowrap text-neutral-600">{String(r.agreementDate || '').slice(0, 10) || '—'}</span> },
+    { key: 'secondPartyName', label: 'Second party', mobile: 'hidden', render: (r) => <span>{r.secondPartyName || '—'}</span> },
+    { key: 'status', label: 'Status', mobile: 'trailingSub', render: (r) => (r.status ? <Badge plain variant={/final|signed|active/i.test(r.status) ? 'success' : 'neutral'}>{r.status}</Badge> : '—') },
+  ]
+
   return (
-    <div className="h-full min-h-0 flex flex-col overflow-hidden w-full max-w-full p-2 md:p-3">
-      <div className="shrink-0 flex items-center justify-between mb-2 gap-2">
-        <div className="min-w-0">
-          <h1 className="text-lg md:text-xl font-bold text-text-primary leading-tight">Agreements</h1>
-          <p className="text-xs text-text-secondary truncate">Create, edit, reprint, delete</p>
-        </div>
-        <Link
-          to="/agreements/new"
-          className="inline-flex items-center gap-1.5 px-3 py-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-md text-sm shadow-sm"
-        >
-          <Plus className="w-4 h-4" /> New
-        </Link>
-      </div>
-      {error && <div className="shrink-0 text-sm text-neutral-800 mb-2 bg-white border border-neutral-200 rounded px-3 py-1.5">{error}</div>}
-      <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-white border border-neutral-200 rounded-lg">
-      {loading ? (
-        <p className="text-sm text-text-secondary p-4">Loading…</p>
-      ) : rows.length === 0 ? (
-        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
-          <ScrollText className="w-9 h-9 mx-auto mb-2 text-slate-500" />
-          <p className="text-text-primary font-medium mb-1">No agreements yet</p>
-          <p className="text-sm text-text-secondary mb-3">Create your first agreement — fill Second Party details, then print PDF.</p>
-          <Link
-            to="/agreements/new"
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-md text-sm shadow-sm"
-          >
-            <Plus className="w-4 h-4" /> Create first agreement
+    <div className="flex min-h-0 w-full max-w-full flex-1 flex-col">
+      <ListPage
+        fill
+        title="Agreements"
+        count={loading ? 'Loading…' : `${rows.length} agreement${rows.length === 1 ? '' : 's'}`}
+        notices={error ? <Alert tone="error">{error}</Alert> : null}
+        actions={(
+          <Link to="/agreements/new" className="btn btn-primary">
+            <Plus className="h-4 w-4" aria-hidden /> New agreement
           </Link>
-        </div>
-      ) : (
-        <div className="flex-1 min-h-0 overflow-auto">
-          <table className="w-full text-sm min-w-[720px]">
-            <thead className="bg-slate-50 text-left sticky top-0 z-10">
-              <tr>
-                <th className="px-2 py-1.5 font-semibold">No.</th>
-                <th className="px-2 py-1.5 font-semibold">Date</th>
-                <th className="px-2 py-1.5 font-semibold">Second Party</th>
-                <th className="px-2 py-1.5 font-semibold">Status</th>
-                <th className="px-2 py-1.5 font-semibold text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id} className="border-t hover:bg-slate-50">
-                  <td className="px-2 py-1">
-                    <Link className="inline-flex min-h-touch items-center text-primary font-medium" to={`/agreements/${r.id}`}>{r.agreementNo}</Link>
-                  </td>
-                  <td className="px-2 py-1">{String(r.agreementDate || '').slice(0, 10)}</td>
-                  <td className="px-2 py-1">{r.secondPartyName || '—'}</td>
-                  <td className="px-2 py-1">{r.status}</td>
-                  <td className="px-2 py-1">
-                    <div className="flex flex-wrap justify-end gap-1">
-                      <button
-                        type="button"
-                        title="Edit"
-                        disabled={busyId === r.id}
-                        onClick={() => navigate(`/agreements/${r.id}`)}
-                        className="inline-flex items-center gap-0.5 px-2 py-1 text-xs border rounded hover:bg-slate-100 disabled:opacity-50"
-                      >
-                        <Pencil className="w-3.5 h-3.5" /> Edit
-                      </button>
-                      <button
-                        type="button"
-                        title="Print on letterhead paper (body only)"
-                        disabled={busyId === r.id}
-                        onClick={() => handlePdf(r, 'A4', 'print', 'body')}
-                        className="inline-flex items-center gap-0.5 px-2 py-1 text-xs border rounded hover:bg-slate-100 disabled:opacity-50"
-                      >
-                        <Printer className="w-3.5 h-3.5" /> Print
-                      </button>
-                      <button
-                        type="button"
-                        title="Print full document (with header/footer)"
-                        disabled={busyId === r.id}
-                        onClick={() => handlePdf(r, 'A4', 'print', 'full')}
-                        className="inline-flex items-center gap-0.5 px-2 py-1 text-xs border rounded hover:bg-slate-100 disabled:opacity-50"
-                      >
-                        <Printer className="w-3.5 h-3.5" /> Full
-                      </button>
-                      <button
-                        type="button"
-                        title="Download full PDF"
-                        disabled={busyId === r.id}
-                        onClick={() => handlePdf(r, 'A4', 'download', 'full')}
-                        className="inline-flex items-center gap-0.5 px-2 py-1 text-xs border rounded hover:bg-slate-100 disabled:opacity-50"
-                      >
-                        <Download className="w-3.5 h-3.5" /> PDF
-                      </button>
-                      <button
-                        type="button"
-                        title="Delete"
-                        disabled={busyId === r.id}
-                        onClick={() => handleDelete(r)}
-                        className="inline-flex items-center gap-0.5 px-2 py-1 text-xs border border-error-border text-error-fg rounded hover:bg-error-bg disabled:opacity-50"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" /> Delete
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      </div>
+        )}
+      >
+        {loading ? (
+          <TableSkeleton rows={6} />
+        ) : rows.length === 0 ? (
+          <EmptyState
+            icon={ScrollText}
+            title="No agreements yet"
+            description="Create your first agreement, fill in the second party, then print the PDF."
+            primaryAction={{ label: 'Create first agreement', icon: Plus, onClick: () => navigate('/agreements/new') }}
+          />
+        ) : (
+          <ModernTable
+            fill
+            stickyHeader
+            mobileCards
+            caption="Agreements"
+            data={rows}
+            columns={agColumns}
+            onRowClick={(r) => navigate(`/agreements/${r.id}`)}
+            actions={(r) => (
+              <div className="flex items-center justify-end gap-1">
+                <button type="button" disabled={busyId === r.id} onClick={() => handlePdf(r, 'A4', 'print', 'body')} title="Print on letterhead paper (body only)" className="btn btn-secondary min-h-[32px] px-3 text-[13px] max-xl:min-h-[40px]" aria-label={`Print ${r.agreementNo}`}>Print</button>
+                <RowMenu label={`More actions for ${r.agreementNo}`} items={agMenu(r)} />
+              </div>
+            )}
+            mobileActions={(r) => <RowMenu label={`Actions for ${r.agreementNo}`} items={[{ label: 'Print on letterhead', icon: Printer, disabled: busyId === r.id, onClick: () => handlePdf(r, 'A4', 'print', 'body') }, ...agMenu(r)]} />}
+          />
+        )}
+      </ListPage>
       {confirmDialog}
     </div>
   )
