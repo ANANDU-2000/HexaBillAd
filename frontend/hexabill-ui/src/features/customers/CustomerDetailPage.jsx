@@ -7,6 +7,7 @@ import toast from 'react-hot-toast'
 import { customersAPI, legacyAPI } from '../../services/index'
 import { LoadingCard } from '../../components/Loading'
 import TableSkeleton from '../../components/ui/TableSkeleton'
+import StatStrip from '../../components/ui/StatStrip'
 import { localDateString } from '../../utils/dateFormat'
 import { navigationUrl } from '../../utils/shopLocation'
 import LegacyInvoiceDetailModal from '../../components/LegacyInvoiceDetailModal'
@@ -142,20 +143,20 @@ const CustomerDetailPage = () => {
   }
 
   return (
-    <div className="p-6 space-y-6">
+    <div className="space-y-4">
       {/* Header */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex items-center gap-4">
           <button
             type="button"
             onClick={() => navigate(location.state?.returnTo || '/customers')}
-            className="p-2 hover:bg-neutral-100 rounded-md transition-colors min-h-11 min-w-11"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-neutral-700 hover:bg-[rgba(118,118,128,0.18)] max-md:hidden"
             aria-label="Go back"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
           <div>
-            <h1 className="text-xl font-semibold text-neutral-900">{customer.name}</h1>
+            <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px]">{customer.name}</h1>
             <p className="text-sm text-neutral-500">Customer Details</p>
           </div>
         </div>
@@ -186,151 +187,22 @@ const CustomerDetailPage = () => {
           </button>
           <Link
             to="/reports?tab=overdue"
-            className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-full border border-warning-border bg-warning-bg px-4 py-2 text-sm font-medium text-warning-fg hover:bg-warning-border"
+            className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-full bg-[rgba(118,118,128,0.12)] px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-[rgba(118,118,128,0.2)]"
           >
             Overdue report
           </Link>
         </div>
       </div>
 
-      {/* Statement PDF — date range + loading / error handled via toast + disabled state */}
-      <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4 md:p-6">
-        <h2 className="text-lg font-semibold text-neutral-900 mb-3">Account statement (PDF)</h2>
-        <p className="text-sm text-neutral-600 mb-4">Pick the period, then download. Large ranges may take longer.</p>
-        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-end gap-3">
-          <div>
-            <label className="block text-xs font-medium text-neutral-600 mb-1">From</label>
-            <input aria-label="From"
-              type="date"
-              value={statementFrom}
-              onChange={(e) => setStatementFrom(e.target.value)}
-              disabled={statementDownloading}
-              className="block w-full sm:w-auto border border-neutral-300 rounded-md px-3 py-2 text-sm min-h-11 disabled:opacity-50"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium text-neutral-600 mb-1">To</label>
-            <input aria-label="To"
-              type="date"
-              value={statementTo}
-              onChange={(e) => setStatementTo(e.target.value)}
-              disabled={statementDownloading}
-              className="block w-full sm:w-auto border border-neutral-300 rounded-md px-3 py-2 text-sm min-h-11 disabled:opacity-50"
-            />
-          </div>
-          <button
-            type="button"
-            onClick={handleSendStatement}
-            disabled={statementDownloading}
-            className="inline-flex items-center justify-center px-4 py-2 min-h-11 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            <Mail className="h-4 w-4 mr-2 shrink-0" />
-            {statementDownloading ? 'Generating…' : 'Download statement'}
-          </button>
-        </div>
-      </div>
-
-      {/* Customer Info Card */}
-      <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-6">
-        <h2 className="text-lg font-semibold text-neutral-900 mb-4">Customer Information</h2>
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-4 sm:gap-6">
-          <div>
-            <label className="text-sm font-medium text-neutral-500">Phone</label>
-            <div className="mt-1 flex items-center gap-2">
-              <Phone className="h-4 w-4 text-slate-500" />
-              <span className="text-sm text-neutral-900">{customer.phone || 'N/A'}</span>
-            </div>
-          </div>
-          <div>
-            <label className="text-sm font-medium text-neutral-500">Email</label>
-            <div className="mt-1 flex items-center gap-2">
-              <Mail className="h-4 w-4 text-slate-500" />
-              <span className="text-sm text-neutral-900">{customer.email || 'N/A'}</span>
-            </div>
-          </div>
-          <div>
-            <label className="text-sm font-medium text-neutral-500">TRN</label>
-            <div className="mt-1 text-sm text-neutral-900">{customer.trn || 'N/A'}</div>
-          </div>
-          <div>
-            <label className="text-sm font-medium text-neutral-500">Address</label>
-            <div className="mt-1 flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-slate-500" />
-              <span className="text-sm text-neutral-900">{customer.address || 'N/A'}</span>
-            </div>
-          </div>
-          <div>
-            <label className="text-sm font-medium text-neutral-500">Location</label>
-            <div className="mt-1 text-sm text-neutral-900">{customer.location || 'N/A'}</div>
-            {navigationUrl(customer.mainLatitude, customer.mainLongitude) && (
-              <div className="mt-2 text-sm text-neutral-700">
-                Shop location saved.{' '}
-                <a href={navigationUrl(customer.mainLatitude, customer.mainLongitude)} target="_blank" rel="noopener noreferrer" className="text-primary-700 underline">
-                  Open in maps
-                </a>
-              </div>
-            )}
-          </div>
-          <div>
-            <label className="text-sm font-medium text-neutral-500">Customer Type</label>
-            <div className="mt-1 text-sm text-neutral-900">{customer.customerType || 'Credit'}</div>
-          </div>
-          <div>
-            <label className="text-sm font-medium text-neutral-500">Payment Terms</label>
-            <div className="mt-1 text-sm text-neutral-900">{customer.paymentTerms || 'N/A'}</div>
-          </div>
-          <div>
-            <label className="text-sm font-medium text-neutral-500">Credit Limit</label>
-            <div className="mt-1 text-sm text-neutral-900">{formatCurrency(customer.creditLimit || 0)}</div>
-          </div>
-          <div>
-            <label className="text-sm font-medium text-neutral-500">Last Activity</label>
-            <div className="mt-1 flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-slate-500" />
-              <span className="text-sm text-neutral-900">
-                {customer.lastActivity ? new Date(customer.lastActivity).toLocaleDateString() : 'No activity'}
-              </span>
-            </div>
-          </div>
-          <div>
-            <label className="text-sm font-medium text-neutral-500">Last Payment</label>
-            <div className="mt-1 flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-slate-500" />
-              <span className="text-sm text-neutral-900">
-                {customer.lastPaymentDate ? new Date(customer.lastPaymentDate).toLocaleDateString() : 'No payments'}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Balance Summary */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4">
-        <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4">
-          <label className="text-sm font-medium text-neutral-500">Total Sales</label>
-          <div className="mt-2 text-xl font-semibold text-neutral-900">
-            {formatCurrency(customer.totalSales || 0)}
-          </div>
-        </div>
-        <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4">
-          <label className="text-sm font-medium text-neutral-500">Total Payments</label>
-          <div className="mt-2 text-2xl font-bold text-success">
-            {formatCurrency(customer.totalPayments || 0)}
-          </div>
-        </div>
-        <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4">
-          <label className="text-sm font-medium text-neutral-500">Pending Balance</label>
-          <div className={`mt-2 text-2xl font-bold ${(customer.pendingBalance || 0) > 0 ? 'text-error' : 'text-neutral-900'}`}>
-            {formatBalance(customer.pendingBalance || 0)}
-          </div>
-        </div>
-        <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4">
-          <label className="text-sm font-medium text-neutral-500">Current Balance</label>
-          <div className={`mt-2 text-2xl font-bold ${customer.balance > 0 ? 'text-error' : customer.balance < 0 ? 'text-success' : 'text-neutral-900'}`}>
-            {formatBalance(customer.balance || 0)}
-          </div>
-        </div>
-      </div>
+      {/* Balance first: what the customer owes leads the page */}
+      <StatStrip
+        items={[
+          { label: 'Current balance', value: formatBalance(customer.balance || 0), tone: (customer.balance || 0) > 0 ? 'danger' : undefined },
+          { label: 'Pending', value: formatBalance(customer.pendingBalance || 0), tone: (customer.pendingBalance || 0) > 0 ? 'danger' : undefined },
+          { label: 'Total sales', value: formatCurrency(customer.totalSales || 0) },
+          { label: 'Total payments', value: formatCurrency(customer.totalPayments || 0) },
+        ]}
+      />
 
       {/* Transaction History */}
       <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-6">
@@ -412,6 +284,117 @@ const CustomerDetailPage = () => {
           </div>
           </>
         )}
+      </div>
+
+      {/* Customer Info Card */}
+      <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-6">
+        <h2 className="text-lg font-semibold text-neutral-900 mb-4">Customer Information</h2>
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-4 sm:gap-6">
+          <div>
+            <label className="text-sm font-medium text-neutral-500">Phone</label>
+            <div className="mt-1 flex items-center gap-2">
+              <Phone className="h-4 w-4 text-slate-500" />
+              <span className="text-sm text-neutral-900">{customer.phone || 'N/A'}</span>
+            </div>
+          </div>
+          <div>
+            <label className="text-sm font-medium text-neutral-500">Email</label>
+            <div className="mt-1 flex items-center gap-2">
+              <Mail className="h-4 w-4 text-slate-500" />
+              <span className="text-sm text-neutral-900">{customer.email || 'N/A'}</span>
+            </div>
+          </div>
+          <div>
+            <label className="text-sm font-medium text-neutral-500">TRN</label>
+            <div className="mt-1 text-sm text-neutral-900">{customer.trn || 'N/A'}</div>
+          </div>
+          <div>
+            <label className="text-sm font-medium text-neutral-500">Address</label>
+            <div className="mt-1 flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-slate-500" />
+              <span className="text-sm text-neutral-900">{customer.address || 'N/A'}</span>
+            </div>
+          </div>
+          <div>
+            <label className="text-sm font-medium text-neutral-500">Location</label>
+            <div className="mt-1 text-sm text-neutral-900">{customer.location || 'N/A'}</div>
+            {navigationUrl(customer.mainLatitude, customer.mainLongitude) && (
+              <div className="mt-2 text-sm text-neutral-700">
+                Shop location saved.{' '}
+                <a href={navigationUrl(customer.mainLatitude, customer.mainLongitude)} target="_blank" rel="noopener noreferrer" className="text-primary-700 underline">
+                  Open in maps
+                </a>
+              </div>
+            )}
+          </div>
+          <div>
+            <label className="text-sm font-medium text-neutral-500">Customer Type</label>
+            <div className="mt-1 text-sm text-neutral-900">{customer.customerType || 'Credit'}</div>
+          </div>
+          <div>
+            <label className="text-sm font-medium text-neutral-500">Payment Terms</label>
+            <div className="mt-1 text-sm text-neutral-900">{customer.paymentTerms || 'N/A'}</div>
+          </div>
+          <div>
+            <label className="text-sm font-medium text-neutral-500">Credit Limit</label>
+            <div className="mt-1 text-sm text-neutral-900">{formatCurrency(customer.creditLimit || 0)}</div>
+          </div>
+          <div>
+            <label className="text-sm font-medium text-neutral-500">Last Activity</label>
+            <div className="mt-1 flex items-center gap-2">
+              <Calendar className="h-4 w-4 text-slate-500" />
+              <span className="text-sm text-neutral-900">
+                {customer.lastActivity ? new Date(customer.lastActivity).toLocaleDateString() : 'No activity'}
+              </span>
+            </div>
+          </div>
+          <div>
+            <label className="text-sm font-medium text-neutral-500">Last Payment</label>
+            <div className="mt-1 flex items-center gap-2">
+              <Calendar className="h-4 w-4 text-slate-500" />
+              <span className="text-sm text-neutral-900">
+                {customer.lastPaymentDate ? new Date(customer.lastPaymentDate).toLocaleDateString() : 'No payments'}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Statement PDF — date range + loading / error handled via toast + disabled state */}
+      <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4 md:p-6">
+        <h2 className="text-lg font-semibold text-neutral-900 mb-3">Account statement (PDF)</h2>
+        <p className="text-sm text-neutral-600 mb-4">Pick the period, then download. Large ranges may take longer.</p>
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-end gap-3">
+          <div>
+            <label className="block text-xs font-medium text-neutral-600 mb-1">From</label>
+            <input aria-label="From"
+              type="date"
+              value={statementFrom}
+              onChange={(e) => setStatementFrom(e.target.value)}
+              disabled={statementDownloading}
+              className="block w-full sm:w-auto border border-neutral-300 rounded-md px-3 py-2 text-sm min-h-11 disabled:opacity-50"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-neutral-600 mb-1">To</label>
+            <input aria-label="To"
+              type="date"
+              value={statementTo}
+              onChange={(e) => setStatementTo(e.target.value)}
+              disabled={statementDownloading}
+              className="block w-full sm:w-auto border border-neutral-300 rounded-md px-3 py-2 text-sm min-h-11 disabled:opacity-50"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={handleSendStatement}
+            disabled={statementDownloading}
+            className="inline-flex items-center justify-center px-4 py-2 min-h-11 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            <Mail className="h-4 w-4 mr-2 shrink-0" />
+            {statementDownloading ? 'Generating…' : 'Download statement'}
+          </button>
+        </div>
       </div>
 
       {/* Historical Starplus Legacy Archive (If Customer Has Migrated Bills) */}
