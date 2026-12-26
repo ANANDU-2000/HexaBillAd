@@ -157,7 +157,7 @@ const ModernTable = ({
                     <Body
                       type={onRowClick ? 'button' : undefined}
                       onClick={onRowClick ? () => onRowClick(row) : undefined}
-                      className={`flex min-w-0 flex-1 items-start justify-between gap-3 text-start ${onRowClick ? 'active:opacity-70' : ''} ${mobileActions ? '' : 'pe-2'}`}
+                      className={`flex min-w-0 flex-1 items-center justify-between gap-3 text-start ${onRowClick ? 'active:opacity-70' : ''} ${mobileActions ? '' : 'pe-2'}`}
                     >
                       <div className="min-w-0">
                         <div className="truncate text-[15px] font-semibold leading-5 text-text-primary">{cell(titleCol, row)}</div>

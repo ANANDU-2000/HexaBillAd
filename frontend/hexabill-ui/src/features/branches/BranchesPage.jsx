@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import RoutesSetupGuide from './RoutesSetupGuide'
-import { Link, useSearchParams } from 'react-router-dom'
-import { Building2, Plus, ChevronRight, MapPin, LayoutGrid, Users, ArrowLeft, Edit2, Trash2 } from 'lucide-react'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Building2, Plus, ChevronRight, MapPin, Edit2, Trash2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { branchesAPI, routesAPI, adminAPI } from '../../services/index'
 import { useBranchesRoutes } from '../../contexts/BranchesRoutesContext'
@@ -10,12 +10,13 @@ import Modal from '../../components/Modal'
 import { Input } from '../../components/Form'
 import ConfirmDangerModal from '../../components/ConfirmDangerModal'
 import { isAdminOrOwner } from '../../utils/roles'
-import { TabNavigation } from '../../components/ui'
+import { ModernTable, RowMenu, ListPage, ListToolbar, Segmented, FilterSelect } from '../../components/ui'
 
 const BranchesPage = () => {
   const { user } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
   const initialTab = searchParams.get('tab') === 'routes' ? 'routes' : 'branches'
+  const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState(initialTab)
   const { branches: contextBranches, routes: contextRoutes, refresh: refreshBranchesRoutes } = useBranchesRoutes()
 
@@ -239,157 +240,75 @@ const BranchesPage = () => {
     )
   }
 
-  return (
-    <div className="w-full">
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => window.history.back()}
-            className="inline-flex items-center justify-center p-2 text-neutral-600 hover:bg-neutral-100 rounded-lg transition-colors"
-            title="Go Back"
-          >
-            <ArrowLeft className="h-5 w-5" />
-          </button>
-          <h1 className="text-xl font-semibold text-neutral-900 flex items-center gap-2">
-            <LayoutGrid className="h-6 w-6 text-primary-600" />
-            Branches & Routes
-          </h1>
+  const branchColumns = [
+    { key: 'name', label: 'Branch', mobile: 'title', render: (b) => (
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="hidden h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-500 md:flex" aria-hidden><Building2 className="h-4 w-4" strokeWidth={1.75} /></span>
+        <div className="min-w-0">
+          <div className="text-text-primary">{b.name}</div>
+          {b.address && <div className="hidden text-[13px] text-neutral-500 md:block">{b.address}</div>}
         </div>
       </div>
+    ) },
+    { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (b) => b.address || '' },
+    { key: 'routeCount', label: 'Routes', align: 'right', mobile: 'trailingSub', render: (b) => { const n = b.routeCount || 0; return <span className="text-[13px] text-neutral-600 md:text-[14px]">{n}<span className="md:hidden"> route{n === 1 ? '' : 's'}</span></span> } },
+    { key: 'go', label: '', mobile: 'hidden', render: () => <ChevronRight className="ms-auto h-4 w-4 text-neutral-400" aria-hidden /> },
+  ]
+  const routeMenu = (r) => [
+    { label: 'Open route', icon: MapPin, onClick: () => navigate(`/routes/${r.id}`) },
+    ...(canManage ? [
+      { label: 'Edit route', icon: Edit2, onClick: () => openEditRoute(r) },
+      { label: 'Delete route', icon: Trash2, danger: true, onClick: () => setRouteToDelete(r) },
+    ] : []),
+  ]
+  const routeColumns = [
+    { key: 'name', label: 'Route', mobile: 'title', render: (r) => <span className="text-text-primary">{r.name}</span> },
+    { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (r) => [r.branchName, `${r.customerCount ?? 0} customers`, `${r.staffCount ?? 0} staff`].filter(Boolean).join(' · ') },
+    { key: 'branchName', label: 'Branch', mobile: 'hidden', render: (r) => <span className="text-neutral-600">{r.branchName ?? '—'}</span> },
+    { key: 'customerCount', label: 'Customers', align: 'right', mobile: 'hidden', render: (r) => <span className="tabular-nums text-neutral-600">{r.customerCount ?? 0}</span> },
+    { key: 'staffCount', label: 'Staff', align: 'right', mobile: 'hidden', render: (r) => <span className="tabular-nums text-neutral-600">{r.staffCount ?? 0}</span> },
+  ]
 
-      {/* Tabs */}
-      <TabNavigation
-        className="mb-6"
-        activeTab={activeTab}
-        onChange={setActiveTab}
-        tabs={[
-          { id: 'branches', label: 'Branches', icon: Building2 },
-          { id: 'routes', label: 'Routes', icon: MapPin },
-        ]}
-      />
-
-      {/* Tab Content: Branches */}
-      {activeTab === 'branches' && (
-        <div className="animate-fadeIn">
-          <div className="flex justify-end mb-4">
-            {canManage && (
-              <button
-                type="button"
-                onClick={() => setShowBranchModal(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] bg-primary-600 text-white rounded-lg hover:bg-primary-700 text-sm font-medium"
-              >
-                <Plus className="h-4 w-4" />
-                Add Branch
-              </button>
-            )}
-          </div>
-
-          {branches.length === 0 ? (
-            <RoutesSetupGuide branchCount={0} routeCount={routes.length} canManage={canManage} onAddBranch={() => setShowBranchModal(true)} />
+  return (
+    <div className="flex w-full min-w-0 flex-col">
+      <ListPage
+        title="Branches & Routes"
+        count={activeTab === 'branches' ? `${branches.length} branch${branches.length === 1 ? '' : 'es'}` : `${routes.length} route${routes.length === 1 ? '' : 's'}`}
+        actions={canManage ? (
+          activeTab === 'branches' ? (
+            <button type="button" onClick={() => setShowBranchModal(true)} className="btn btn-primary"><Plus className="h-4 w-4" aria-hidden />Add Branch</button>
           ) : (
-            <ul className="space-y-3">
-              {branches.map((b) => (
-                <li key={b.id}>
-                  <Link
-                    to={`/branches/${b.id}`}
-                    className="flex items-center justify-between p-4 bg-white rounded-lg border border-neutral-200 hover:border-primary-300 hover:shadow-sm transition"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-lg bg-primary-50">
-                        <Building2 className="h-5 w-5 text-primary-600" />
-                      </div>
-                      <div>
-                        <p className="font-medium text-neutral-900">{b.name}</p>
-                        {b.address && <p className="text-sm text-neutral-500">{b.address}</p>}
-                        <p className="text-xs text-slate-500">{b.routeCount || 0} route(s)</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="h-5 w-5 text-slate-500" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
-
-      {/* Tab Content: Routes */}
-      {activeTab === 'routes' && (
-        <div className="animate-fadeIn">
-          <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-            <div className="flex items-center gap-3">
-              <span className="text-sm text-neutral-600">Filter by Branch:</span>
-              <select aria-label="branches"
-                value={routeBranchFilter}
-                onChange={(e) => setRouteBranchFilter(e.target.value)}
-                className="border border-neutral-300 rounded-lg px-3 py-2 text-sm bg-white min-w-[150px]"
-              >
-                <option value="">All branches</option>
-                {branches.map((b) => (
-                  <option key={b.id} value={b.id}>{b.name}</option>
-                ))}
-              </select>
-            </div>
-            {canManage && (
-              <button
-                type="button"
-                onClick={openAddRouteModal}
-                className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] bg-primary-600 text-white rounded-lg hover:bg-primary-700 text-sm font-medium"
-              >
-                <Plus className="h-4 w-4" />
-                Add Route
-              </button>
-            )}
-          </div>
-
-          {routes.length === 0 ? (
-            <RoutesSetupGuide branchCount={branches.length} routeCount={0} canManage={canManage} onAddBranch={() => setShowBranchModal(true)} onAddRoute={openAddRouteModal} />
-          ) : (
-            <ul className="space-y-3">
-              {routes.map((r) => (
-                <li key={r.id} className="bg-white rounded-lg border border-neutral-200 hover:border-primary-300 transition overflow-hidden">
-                  <div className="flex items-center gap-2 p-4">
-                    <Link
-                      to={`/routes/${r.id}`}
-                      className="flex flex-1 items-center gap-3 min-w-0"
-                    >
-                      <div className="p-2 rounded-lg bg-primary-50 shrink-0">
-                        <MapPin className="h-5 w-5 text-primary-600" />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-medium text-neutral-900">{r.name}</p>
-                        <p className="text-sm text-neutral-500">{r.branchName ?? '—'}</p>
-                        <p className="text-xs text-slate-500">{r.customerCount ?? 0} customer(s), {r.staffCount ?? 0} staff</p>
-                      </div>
-                      <ChevronRight className="h-5 w-5 text-slate-500 shrink-0" />
-                    </Link>
-                    {canManage && (
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          onClick={(e) => { e.preventDefault(); openEditRoute(r) }}
-                          className="p-2 text-neutral-500 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition"
-                          title="Edit route"
-                        >
-                          <Edit2 className="h-4 w-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={(e) => { e.preventDefault(); setRouteToDelete(r) }}
-                          className="p-2 text-neutral-500 hover:text-error hover:bg-error-bg rounded-lg transition"
-                          title="Delete route"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
+            <button type="button" onClick={openAddRouteModal} className="btn btn-primary"><Plus className="h-4 w-4" aria-hidden />Add Route</button>
+          )
+        ) : null}
+        toolbar={(
+          <ListToolbar
+            tabs={<Segmented label="Branches or routes" value={activeTab} onChange={setActiveTab} options={[{ value: 'branches', label: 'Branches', count: branches.length }, { value: 'routes', label: 'Routes', count: routes.length }]} />}
+            filters={activeTab === 'routes' && branches.length > 1 ? (
+              <FilterSelect label="Filter by Branch" value={String(routeBranchFilter || '')} onChange={setRouteBranchFilter} options={[{ value: '', label: 'All branches' }, ...branches.map((b) => ({ value: String(b.id), label: b.name }))]} />
+            ) : null}
+          />
+        )}
+      >
+        {activeTab === 'branches' && (branches.length === 0 ? (
+          <RoutesSetupGuide branchCount={0} routeCount={routes.length} canManage={canManage} onAddBranch={() => setShowBranchModal(true)} />
+        ) : (
+          <ModernTable mobileCards caption="Branches" data={branches} columns={branchColumns} onRowClick={(b) => navigate(`/branches/${b.id}`)} />
+        ))}
+        {activeTab === 'routes' && (routes.length === 0 ? (
+          <RoutesSetupGuide branchCount={branches.length} routeCount={0} canManage={canManage} onAddBranch={() => setShowBranchModal(true)} onAddRoute={openAddRouteModal} />
+        ) : (
+          <ModernTable
+            mobileCards
+            caption="Routes"
+            data={routes}
+            columns={routeColumns}
+            onRowClick={(r) => navigate(`/routes/${r.id}`)}
+            actions={(r) => <RowMenu label={`Actions for ${r.name}`} items={routeMenu(r)} />}
+            mobileActions={(r) => <RowMenu label={`Actions for ${r.name}`} items={routeMenu(r)} />}
+          />
+        ))}
+      </ListPage>
 
       {/* Add Branch Modal */}
       {showBranchModal && (
@@ -440,10 +359,10 @@ const BranchesPage = () => {
             </div>
 
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => setShowBranchModal(false)} className="px-4 py-2 border border-neutral-300 rounded-lg text-sm text-neutral-700 hover:bg-neutral-50">
+              <button type="button" onClick={() => setShowBranchModal(false)} className="btn btn-secondary">
                 Cancel
               </button>
-              <button type="submit" disabled={saving} className="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm hover:bg-primary-700 disabled:opacity-50">
+              <button type="submit" disabled={saving} className="btn btn-primary disabled:opacity-50">
                 {saving ? 'Saving...' : 'Create Branch'}
               </button>
             </div>
@@ -518,10 +437,10 @@ const BranchesPage = () => {
             </div>
 
             <div className="flex justify-end gap-2 pt-2">
-              <button type="button" onClick={() => { setShowRouteModal(false); setEditingRoute(null); setRouteForm({ name: '', branchId: '', assignedStaffIds: [] }) }} className="px-4 py-2 border border-neutral-300 rounded-lg text-sm text-neutral-700 hover:bg-neutral-50">
+              <button type="button" onClick={() => { setShowRouteModal(false); setEditingRoute(null); setRouteForm({ name: '', branchId: '', assignedStaffIds: [] }) }} className="btn btn-secondary">
                 Cancel
               </button>
-              <button type="submit" disabled={saving} className="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm hover:bg-primary-700 disabled:opacity-50">
+              <button type="submit" disabled={saving} className="btn btn-primary disabled:opacity-50">
                 {saving ? 'Saving...' : (editingRoute ? 'Update Route' : 'Create Route')}
               </button>
             </div>
