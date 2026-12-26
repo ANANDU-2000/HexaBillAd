@@ -8,6 +8,7 @@ export { default as PageHeader } from './PageHeader'
 export { default as Card, CardHeader } from './Card'
 export { default as StatCard } from './StatCard'
 export { ListPage, ListToolbar } from './ListPage'
+export { default as StatStrip } from './StatStrip'
 
 /* Actions and inputs */
 export { default as Button } from './Button'

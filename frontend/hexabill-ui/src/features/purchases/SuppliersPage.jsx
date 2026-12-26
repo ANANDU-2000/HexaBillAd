@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { Search, Eye, RefreshCw, Plus, Pencil, Trash2, Filter } from 'lucide-react'
+import { Eye, RefreshCw, Plus, Pencil, Trash2 } from 'lucide-react'
 import { suppliersAPI, legacyAPI } from '../../services/index'
 import { loadLegacyArchive } from '../../hooks/useLegacyArchive'
 import { formatCurrency } from '../../utils/currency'
@@ -10,7 +10,7 @@ import { saveOutcomeIsUncertain } from '../../utils/apiError'
 import { useAuth } from '../../hooks/useAuth'
 import { isAdminOrOwner } from '../../utils/roles'
 import Modal from '../../components/Modal'
-import OverflowMenu from '../../components/ui/OverflowMenu'
+import { ModernTable, Money, Badge, RowMenu, ListPage, ListToolbar, SearchField, FilterChip, StatStrip, Alert } from '../../components/ui'
 import toast from 'react-hot-toast'
 import { mobilePageShellClass } from '../../components/tallyFormClasses'
 import { ListSkeleton } from '../../components/mobile/index'
@@ -444,255 +444,120 @@ const SuppliersPage = () => {
     </div>
   )
 
-  return (
-    <div className={`w-full px-3 sm:px-4 py-3 pb-24 lg:pb-4 ${mobilePageShellClass}`}>
-      <div className="flex items-center justify-between gap-3">
+  const supplierMenu = (s) => [
+    { label: 'Open ledger', icon: Eye, onClick: () => openSupplier(s) },
+    { label: 'Edit supplier', icon: Pencil, hidden: !(canManage && s.id != null), onClick: () => openEditModal(s) },
+    { label: 'Deactivate supplier', icon: Trash2, danger: true, separatorBefore: true, hidden: !(canManage && s.id != null), onClick: () => setDeleteConfirm(s) },
+  ]
+  const supplierColumns = [
+    {
+      key: 'supplierName',
+      label: 'Supplier',
+      mobile: 'title',
+      render: (s) => (
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold text-neutral-900">Suppliers</h1>
-          <p className="hidden text-xs text-neutral-500 md:block">Find a supplier and open its ledger.</p>
+          <div className="font-medium text-text-primary [overflow-wrap:anywhere]">
+            {s.supplierName}
+            {s.isActive === false && <span className="ms-2 align-middle text-[12px] font-medium text-neutral-500">Deactivated</span>}
+          </div>
+          {s.phone && <div className="hidden md:block"><div className="text-[13px] text-neutral-500">{s.phone}</div></div>}
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <button type="button" onClick={loadSuppliers} disabled={loading} className={iconBtn} title="Refresh" aria-label="Refresh suppliers">
-            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          </button>
-          <button type="button" onClick={() => setShowCreateModal(true)} className={btnPrimary} aria-label="Add Supplier">
-            <Plus className="h-4 w-4" /> Add Supplier
-          </button>
-        </div>
-      </div>
-      {/* Phones: helper text sits full width on its own line, so it does not wrap beside the buttons (SU-05). */}
-      <p className="mb-3 mt-1 text-xs text-neutral-500 md:hidden">Find a supplier and open its ledger.</p>
+      )
+    },
+    { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (s) => [`${s.invoiceCount ?? 0} invoice${s.invoiceCount === 1 ? '' : 's'}`, s.lastPurchaseDate ? `last ${formatDate(s.lastPurchaseDate)}` : ''].filter(Boolean).join(' · ') },
+    { key: 'totalPurchases', label: 'Purchases', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (s) => <span className="text-neutral-600"><Money value={s.totalPurchases} /></span> },
+    { key: 'totalPaid', label: 'Paid', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (s) => <span className="text-neutral-600"><Money value={s.totalPaid} /></span> },
+    { key: 'netPayable', label: 'Outstanding', align: 'right', mobile: 'trailing', render: (s) => <span className={Number(s.netPayable) ? 'font-semibold' : 'text-neutral-400'}><Money value={s.netPayable} /></span> },
+    {
+      key: 'overdue',
+      label: 'Overdue',
+      align: 'right',
+      mobile: 'trailingSub',
+      render: (s) => {
+        const od = Number(s.overdue) || 0
+        return (
+          <>
+            <span className="md:hidden">{od > 0 ? <Badge variant="error" plain>Overdue</Badge> : (Number(s.netPayable) > 0 ? <Badge variant="neutral" plain>Due</Badge> : <Badge variant="neutral" plain>Settled</Badge>)}</span>
+            <span className={`hidden md:inline ${od > 0 ? 'font-medium text-error-fg' : 'text-neutral-400'}`}><Money value={od} /></span>
+          </>
+        )
+      }
+    },
+    { key: 'lastPurchaseDate', label: 'Last purchase', hideBelow: 'lg', mobile: 'hidden', render: (s) => <span className="text-neutral-600">{formatDate(s.lastPurchaseDate)}</span> },
+    { key: 'invoiceCount', label: 'Invoices', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (s) => <span className="text-neutral-600">{s.invoiceCount ?? '—'}</span> },
+    { key: 'lastPaymentDate', label: 'Last payment', hideBelow: 'xl', mobile: 'hidden', render: (s) => <span className="text-neutral-600">{formatDate(s.lastPaymentDate)}</span> },
+  ]
 
-      {/* Phones: search and one Filters button share a row; the checkboxes open below it (SU-06).
-          From md: everything sits on one row. */}
-      <div className="mb-3 flex items-center gap-2 md:flex-wrap md:gap-x-4">
-        <div className="relative min-w-0 flex-1 md:w-80 md:flex-none">
-          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500 pointer-events-none" />
-          <input
-            type="search"
-            placeholder="Search suppliers"
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-            className={`${fieldClass} pl-8`}
-            aria-label="Search suppliers"
+  return (
+    <div className={`flex w-full flex-col ${mobilePageShellClass}`}>
+      <ListPage
+        title="Suppliers"
+        count={loading && suppliers.length === 0 ? 'Loading…' : `${filteredSuppliers.length} supplier${filteredSuppliers.length === 1 ? '' : 's'}`}
+        notices={!loadError ? <LoadStatusNotice phase={suppliersRequest.phase} onCancel={suppliersRequest.cancel} onRetry={loadSuppliers} /> : null}
+        actions={(
+          <>
+            <button type="button" onClick={loadSuppliers} disabled={loading} className="flex h-10 w-10 items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-neutral-700 hover:bg-[rgba(118,118,128,0.18)] max-md:!px-0" title="Refresh" aria-label="Refresh suppliers">
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+            </button>
+            <button type="button" onClick={() => setShowCreateModal(true)} className="btn btn-primary" aria-label="Add Supplier">
+              <Plus className="h-4 w-4" /> Add Supplier
+            </button>
+          </>
+        )}
+        toolbar={(
+          <ListToolbar
+            search={<SearchField label="Search suppliers" placeholder="Search suppliers" value={searchTerm} onChange={setSearchTerm} />}
+            filters={(
+              <>
+                <FilterChip active={overdueOnly} aria-pressed={overdueOnly} onClick={() => setOverdueOnly(v => !v)}>Overdue only</FilterChip>
+                <FilterChip active={showDeactivated} aria-pressed={showDeactivated} onClick={() => setShowDeactivated(v => !v)}>Include deactivated</FilterChip>
+                {filtersOn && <button type="button" onClick={clearFilters} className="shrink-0 px-2 text-[14px] font-medium text-primary-600 hover:underline">Clear</button>}
+              </>
+            )}
           />
-        </div>
-        {/* Icon-only trigger, 44px: the search keeps the row. The count sits on the icon and in the name. */}
-        <button
-          type="button"
-          onClick={() => setFiltersOpen(v => !v)}
-          aria-expanded={filtersOpen}
-          aria-controls="supplier-filters"
-          aria-label={activeFilterCount > 0 ? `Filters, ${activeFilterCount} active` : 'Filters'}
-          className="btn btn-secondary relative h-11 w-11 shrink-0 px-0 md:hidden"
-        >
-          <Filter className="h-4 w-4" aria-hidden />
-          {activeFilterCount > 0 && (
-            <span aria-hidden className="absolute -right-1 -top-1 flex min-w-[1rem] items-center justify-center rounded-full bg-primary-600 px-1 text-micro font-semibold text-white">{activeFilterCount}</span>
-          )}
-        </button>
-        <div
-          id="supplier-filters"
-          className={`${filtersOpen ? 'flex' : 'hidden'} w-full flex-wrap items-center gap-x-4 gap-y-1 md:flex md:w-auto`}
-        >
-          <label className="inline-flex items-center gap-2 h-11 sm:h-9 text-sm text-neutral-700">
-            <input type="checkbox" checked={overdueOnly} onChange={e => setOverdueOnly(e.target.checked)} className="rounded border-neutral-300" />
-            Overdue
-          </label>
-          <label className="inline-flex items-center gap-2 h-11 sm:h-9 text-sm text-neutral-700">
-            <input type="checkbox" checked={showDeactivated} onChange={e => setShowDeactivated(e.target.checked)} className="rounded border-neutral-300" />
-            Include deactivated
-          </label>
-          {filtersOn && (
-            <button type="button" onClick={clearFilters} className="text-sm text-primary-700 underline h-9">Clear</button>
-          )}
-        </div>
-      </div>
-
-      {!loading && !loadError && (
-        <div className="flex flex-wrap gap-x-6 gap-y-2 mb-3 text-sm">
-          <div>
-            <p className="text-xs text-neutral-500">Pending</p>
-            <p className={`tabular-nums font-semibold ${moneyTone('due', pendingTotal)}`}>{formatCurrency(pendingTotal)}{moneyWord('due', pendingTotal) && <span className="ml-1 text-xs font-normal">{moneyWord('due', pendingTotal)}</span>}</p>
-          </div>
-          <div>
-            <p className="text-xs text-neutral-500">With balance</p>
-            <p className="tabular-nums font-semibold text-neutral-900">{withBalance}</p>
-          </div>
-          <div>
-            <p className="text-xs text-neutral-500">Suppliers</p>
-            <p className="tabular-nums font-semibold text-neutral-900">{filteredSuppliers.length}</p>
-          </div>
-        </div>
-      )}
-
-      {!loadError && <LoadStatusNotice phase={suppliersRequest.phase} onCancel={suppliersRequest.cancel} onRetry={loadSuppliers} className="mb-2" />}
-      {loadError && suppliers.length > 0 && (
-        <div role="alert" className="mb-2 flex flex-wrap items-center gap-3 rounded-lg border border-error-border bg-error-bg px-3 py-2 text-sm text-error-fg">
-          <span>Could not refresh. Showing the last loaded suppliers.</span>
-          <button type="button" onClick={loadSuppliers} className={btnOutline}>Try again</button>
-        </div>
-      )}
-      <div className="bg-white border border-neutral-200 rounded-lg overflow-hidden">
-        {/* UI-STATES: skeleton on first load only; refresh keeps rows (faded); a failed load with no rows is an error, never "no suppliers". */}
+        )}
+      >
+        {!loading && !loadError && (
+          <StatStrip
+            items={[
+              { label: 'Pending to pay', value: <Money value={pendingTotal} />, tone: pendingTotal > 0 ? undefined : 'muted' },
+              { label: 'Suppliers with a balance', value: withBalance },
+            ]}
+          />
+        )}
+        {loadError && suppliers.length > 0 && (
+          <Alert tone="error" action={<button type="button" onClick={loadSuppliers} className="btn btn-secondary min-h-[36px] px-3">Try again</button>}>
+            Could not refresh. Showing the last loaded suppliers.
+          </Alert>
+        )}
         {loading && suppliers.length === 0 ? (
-          <div className="p-3" aria-busy="true" aria-label="Loading suppliers">
+          <div aria-busy="true" aria-label="Loading suppliers">
             <TableSkeleton rows={6} className="hidden md:block" />
             <ListSkeleton count={6} className="md:hidden" />
           </div>
         ) : loadError && suppliers.length === 0 ? (
           <ErrorState title="Suppliers could not be loaded" message={`${loadError} Check your connection and try again.`} onAction={loadSuppliers} />
         ) : (
-          <div aria-busy={loading || undefined} className={`transition-opacity duration-ui ${loading ? 'opacity-70' : 'opacity-100'}`}>
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead className="bg-neutral-50 text-neutral-500">
-                  <tr>
-                    <th className="text-left font-medium px-2 py-2">Supplier</th>
-                    <th className="hidden xl:table-cell text-left font-medium px-2 py-2">Phone</th>
-                    <th className="hidden xl:table-cell text-right font-medium px-2 py-2">Purchases</th>
-                    <th className="hidden xl:table-cell text-right font-medium px-2 py-2">Paid</th>
-                    <th className="text-right font-medium px-2 py-2">Outstanding</th>
-                    <th className="text-right font-medium px-2 py-2">Overdue</th>
-                    <th className="hidden xl:table-cell text-left font-medium px-2 py-2">Last purchase</th>
-                    <th className="hidden xl:table-cell text-right font-medium px-2 py-2">Invoices</th>
-                    <th className="hidden xl:table-cell text-left font-medium px-2 py-2">Last payment</th>
-                    <th className="text-right font-medium px-2 py-2">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {pageRows.length === 0 ? (
-                    <tr>
-                      <td colSpan={10} className="p-8 text-center text-sm text-neutral-600">
-                        <p className="mb-3">{suppliers.length === 0 ? 'No suppliers yet.' : 'No suppliers match these filters.'}</p>
-                        {suppliers.length === 0 ? (
-                          <button type="button" onClick={() => setShowCreateModal(true)} className={btnPrimary}>Add Supplier</button>
-                        ) : (
-                          <button type="button" onClick={clearFilters} className="text-sm text-primary-700 underline">Clear</button>
-                        )}
-                      </td>
-                    </tr>
-                  ) : pageRows.map((s) => (
-                    <tr
-                      key={s.id ?? s.supplierName}
-                      tabIndex={0}
-                      role="link"
-                      aria-label={`Open ${s.supplierName}`}
-                      onClick={() => openSupplier(s)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault()
-                          openSupplier(s)
-                        }
-                      }}
-                      className="border-t border-neutral-100 hover:bg-neutral-50 cursor-pointer focus:bg-neutral-50 focus:outline-none focus:ring-1 focus:ring-inset focus:ring-primary-500"
-                    >
-                      <td className="px-2 h-10 font-medium text-neutral-900">
-                        <span className="inline-flex items-center gap-2">
-                          {s.supplierName}
-                          {s.isActive === false && <span className="px-1.5 py-0.5 text-micro font-medium rounded bg-warning-bg text-warning-fg border border-warning-border">Deactivated</span>}
-                        </span>
-                      </td>
-                      <td className="hidden xl:table-cell px-2 h-10 text-neutral-600">{s.phone || '—'}</td>
-                      <td className="hidden xl:table-cell px-2 h-10 text-right tabular-nums">{formatCurrency(s.totalPurchases || 0)}</td>
-                      <td className={`hidden xl:table-cell px-2 h-10 text-right tabular-nums ${moneyTone('paid', s.totalPaid)}`}>{formatCurrency(s.totalPaid || 0)}</td>
-                      <td className={`px-2 h-10 text-right tabular-nums font-medium ${moneyTone('due', s.netPayable)}`}>{formatCurrency(s.netPayable || 0)}{moneyWord('due', s.netPayable) && <span className="ml-1 text-xs font-normal">{moneyWord('due', s.netPayable)}</span>}</td>
-                      <td className={`px-2 h-10 text-right tabular-nums ${moneyTone('overdue', s.overdue)}`}>{formatCurrency(s.overdue || 0)}</td>
-                      <td className="hidden xl:table-cell px-2 h-10 text-neutral-700">{formatDate(s.lastPurchaseDate)}</td>
-                      <td className="hidden xl:table-cell px-2 h-10 text-right tabular-nums">{s.invoiceCount ?? '—'}</td>
-                      <td className="hidden xl:table-cell px-2 h-10 text-neutral-700">{formatDate(s.lastPaymentDate)}</td>
-                      <td className="px-2 h-10 text-right whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-                        <button type="button" onClick={() => openSupplier(s)} className="inline-flex items-center justify-center h-9 w-9 rounded-md text-neutral-700 hover:bg-neutral-100" title="Open" aria-label={`Open ${s.supplierName}`}>
-                          <Eye className="h-4 w-4" />
-                        </button>
-                        {canManage && s.id != null && (
-                          <span className="ml-1 inline-flex align-middle" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-                            <OverflowMenu
-                              label={`More actions for ${s.supplierName}`}
-                              items={[
-                                { label: 'Edit supplier', icon: Pencil, onClick: () => openEditModal(s) },
-                                { label: 'Deactivate supplier', icon: Trash2, danger: true, separatorBefore: true, onClick: () => setDeleteConfirm(s) },
-                              ]}
-                            />
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="md:hidden divide-y divide-neutral-100">
-              {pageRows.length === 0 ? (
-                <div className="p-8 text-center text-sm text-neutral-600">
-                  <p className="mb-3">{suppliers.length === 0 ? 'No suppliers yet.' : 'No suppliers match these filters.'}</p>
-                  {suppliers.length === 0 ? (
-                    <button type="button" onClick={() => setShowCreateModal(true)} className={btnPrimary}>Add Supplier</button>
-                  ) : (
-                    <button type="button" onClick={clearFilters} className="text-sm text-primary-700 underline">Clear</button>
-                  )}
-                </div>
-              ) : pageRows.map((s) => (
-                <div
-                  key={s.id ?? s.supplierName}
-                  role="link"
-                  tabIndex={0}
-                  aria-label={`Open ${s.supplierName}`}
-                  onClick={() => openSupplier(s)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault()
-                      openSupplier(s)
-                    }
-                  }}
-                  className="p-3 cursor-pointer focus:outline-none focus:bg-neutral-50"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="min-w-0 text-sm font-semibold text-neutral-900">{s.supplierName}</p>
-                    <div className="flex shrink-0 items-center gap-2">
-                      {s.isActive === false && <span className="text-micro text-warning-fg">Deactivated</span>}
-                      {canManage && s.id != null && (
-                        <div onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
-                          <OverflowMenu
-                            label={`More actions for ${s.supplierName}`}
-                            items={[
-                              { label: 'Edit supplier', icon: Pencil, onClick: () => openEditModal(s) },
-                              { label: 'Deactivate supplier', icon: Trash2, danger: true, separatorBefore: true, onClick: () => setDeleteConfirm(s) },
-                            ]}
-                          />
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2 mt-2 text-xs">
-                    <div>
-                      <p className="text-neutral-500">Outstanding</p>
-                      <p className={`tabular-nums font-medium ${moneyTone('due', s.netPayable)}`}>{formatCurrency(s.netPayable || 0)}{moneyWord('due', s.netPayable) && <span className="ml-1 text-xs font-normal">{moneyWord('due', s.netPayable)}</span>}</p>
-                    </div>
-                    <div>
-                      <p className="text-neutral-500">Purchases</p>
-                      <p className="tabular-nums font-medium text-neutral-900">{formatCurrency(s.totalPurchases || 0)}</p>
-                    </div>
-                    <div>
-                      <p className="text-neutral-500">Invoices</p>
-                      <p className="tabular-nums font-medium text-neutral-900">{s.invoiceCount ?? '—'}</p>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {filteredSuppliers.length > PAGE_SIZE && (
-              <div className="flex items-center justify-between gap-2 px-3 py-2 border-t border-neutral-200 text-sm">
-                <button type="button" disabled={safePage <= 1} onClick={() => setPage(safePage - 1)} className={btnOutline}>Previous</button>
-                <span className="text-neutral-600">Page {safePage} of {pageCount}</span>
-                <button type="button" disabled={safePage >= pageCount} onClick={() => setPage(safePage + 1)} className={btnOutline}>Next</button>
-              </div>
-            )}
-          </div>
+          <ModernTable
+            mobileCards
+            busy={loading}
+            caption="Suppliers"
+            rowKey={(s) => s.id ?? s.supplierName}
+            data={pageRows}
+            columns={supplierColumns}
+            onRowClick={openSupplier}
+            actions={(s) => <RowMenu label={`More actions for ${s.supplierName}`} items={supplierMenu(s)} />}
+            mobileActions={(s) => <RowMenu label={`Actions for ${s.supplierName}`} items={supplierMenu(s)} />}
+            totalCount={filteredSuppliers.length}
+            currentPage={safePage}
+            totalPages={pageCount}
+            onPageChange={setPage}
+            pageSize={PAGE_SIZE}
+            emptyTitle={suppliers.length === 0 ? 'No suppliers yet' : 'No suppliers match these filters'}
+            emptyAction={suppliers.length === 0 ? { label: 'Add Supplier', icon: Plus, onClick: () => setShowCreateModal(true) } : { label: 'Clear filters', onClick: clearFilters }}
+          />
         )}
-      </div>
+      </ListPage>
 
       <Modal isOpen={showCreateModal} onClose={() => !creating && setShowCreateModal(false)} title="Add Supplier" size="md">
         <form onSubmit={handleCreateSupplier} className="space-y-4">
