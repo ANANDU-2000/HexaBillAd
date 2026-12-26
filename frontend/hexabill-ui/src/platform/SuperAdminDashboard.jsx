@@ -177,172 +177,42 @@ const SuperAdminDashboard = () => {
   ]
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+    <div className="w-full">
+      <div className="w-full">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
           <div>
-            <h1 className="text-xl font-semibold text-neutral-900">Platform overview</h1>
-            <p className="text-neutral-600 text-sm mt-1">Key metrics at a glance</p>
+            <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px]">Platform overview</h1>
+            <p className="mt-0.5 text-[14px] text-neutral-500 md:text-[15px]">Key metrics at a glance</p>
           </div>
-          <div className="flex items-center gap-2 text-sm text-neutral-500">
+          <div className="hidden items-center gap-2 text-sm text-neutral-500 sm:flex">
             <Activity className="h-4 w-4" />
             <span>Live</span>
           </div>
         </div>
 
-        {/* Platform & connection – Backend URL + DB status (from platform-health) */}
-        <div className="mb-6 p-4 bg-white border border-neutral-200 rounded-lg">
-          <h3 className="font-semibold text-neutral-800 flex items-center gap-2 mb-3">
-            <Server className="h-5 w-5 text-slate-700" />
-            Platform & connection
-          </h3>
-          {platformHealth == null ? (
-            <p className="text-sm text-neutral-500">Loading…</p>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-              <div>
-                <p className="text-neutral-500 mb-1">Backend API</p>
-                <a
-                  href={platformHealth.backendUrl ? `${platformHealth.backendUrl}/api/health` : '#'}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 text-slate-700 hover:underline font-mono"
-                >
-                  <Link2 className="h-4 w-4" />
-                  {platformHealth.backendUrl || '—'}
-                </a>
-              </div>
-              <div>
-                <p className="text-neutral-500 mb-1">Database</p>
-                <span className={`flex items-center gap-1.5 ${platformHealth.database?.connected ? 'text-success' : 'text-error'}`}>
-                  {platformHealth.database?.connected ? <CheckCircle className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
-                  {platformHealth.database?.connected ? 'Connected' : (platformHealth.database?.error || 'Disconnected')}
-                </span>
-              </div>
-            </div>
-          )}
-          <button
-            type="button"
-            onClick={() => navigate('/superadmin/health')}
-            className="mt-3 text-sm text-slate-700 hover:underline"
-          >
-            Infrastructure & health →
-          </button>
-          {/* Resource usage: know when you're hitting plan limits (memory, DB connections) */}
-          {platformHealth?.resourceUsage && (
-            <div className="mt-4 pt-4 border-t border-neutral-100">
-              <h4 className="font-medium text-neutral-700 mb-2">Resource usage (backend)</h4>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
-                <div>
-                  <p className="text-neutral-500">Memory (process vs container limit)</p>
-                  {platformHealth.resourceUsage.memoryLimitAvailable && platformHealth.resourceUsage.memoryUsagePercent != null ? (
-                    <>
-                      <p className="font-semibold">{platformHealth.resourceUsage.workingSetMb} MB / {platformHealth.resourceUsage.memoryLimitMb} MB</p>
-                      <p className={`text-xs ${platformHealth.resourceUsage.limitsHint === 'critical' ? 'text-error' : platformHealth.resourceUsage.limitsHint === 'warning' ? 'text-warning' : 'text-neutral-500'}`}>
-                        {platformHealth.resourceUsage.memoryUsagePercent}% of the container limit
-                      </p>
-                    </>
-                  ) : (
-                    <>
-                      <p className="font-semibold">{platformHealth.resourceUsage.workingSetMb} MB in use</p>
-                      <p className="text-xs text-neutral-500">Container limit not reported by the host. Check Render, Metrics, for the real limit.</p>
-                    </>
-                  )}
-                </div>
-                <div>
-                  <p className="text-neutral-500">DB connections</p>
-                  <p className="font-semibold">{platformHealth.resourceUsage.activeConnections} / {platformHealth.resourceUsage.maxConnections}</p>
-                  <p className={`text-xs ${platformHealth.resourceUsage.connectionPoolUsagePercent > 90 ? 'text-error' : platformHealth.resourceUsage.connectionPoolUsagePercent > 75 ? 'text-warning' : 'text-neutral-500'}`}>
-                    {platformHealth.resourceUsage.connectionPoolUsagePercent}% pool
-                  </p>
-                </div>
-              </div>
-              <p className="text-xs text-neutral-500 mt-2">
-                If memory or connections are often &gt;75%, consider upgrading the Render plan. For live CPU/RAM, check Render dashboard → your service → Metrics.
-              </p>
-              {platformHealth.resourceUsage.asOf && (
-                <p className="text-xs text-neutral-500 mt-1">
-                  As of {new Date(platformHealth.resourceUsage.asOf).toLocaleString()} · heap vs working set (process), DB pool from pg_stat_activity when available
-                </p>
-              )}
-              {platformHealth.resourceUsage.connectionStatsAvailable === false && (
-                <p className="text-xs text-warning-fg mt-1">DB connection stats unavailable (not PostgreSQL or query failed) — not shown as zero.</p>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Live Activity - Top tenants by API calls (last 60 min). In-memory; resets on server restart. */}
-        <div className="mb-6 p-4 bg-white border border-neutral-200 rounded-lg">
-          <h3 className="font-semibold text-neutral-800 flex items-center gap-2 mb-1">
-            <Zap className="h-5 w-5 text-warning-fg" />
-            Live Activity — Top 10 by API calls (last 60 min)
-          </h3>
-          <p className="text-xs text-neutral-500 mb-3">Activity resets on server restart.</p>
-          {activityLoading && tenantActivity.length === 0 ? (
-            <p className="text-sm text-neutral-500">Loading…</p>
-          ) : tenantActivity.length === 0 ? (
-            <p className="text-sm text-neutral-500">No tenant activity in the last hour</p>
-          ) : (
-            <ul className="space-y-2">
-              {tenantActivity.map((t, idx) => (
-                <li
-                  key={t.tenantId}
-                  className={`flex items-center justify-between p-2 rounded-lg border transition-colors ${
- t.isHighVolume
- ? 'bg-error-bg border-error-border hover:bg-red-100'
-                      : 'bg-neutral-50 border-neutral-100 hover:bg-neutral-100'
-                  }`}
-                >
-                  <span
-                    className="flex items-center gap-2 flex-1 min-w-0 cursor-pointer"
-                    onClick={() => navigate(`/superadmin/tenants/${t.tenantId}`)}
-                  >
-                    <span className="text-neutral-500 font-mono text-sm w-6">#{idx + 1}</span>
-                    <span className="font-medium text-neutral-900 truncate">{t.tenantName}</span>
-                    {t.isHighVolume && (
-                      <span className="text-xs font-medium text-error bg-red-100 px-1.5 py-0.5 rounded flex-shrink-0">
-                        High volume
-                      </span>
+        <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-3 md:gap-4">
+          {metrics.map((m) => {
+            const Icon = m.icon
+            return (
+              <div
+                key={m.title}
+                className="min-w-0 rounded-2xl bg-white p-4 shadow-card md:p-5"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-[13px] text-neutral-500 md:text-[14px]">{m.title}</p>
+                    <p className="mt-1 text-[20px] font-semibold tabular-nums text-neutral-900 md:text-[24px]">{m.value}</p>
+                    {m.desc && (
+                      <p className="mt-1.5 hidden text-xs text-neutral-500 sm:block">{m.desc}</p>
                     )}
-                  </span>
-                  <span className="text-sm text-neutral-600 flex-shrink-0 mx-2">
-                    {t.requestCount} req · last {new Date(t.lastActiveAt).toLocaleTimeString()}
-                  </span>
-                  <div className="flex items-center gap-1 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        const reason = window.prompt(`Reason for read-only support access to ${t.tenantName || 'this tenant'}:`)
-                        if (!reason?.trim()) return
-                        try {
-                          const support = await superAdminAPI.startSupportSession(t.tenantId, reason.trim())
-                          const token = support?.data?.token
-                          const tenant = (await superAdminAPI.getTenant(t.tenantId))?.data
-                          if (!token || !tenant?.loginUrl) throw new Error('Support session could not be started')
-                          window.open(`${tenant.loginUrl}#support=${encodeURIComponent(token)}`, '_blank', 'noopener,noreferrer')
-                          toast.success('Read-only support session opened for 30 minutes')
-                        } catch (err) {
-                          if (!err?._handledByInterceptor) toast.error(err?.response?.data?.message || 'Impersonation failed')
-                        }
-                      }}
-                      className="px-2 py-1 text-xs font-medium bg-primary-600 text-white rounded hover:bg-primary-700"
-                    >
-                      Open read-only support
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/superadmin/tenants/${t.tenantId}`)}
-                      className="p-1 rounded hover:bg-neutral-200 text-neutral-500 hover:text-neutral-700"
-                      title="Manage"
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </button>
                   </div>
-                </li>
-              ))}
-            </ul>
-          )}
+                  <div className="hidden shrink-0 rounded-full bg-black/[0.05] p-2 text-neutral-500 sm:block">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                </div>
+              </div>
+            )
+          })}
         </div>
 
         {dashboard?.trialsExpiringThisWeek?.length > 0 && (
@@ -422,29 +292,159 @@ const SuperAdminDashboard = () => {
           </div>
         )}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {metrics.map((m) => {
-            const Icon = m.icon
-            return (
-              <div
-                key={m.title}
-                className="bg-white rounded-lg border border-neutral-200 p-6"
-              >
-                <div className="flex items-start justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-neutral-500">{m.title}</p>
-                    <p className="text-xl font-semibold text-neutral-900 mt-1">{m.value}</p>
-                    {m.desc && (
-                      <p className="text-xs text-slate-500 mt-2">{m.desc}</p>
+        {/* Live Activity - Top tenants by API calls (last 60 min). In-memory; resets on server restart. */}
+        <div className="mb-6 rounded-2xl bg-white p-4 shadow-card">
+          <h3 className="font-semibold text-neutral-800 flex items-center gap-2 mb-1">
+            <Zap className="h-5 w-5 text-warning-fg" />
+            Live Activity — Top 10 by API calls (last 60 min)
+          </h3>
+          <p className="text-xs text-neutral-500 mb-3">Activity resets on server restart.</p>
+          {activityLoading && tenantActivity.length === 0 ? (
+            <p className="text-sm text-neutral-500">Loading…</p>
+          ) : tenantActivity.length === 0 ? (
+            <p className="text-sm text-neutral-500">No tenant activity in the last hour</p>
+          ) : (
+            <ul className="space-y-2">
+              {tenantActivity.map((t, idx) => (
+                <li
+                  key={t.tenantId}
+                  className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-xl border p-2.5 transition-colors ${
+ t.isHighVolume
+ ? 'bg-error-bg border-error-border hover:bg-red-100'
+                      : 'bg-neutral-50 border-neutral-100 hover:bg-neutral-100'
+                  }`}
+                >
+                  <span
+                    className="flex items-center gap-2 flex-1 min-w-0 cursor-pointer"
+                    onClick={() => navigate(`/superadmin/tenants/${t.tenantId}`)}
+                  >
+                    <span className="text-neutral-500 font-mono text-sm w-6">#{idx + 1}</span>
+                    <span className="font-medium text-neutral-900 truncate">{t.tenantName}</span>
+                    {t.isHighVolume && (
+                      <span className="text-xs font-medium text-error bg-red-100 px-1.5 py-0.5 rounded flex-shrink-0">
+                        High volume
+                      </span>
                     )}
+                  </span>
+                  <span className="order-3 w-full pl-8 text-xs text-neutral-500 sm:order-none sm:mx-2 sm:w-auto sm:shrink-0 sm:pl-0 sm:text-sm">
+                    {t.requestCount} req · last {new Date(t.lastActiveAt).toLocaleTimeString()}
+                  </span>
+                  <div className="flex items-center gap-1 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const reason = window.prompt(`Reason for read-only support access to ${t.tenantName || 'this tenant'}:`)
+                        if (!reason?.trim()) return
+                        try {
+                          const support = await superAdminAPI.startSupportSession(t.tenantId, reason.trim())
+                          const token = support?.data?.token
+                          const tenant = (await superAdminAPI.getTenant(t.tenantId))?.data
+                          if (!token || !tenant?.loginUrl) throw new Error('Support session could not be started')
+                          window.open(`${tenant.loginUrl}#support=${encodeURIComponent(token)}`, '_blank', 'noopener,noreferrer')
+                          toast.success('Read-only support session opened for 30 minutes')
+                        } catch (err) {
+                          if (!err?._handledByInterceptor) toast.error(err?.response?.data?.message || 'Impersonation failed')
+                        }
+                      }}
+                      className="px-2 py-1 text-xs font-medium bg-primary-600 text-white rounded hover:bg-primary-700"
+                    >
+                      Open read-only support
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/superadmin/tenants/${t.tenantId}`)}
+                      className="p-1 rounded hover:bg-neutral-200 text-neutral-500 hover:text-neutral-700"
+                      title="Manage"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
                   </div>
-                  <div className="p-2 rounded-lg bg-neutral-100 text-neutral-600">
-                    <Icon className="h-5 w-5" />
-                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {/* Platform & connection – Backend URL + DB status (from platform-health) */}
+        <div className="mb-6 rounded-2xl bg-white p-4 shadow-card">
+          <h3 className="font-semibold text-neutral-800 flex items-center gap-2 mb-3">
+            <Server className="h-5 w-5 text-slate-700" />
+            Platform & connection
+          </h3>
+          {platformHealth == null ? (
+            <p className="text-sm text-neutral-500">Loading…</p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <div>
+                <p className="text-neutral-500 mb-1">Backend API</p>
+                <a
+                  href={platformHealth.backendUrl ? `${platformHealth.backendUrl}/api/health` : '#'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 text-slate-700 hover:underline font-mono"
+                >
+                  <Link2 className="h-4 w-4" />
+                  {platformHealth.backendUrl || '—'}
+                </a>
+              </div>
+              <div>
+                <p className="text-neutral-500 mb-1">Database</p>
+                <span className={`flex items-center gap-1.5 ${platformHealth.database?.connected ? 'text-success' : 'text-error'}`}>
+                  {platformHealth.database?.connected ? <CheckCircle className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
+                  {platformHealth.database?.connected ? 'Connected' : (platformHealth.database?.error || 'Disconnected')}
+                </span>
+              </div>
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => navigate('/superadmin/health')}
+            className="mt-3 text-sm text-slate-700 hover:underline"
+          >
+            Infrastructure & health →
+          </button>
+          {/* Resource usage: know when you're hitting plan limits (memory, DB connections) */}
+          {platformHealth?.resourceUsage && (
+            <div className="mt-4 pt-4 border-t border-neutral-100">
+              <h4 className="font-medium text-neutral-700 mb-2">Resource usage (backend)</h4>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
+                <div>
+                  <p className="text-neutral-500">Memory (process vs container limit)</p>
+                  {platformHealth.resourceUsage.memoryLimitAvailable && platformHealth.resourceUsage.memoryUsagePercent != null ? (
+                    <>
+                      <p className="font-semibold">{platformHealth.resourceUsage.workingSetMb} MB / {platformHealth.resourceUsage.memoryLimitMb} MB</p>
+                      <p className={`text-xs ${platformHealth.resourceUsage.limitsHint === 'critical' ? 'text-error' : platformHealth.resourceUsage.limitsHint === 'warning' ? 'text-warning' : 'text-neutral-500'}`}>
+                        {platformHealth.resourceUsage.memoryUsagePercent}% of the container limit
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-semibold">{platformHealth.resourceUsage.workingSetMb} MB in use</p>
+                      <p className="text-xs text-neutral-500">Container limit not reported by the host. Check Render, Metrics, for the real limit.</p>
+                    </>
+                  )}
+                </div>
+                <div>
+                  <p className="text-neutral-500">DB connections</p>
+                  <p className="font-semibold">{platformHealth.resourceUsage.activeConnections} / {platformHealth.resourceUsage.maxConnections}</p>
+                  <p className={`text-xs ${platformHealth.resourceUsage.connectionPoolUsagePercent > 90 ? 'text-error' : platformHealth.resourceUsage.connectionPoolUsagePercent > 75 ? 'text-warning' : 'text-neutral-500'}`}>
+                    {platformHealth.resourceUsage.connectionPoolUsagePercent}% pool
+                  </p>
                 </div>
               </div>
-            )
-          })}
+              <p className="text-xs text-neutral-500 mt-2">
+                If memory or connections are often &gt;75%, consider upgrading the Render plan. For live CPU/RAM, check Render dashboard → your service → Metrics.
+              </p>
+              {platformHealth.resourceUsage.asOf && (
+                <p className="text-xs text-neutral-500 mt-1">
+                  As of {new Date(platformHealth.resourceUsage.asOf).toLocaleString()} · heap vs working set (process), DB pool from pg_stat_activity when available
+                </p>
+              )}
+              {platformHealth.resourceUsage.connectionStatsAvailable === false && (
+                <p className="text-xs text-warning-fg mt-1">DB connection stats unavailable (not PostgreSQL or query failed) — not shown as zero.</p>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Platform revenue report: MRR trend, churn, new signups (#45) */}

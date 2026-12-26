@@ -188,11 +188,11 @@ const SuperAdminLayout = () => {
                     to={item.href}
                     onClick={() => setSidebarOpen(false)}
                     className={`flex items-center px-3 py-3 text-[17px] font-medium rounded-[12px] touch-manipulation transition-all duration-200 ${isActive(item.href)
- ? 'bg-primary-600 text-white shadow-sm'
+ ? 'bg-black/[0.07] font-semibold text-neutral-900'
  : 'text-neutral-900 hover:bg-black/[0.05] active:bg-black/[0.08]'
                       }`}
                   >
-                    <Icon className={`mr-4 h-5 w-5 ${isActive(item.href) ? 'text-white' : 'text-neutral-500'}`} />
+                    <Icon className={`mr-4 h-5 w-5 ${isActive(item.href) ? 'text-primary-600' : 'text-neutral-500'}`} />
                     {item.name}
                   </Link>
                 )
@@ -255,14 +255,14 @@ const SuperAdminLayout = () => {
                   key={item.name}
                   to={item.href}
                   title={sidebarCollapsed ? item.name : undefined}
-                  className={`group flex items-center rounded-[10px] transition-all duration-200 ${sidebarCollapsed ? 'px-3 py-2.5 justify-center' : 'px-3 py-2.5'
+                  className={`group flex items-center rounded-[10px] transition-all duration-200 ${sidebarCollapsed ? 'px-3 py-2 justify-center' : 'px-3 py-2'
  } ${isActive(item.href)
- ? 'bg-primary-600 text-white shadow-sm'
+ ? 'bg-black/[0.07] font-semibold text-neutral-900'
                       : 'text-neutral-900 hover:bg-black/[0.05]'
                     }`}
                 >
-                  <Icon className={`h-5 w-5 flex-shrink-0 ${isActive(item.href) ? 'text-white' : 'text-neutral-500 group-hover:text-neutral-900'}`} />
-                  {!sidebarCollapsed && <span className="ml-3 text-[15px] font-medium">{item.name}</span>}
+                  <Icon className={`h-5 w-5 flex-shrink-0 ${isActive(item.href) ? 'text-primary-600' : 'text-neutral-500 group-hover:text-neutral-900'}`} />
+                  {!sidebarCollapsed && <span className="ml-3 text-[14px]">{item.name}</span>}
                 </Link>
               )
             })}
@@ -401,7 +401,7 @@ const SuperAdminLayout = () => {
           </div>
         </div>
         {/* Page content - use full available width */}
-        <main id="main-content" className="flex-1 pb-6 pt-14 lg:pt-24 min-w-0">
+        <main id="main-content" className="flex-1 pb-6 pt-[72px] lg:pt-24 min-w-0">
           <div className="py-1 sm:py-2 lg:py-6">
             <div className="w-full px-4 sm:px-6 lg:px-8">
           {maintenanceOn && (

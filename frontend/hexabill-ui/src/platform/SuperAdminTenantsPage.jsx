@@ -2,8 +2,8 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import {
+  ChevronRight,
   Plus,
-  Search,
   Edit,
   Trash2,
   Eye,
@@ -25,7 +25,10 @@ import { isValidTenantSlug, suggestTenantSlug } from '../tenant/tenantHost'
 import { LoadingCard, LoadingButton } from '../components/Loading'
 import { Input, Select, TextArea } from '../components/Form'
 import Modal from '../components/Modal'
-import { ModernTable, StatCard } from '../components/ui/index'
+import { ModernTable } from '../components/ui/index'
+import StatStrip from '../components/ui/StatStrip'
+import SearchField from '../components/ui/SearchField'
+import Segmented from '../components/ui/Segmented'
 import toast from 'react-hot-toast'
 import { useAuthedImageSrc } from '../utils/useAuthedImageSrc'
 import { copyText } from '../utils/clipboard.js'
@@ -304,27 +307,27 @@ const SuperAdminTenantsPage = () => {
   }
 
   const columns = [
-    { key: 'select', label: '' },
-    { key: 'company', label: 'Company' },
-    { key: 'clientId', label: 'Client ID' },
+    { key: 'select', label: '', mobile: 'leading' },
+    { key: 'company', label: 'Company', mobile: 'title' },
+    { key: 'clientId', label: 'Client ID', mobile: 'hidden', hideBelow: 'xl' },
     {
-      key: 'name', label: (
+      key: 'name', mobile: 'hidden', hideBelow: '2xl', label: (
         <div className="flex flex-col">
           <span>Company Name</span>
           <span className="text-micro font-normal text-slate-500">English / Arabic</span>
         </div>
       )
     },
-    { key: 'country', label: 'Country' },
-    { key: 'currency', label: 'Currency' },
-    { key: 'status', label: 'Status' },
-    { key: 'plan', label: 'Plan' },
-    { key: 'lastActivity', label: 'Last Activity' },
-    { key: 'userCount', label: 'Users' },
-    { key: 'invoiceCount', label: 'Invoices' },
-    { key: 'totalRevenue', label: 'Revenue' },
-    { key: 'createdAt', label: 'Created' },
-    { key: 'actions', label: 'Actions' }
+    { key: 'country', label: 'Country', mobile: 'hidden', hideBelow: '2xl' },
+    { key: 'currency', label: 'Currency', mobile: 'hidden', hideBelow: '2xl' },
+    { key: 'status', label: 'Status', mobile: 'trailingSub' },
+    { key: 'plan', label: 'Plan', mobile: 'hidden', hideBelow: 'xl' },
+    { key: 'lastActivity', label: 'Last Activity', mobile: 'meta', hideBelow: 'lg' },
+    { key: 'userCount', label: 'Users', mobile: 'hidden', hideBelow: 'xl' },
+    { key: 'invoiceCount', label: 'Invoices', mobile: 'hidden', hideBelow: 'xl' },
+    { key: 'totalRevenue', label: 'Revenue', align: 'right', mobile: 'trailing' },
+    { key: 'createdAt', label: 'Created', mobile: 'hidden', hideBelow: '2xl' },
+    { key: 'actions', label: 'Actions', mobile: 'hidden' }
   ]
 
   const copyClientId = (e, id) => {
@@ -458,86 +461,75 @@ const SuperAdminTenantsPage = () => {
   }))
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 bg-neutral-50 min-h-screen">
+    <div className="w-full">
       {/* Header */}
-      <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold text-neutral-900">Companies</h1>
-          <p className="text-neutral-500 mt-1">Manage and monitor all platform organizations</p>
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px]">Companies</h1>
+          <p className="mt-0.5 text-[14px] text-neutral-500 md:text-[15px]">
+            {directory ? (
+              <>
+                <span className="font-semibold tabular-nums text-neutral-900">{directory.total}</span> companies
+                {(directory.statusCounts.Suspended ?? 0) > 0 && <button type="button" onClick={() => { setStatusFilter('Suspended'); setCurrentPage(1) }} className="font-medium text-error-fg hover:underline"> · {directory.statusCounts.Suspended} suspended</button>}
+                {(directory.statusCounts.Expired ?? 0) > 0 && <button type="button" onClick={() => { setStatusFilter('Expired'); setCurrentPage(1) }} className="font-medium text-warning-fg hover:underline"> · {directory.statusCounts.Expired} expired</button>}
+              </>
+            ) : 'Manage and monitor all platform organizations'}
+          </p>
         </div>
         <button
           onClick={() => { setSharedLegalSource(null); setLegalIdentityConfirmed(false); setCreateError(''); setShowCreateModal(true) }}
-          className="inline-flex items-center justify-center px-5 py-2.5 bg-primary-600 text-white font-semibold rounded-lg hover:bg-primary-700 shadow-sm hover:shadow-sm transition-all space-x-2"
+          className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700"
         >
-          <Plus className="h-5 w-5" />
-          <span>Add New Company</span>
+          <Plus className="h-4 w-4" />
+          <span>Add company</span>
         </button>
       </div>
 
-      {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <StatCard
-          title="All companies"
-          value={directory ? directory.total : totalCount}
-          icon={Building2}
-          format="number"
-        />
-        <StatCard
-          title="Active Instances"
-          value={directory ? (directory.statusCounts.Active ?? 0) : tenants.filter(t => t.status === 'Active').length}
-          icon={CheckCircle}
-          format="number"
-        />
-        <StatCard
-          title="Trial Users"
-          value={directory ? (directory.statusCounts.Trial ?? 0) : tenants.filter(t => t.status === 'Trial').length}
-          icon={RefreshCw}
-          format="number"
-        />
-      </div>
-
+      {/* Summary */}
+      <StatStrip
+        className="mb-2"
+        items={[
+          { label: 'All companies', value: directory ? directory.total : totalCount },
+          { label: 'Active', value: directory ? (directory.statusCounts.Active ?? 0) : tenants.filter(t => t.status === 'Active').length },
+          { label: 'On trial', value: directory ? (directory.statusCounts.Trial ?? 0) : tenants.filter(t => t.status === 'Trial').length },
+        ]}
+      />
       {directory && (
-        <p className="-mt-6 mb-6 text-xs text-neutral-500">
-          Counts cover every company in this environment, whatever the filters or page{directory.asOf ? `, as of ${new Date(directory.asOf).toLocaleString()}` : ''}. Suspended {directory.statusCounts.Suspended ?? 0}, Expired {directory.statusCounts.Expired ?? 0}. Test and demo companies are included until marked.
+        <p className="mb-4 text-xs text-neutral-500">
+          Counts cover every company in this environment, whatever the filters or page{directory.asOf ? `, as of ${new Date(directory.asOf).toLocaleString()}` : ''}. Test and demo companies are included until marked.
         </p>
       )}
 
       {/* Filters */}
-      <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-4 mb-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Input
-            label="Search"
-            placeholder="Search companies..."
-            value={searchTerm}
-            onChange={(e) => {
-              setSearchTerm(e.target.value)
-              setCurrentPage(1)
-            }}
-            icon={<Search className="h-5 w-5 text-slate-500" />}
-          />
-          <Select
+      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center">
+        <SearchField
+          className="md:max-w-sm md:flex-1"
+          placeholder="Search companies"
+          value={searchTerm}
+          onChange={(v) => { setSearchTerm(v); setCurrentPage(1) }}
+        />
+        <div className="flex min-w-0 items-center gap-2">
+          <Segmented
             label="Status"
             value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value)
-              setCurrentPage(1)
-            }}
+            onChange={(v) => { setStatusFilter(v); setCurrentPage(1) }}
+            options={[
+              { value: '', label: 'All' },
+              { value: 'Active', label: 'Active' },
+              { value: 'Trial', label: 'Trial' },
+              { value: 'Suspended', label: 'Suspended' },
+              { value: 'Expired', label: 'Expired' },
+            ]}
+          />
+          <button
+            type="button"
+            onClick={fetchTenants}
+            aria-label="Refresh"
+            title="Refresh"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-neutral-700 hover:bg-[rgba(118,118,128,0.2)]"
           >
-            <option value="">All Status</option>
-            <option value="Active">Active</option>
-            <option value="Trial">Trial</option>
-            <option value="Suspended">Suspended</option>
-            <option value="Expired">Expired</option>
-          </Select>
-          <div className="flex items-end">
-            <button
-              onClick={fetchTenants}
-              className="w-full flex items-center justify-center space-x-2 bg-neutral-100 text-neutral-700 px-4 py-2 rounded-lg hover:bg-neutral-200"
-            >
-              <RefreshCw className="h-4 w-4" />
-              <span>Refresh</span>
-            </button>
-          </div>
+            <RefreshCw className="h-4 w-4" />
+          </button>
         </div>
       </div>
 
@@ -579,9 +571,9 @@ const SuperAdminTenantsPage = () => {
       {loading ? (
         <LoadingCard />
       ) : (
-        <div className="bg-white rounded-lg border border-neutral-200 shadow-sm">
+        <div>
           {tenants.length > 0 && (
-            <div className="px-4 py-2 border-b border-neutral-100 text-sm text-neutral-600">
+            <div className="mb-2 px-1 text-sm text-neutral-600">
               <button
                 type="button"
                 onClick={toggleSelectAll}
@@ -594,6 +586,17 @@ const SuperAdminTenantsPage = () => {
           <ModernTable
             columns={columns}
             data={tableData}
+            mobileCards
+            mobileActions={(row) => (
+              <button
+                type="button"
+                onClick={() => navigate(`/superadmin/tenants/${row.id}`)}
+                aria-label={`Open ${row.name?.props ? 'company' : row.name || 'company'}`}
+                className="flex h-10 w-10 items-center justify-center rounded-full text-neutral-400 hover:bg-black/[0.05]"
+              >
+                <ChevronRight className="h-5 w-5" aria-hidden />
+              </button>
+            )}
             currentPage={currentPage}
             totalPages={Math.ceil(totalCount / pageSize)}
             onPageChange={setCurrentPage}
