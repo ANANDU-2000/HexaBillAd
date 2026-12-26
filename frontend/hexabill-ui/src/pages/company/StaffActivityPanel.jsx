@@ -33,28 +33,28 @@ export default function StaffActivityPanel () {
   const rows = state.data?.rows || []
 
   return (
-    <section className="mt-6 bg-white rounded-lg shadow-sm border border-neutral-200" aria-labelledby="staff-activity-title">
+    <section className="rounded-2xl bg-white shadow-card" aria-labelledby="staff-activity-title">
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4">
         <div>
-          <h2 id="staff-activity-title" className="text-base font-semibold text-neutral-900">Staff activity</h2>
-          <p className="text-xs text-neutral-500">
+          <h2 id="staff-activity-title" className="text-[17px] font-semibold tracking-tight text-text-primary">Staff activity</h2>
+          <p className="text-[13px] text-neutral-500">
             {state.data?.note || 'App activity recorded in HexaBill. This is not attendance, presence at work, or location.'}
             {state.data?.timeZone ? ` Dates: ${state.data.timeZone}.` : ''}
           </p>
         </div>
-        <div className="flex items-center gap-1" role="group" aria-label="Date range">
+        <div className="flex items-center gap-1 rounded-[10px] bg-[rgba(118,118,128,0.12)] p-0.5" role="group" aria-label="Date range">
           {STAFF_ACTIVITY_RANGES.map(r => (
             <button
               key={r.id}
               type="button"
               onClick={() => setRangeId(r.id)}
               aria-pressed={rangeId === r.id}
-              className={`min-h-9 px-3 rounded-md text-xs font-medium border ${rangeId === r.id ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-neutral-700 border-neutral-300 hover:bg-neutral-50'}`}
+              className={`min-h-9 px-3 rounded-[8px] text-[13px] font-medium ${rangeId === r.id ? 'bg-white text-text-primary shadow-[0_1px_2px_rgba(0,0,0,0.08)]' : 'text-neutral-600 hover:text-text-primary'}`}
             >
               {r.label}
             </button>
           ))}
-          <button type="button" onClick={() => setReloadKey(k => k + 1)} className="min-h-9 min-w-9 inline-flex items-center justify-center rounded-md border border-neutral-300 text-neutral-600 hover:bg-neutral-50" aria-label="Refresh staff activity">
+          <button type="button" onClick={() => setReloadKey(k => k + 1)} className="min-h-9 min-w-9 inline-flex items-center justify-center rounded-full text-neutral-600 hover:bg-black/[0.05]" aria-label="Refresh staff activity">
             <RefreshCw className={`h-4 w-4 ${state.status === 'loading' ? 'animate-spin' : ''}`} />
           </button>
         </div>
@@ -65,12 +65,12 @@ export default function StaffActivityPanel () {
         {state.status === 'loading' && !state.data && <p className="text-sm text-neutral-500">Loading staff activity…</p>}
         {state.status !== 'error' && state.data && rows.length === 0 && <p className="text-sm text-neutral-500">No users yet.</p>}
         {rows.length > 0 && (
-          <ul className="md:hidden space-y-2" aria-label="Staff activity by person">
+          <ul className="xl:hidden" aria-label="Staff activity by person">
             {rows.map(r => {
               const app = describeAppActivity(r.lastActiveAt)
               const places = [...(r.branches || []), ...(r.routes || [])]
               return (
-                <li key={r.userId} className="rounded-lg border border-neutral-200 p-3">
+                <li key={r.userId} className="border-b border-black/[0.06] py-3 last:border-b-0">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-medium text-neutral-900 break-words">{r.name}</p>
@@ -101,9 +101,9 @@ export default function StaffActivityPanel () {
           </ul>
         )}
         {rows.length > 0 && (
-          <div className="hidden md:block overflow-x-auto -mx-4 px-4">
+          <div className="hidden xl:block overflow-x-auto -mx-4 px-4">
             <table className="min-w-[860px] w-full text-sm">
-              <thead className="text-xs text-neutral-600 bg-neutral-50">
+              <thead className="border-b border-black/[0.07] text-[13px] text-neutral-500">
                 <tr>
                   <th className="px-3 py-2 text-left font-medium min-w-[160px]">Person</th>
                   <th className="px-3 py-2 text-left font-medium">Last used the app</th>
