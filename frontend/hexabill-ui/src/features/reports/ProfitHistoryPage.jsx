@@ -7,6 +7,7 @@ import { formatCurrency } from '../../utils/currency'
 import { useConfirmDialog } from '../../hooks/useConfirmDialog'
 import { LoadingCard } from '../../components/Loading'
 import CountUp from '../../components/ui/CountUp'
+import Segmented from '../../components/ui/Segmented'
 
 /** UAE business date (Asia/Dubai, UTC+4, no DST) as YYYY-MM-DD, independent of the device time zone. */
 const dubaiToday = () => new Date(Date.now() + 4 * 3600 * 1000).toISOString().slice(0, 10)
@@ -55,8 +56,8 @@ const warningLabel = (inv) => {
 
 function SummaryCard({ title, amount, valueClass = '', children }) {
   return (
-    <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3">
-      <p className="text-xs font-medium text-slate-600">{title}</p>
+    <div className="min-w-0 rounded-2xl bg-white p-4 shadow-card">
+      <p className="text-[13px] text-neutral-500">{title}</p>
       <p className={`mt-1 text-[20px] font-semibold tabular-nums leading-tight ${valueClass}`}><CountUp value={amount} format={money} /></p>
       <div className="mt-1 text-xs text-slate-600">{children}</div>
     </div>
@@ -181,27 +182,29 @@ export default function ProfitHistoryPage() {
     setTimeout(() => window.URL.revokeObjectURL(url), 1000)
   }
 
-  const pill = (active) => `h-9 px-3.5 text-sm font-bold rounded-lg border transition-colors ${active ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`
-  const btn = 'inline-flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-800 hover:bg-slate-50 disabled:opacity-60'
+  const pill = (active) => `inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition-colors ${active ? 'bg-primary-600 text-white' : 'bg-[rgba(118,118,128,0.12)] text-neutral-700 hover:bg-[rgba(118,118,128,0.2)]'}`
+  const btn = 'inline-flex min-h-[36px] items-center gap-2 whitespace-nowrap rounded-full bg-[rgba(118,118,128,0.12)] px-3.5 text-sm font-medium text-neutral-800 hover:bg-[rgba(118,118,128,0.2)] disabled:opacity-60'
 
   return (
-    <div className="w-full space-y-3 py-2 text-slate-900">
+    <div className="w-full space-y-4 text-slate-900">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-xl font-bold sm:text-2xl">Profit &amp; Margin Inspector</h1>
-          <p className="text-sm text-slate-600">See exact product costs, sales margins &amp; 5% profit VAT</p>
+          <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px]">Profit and margin</h1>
+          <p className="mt-0.5 text-[14px] text-neutral-500 md:text-[15px]">
+            {summary ? <><span className="font-semibold tabular-nums text-neutral-900">{money(summary.grossProfit)}</span> gross profit · {summary.grossMarginPercent}% margin{(summary.anomalousMarginCount ?? 0) > 0 && <button type="button" onClick={() => setIssuesOnly(true)} className="font-medium text-error-fg hover:underline"> · {summary.anomalousMarginCount} margin issues</button>}</> : 'Product costs, sales margins and 5% profit VAT'}
+          </p>
         </div>
         <div className="flex flex-wrap gap-2 print:hidden">
           <button type="button" className={btn} onClick={syncCosts} disabled={syncing || loading}>
-            <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} aria-hidden /> Sync Latest Purchase Costs
+            <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} aria-hidden /> Sync purchase costs
           </button>
-          <button type="button" className={btn} onClick={exportCsv} disabled={!invoices.length}><Download className="h-4 w-4" aria-hidden /> Export CSV</button>
-          <button type="button" className={btn} onClick={() => window.print()}><Printer className="h-4 w-4" aria-hidden /> PDF</button>
+          <button type="button" className={btn} onClick={exportCsv} disabled={!invoices.length}><Download className="h-4 w-4" aria-hidden /><span className="max-sm:sr-only">Export CSV</span></button>
+          <button type="button" className={btn} onClick={() => window.print()}><Printer className="h-4 w-4" aria-hidden /><span className="max-sm:sr-only">PDF</span></button>
         </div>
       </div>
 
-      <div className="space-y-2 rounded-xl border border-slate-200 bg-white p-3 print:hidden">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Date range">
+      <div className="space-y-2 print:hidden">
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Date range">
           {PRESETS.map((p) => (
             <button key={p.id} type="button" onClick={() => setPreset(p.id)} className={pill(preset === p.id)} aria-pressed={preset === p.id}>{p.label}</button>
           ))}
@@ -209,42 +212,29 @@ export default function ProfitHistoryPage() {
         <div className="flex flex-wrap items-end gap-3">
           {preset === 'custom' && (
             <>
-              <label className="text-xs font-bold text-slate-600">From
-                <input type="date" value={from} max={to} onChange={(e) => e.target.value && setCustom('from', e.target.value)} className="mt-1 block h-10 rounded-lg border border-slate-300 px-2 text-sm" />
+              <label className="text-xs font-medium text-neutral-500">From
+                <input type="date" value={from} max={to} onChange={(e) => e.target.value && setCustom('from', e.target.value)} className="mt-1 block h-10 rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3 text-sm" />
               </label>
-              <label className="text-xs font-bold text-slate-600">To
-                <input type="date" value={to} min={from} onChange={(e) => e.target.value && setCustom('to', e.target.value)} className="mt-1 block h-10 rounded-lg border border-slate-300 px-2 text-sm" />
+              <label className="text-xs font-medium text-neutral-500">To
+                <input type="date" value={to} min={from} onChange={(e) => e.target.value && setCustom('to', e.target.value)} className="mt-1 block h-10 rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3 text-sm" />
               </label>
             </>
           )}
           <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search invoice # or customer..." aria-label="Search invoice number or customer"
-            className="h-10 min-w-[200px] flex-1 rounded-lg border border-slate-300 px-3 text-sm" />
+            className="h-10 w-full rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3 text-sm placeholder:text-neutral-500 focus:bg-white focus:ring-2 focus:ring-primary-500/40 sm:max-w-md" />
         </div>
-        <p className="text-xs text-slate-500">UAE business dates: {from === to ? from : `${from} to ${to}`}</p>
+        <p className="text-xs text-neutral-500">UAE business dates: {from === to ? from : `${from} to ${to}`}</p>
       </div>
 
-      <div className="flex items-center gap-1 border-b border-slate-200" role="tablist" aria-label="Invoice scope">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={!issuesOnly}
-          onClick={() => setIssuesOnly(false)}
-          className={`-mb-px inline-flex min-h-10 items-center gap-2 border-b-2 px-3 text-sm font-semibold ${!issuesOnly ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-600 hover:text-slate-900'}`}
-        >
-          All bills
-          <span className={`rounded-full px-2 py-0.5 text-xs ${!issuesOnly ? 'bg-primary-50 text-primary-700' : 'bg-slate-100 text-slate-600'}`}>{invoices.length}</span>
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={issuesOnly}
-          onClick={() => setIssuesOnly(true)}
-          className={`-mb-px inline-flex min-h-10 items-center gap-2 border-b-2 px-3 text-sm font-semibold ${issuesOnly ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-600 hover:text-slate-900'}`}
-        >
-          Margin issues
-          <span className={`rounded-full px-2 py-0.5 text-xs ${issuesOnly ? 'bg-primary-50 text-primary-700' : 'bg-slate-100 text-slate-600'}`}>{summary?.anomalousMarginCount ?? 0}</span>
-        </button>
-      </div>
+      <Segmented
+        label="Invoice scope"
+        value={issuesOnly ? 'issues' : 'all'}
+        onChange={(v) => setIssuesOnly(v === 'issues')}
+        options={[
+          { value: 'all', label: 'All bills', count: invoices.length },
+          { value: 'issues', label: 'Margin issues', count: summary?.anomalousMarginCount ?? 0 },
+        ]}
+      />
 
       {error && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-800">{error} <button type="button" className="underline" onClick={load}>Try again</button></div>}
       {loading && !data ? <LoadingCard /> : null}
@@ -268,9 +258,9 @@ export default function ProfitHistoryPage() {
             <p key={n} className="flex items-start gap-2 rounded-lg bg-warning-bg p-2 text-xs font-medium text-warning-fg"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />{n}</p>
           ))}
 
-          <div className="rounded-xl border border-slate-200 bg-white">
-            <table className="w-full table-fixed border-collapse text-left text-[15px]">
-              <thead className="sticky top-0 z-10 bg-slate-100 text-xs font-medium text-slate-600 md:top-16">
+          <div className="rounded-2xl bg-white shadow-card">
+            <table data-hb-table className="w-full table-fixed border-collapse text-left text-[15px]">
+              <thead className="sticky top-0 z-10 bg-white/70 text-[13px] font-medium text-neutral-500 backdrop-blur-xl md:top-16">
                 <tr>
                   <th className="w-[28%] p-2">Invoice</th>
                   <th className="hidden p-2 lg:table-cell lg:w-[18%]">Customer</th>
@@ -289,7 +279,7 @@ export default function ProfitHistoryPage() {
                   const label = warningLabel(inv)
                   return (
                     <Fragment key={inv.saleId}>
-                      <tr className="min-h-[56px] cursor-pointer border-t border-slate-200 hover:bg-slate-50" onClick={() => toggle(inv.saleId)}>
+                      <tr className="min-h-[56px] cursor-pointer border-t border-black/[0.06] hover:bg-black/[0.02]" onClick={() => toggle(inv.saleId)}>
                         <td className="p-2">
                           <button type="button" aria-expanded={open} aria-label={`${open ? 'Collapse' : 'Expand'} invoice ${inv.invoiceNo}`} className="flex min-h-11 w-full items-center gap-2 text-left" onClick={(e) => { e.stopPropagation(); toggle(inv.saleId) }}>
                             {open ? <ChevronDown className="h-4 w-4 shrink-0" aria-hidden /> : <ChevronRight className="h-4 w-4 shrink-0" aria-hidden />}
