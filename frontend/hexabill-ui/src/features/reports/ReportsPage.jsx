@@ -147,6 +147,11 @@ const ReportsPage = () => {
   // BUG #2.5 FIX: Debounce text filter inputs (400ms delay) to prevent instant API calls
   const debouncedSearch = useDebounce(filters.search, 400)
 
+  // Declared before the effect below that reads it (it was declared after it, which crashed the page).
+  // UX-01: the Historical / Side-by-side views exist only for a tenant whose own data has an imported archive.
+  const { archive: legacyArchive } = useLegacyArchive()
+  const isFrozenHub1 = legacyArchive.hasArchive
+  const archiveName = legacyArchive.issuerName || 'Imported history'
     const [reportSource, setReportSource] = useState('operating') // 'operating' | 'legacy' | 'comparative'
   const [legacyMetrics, setLegacyMetrics] = useState(null)
   const [legacyArList, setLegacyArList] = useState([])
@@ -232,10 +237,6 @@ const ReportsPage = () => {
   const tabDataCacheRef = useRef({}) // Lazy load: cache loaded tab data keyed by tab+params to avoid refetch on tab switch
 
   const { user } = useAuth()
-  // UX-01: the Historical / Side-by-side views exist only for a tenant whose own data has an imported archive.
-  const { archive: legacyArchive } = useLegacyArchive()
-  const isFrozenHub1 = legacyArchive.hasArchive
-  const archiveName = legacyArchive.issuerName || 'Imported history'
 
   const tabs = [
     { id: 'summary', name: 'Summary', shortLabel: 'Summary', icon: BarChart3, group: 'Sales' },
