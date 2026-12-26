@@ -37,9 +37,8 @@ const num = (value) => {
 import SalesAnalyticsCard from './SalesAnalyticsCard'
 import Money from '../../components/ui/Money'
 
-// Clarity: white 20px cards with a soft shadow; coloured icon tiles identify each figure.
+// Clarity: white cards with a soft shadow; a quiet grey icon and label, the figure carries the weight.
 const surfaceClass = 'rounded-2xl bg-white shadow-card text-neutral-900'
-const tileStyle = (color) => ({ backgroundColor: color })
 const focusClass = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2'
 
 // On phones the helper line is hidden to keep the cards short (it returns from sm up).
@@ -55,7 +54,6 @@ const MetricCard = ({
     className = '',
     accent = '',
     tooltip = null,
-    tile = '#8E8E93'
 }) => {
     const accentClass = '' // no colored side bars; the value colour carries the meaning
 
@@ -63,11 +61,9 @@ const MetricCard = ({
         <>
             <div className="flex items-center gap-2 min-w-0 sm:gap-2.5">
                 {Icon && (
-                    <span className="hb-tile h-[26px] w-[26px] rounded-[7px] sm:h-8 sm:w-8 sm:rounded-[9px]" style={tileStyle(tile)} aria-hidden>
-                        <Icon className="h-[15px] w-[15px] sm:h-[17px] sm:w-[17px]" strokeWidth={2.1} />
-                    </span>
+                    <Icon className="h-4 w-4 shrink-0 text-neutral-400" strokeWidth={1.75} aria-hidden />
                 )}
-                <p className="min-w-0 text-[14px] font-semibold leading-tight tracking-tight text-neutral-900 line-clamp-2 sm:text-[17px]">{label}</p>
+                <p className="min-w-0 text-[13px] font-medium leading-tight text-neutral-500 line-clamp-2 sm:text-[14px]">{label}</p>
                 {tooltip && (
                     <span className="cursor-help text-neutral-400 hover:text-neutral-600 shrink-0" title={tooltip} aria-label={tooltip}>
                         <Info className="h-3.5 w-3.5" aria-hidden />
@@ -77,9 +73,9 @@ const MetricCard = ({
             {loading ? (
                 <div className="mt-3 h-8 w-full max-w-40 animate-pulse rounded-lg bg-neutral-100" aria-hidden />
             ) : (
-                <p className={`mt-3 font-bold leading-tight tracking-tight ${emphasis ? 'text-[24px] sm:text-[30px]' : 'text-[21px] sm:text-[26px] xl:text-[30px]'} ${valueClass || 'text-neutral-900'}`}><Money value={value} /></p>
+                <p className={`mt-2 font-semibold leading-tight tracking-[-0.02em] tabular-nums ${emphasis ? 'text-[22px] sm:text-[28px]' : 'text-[20px] sm:text-[24px] xl:text-[28px]'} ${valueClass || 'text-neutral-900'}`}><Money value={value} /></p>
             )}
-            {helper ? <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-neutral-600 sm:mt-1.5 sm:truncate sm:text-sm" title={helper}>{helper}</p> : null}
+            {helper ? <p className="mt-1 line-clamp-2 text-[12.5px] leading-snug text-neutral-500 sm:truncate sm:text-[13px]" title={helper}>{helper}</p> : null}
         </>
     )
     if (!onClick) {
@@ -675,7 +671,6 @@ const DashboardTally = () => {
                         helper={`Gross ${formatCurrency(stats.salesToday)} · Returns ${formatCurrency(stats.returnsToday)} (${stats.returnsCountToday})`}
                         icon={ShoppingCart}
                         accent="success"
-                        tile="#34C759"
                         valueClass="text-neutral-900"
                         loading={showSkeleton}
                         onClick={canOpenSalesLedger ? () => navigate('/sales-ledger') : undefined}
@@ -688,7 +683,6 @@ const DashboardTally = () => {
                         helper="Branch & company"
                         icon={Wallet}
                         accent="error"
-                        tile="#FF2D55"
                         valueClass="text-neutral-900"
                         loading={showSkeleton}
                         onClick={canOpenExpenses ? () => navigate('/expenses') : undefined}
@@ -701,7 +695,6 @@ const DashboardTally = () => {
                         helper="View Breakdown"
                         icon={TrendingUp}
                         accent="primary"
-                        tile={stats.profitToday < 0 ? '#FF3B30' : '#0A84FF'}
                         className="cursor-pointer"
                         valueClass={stats.profitToday > 0 ? 'text-primary-700' : stats.profitToday < 0 ? 'text-error-fg' : ''}
                         tooltip={profitNote}
@@ -716,7 +709,6 @@ const DashboardTally = () => {
                         helper="Supplier stock-in"
                         icon={Truck}
                         accent="warning"
-                        tile="#30B0C7"
                         valueClass="text-neutral-900"
                         loading={showSkeleton}
                         onClick={canOpenPurchases ? () => navigate('/purchases') : undefined}
@@ -729,7 +721,6 @@ const DashboardTally = () => {
                         helper={`${stats.pendingBills} ${stats.pendingBills === 1 ? 'bill' : 'bills'}${stats.overdueAmountTotal > 0 ? ` · Overdue ${formatCurrency(stats.overdueAmountTotal)}` : ''}`}
                         icon={DollarSign}
                         accent="amber"
-                        tile="#FF9500"
                         valueClass="text-warning-fg"
                         loading={showSkeleton}
                         onClick={canOpenReports ? () => navigate('/reports?tab=outstanding') : undefined}
@@ -742,7 +733,6 @@ const DashboardTally = () => {
                         helper={stats.creditInvoicedTotal > 0 ? `Credit ${formatCurrency(stats.creditInvoicedTotal)}` : 'Cash & collections'}
                         icon={Banknote}
                         accent="emerald"
-                        tile="#00C7BE"
                         valueClass="text-success-fg"
                         loading={showSkeleton}
                         onClick={canReceivePayment ? () => navigate('/payments') : undefined}
@@ -771,7 +761,7 @@ const DashboardTally = () => {
                         aria-keyshortcuts="F3"
                     >
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="hb-tile h-10 w-10 rounded-[11px] sm:h-11 sm:w-11 sm:rounded-[12px]" style={tileStyle('#34C759')} aria-hidden>
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-600" aria-hidden>
                                 <ShoppingCart className="h-5 w-5" strokeWidth={2.1} />
                             </span>
                             <div className="min-w-0">
@@ -790,7 +780,7 @@ const DashboardTally = () => {
                         aria-keyshortcuts="F4"
                     >
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="hb-tile h-10 w-10 rounded-[11px] sm:h-11 sm:w-11 sm:rounded-[12px]" style={tileStyle('#30B0C7')} aria-hidden>
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-600" aria-hidden>
                                 <Truck className="h-5 w-5" strokeWidth={2.1} />
                             </span>
                             <div className="min-w-0">
@@ -809,7 +799,7 @@ const DashboardTally = () => {
                         aria-keyshortcuts="F6"
                     >
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="hb-tile h-10 w-10 rounded-[11px] sm:h-11 sm:w-11 sm:rounded-[12px]" style={tileStyle('#FF9500')} aria-hidden>
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-600" aria-hidden>
                                 <BookOpen className="h-5 w-5" strokeWidth={2.1} />
                             </span>
                             <div className="min-w-0">
@@ -828,7 +818,7 @@ const DashboardTally = () => {
                         aria-keyshortcuts="Ctrl+B"
                     >
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="hb-tile h-10 w-10 rounded-[11px] sm:h-11 sm:w-11 sm:rounded-[12px]" style={tileStyle('#5856D6')} aria-hidden>
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-600" aria-hidden>
                                 <Database className="h-5 w-5" strokeWidth={2.1} />
                             </span>
                             <div className="min-w-0">
@@ -845,7 +835,7 @@ const DashboardTally = () => {
                         className={`flex min-h-[64px] items-center justify-between gap-2 rounded-2xl bg-white p-3 text-left shadow-card transition-[transform,box-shadow] duration-150 hover:-translate-y-px hover:shadow-md sm:p-4 ${focusClass}`}
                     >
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="hb-tile h-10 w-10 rounded-[11px] sm:h-11 sm:w-11 sm:rounded-[12px]" style={tileStyle('#00C7BE')} aria-hidden>
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-600" aria-hidden>
                                 <Banknote className="h-5 w-5" strokeWidth={2.1} />
                             </span>
                             <div className="min-w-0">
@@ -866,7 +856,7 @@ const DashboardTally = () => {
                     className={`${surfaceClass} flex min-h-[64px] items-center justify-between gap-2 p-3 sm:p-4 ${canOpenSalesLedger ? 'cursor-pointer transition-shadow hover:shadow-md' : ''}`}
                 >
                     <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="hb-tile h-10 w-10 rounded-[11px]" style={tileStyle('#0A84FF')} aria-hidden>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-600" aria-hidden>
                             <FileText className="h-5 w-5" strokeWidth={2.1} />
                         </span>
                         <div className="min-w-0">
@@ -882,7 +872,7 @@ const DashboardTally = () => {
                     className={`${surfaceClass} flex min-h-[64px] items-center justify-between gap-2 p-3 sm:p-4 ${canOpenExpenses ? 'cursor-pointer transition-shadow hover:shadow-md' : ''}`}
                 >
                     <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="hb-tile h-10 w-10 rounded-[11px]" style={tileStyle('#FF2D55')} aria-hidden>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-600" aria-hidden>
                             <Wallet className="h-5 w-5" strokeWidth={2.1} />
                         </span>
                         <div className="min-w-0">
@@ -898,7 +888,7 @@ const DashboardTally = () => {
                     className={`${surfaceClass} flex min-h-[64px] cursor-pointer items-center justify-between gap-2 p-3 transition-shadow hover:shadow-md sm:p-4`}
                 >
                     <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="hb-tile h-10 w-10 rounded-[11px]" style={tileStyle(stats.pendingBills > 0 ? '#FF9500' : '#34C759')} aria-hidden>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-600" aria-hidden>
                             {stats.pendingBills > 0 ? <AlertTriangle className="h-5 w-5" strokeWidth={2.1} /> : <CheckCircle className="h-5 w-5" strokeWidth={2.1} />}
                         </span>
                         <div className="min-w-0">
@@ -916,7 +906,7 @@ const DashboardTally = () => {
                     className={`${surfaceClass} flex min-h-[64px] cursor-pointer items-center justify-between gap-2 p-3 transition-shadow hover:shadow-md sm:p-4`}
                 >
                     <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="hb-tile h-10 w-10 rounded-[11px]" style={tileStyle(stats.lowStockCount > 0 ? '#FF3B30' : '#34C759')} aria-hidden>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-600" aria-hidden>
                             {stats.lowStockCount > 0 ? <Package className="h-5 w-5" strokeWidth={2.1} /> : <CheckCircle className="h-5 w-5" strokeWidth={2.1} />}
                         </span>
                         <div className="min-w-0">
