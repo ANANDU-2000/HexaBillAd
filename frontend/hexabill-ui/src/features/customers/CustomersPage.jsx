@@ -24,7 +24,7 @@ import {
   MessageCircle
 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
-import { OverflowMenu, TableSkeleton, ModernTable, ErrorState } from '../../components/ui'
+import { OverflowMenu, TableSkeleton, ModernTable, ErrorState, Badge, Money, RowMenu, ListPage, ListToolbar, SearchField, Segmented, FilterSelect, Alert } from '../../components/ui'
 import { formatCurrency, formatBalance, formatBalanceWithColor } from '../../utils/currency'
 import { moneyTone, moneyWord } from '../../utils/moneyTone'
 import { isAdminOrOwner, canAccessPage } from '../../utils/roles'  // CRITICAL: Multi-tenant role checking
@@ -101,25 +101,23 @@ function isOverdueCustomer (c) {
 }
 
 // What the customer owes, in plain words. Colour always comes with a word.
-function BalanceCell ({ customer }) {
+function balanceState (customer) {
   const balance = Number(customer.balance) || 0
-  if (balance === 0) {
-    return (
-      <div className="leading-tight">
-        <div className="text-neutral-500">{formatCurrency(0)}</div>
-        <div className="text-sm text-neutral-500">Settled</div>
-      </div>
-    )
-  }
-  const overdue = isOverdueCustomer(customer)
-  return (
-    <div className="leading-tight">
-      <div className={`font-semibold ${moneyTone('due', balance)}`}>{formatCurrency(Math.abs(balance))}</div>
-      <div className={`text-sm ${balance > 0 ? 'text-error-fg' : 'text-success-fg'}`}>
-        {balance > 0 ? (overdue ? 'Overdue 30+ days' : moneyWord('due', balance)) : moneyWord('due', balance)}
-      </div>
-    </div>
-  )
+  if (balance === 0) return { label: 'Settled', variant: 'neutral' }
+  if (balance < 0) return { label: moneyWord('due', balance), variant: 'info' }
+  return isOverdueCustomer(customer)
+    ? { label: 'Overdue 30+ days', variant: 'error' }
+    : { label: moneyWord('due', balance), variant: 'neutral' }
+}
+
+function BalanceAmount ({ customer }) {
+  const balance = Number(customer.balance) || 0
+  return <Money value={Math.abs(balance)} className={balance === 0 ? 'text-neutral-500' : 'font-semibold text-text-primary'} />
+}
+
+function initialsOf (name) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean)
+  return ((parts[0]?.[0] || '?') + (parts[1]?.[0] || '')).toUpperCase()
 }
 
 const CustomersPage = () => {
@@ -760,11 +758,11 @@ const CustomersPage = () => {
 
   const count = (key) => (filterCounts ? filterCounts[key] : null)
   const tabs = [
-    { id: 'all', label: 'All', icon: Users, badge: count('all') },
-    { id: 'outstanding', label: 'Owes money', icon: AlertCircle, badge: count('outstanding') },
-    { id: 'overdue', label: 'Overdue', icon: AlertCircle, badge: count('overdue') },
-    { id: 'active', label: 'Active', icon: UserPlus, badge: count('active') },
-    { id: 'inactive', label: 'Inactive', icon: Users, badge: count('inactive') }
+    { value: 'all', label: 'All', count: count('all') },
+    { value: 'outstanding', label: 'Owes money', count: count('outstanding') },
+    { value: 'overdue', label: 'Overdue', count: count('overdue') },
+    { value: 'active', label: 'Active', count: count('active') },
+    { value: 'inactive', label: 'Inactive', count: count('inactive') }
   ]
 
   const loadNotice = loadError ? null : (
@@ -792,117 +790,102 @@ const CustomersPage = () => {
       sortable: true,
       mobile: 'title',
       render: (c) => (
-        <div className="min-w-0">
-          <button
-            type="button"
-            onClick={() => openDetails(c)}
-            title={c.name}
-            className="line-clamp-2 block min-h-[32px] py-1 text-start text-sm font-semibold text-primary-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
-          >
-            {c.name}
-          </button>
-          {c.phone && <div className="text-sm tabular-nums text-neutral-600">{c.phone}</div>}
+        <div className="flex min-w-0 items-center gap-3">
+          <span aria-hidden className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-[13px] font-semibold text-neutral-700 md:flex">
+            {initialsOf(c.name)}
+          </span>
+          <div className="min-w-0">
+            <div className="font-medium text-text-primary [overflow-wrap:anywhere]" title={c.name}>{c.name}</div>
+            {c.phone && <div className="hidden md:block"><div className="text-[13px] tabular-nums text-neutral-500">{c.phone}</div></div>}
+          </div>
         </div>
       )
     },
-    { key: 'phone', label: 'Phone', mobile: 'hidden', hideBelow: 'xl', render: (c) => <span className="tabular-nums">{c.phone || '-'}</span> },
+    {
+      key: 'phoneMeta',
+      label: 'Details',
+      mobile: 'meta',
+      desktop: false,
+      render: (c) => [c.phone, seenLabel(c.lastActivity).text].filter(Boolean).join(' · ')
+    },
     {
       key: 'balance',
       label: 'Balance due',
       align: 'right',
       sortable: true,
-      render: (c) => <BalanceCell customer={c} />
+      mobile: 'trailing',
+      width: '9rem',
+      render: (c) => <BalanceAmount customer={c} />
+    },
+    {
+      key: 'balanceState',
+      label: 'Status',
+      mobile: 'trailingSub',
+      width: '11rem',
+      render: (c) => {
+        const s = balanceState(c)
+        return (
+          <>
+            <span className="md:hidden"><Badge variant={s.variant} plain>{s.label}</Badge></span>
+            <span className="hidden md:inline-flex"><Badge variant={s.variant} dot size="sm">{s.label}</Badge></span>
+          </>
+        )
+      }
     },
     {
       key: 'lastActivity',
       label: 'Last activity',
       sortable: true,
       hideBelow: 'lg',
-      render: (c) => { const seen = seenLabel(c.lastActivity); return <span title={seen.title}>{seen.text}</span> }
+      mobile: 'hidden',
+      render: (c) => { const seen = seenLabel(c.lastActivity); return <span className="text-neutral-600" title={seen.title}>{seen.text}</span> }
     },
     {
       key: 'lastPaymentDate',
       label: 'Last payment',
       hideBelow: 'xl',
-      render: (c) => { const seen = seenLabel(c.lastPaymentDate); return <span title={seen.title}>{c.lastPaymentDate ? seen.text : 'None yet'}</span> }
+      mobile: 'hidden',
+      render: (c) => { const seen = seenLabel(c.lastPaymentDate); return <span className="text-neutral-600" title={seen.title}>{c.lastPaymentDate ? seen.text : 'None yet'}</span> }
     },
-    { key: 'creditLimit', label: 'Credit limit', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (c) => (Number(c.creditLimit) > 0 ? formatCurrency(c.creditLimit) : <span className="text-neutral-500">No limit</span>) },
-    { key: 'totalSales', label: 'Total sales', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (c) => formatCurrency(c.totalSales) }
+    { key: 'totalSales', label: 'Total sales', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (c) => <Money value={c.totalSales} className="text-neutral-700" /> },
+    { key: 'creditLimit', label: 'Credit limit', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (c) => (Number(c.creditLimit) > 0 ? <Money value={c.creditLimit} className="text-neutral-700" /> : <span className="text-neutral-500">No limit</span>) }
   ]
 
-  // Visible, labelled actions: no hunting for icons. Secondary actions sit under a labelled "More".
+  const menuWithLedger = (c) => [
+    { label: 'Open ledger', icon: BookOpen, onClick: () => openLedgerPage(c) },
+    ...customerMenuItems(c),
+  ]
+  // The one step a row waits for (collect money owed) stays visible; the rest is in the row menu.
   const renderActions = (c) => (
-    <div className="flex items-center justify-end gap-2">
-      <button type="button" onClick={() => openLedgerPage(c)} className="btn btn-secondary px-3" aria-label={`Open ledger for ${c.name}`}>
-        <BookOpen className="h-4 w-4" aria-hidden />
-        Ledger
-      </button>
+    <div className="flex items-center justify-end gap-1">
       {(Number(c.balance) || 0) > 0 && (
-        <button type="button" onClick={() => openCollectInLedger(c)} className="btn btn-secondary px-3 border-primary-300 text-primary-700 hover:bg-primary-50" aria-label={`Collect payment from ${c.name}`}>
-          <DollarSign className="h-4 w-4" aria-hidden />
+        <button type="button" onClick={() => openCollectInLedger(c)} className="btn btn-secondary min-h-[32px] px-3 text-[13px] max-xl:min-h-[40px]" aria-label={`Collect payment from ${c.name}`}>
           Collect
         </button>
       )}
-      <OverflowMenu label={`More actions for ${c.name}`} buttonText="More" buttonClassName="px-3" showLabel items={customerMenuItems(c)} />
+      <RowMenu label={`More actions for ${c.name}`} items={menuWithLedger(c)} />
     </div>
   )
+  const renderMobileActions = (c) => <RowMenu label={`Actions for ${c.name}`} items={menuWithLedger(c)} />
 
   if (loading && !hasLoadedOnce) {
     return <div className="p-4"><TableSkeleton rows={10} /></div>
   }
 
   const filtersActive = Boolean(debouncedSearchTerm) || activeTab !== 'all'
+  const shownCount = filterCounts ? filterCounts.all : totalCount
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 max-w-full">
-      {loadNotice}
-      {/* Header: title with the real total, one primary action; search and sort on one row; tabs carry server-side counts. */}
-      <div className="shrink-0">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 pt-3 sm:px-4">
-          <div className="min-w-0 lg:w-44 lg:shrink-0">
-            <h1 className="text-lg font-semibold text-text-primary">Customers</h1>
-            <p className="text-sm text-neutral-600 tabular-nums" aria-live="polite">
-              {(() => {
-                const n = filterCounts ? filterCounts.all : totalCount
-                return `${n} ${n === 1 ? 'customer' : 'customers'}`
-              })()}
-            </p>
-          </div>
-          <div className="relative order-last min-w-0 basis-full lg:order-none lg:basis-0 lg:flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden />
-            <input
-              type="search"
-              placeholder="Search by name, phone or TRN"
-              aria-label="Search customers"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="input h-11 w-full pl-9"
-            />
-          </div>
-          {/* Phones have no column headers to click, so they keep a sort menu. */}
-          <label htmlFor="customer-sort" className="sr-only">Sort customers</label>
-          <select
-            id="customer-sort"
-            value={sortBy}
-            onChange={(e) => {
-              setSortBy(e.target.value)
-              setCurrentPage(1)
-            }}
-            className="input order-last h-11 w-40 shrink-0 md:hidden"
-          >
-            <option value="name">Name A-Z</option>
-            <option value="balanceDesc">Highest balance</option>
-            <option value="activityDesc">Recent activity</option>
-          </select>
-          <div className="ms-auto flex shrink-0 items-center gap-2">
-            <button type="button" onClick={openAddCustomer} className="btn btn-primary">
-              <Plus className="h-4 w-4" aria-hidden />
-              Add customer
-            </button>
+    <div className="flex min-h-0 max-w-full flex-1 flex-col">
+      <ListPage
+        fill
+        title="Customers"
+        count={`${shownCount} ${shownCount === 1 ? 'customer' : 'customers'}`}
+        notices={loadNotice}
+        actions={(
+          <>
             <OverflowMenu
               label="More customer actions"
-              buttonText="More"
-              showLabel
               items={[
                 { label: 'Refresh', icon: RefreshCw, onClick: () => fetchCustomers(currentPage) },
                 { label: 'Export CSV', icon: Download, onClick: handleExportCustomers },
@@ -910,49 +893,74 @@ const CustomersPage = () => {
                 { label: 'Overdue invoices report', icon: AlertCircle, separatorBefore: true, hidden: !canAccessPage(user, 'reports'), onClick: () => navigate('/reports?tab=overdue') },
               ]}
             />
+            <button type="button" onClick={openAddCustomer} className="btn btn-primary">
+              <Plus className="h-4 w-4" aria-hidden />
+              Add customer
+            </button>
+            <input id="csv-import-input" type="file" accept=".csv" className="hidden" onChange={handleImportCustomers} />
+          </>
+        )}
+        toolbar={(
+          <ListToolbar
+            tabs={<Segmented label="Customer lists" value={activeTab} onChange={(id) => { setActiveTab(id); setCurrentPage(1) }} options={tabs} />}
+            search={<SearchField label="Search customers" placeholder="Search by name, phone or TRN" value={searchTerm} onChange={setSearchTerm} />}
+            filters={(
+              /* Phones have no column headers to click, so they keep a sort menu. */
+              <div className="md:hidden">
+                <FilterSelect
+                  label="Sort customers"
+                  value={sortBy === 'name' ? '' : sortBy}
+                  onChange={(v) => { setSortBy(v || 'name'); setCurrentPage(1) }}
+                  options={[
+                    { value: '', label: 'Name A–Z' },
+                    { value: 'balanceDesc', label: 'Highest balance' },
+                    { value: 'activityDesc', label: 'Recent activity' },
+                  ]}
+                />
+              </div>
+            )}
+          />
+        )}
+      >
+        {/* UI-STATES: a failed load with nothing to show is an error panel; with rows, a compact banner keeps them visible. */}
+        {loadError && customers.length === 0 && (
+          <div className="shrink-0">
+            <ErrorState title="Customers could not be loaded" message="Check your connection and try again. Nothing was changed." onAction={() => fetchCustomers(currentPage)} />
           </div>
-          <input id="csv-import-input" type="file" accept=".csv" className="hidden" onChange={handleImportCustomers} />
-        </div>
-        <div className="mt-1 px-1 sm:px-2">
-          <TabNavigation tabs={tabs} activeTab={activeTab} onChange={(id) => { setActiveTab(id); setCurrentPage(1) }} ariaLabel="Customer lists" />
-        </div>
-      </div>
+        )}
+        {loadError && customers.length > 0 && (
+          <div className="shrink-0">
+            <Alert tone="error" action={<button type="button" onClick={() => fetchCustomers(currentPage)} className="btn btn-secondary min-h-[36px] px-3">Try again</button>}>
+              Could not refresh. Showing the last loaded list.
+            </Alert>
+          </div>
+        )}
 
-      {/* UI-STATES: a failed load with nothing to show is an error panel; with rows, a compact banner keeps them visible. */}
-      {loadError && customers.length === 0 && (
-        <div className="shrink-0">
-          <ErrorState title="Customers could not be loaded" message="Check your connection and try again. Nothing was changed." onAction={() => fetchCustomers(currentPage)} />
-        </div>
-      )}
-      {loadError && customers.length > 0 && (
-        <div role="alert" className="shrink-0 mb-2 flex flex-wrap items-center gap-3 rounded-lg border border-error-border bg-error-bg px-3 py-2 text-sm text-error-fg">
-          <span>Could not refresh. Showing the last loaded list.</span>
-          <button type="button" onClick={() => fetchCustomers(currentPage)} className="min-h-touch rounded-md border border-error-border bg-white px-3 text-sm font-medium text-error-fg hover:bg-error-bg">Try again</button>
-        </div>
-      )}
-
-      {!(loadError && customers.length === 0) && <ModernTable
-        fill
-        stickyHeader
-        mobileCards
-        busy={loading}
-        caption="Customers"
-        data={customers}
-        columns={columns}
-        actions={renderActions}
-        sort={tableSort}
-        onSortChange={handleSortChange}
-        totalCount={totalCount}
-        currentPage={currentPage}
-        totalPages={totalPages}
-        onPageChange={(page) => fetchCustomers(page)}
-        pageSize={pageSize}
-        pageSizeOptions={PAGE_SIZE_OPTIONS}
-        onPageSizeChange={(n) => { setPageSize(n); setCurrentPage(1) }}
-        emptyTitle={filtersActive ? 'No customers match' : 'No customers yet'}
-        emptyDescription={filtersActive ? 'Try a different name or phone number, or choose another tab.' : 'Add your first customer to start creating invoices from POS.'}
-        emptyAction={{ label: 'Add customer', icon: Plus, onClick: openAddCustomer }}
-      />}
+        {!(loadError && customers.length === 0) && <ModernTable
+          fill
+          stickyHeader
+          mobileCards
+          busy={loading}
+          caption="Customers"
+          data={customers}
+          columns={columns}
+          onRowClick={openDetails}
+          actions={renderActions}
+          mobileActions={renderMobileActions}
+          sort={tableSort}
+          onSortChange={handleSortChange}
+          totalCount={totalCount}
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={(page) => fetchCustomers(page)}
+          pageSize={pageSize}
+          pageSizeOptions={PAGE_SIZE_OPTIONS}
+          onPageSizeChange={(n) => { setPageSize(n); setCurrentPage(1) }}
+          emptyTitle={filtersActive ? 'No customers match' : 'No customers yet'}
+          emptyDescription={filtersActive ? 'Try a different name or phone number, or choose another tab.' : 'Add your first customer to start creating invoices from POS.'}
+          emptyAction={{ label: 'Add customer', icon: Plus, onClick: openAddCustomer }}
+        />}
+      </ListPage>
 
       {/* Add Customer Modal */}
       <Modal

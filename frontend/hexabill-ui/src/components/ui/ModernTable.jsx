@@ -137,7 +137,7 @@ const ModernTable = ({
     `${column.hideBelow ? HIDE_BELOW[column.hideBelow] : ''} ${column.sticky === 'start' ? 'sticky left-0 z-10 bg-white' : ''} first:ps-5 last:pe-5 ${extra}`
 
   return (
-    <div className={`overflow-hidden rounded-2xl bg-white shadow-card ${fill ? 'flex min-h-0 flex-1 flex-col' : ''} ${busy ? 'opacity-70 transition-opacity' : ''}`} aria-busy={busy || undefined}>
+    <div className={`overflow-hidden rounded-2xl bg-white shadow-card ${fill ? 'flex min-h-0 flex-col' : ''} ${busy ? 'opacity-70 transition-opacity' : ''}`} aria-busy={busy || undefined}>
       {mobileCards && (
         <ul className={`md:hidden ${fill ? 'min-h-0 flex-1 overflow-auto' : ''}`}>
           {sortedData.length === 0 ? (
