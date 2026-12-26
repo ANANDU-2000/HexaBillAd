@@ -23,24 +23,30 @@ const CustomerPendingBillsTable = ({ rows = [], loading = false, error = null, o
   const setCustomerSelection = (customerId, keys) => setSelected((prev) => ({ ...prev, [customerId]: new Set(keys) }))
   const visible = useMemo(() => filterPendingRows(rows, query), [rows, query])
 
+  const overdueCount = visible.filter((row) => row.overdueDays > 0).length
   const toolbar = (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      {leading}
-      <div className="relative min-w-[12rem] flex-1 sm:max-w-md">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden />
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          {leading}
+          <p className="mt-0.5 text-[14px] text-neutral-500 md:text-[15px]">
+            <span className="font-semibold tabular-nums text-neutral-900">{formatCurrency(totalOutstanding(visible))}</span> due from {visible.length} customers
+            {overdueCount > 0 && <span className="text-error-fg"> · {overdueCount} overdue</span>}
+          </p>
+        </div>
+        {trailing && <div className="flex items-center gap-2">{trailing}</div>}
+      </div>
+      <div className="relative w-full sm:max-w-md">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" aria-hidden />
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search name, phone or TRN"
           aria-label="Search pending bills"
-          className="min-h-[40px] w-full rounded-md border border-neutral-300 pl-9 pr-3 text-sm"
+          className="min-h-[40px] w-full rounded-xl border-0 bg-[rgba(118,118,128,0.12)] pl-9 pr-3 text-sm placeholder:text-neutral-500 focus:bg-white focus:ring-2 focus:ring-primary-500/40"
         />
       </div>
-      <p className="whitespace-nowrap text-sm font-semibold tabular-nums">
-        Total due: {formatCurrency(totalOutstanding(visible))} <span className="font-normal text-neutral-500">({visible.length} customers)</span>
-      </p>
-      {trailing && <div className="ml-auto flex items-center gap-2">{trailing}</div>}
     </div>
   )
 
@@ -67,19 +73,19 @@ const CustomerPendingBillsTable = ({ rows = [], loading = false, error = null, o
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-4">
       {toolbar}
 
-      <div className="rounded-md border border-neutral-200 bg-white">
-        <table className="w-full text-sm">
-          <thead className="sticky top-0 z-10 bg-neutral-50 text-xs text-neutral-600">
+      <div className="overflow-hidden rounded-2xl bg-white shadow-card">
+        <table data-hb-table className="w-full text-sm">
+          <thead className="sticky top-0 z-10 bg-white/70 text-[13px] text-neutral-500 backdrop-blur-xl">
             <tr>
-              <th scope="col" className="px-3 py-1.5 text-left font-semibold">Customer</th>
-              <th scope="col" className="hidden px-3 py-1.5 text-left font-semibold xl:table-cell">Phone / TRN</th>
-              <th scope="col" className="hidden px-2 py-1.5 text-right font-semibold sm:table-cell">Bills</th>
-              <th scope="col" className="px-2 py-1.5 text-right font-semibold sm:px-3">Outstanding</th>
-              <th scope="col" className="hidden px-3 py-1.5 text-left font-semibold lg:table-cell">Overdue</th>
-              <th scope="col" className="px-3 py-1.5 text-right font-semibold">Actions</th>
+              <th scope="col" className="px-3 py-2.5 text-left font-medium">Customer</th>
+              <th scope="col" className="hidden px-3 py-2.5 text-left font-medium xl:table-cell">Phone / TRN</th>
+              <th scope="col" className="hidden px-2 py-2.5 text-right font-medium sm:table-cell">Bills</th>
+              <th scope="col" className="px-2 py-2.5 text-right font-medium sm:px-3">Outstanding</th>
+              <th scope="col" className="hidden px-3 py-2.5 text-left font-medium lg:table-cell">Overdue</th>
+              <th scope="col" className="px-3 py-2.5 text-right font-medium">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -96,8 +102,8 @@ const CustomerPendingBillsTable = ({ rows = [], loading = false, error = null, o
               const allLiveSelected = liveBills.length > 0 && liveBills.every((bill) => sel.has(billKey(bill)))
               return (
                 <React.Fragment key={row.customerId}>
-                  <tr className="border-t border-neutral-200 hover:bg-neutral-50">
-                    <td className="w-full max-w-0 px-2 py-1.5 sm:w-auto sm:max-w-[16rem] sm:px-3">
+                  <tr className="border-t border-black/[0.06] hover:bg-black/[0.02]">
+                    <td className="w-full max-w-0 px-2 py-2 sm:w-auto sm:max-w-[16rem] sm:px-3">
                       <button type="button" onClick={() => setOpenId(open ? null : row.customerId)} aria-expanded={open}
                         className="flex w-full min-w-0 items-center gap-1.5 text-left font-medium text-neutral-900">
                         {open ? <ChevronDown className="h-4 w-4 shrink-0 text-neutral-500" aria-hidden /> : <ChevronRight className="h-4 w-4 shrink-0 text-neutral-500" aria-hidden />}
@@ -110,21 +116,21 @@ const CustomerPendingBillsTable = ({ rows = [], loading = false, error = null, o
                         </span>
                       </button>
                     </td>
-                    <td className="hidden px-3 py-1.5 text-neutral-600 xl:table-cell">{contact || '—'}</td>
-                    <td className="hidden px-2 py-1.5 text-right tabular-nums sm:table-cell">{row.pendingBillCount}</td>
-                    <td className="whitespace-nowrap px-2 py-1.5 text-right font-semibold tabular-nums sm:px-3">{formatCurrency(row.totalOutstanding)}</td>
-                    <td className={`hidden whitespace-nowrap px-3 py-1.5 lg:table-cell ${overdue ? 'text-error' : 'text-neutral-600'}`}>{overdueLabel(row.overdueDays)}</td>
-                    <td className="px-2 py-1.5 sm:px-3">
+                    <td className="hidden px-3 py-2 text-neutral-600 xl:table-cell">{contact || '—'}</td>
+                    <td className="hidden px-2 py-2 text-right tabular-nums sm:table-cell">{row.pendingBillCount}</td>
+                    <td className="whitespace-nowrap px-2 py-2.5 text-right font-medium tabular-nums sm:px-3">{formatCurrency(row.totalOutstanding)}</td>
+                    <td className={`hidden whitespace-nowrap px-3 py-2 lg:table-cell ${overdue ? 'text-error' : 'text-neutral-600'}`}>{overdueLabel(row.overdueDays)}</td>
+                    <td className="px-2 py-2 sm:px-3">
                       <div className="flex items-center justify-end gap-2">
                         <button type="button" onClick={() => setOpenId(open ? null : row.customerId)} aria-expanded={open}
-                          className="hidden min-h-[40px] whitespace-nowrap rounded-md border border-neutral-300 px-3 text-sm hover:bg-neutral-100 sm:inline-flex sm:items-center">{open ? 'Hide bills' : 'Bills'}</button>
+                          className="hidden min-h-[36px] whitespace-nowrap rounded-full bg-[rgba(118,118,128,0.12)] px-3.5 text-sm font-medium text-neutral-800 hover:bg-[rgba(118,118,128,0.2)] sm:inline-flex sm:items-center">{open ? 'Hide bills' : 'Bills'}</button>
                         <Link to={receivePaymentPath(row.customerId)} aria-label={`Receive payment from ${row.customerName}`}
-                          className="inline-flex min-h-[40px] items-center whitespace-nowrap rounded-md bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700">Pay</Link>
+                          className="inline-flex min-h-[36px] items-center whitespace-nowrap rounded-full bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700">Pay</Link>
                       </div>
                     </td>
                   </tr>
                   {open && (
-                    <tr className="bg-neutral-50">
+                    <tr className="bg-black/[0.02]">
                       <td colSpan={6} className="px-3 py-2">
                         <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
                           <label className={`inline-flex items-center gap-2 text-xs ${liveBills.length ? 'text-neutral-700' : 'text-slate-500'}`}>
@@ -140,14 +146,14 @@ const CustomerPendingBillsTable = ({ rows = [], loading = false, error = null, o
                           {selBills.length > 0 ? (
                             <div className="flex flex-wrap items-center gap-2">
                               <p className="text-xs font-semibold tabular-nums">{selBills.length} selected · Total {formatCurrency(selectedBillsTotal(row.bills, sel))}</p>
-                              <button type="button" onClick={() => setCustomerSelection(row.customerId, [])} className="min-h-[40px] rounded-md border border-neutral-300 px-3 text-sm text-neutral-700">Clear</button>
-                              <Link to={paySelectedPath(row.customerId, selBills)} className="inline-flex min-h-[40px] items-center rounded-md bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700">Pay selected</Link>
+                              <button type="button" onClick={() => setCustomerSelection(row.customerId, [])} className="min-h-[36px] rounded-full bg-[rgba(118,118,128,0.12)] px-3.5 text-sm font-medium text-neutral-800">Clear</button>
+                              <Link to={paySelectedPath(row.customerId, selBills)} className="inline-flex min-h-[36px] items-center rounded-full bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700">Pay selected</Link>
                             </div>
                           ) : (
                             <p className="text-xs text-neutral-500">Tick live bills to pay just those. Historical bills are paid with “Pay”.</p>
                           )}
                         </div>
-                        <table className="w-full text-xs">
+                        <table data-hb-table className="w-full text-xs">
                           <thead className="text-neutral-500">
                             <tr>
                               <th className="w-8 px-2 py-1 text-left"><span className="sr-only">Select</span></th>
@@ -162,7 +168,7 @@ const CustomerPendingBillsTable = ({ rows = [], loading = false, error = null, o
                           </thead>
                           <tbody>
                             {(row.bills || []).map((bill) => (
-                              <tr key={`${bill.source}-${bill.saleId ?? bill.legacyInvoiceId}`} className="border-t border-neutral-200">
+                              <tr key={`${bill.source}-${bill.saleId ?? bill.legacyInvoiceId}`} className="border-t border-black/[0.06]">
                                 <td className="px-2 py-1">
                                   {isLiveBill(bill) ? (
                                     <input

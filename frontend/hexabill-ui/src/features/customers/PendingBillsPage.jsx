@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { Wallet, Layers, RefreshCw } from 'lucide-react'
+import { Layers, RefreshCw } from 'lucide-react'
 import { customersAPI } from '../../services/index'
 import { mobilePageShellClass } from '../../components/tallyFormClasses'
 import CustomerPendingBillsTable from '../../components/CustomerPendingBillsTable'
@@ -70,16 +70,13 @@ const PendingBillsPage = () => {
         error={error}
         onRetry={() => load()}
         leading={(
-          <h1 className="flex items-center gap-2 text-lg font-bold text-neutral-900">
-            <Wallet className="h-5 w-5 text-primary-600" aria-hidden />
-            Pending Bills
-          </h1>
+          <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px]">Pending bills</h1>
         )}
         trailing={(
           <>
             <Link
               to="/payments?bulk=1"
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-neutral-300 bg-white px-3 text-sm font-medium text-neutral-800 shadow-sm hover:bg-neutral-50"
+              className="inline-flex min-h-[36px] items-center gap-2 whitespace-nowrap rounded-full bg-[rgba(118,118,128,0.12)] px-3.5 text-sm font-medium text-neutral-800 hover:bg-[rgba(118,118,128,0.2)]"
               title="Record payments for several customers in one batch"
             >
               <Layers className="h-4 w-4" aria-hidden />
@@ -88,7 +85,7 @@ const PendingBillsPage = () => {
             <button
               type="button"
               onClick={() => load()}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-md border border-neutral-300 bg-white px-3 text-sm font-medium text-neutral-800 shadow-sm hover:bg-neutral-50"
+              className="inline-flex min-h-[36px] items-center gap-2 whitespace-nowrap rounded-full bg-[rgba(118,118,128,0.12)] px-3.5 text-sm font-medium text-neutral-800 hover:bg-[rgba(118,118,128,0.2)]"
             >
               <RefreshCw className="h-4 w-4" aria-hidden />
               Refresh
