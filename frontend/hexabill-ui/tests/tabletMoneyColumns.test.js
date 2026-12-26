@@ -9,7 +9,7 @@ const src = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8')
 test('UX-04: Sales Ledger shows the table only from 1024 px and cards below it', () => {
   const s = src('features/sales/SalesLedgerPage.jsx')
   assert.match(s, /<div className="hidden lg:flex lg:flex-col lg:flex-1 lg:min-h-0 w-full">/)
-  assert.match(s, /<div className="lg:hidden px-2 py-2 space-y-2">/)
+  assert.match(s, /<div className="lg:hidden space-y-2.5">/)
   assert.doesNotMatch(s, /<div className="hidden md:flex md:flex-col md:flex-1 md:min-h-0 w-full">/)
   // The page itself must scroll on tablets, otherwise the card list would be clipped.
   assert.match(s, /overflow-y-auto overscroll-contain lg:overflow-hidden bg-neutral-50`\} data-testid="sales-ledger-scroll"/)
