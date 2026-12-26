@@ -48,7 +48,7 @@ import { LoadingCard, LoadingButton } from '../../components/Loading'
 import { Input, Select } from '../../components/Form'
 import Modal from '../../components/Modal'
 import ConfirmDangerModal from '../../components/ConfirmDangerModal'
-import { OverflowMenu, Money, Segmented, ModernTable, RowMenu, Badge } from '../../components/ui'
+import { OverflowMenu, Money, Segmented, ModernTable, RowMenu, Badge, FilterChip, FilterSelect } from '../../components/ui'
 import { customersAPI, paymentsAPI, salesAPI, reportsAPI, adminAPI, returnsAPI, subscriptionAPI, legacyAPI, openLegacyInvoicePdf, legacyPdfErrorMessage } from '../../services/index'
 import {
   computeInvoiceSettlementShortfall,
@@ -4843,200 +4843,106 @@ const PaymentsTab = ({ payments, user, onViewReceipt, onViewLegacyReceipt, onEdi
   }
   const selectedTotal = eligiblePayments.filter(p => currentSelectedIds.includes(p.id)).reduce((sum, p) => sum + Number(p.amount || 0), 0)
 
+  const canReceipt = (payment) => canEditDelete && !user?.supportReadOnly && canReceivePaymentReceipt(payment)
+  const openReceipt = (payment) => {
+    if (isLegacy(payment)) { if (canReceiveLegacyReceipt(payment) && onViewLegacyReceipt) onViewLegacyReceipt(payment.id); return }
+    if (!canEditDelete || user?.supportReadOnly) return
+    if (!canReceivePaymentReceipt(payment)) { toast.error(receiptIneligibilityReason(payment)); return }
+    onViewReceipt(payment.id)
+  }
+  const receiptAvailable = (payment) => (isLegacy(payment) ? Boolean(canReceiveLegacyReceipt(payment) && onViewLegacyReceipt) : canReceipt(payment))
+  const menu = (payment) => {
+    if (isLegacy(payment)) return [{ label: 'Print Starplus receipt', icon: Printer, hidden: !receiptAvailable(payment), onClick: () => openReceipt(payment) }]
+    if (isVoided(payment)) {
+      return [
+        { label: 'Restore payment', icon: RotateCcw, hidden: !(canAdminRecover && onRestorePayment), onClick: () => onRestorePayment(payment) },
+        { label: 'Edit cancelled payment', icon: Edit, hidden: !(canAdminRecover && onEditPayment), onClick: () => onEditPayment(payment) },
+      ]
+    }
+    return [
+      { label: 'Receipt', icon: Printer, disabled: !receiptAvailable(payment), onClick: () => openReceipt(payment) },
+      { label: 'Edit payment', icon: Edit, hidden: !(canEditDelete && !user?.supportReadOnly && onEditPayment), onClick: () => onEditPayment(payment) },
+      { label: 'Cancel payment', icon: Trash2, danger: true, separatorBefore: true, hidden: !(canEditDelete && !user?.supportReadOnly && onDeletePayment), onClick: () => onDeletePayment(payment) },
+    ]
+  }
+  const fmtDate = (d) => new Date(d).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+  const columns = [
+    ...(onGenerateReceiptBatch ? [{
+      key: 'select', label: 'Select', mobile: 'leading', width: '3rem', render: (payment) => (
+        <input
+          type="checkbox"
+          checked={currentSelectedIds.includes(payment.id)}
+          disabled={!canReceipt(payment)}
+          aria-label={isLegacy(payment) ? `Starplus payment ${payment.id} prints from its own receipt button` : `Select payment ${payment.id} for receipt`}
+          title={isLegacy(payment) ? 'Starplus legacy receipt, use the row menu' : undefined}
+          onChange={() => togglePaymentSelection(payment.id)}
+          onClick={(e) => e.stopPropagation()}
+          className="h-[18px] w-[18px] rounded border-neutral-300"
+        />
+      ),
+    }] : []),
+    { key: 'invoice', label: 'Invoice', mobile: 'title', render: (payment) => (
+      <div className="min-w-0">
+        <div className="truncate text-text-primary">{invoiceLabel(payment)}</div>
+        {referenceLabel(payment) && <div className="hidden truncate text-[13px] text-neutral-500 md:block">{referenceLabel(payment)}</div>}
+      </div>
+    ) },
+    { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (payment) => [fmtDate(payment.paymentDate), String(payment.method || payment.mode || '').replace(/_/g, ' ')].filter(Boolean).join(' · ') },
+    { key: 'date', label: 'Date', mobile: 'hidden', render: (payment) => <span className="whitespace-nowrap text-neutral-600">{fmtDate(payment.paymentDate)}</span> },
+    { key: 'mode', label: 'Mode', mobile: 'trailingSub', render: (payment) => (isVoided(payment)
+      ? <Badge plain variant="neutral">Cancelled</Badge>
+      : <span className="text-[13px] text-neutral-600 md:text-[14px]">{String(payment.method || payment.mode || '—').replace(/_/g, ' ')}</span>) },
+    { key: 'amount', label: 'Amount', align: 'right', mobile: 'trailing', render: (payment) => <Money value={Number(payment.amount || 0)} className={`font-semibold ${isVoided(payment) ? 'text-neutral-400 line-through' : ''}`} /> },
+  ]
+
   return (
-    <div className="w-full">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        {visibleEligiblePayments.length > 0 ? (
-          <button type="button" onClick={toggleSelectAllPayments} className="btn btn-secondary min-h-[40px] text-sm">
-            {visibleEligiblePayments.every(payment => currentSelectedIds.includes(payment.id)) ? 'Clear selection' : `Select all shown (${visibleEligiblePayments.length})`}
-          </button>
-        ) : <span />}
-        <label className="flex min-h-[40px] items-center gap-2 rounded-md border border-neutral-300 bg-white px-3 text-sm text-neutral-700">
-          <Filter className="h-4 w-4" aria-hidden="true" />
-          <span>Mode</span>
-          <select aria-label="Filter payments by mode" value={modeFilter} onChange={event => setModeFilter(event.target.value)} className="bg-transparent font-medium">
-            <option value="ALL">All modes</option>
-            {availableModes.map(mode => <option key={mode} value={mode}>{String(mode).replace(/_/g, ' ')}</option>)}
-          </select>
-        </label>
+    <div className={`flex w-full flex-col gap-3 ${currentSelectedIds.length > 0 ? 'pb-24' : ''}`}>
+      <div className="flex flex-wrap items-center gap-2">
+        {visibleEligiblePayments.length > 0 && (
+          <FilterChip active={visibleEligiblePayments.every((payment) => currentSelectedIds.includes(payment.id))} onClick={toggleSelectAllPayments}>
+            {visibleEligiblePayments.every((payment) => currentSelectedIds.includes(payment.id)) ? 'Clear selection' : `Select all shown (${visibleEligiblePayments.length})`}
+          </FilterChip>
+        )}
+        {availableModes.length > 1 && (
+          <FilterSelect
+            label="Filter payments by mode"
+            idleValue="ALL"
+            value={modeFilter}
+            onChange={setModeFilter}
+            options={[{ value: 'ALL', label: 'All modes' }, ...availableModes.map((mode) => ({ value: mode, label: String(mode).replace(/_/g, ' ') }))]}
+          />
+        )}
+        <p className="text-[13px] text-neutral-500">Tick payments to print one combined receipt (up to 500). Older Starplus payments print on their own.</p>
       </div>
 
-      <p className="mb-2 text-xs text-neutral-600">
-        Select active payments for one receipt (up to 500). Older Starplus rows print individually.
-      </p>
-
-      <div className={`overflow-hidden rounded-lg border border-neutral-200 bg-white ${currentSelectedIds.length > 0 ? 'mb-20' : ''}`}>
-        <table className="w-full table-fixed divide-y divide-neutral-200 text-xs">
-          <thead className="bg-neutral-50">
-            <tr>
-              {onGenerateReceiptBatch && (
-                <th className="w-[7%] px-2 py-2 text-left">
-                  <input
-                    type="checkbox"
-                    checked={visibleEligiblePayments.length > 0 && visibleEligiblePayments.every(payment => currentSelectedIds.includes(payment.id))}
-                    disabled={visibleEligiblePayments.length === 0}
-                    aria-label="Select all eligible payments"
-                    onChange={toggleSelectAllPayments}
-                    className="rounded border-neutral-300"
-                  />
-                </th>
-              )}
-              <th className="w-[15%] px-2 py-2 text-left font-medium text-neutral-700">Date</th>
-              <th className="w-[12%] px-2 py-2 text-left font-medium text-neutral-700">Mode</th>
-              <th className="w-[18%] px-2 py-2 text-right font-medium text-neutral-700">Amount</th>
-              <th className="w-[18%] px-2 py-2 text-left font-medium text-neutral-700">Invoice</th>
-              <th className="w-[30%] px-2 py-2 text-right font-medium text-neutral-700">Action</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-neutral-200 bg-white">
-            {visiblePayments.length === 0 ? (
-              <tr>
-                <td colSpan={onGenerateReceiptBatch ? 6 : 5} className="px-4 py-8 text-center text-neutral-500">
-                  {payments.length === 0 ? 'No payments found' : 'No payments match this mode.'}
-                </td>
-              </tr>
-            ) : (
-              visiblePayments.map((payment) => (
-                <tr key={`${isLegacy(payment) ? 'legacy' : 'payment'}:${payment.id}`} className="h-12 hover:bg-neutral-50">
-                  {onGenerateReceiptBatch && (
-                    <td className="px-2 py-1.5">
-                      <input
-                        type="checkbox"
-                        checked={currentSelectedIds.includes(payment.id)}
-                        disabled={!canEditDelete || user?.supportReadOnly || !canReceivePaymentReceipt(payment)}
-                        aria-label={isLegacy(payment) ? `Starplus payment ${payment.id} prints from its own receipt button` : `Select payment ${payment.id} for receipt`}
-                        title={isLegacy(payment) ? 'Starplus legacy receipt — use the row button' : undefined}
-                        onChange={() => togglePaymentSelection(payment.id)}
-                        className="rounded border-neutral-300"
-                      />
-                    </td>
-                  )}
-                  <td className="px-2 py-1.5 text-[11px] text-neutral-700">
-                    {new Date(payment.paymentDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}
-                  </td>
-                  <td className="px-2 py-1.5 text-[11px] text-neutral-700">
-                    {payment.method || payment.mode || '-'}
-                    {isVoided(payment) && <span className="ml-1 rounded bg-neutral-100 px-1 text-[10px] text-neutral-700">Cancelled</span>}
-                  </td>
-                  <td className="px-2 py-1.5 text-right font-semibold tabular-nums text-neutral-900">{Number(payment.amount || 0).toFixed(2)}</td>
-                  <td className="min-w-0 px-2 py-1.5 text-[11px] text-neutral-700">
-                    <p className="truncate">{invoiceLabel(payment)}</p>
-                    {referenceLabel(payment) && <p className="truncate text-[10px] text-neutral-500">{referenceLabel(payment)}</p>}
-                  </td>
-                  <td className="px-2 py-1.5">
-                    <div className="flex items-center justify-end gap-1">
-                      {isLegacy(payment) ? (
-                        canReceiveLegacyReceipt(payment) && onViewLegacyReceipt ? (
-                          <button
-                            type="button"
-                            onClick={() => onViewLegacyReceipt(payment.id)}
-                            className="inline-flex h-8 items-center gap-1 rounded border border-amber-200 bg-amber-50 px-1.5 text-[10px] font-bold text-amber-800"
-                            title="Print the preserved Starplus receipt"
-                          >
-                            <Printer className="h-3.5 w-3.5" /><span className="hidden sm:inline">Receipt</span>
-                          </button>
-                        ) : <span className="text-[10px] text-neutral-500">Read-only</span>
-                      ) : (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (!canEditDelete || user?.supportReadOnly) return
-                              if (!canReceivePaymentReceipt(payment)) {
-                                toast.error(receiptIneligibilityReason(payment))
-                                return
-                              }
-                              onViewReceipt(payment.id)
-                            }}
-                            disabled={!canEditDelete || user?.supportReadOnly || !canReceivePaymentReceipt(payment)}
-                            className="inline-flex h-8 items-center gap-1 rounded border border-blue-200 bg-blue-50 px-1.5 text-[10px] font-bold text-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
-                            title={canReceivePaymentReceipt(payment) ? 'Preview payment receipt' : receiptIneligibilityReason(payment)}
-                          >
-                            <Printer className="h-3.5 w-3.5" /><span className="hidden sm:inline">Receipt</span>
-                          </button>
-                          {isVoided(payment) ? (
-                            canAdminRecover ? (
-                              <>
-                                {onRestorePayment && (
-                                  <button
-                                    type="button"
-                                    onClick={() => onRestorePayment(payment)}
-                                    className="inline-flex h-8 items-center gap-1 rounded border border-green-300 bg-success-bg px-1.5 text-[10px] font-bold text-success-fg"
-                                    title="Restore this cancelled payment and recalculate the invoice and customer balance"
-                                    aria-label="Restore payment"
-                                  >
-                                    <RotateCcw className="h-3.5 w-3.5" />
-                                    <span className="hidden sm:inline">Restore</span>
-                                  </button>
-                                )}
-                                {onEditPayment && (
-                                  <button
-                                    type="button"
-                                    onClick={() => onEditPayment(payment)}
-                                    className="inline-flex h-8 w-8 items-center justify-center rounded text-slate-700 hover:bg-slate-100"
-                                    title="Edit cancelled payment"
-                                    aria-label="Edit cancelled payment"
-                                  >
-                                    <Edit className="h-3.5 w-3.5" />
-                                  </button>
-                                )}
-                              </>
-                            ) : (
-                              <span className="text-[10px] text-neutral-500">Cancelled</span>
-                            )
-                          ) : (
-                            <>
-                              {canEditDelete && !user?.supportReadOnly && onEditPayment && (
-                                <button
-                                  type="button"
-                                  onClick={() => onEditPayment(payment)}
-                                  className="inline-flex h-8 w-8 items-center justify-center rounded text-slate-700 hover:bg-slate-100"
-                                  title="Edit payment"
-                                  aria-label="Edit payment"
-                                >
-                                  <Edit className="h-3.5 w-3.5" />
-                                </button>
-                              )}
-                              {canEditDelete && !user?.supportReadOnly && onDeletePayment && (
-                                <button
-                                  type="button"
-                                  onClick={() => onDeletePayment(payment)}
-                                  className="inline-flex h-8 w-8 items-center justify-center rounded border border-red-300 bg-error-bg text-error hover:bg-error hover:text-white"
-                                  title="Cancel payment"
-                                  aria-label="Cancel payment"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </button>
-                              )}
-                            </>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  </td>
-                </tr>
-              ))
+      <ModernTable
+        mobileCards
+        caption="Payments received"
+        data={visiblePayments}
+        rowKey={(payment) => `${isLegacy(payment) ? 'legacy' : 'payment'}:${payment.id}`}
+        columns={columns}
+        actions={(payment) => (
+          <div className="flex items-center justify-end gap-1">
+            {!isVoided(payment) && receiptAvailable(payment) && (
+              <button type="button" onClick={() => openReceipt(payment)} className="btn btn-secondary min-h-[32px] px-3 text-[13px] max-xl:min-h-[40px]" title={isLegacy(payment) ? 'Print the preserved Starplus receipt' : 'Preview payment receipt'}>Receipt</button>
             )}
-          </tbody>
-        </table>
-      </div>
+            {menu(payment).some((i) => !i.hidden) && <RowMenu label={`More actions for payment ${payment.id}`} items={menu(payment)} />}
+          </div>
+        )}
+        mobileActions={(payment) => (menu(payment).some((i) => !i.hidden) ? <RowMenu label={`Actions for payment ${payment.id}`} items={menu(payment)} /> : null)}
+        emptyTitle={payments.length === 0 ? 'No payments yet' : 'No payments match this mode'}
+      />
 
       {onGenerateReceiptBatch && currentSelectedIds.length > 0 && (
-        <div className="fixed inset-x-0 bottom-[calc(var(--hb-bottom-nav-h)+0.5rem)] z-40 border-t border-neutral-200 bg-white px-4 py-3 shadow-sm md:left-[var(--hb-nav-w)] md:bottom-4 md:rounded-xl md:border md:shadow-lg">
+        <div className="fixed inset-x-3 bottom-[calc(var(--hb-bottom-nav-h)+0.75rem)] z-40 rounded-2xl bg-white/80 px-4 py-3 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.35)] backdrop-blur-xl md:left-[calc(var(--hb-nav-w)+1.5rem)] md:right-6 md:bottom-5">
           <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
-            <span className="text-sm font-semibold text-neutral-800">
-              {currentSelectedIds.length} payment{currentSelectedIds.length === 1 ? '' : 's'} selected — {formatCurrency(selectedTotal)}
+            <span className="text-[14px] font-semibold text-text-primary">
+              {currentSelectedIds.length} payment{currentSelectedIds.length === 1 ? '' : 's'} selected · {formatCurrency(selectedTotal)}
             </span>
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => onGenerateReceiptBatch(currentSelectedIds)}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-primary-600 px-4 py-2 text-sm font-semibold text-white hover:bg-primary-700"
-              >
-                <Printer className="h-4 w-4" /> Generate Combined Receipt ({currentSelectedIds.length})
-              </button>
-              <button type="button" onClick={() => setSelectedPaymentIds([])} className="min-h-[44px] rounded-lg border border-neutral-300 px-4 py-2 text-sm font-medium hover:bg-neutral-50">
-                Cancel
+              <button type="button" onClick={() => setSelectedPaymentIds([])} className="btn btn-secondary">Cancel</button>
+              <button type="button" onClick={() => onGenerateReceiptBatch(currentSelectedIds)} className="btn btn-primary">
+                <Printer className="h-4 w-4" aria-hidden /> Combined receipt ({currentSelectedIds.length})
               </button>
             </div>
           </div>
