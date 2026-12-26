@@ -145,8 +145,8 @@ const MoreMenuSheet = ({ open, onClose }) => {
                           onClick={() => (isSignOut ? signOut() : go(item.href))}
                           className={`${box(active)} w-full text-left`}
                         >
-                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px]" style={{ backgroundColor: `${navTileColor(item.id)}1F`, color: navTileColor(item.id) }}>
-                            <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden />
+                          <span className="hb-navtile hb-tile-lg" style={{ '--c': navTileColor(item.id) }}>
+                            <Icon className="h-[17px] w-[17px]" strokeWidth={2.2} aria-hidden />
                           </span>
                           <span className="min-w-0 flex-1">
                             <span

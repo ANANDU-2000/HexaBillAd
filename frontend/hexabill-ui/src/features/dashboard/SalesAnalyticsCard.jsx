@@ -193,8 +193,8 @@ export default function SalesAnalyticsCard({ branchId = null, showProfit = false
               {/* average line */}
               {avg > 0 && (
                 <div className="pointer-events-none absolute inset-x-0 z-10" style={{ bottom: `${(avg / max) * 100}%` }} aria-hidden>
-                  <div className="border-t-2 border-dashed border-[#FF9500]/80" />
-                  <span className="absolute -top-6 right-0 rounded-md bg-white/90 px-1.5 text-[13px] font-semibold text-warning-fg">
+                  <div className="border-t border-dashed border-neutral-400" />
+                  <span className="absolute -top-6 right-0 rounded-md bg-white/90 px-1.5 text-[13px] font-medium text-neutral-500">
                     {unit === 'day' ? 'Daily' : 'Monthly'} average AED {formatMoneyNumber(avg, 0)}
                   </span>
                 </div>
@@ -215,7 +215,7 @@ export default function SalesAnalyticsCard({ branchId = null, showProfit = false
                         <div className="mx-auto h-[3px] w-full max-w-[22px] rounded-full bg-neutral-200" />
                       ) : (
                         <div
-                          className={`mx-auto w-full max-w-[22px] rounded-t-[6px] rounded-b-[3px] transition-[height] duration-500 ${b.today ? 'bg-gradient-to-b from-[#4CD964] to-[#34C759]' : isBest ? 'bg-gradient-to-b from-[#0A6AD6] to-[#0058B8]' : 'bg-gradient-to-b from-[#6CB2FF] to-[#2E8CF0] group-hover:from-[#4C9EF8] group-hover:to-[#0071E3]'}`}
+                          className={`mx-auto w-full max-w-[22px] rounded-t-[6px] rounded-b-[3px] transition-[height] duration-500 ${b.today || isBest ? 'bg-[#34C759]' : 'bg-[#34C759]/35 group-hover:bg-[#34C759]/60'}`}
                           style={{ height: `${h}%` }}
                         />
                       )}

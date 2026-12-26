@@ -547,7 +547,7 @@ const Layout = () => {
  ? 'items-center min-h-11 lg:min-h-9 px-2.5'
                             : `flex-col items-center justify-center gap-0.5 px-1 ${railLabels ? 'min-h-[56px] py-1' : 'min-h-[44px]'}`
                         } ${
-                          active ? 'bg-black/[0.07] font-semibold text-text-primary' : 'font-medium text-neutral-700 hover:bg-black/[0.04] hover:text-text-primary'
+                          active ? 'bg-[#007AFF] font-semibold text-white' : 'font-medium text-text-primary hover:bg-black/[0.04]'
                         }`}
                         aria-label={item.label}
                         title={item.label}
@@ -557,7 +557,9 @@ const Layout = () => {
                         onFocus={(event) => showNavTip(event, item.label)}
                         onBlur={() => setNavTip(null)}
                       >
-                        <Icon className={`h-[18px] w-[18px] shrink-0 ${labelsVisible ? 'mr-3' : 'mb-0.5'}`} style={{ color: navTileColor(item.id) }} strokeWidth={active ? 2.1 : 1.85} aria-hidden />
+                        <span className={`hb-navtile ${labelsVisible ? 'mr-2.5' : 'mb-0.5'} ${active ? 'hb-navtile-on' : ''}`} style={{ '--c': navTileColor(item.id) }} aria-hidden>
+                          <Icon className="h-[62%] w-[62%]" strokeWidth={2.2} />
+                        </span>
                         {labelsVisible && <span className="truncate">{item.label}</span>}
                         {!labelsVisible && (railLabels ? <span className="w-full text-center text-xs font-medium leading-tight line-clamp-2 [overflow-wrap:normal] [word-break:keep-all] [hyphens:none]">{item.label}</span> : <span className="sr-only">{item.label}</span>)}
                       </Link>
@@ -573,7 +575,7 @@ const Layout = () => {
  ? 'items-center min-h-11 lg:min-h-9 px-2.5'
                   : `flex-col items-center justify-center gap-0.5 px-1 ${railLabels ? 'min-h-[56px] py-1' : 'min-h-[44px]'}`
               } ${
-                location.pathname === '/more' ? 'bg-black/[0.07] font-semibold text-text-primary' : 'font-medium text-neutral-700 hover:bg-black/[0.04] hover:text-text-primary'
+                location.pathname === '/more' ? 'bg-[#007AFF] font-semibold text-white' : 'font-medium text-text-primary hover:bg-black/[0.04]'
               }`}
               aria-label="More"
               title="More tools"
@@ -583,7 +585,9 @@ const Layout = () => {
               onFocus={(event) => showNavTip(event, 'More')}
               onBlur={() => setNavTip(null)}
             >
-              <MoreHorizontal className={`h-[18px] w-[18px] shrink-0 ${labelsVisible ? 'mr-3' : 'mb-0.5'} ${location.pathname === '/more' ? 'text-primary-600' : 'text-neutral-500'}`} strokeWidth={1.75} aria-hidden />
+              <span className={`hb-navtile ${labelsVisible ? 'mr-2.5' : 'mb-0.5'} ${location.pathname === '/more' ? 'hb-navtile-on' : ''}`} style={{ '--c': '#8E8E93' }} aria-hidden>
+                <MoreHorizontal className="h-[62%] w-[62%]" strokeWidth={2.2} />
+              </span>
               {labelsVisible && <span className="truncate">More tools</span>}
               {!labelsVisible && (railLabels ? <span className="w-full text-center text-xs font-medium leading-tight">More</span> : <span className="sr-only">More</span>)}
             </Link>
