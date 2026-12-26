@@ -775,7 +775,7 @@ const DashboardTally = () => {
                                 <ShoppingCart className="h-5 w-5" strokeWidth={2.1} />
                             </span>
                             <div className="min-w-0">
-                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 break-words">New Invoice</p>
+                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 truncate">New Invoice</p>
                                 <p className="mt-0.5 text-[13px] text-neutral-600">POS checkout</p>
                             </div>
                         </div>
@@ -794,7 +794,7 @@ const DashboardTally = () => {
                                 <Truck className="h-5 w-5" strokeWidth={2.1} />
                             </span>
                             <div className="min-w-0">
-                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 break-words">New Purchase</p>
+                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 truncate">New Purchase</p>
                                 <p className="mt-0.5 text-[13px] text-neutral-600">Supplier bill</p>
                             </div>
                         </div>
@@ -813,7 +813,7 @@ const DashboardTally = () => {
                                 <BookOpen className="h-5 w-5" strokeWidth={2.1} />
                             </span>
                             <div className="min-w-0">
-                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 break-words">Customer Ledger</p>
+                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 truncate">Customer Ledger</p>
                                 <p className="mt-0.5 text-[13px] text-neutral-600">Accounts & bills</p>
                             </div>
                         </div>
@@ -832,7 +832,7 @@ const DashboardTally = () => {
                                 <Database className="h-5 w-5" strokeWidth={2.1} />
                             </span>
                             <div className="min-w-0">
-                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 break-words">Backup Now</p>
+                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 truncate">Backup Now</p>
                                 <p className="mt-0.5 text-[13px] text-neutral-600">Save snapshot</p>
                             </div>
                         </div>
@@ -849,7 +849,7 @@ const DashboardTally = () => {
                                 <Banknote className="h-5 w-5" strokeWidth={2.1} />
                             </span>
                             <div className="min-w-0">
-                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 break-words">Receive Payment</p>
+                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 truncate">Receive Payment</p>
                                 <p className="mt-0.5 text-[13px] text-neutral-600">Record receipt</p>
                             </div>
                         </div>

@@ -636,3 +636,24 @@ button, a, select, input, textarea, [role="button"], [role="tab"] {
   #main-content input[placeholder^="Search" i]:not(.relative > input),
   #main-content input[type="search"]:not(.relative > input) { max-width: 560px; }
 }
+
+/* Clarity (Dec 26, owner feedback): calm colour, steady buttons, one field style.
+   1. Green is kept for small status dots only; green text and green pill backgrounds read as neutral.
+   2. Short buttons never break their label onto two lines.
+   3. Every form field shares one rounded, hairline style with a blue focus ring (POS and table cells keep theirs). */
+#main-content :is(.text-success, .text-green-600, .text-green-700, .text-green-800, .text-green-900, .text-emerald-600, .text-emerald-700, .text-emerald-800) { color: var(--text-primary); }
+#main-content :is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100) { background-color: rgb(118 118 128 / 0.12); }
+#main-content :is(.border-green-200, .border-green-300, .border-emerald-200, .border-emerald-300) { border-color: rgb(118 118 128 / 0.18); }
+#main-content :is(button, a[class*="rounded"][class*="inline-flex"]):not(:has(p, div, h2, h3, h4, dl, ul, table)) { white-space: nowrap; }
+#main-content:not([data-route='pos']) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), select, textarea):not(td *):not(.hb-seg *) {
+  border-radius: 10px;
+  border-color: #D2D2D7;
+}
+#main-content:not([data-route='pos']) :is(input, select, textarea):not(td *):focus-visible {
+  border-color: #0071E3;
+  box-shadow: 0 0 0 3px rgb(0 113 227 / 0.18);
+  outline: none;
+}
+@media (max-width: 639px) {
+  #main-content:not([data-route='pos']) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), select):not(td *) { min-height: 44px; }
+}

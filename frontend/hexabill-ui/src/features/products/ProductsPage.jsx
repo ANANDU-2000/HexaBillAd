@@ -768,7 +768,7 @@ const ProductsPage = () => {
   return (
     <div className="w-full space-y-3 h-full min-h-0 flex flex-col overflow-y-auto">
       {/* Header: one primary action; maintenance actions live in the More menu. */}
-      <div className="bg-white border border-surface-border rounded-lg px-3 sm:px-4 py-3 shrink-0">
+      <div className="px-1 py-1 shrink-0">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
@@ -1136,7 +1136,7 @@ const ProductsPage = () => {
               <div
                 key={product.id}
                 onClick={() => navigate(`/products/${product.id}`)}
-                className="bg-white rounded-lg border border-neutral-200 p-3.5 cursor-pointer active:bg-neutral-50 transition-colors"
+                className="bg-white rounded-2xl shadow-card px-4 py-3 cursor-pointer active:bg-neutral-50 transition-colors"
               >
                 <div className="flex items-start justify-between gap-2 mb-2">
                   {canManageInventory && (
@@ -1157,59 +1157,37 @@ const ProductsPage = () => {
                         className="h-9 w-9 object-cover rounded border border-neutral-200 mb-1.5"
                         onError={(e) => { e.target.style.display = 'none' }}
                       />
-                    ) : (
-                      <div className="h-9 w-9 bg-neutral-100 rounded border border-neutral-200 flex items-center justify-center mb-1.5">
-                        <ImageIcon className="h-4 w-4 text-slate-500" />
-                      </div>
-                    )}
-                    <span className="font-medium text-neutral-900 leading-snug line-clamp-2">{product.nameEn}</span>
+                    ) : null}
+                    <span className="text-[15px] font-semibold text-neutral-900 leading-snug line-clamp-2">{product.nameEn}</span>
                   </button>
-                  <span className="text-base font-bold text-neutral-900 tabular-nums shrink-0">{currency} {Number(product.sellPrice || 0).toFixed(2)}</span>
+                  <span className="text-[15px] font-semibold text-neutral-900 tabular-nums shrink-0">{currency} {Number(product.sellPrice || 0).toFixed(2)}</span>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5 mb-2">
-                  <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary-50 text-primary-700">{product.categoryName || 'Uncategorized'}</span>
+                  {product.categoryName && <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[rgba(118,118,128,0.12)] text-neutral-700">{product.categoryName}</span>}
                   {product.sku && <span className="text-xs text-neutral-500 font-mono">{product.sku}</span>}
                   {product.isActive === false && (
                     <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-neutral-100 text-neutral-600">Inactive</span>
                   )}
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 text-sm border-t border-neutral-100 pt-2">
-                  <div>
-                    <p className="text-xs text-neutral-500">Stock</p>
-                    <p className={`font-medium tabular-nums ${lowStock || outOfStock ? 'text-error' : 'text-neutral-900'}`}>
-                      {product.stockQty ?? 0} {product.unitType || ''}
-                      {lowStock && <AlertTriangle className="h-3.5 w-3.5 inline ml-1 text-red-500" />}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-neutral-500">Qty</p>
-                    <p className="text-neutral-900">{product.unitType || '—'}</p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-neutral-500">Expiry</p>
-                    {product.expiryDate ? (() => {
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-neutral-600">
+                  <span className={`tabular-nums ${lowStock || outOfStock ? 'text-error font-medium' : ''}`}>
+                    Stock {product.stockQty ?? 0} {product.unitType || ''}
+                    {lowStock && <AlertTriangle className="h-3.5 w-3.5 inline ml-1 text-red-500" />}
+                  </span>
+                  {product.expiryDate ? (() => {
                       const days = Math.ceil((new Date(product.expiryDate) - new Date()) / (1000 * 60 * 60 * 24))
-                      return <p className={days < 0 ? 'text-error font-medium' : days <= 30 ? 'text-slate-700' : 'text-neutral-900'}>{days < 0 ? 'Expired' : days <= 30 ? `${days}d left` : new Date(product.expiryDate).toLocaleDateString()}</p>
-                    })() : <p className="text-neutral-500 text-xs">No expiry</p>}
-                  </div>
+                      return <span className={days < 0 ? 'text-error font-medium' : 'text-neutral-600'}>{days < 0 ? 'Expired' : days <= 30 ? `${days}d left` : new Date(product.expiryDate).toLocaleDateString()}</span>
+                    })() : null}
                 </div>
 
-                <div className="flex items-center gap-2 mt-3">
-                  <button
-                    type="button"
-                    onClick={(e) => { e.stopPropagation(); navigate(`/products/${product.id}`) }}
-                    className="inline-flex items-center gap-1.5 bg-neutral-50 text-neutral-700 border border-neutral-300 hover:bg-neutral-100 rounded-lg px-3 min-h-[44px] text-sm font-medium"
-                    aria-label={`View ${product.nameEn}`}
-                  >
-                    <Eye className="h-4 w-4" /> View
-                  </button>
+                <div className="flex items-center gap-2 mt-2.5">
                   {canManageInventory && (
                     <button
                       type="button"
                       onClick={(e) => { e.stopPropagation(); navigate(`/products/${product.id}?edit=1`) }}
-                      className="inline-flex items-center gap-1.5 bg-primary-50 text-primary-600 border border-primary-200 hover:bg-primary-100 rounded-lg px-3 min-h-[44px] text-sm font-medium"
+                      className="inline-flex items-center gap-1.5 bg-[rgba(118,118,128,0.12)] text-neutral-900 border-0 hover:bg-[rgba(118,118,128,0.2)] rounded-full px-4 min-h-[36px] text-sm font-medium"
                       aria-label={`Edit ${product.nameEn}`}
                     >
                       <Edit className="h-4 w-4" /> Edit

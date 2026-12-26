@@ -1037,7 +1037,7 @@ const SalesLedgerPage = () => {
   return (
     <div className={`flex flex-col flex-1 min-h-0 ${mobilePageShellClass} overflow-y-auto overscroll-contain lg:overflow-hidden bg-neutral-50`} data-testid="sales-ledger-scroll">
       {/* Header — full width, filters horizontal, export right */}
-      <div className="flex-shrink-0 bg-white border-b border-neutral-200 px-2 sm:px-4 lg:px-6 py-2 md:py-3">
+      <div className="flex-shrink-0 px-2 sm:px-1 py-2 md:py-3">
         <h1 className={`${mobilePageTitleClass} mb-2`}>Sales Ledger</h1>
         {isNarrow && !showFilters && (
           <button

@@ -987,7 +987,7 @@ const PaymentsPage = () => {
         </Alert>
       )}
       {/* Header and filters in one block: title with the real total, one primary action, filters on one row. */}
-      <div className="shrink-0 rounded-lg border border-surface-border bg-white">
+      <div className="shrink-0">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 pt-3 sm:px-4">
           <div className="min-w-0 lg:w-44 lg:shrink-0">
             <h1 className="text-lg font-semibold text-text-primary">Payments</h1>

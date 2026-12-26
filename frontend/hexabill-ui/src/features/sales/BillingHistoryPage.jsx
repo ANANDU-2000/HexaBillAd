@@ -450,7 +450,7 @@ const BillingHistoryPage = () => {
 
         <form
           onSubmit={(e) => { e.preventDefault(); setCurrentPage(1); fetchDataRef.current() }}
-          className="bg-white border border-neutral-200 rounded-lg p-2 space-y-2"
+          className="space-y-2"
         >
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative basis-full sm:basis-auto min-w-0 sm:min-w-[9rem] flex-1">

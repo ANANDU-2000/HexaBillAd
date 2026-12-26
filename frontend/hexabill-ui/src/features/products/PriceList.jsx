@@ -115,9 +115,9 @@ const PriceList = () => {
     : 0
 
   return (
-    <div className="bg-neutral-50 pb-8">
+    <div className="pb-8">
       {/* Top Bar */}
-      <div className="bg-white border-b border-neutral-200 px-4 py-3">
+      <div className="px-1 py-2">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-lg font-bold text-neutral-900">Price List Management</h1>

@@ -857,7 +857,7 @@ const CustomersPage = () => {
     <div className="flex min-h-0 flex-1 flex-col gap-3 max-w-full">
       {loadNotice}
       {/* Header: title with the real total, one primary action; search and sort on one row; tabs carry server-side counts. */}
-      <div className="shrink-0 rounded-lg border border-surface-border bg-white">
+      <div className="shrink-0">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 pt-3 sm:px-4">
           <div className="min-w-0 lg:w-44 lg:shrink-0">
             <h1 className="text-lg font-semibold text-text-primary">Customers</h1>

@@ -109,7 +109,7 @@ module.exports = {
         },
         // Status: DEFAULT is the solid colour; fg/bg/border are the tinted trio
         // (mirrors --{status}-fg/-bg/-border). Always pair colour with text or an icon.
-        success: { DEFAULT: '#1E7D36', fg: '#1E7D36', bg: '#EAF8EE', border: '#B4E6C1' },
+        success: { DEFAULT: '#1E7D36', fg: '#1D1D1F', bg: 'rgba(118,118,128,0.12)', border: 'rgba(118,118,128,0.18)' }, // Dec 26: success is calm and neutral; colour is kept for exceptions
         warning: { DEFAULT: '#A84F00', fg: '#A84F00', bg: '#FFF4E5', border: '#FFD699' },
         error: { DEFAULT: '#D70015', fg: '#C4161C', bg: '#FFEEED', border: '#FFC2BE' },
         info: { DEFAULT: '#0071E3', fg: '#0066CC', bg: '#EEF5FF', border: '#B9D6FB' },

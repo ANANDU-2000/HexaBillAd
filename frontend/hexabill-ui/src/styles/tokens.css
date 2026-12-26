@@ -54,9 +54,9 @@
 
   /* ---------- Status (fg / bg / border) ---------- */
   --color-success: #34c759;
-  --success-fg: #1e7d36;
-  --success-bg: #eaf8ee;
-  --success-border: #a7f3d0;
+  --success-fg: #1d1d1f;
+  --success-bg: rgb(118 118 128 / 0.12);
+  --success-border: rgb(118 118 128 / 0.18);
 
   --color-warning: #ff9500;
   --warning-fg: #a84f00;

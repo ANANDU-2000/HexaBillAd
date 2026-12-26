@@ -1141,7 +1141,7 @@ const ExpensesPage = () => {
 
   return (
     <div className="flex flex-col flex-1 min-h-0 w-full overflow-hidden bg-neutral-50">
-      <div className="shrink-0 border-b border-neutral-200 bg-white px-3 py-2 md:px-4 md:py-3">
+      <div className="shrink-0 px-1 py-2 md:px-1 md:py-3">
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
             <h1 className="hidden text-xl font-semibold text-neutral-900 md:block">Expenses</h1>
