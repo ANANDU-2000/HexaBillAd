@@ -276,8 +276,8 @@ const ProductDetailPage = () => {
                 onError={(e) => { e.target.style.display = 'none' }}
               />
             ) : (
-              <div className="h-24 w-24 bg-neutral-100 rounded-lg border border-neutral-200 flex items-center justify-center">
-                <Package className="h-10 w-10 text-slate-500" />
+              <div className="hb-navtile !h-20 !w-20 !rounded-[22px]" style={{ '--c': '#FFCC00' }}>
+                <Package className="h-10 w-10" strokeWidth={2} />
               </div>
             )}
           </div>
@@ -319,29 +319,29 @@ const ProductDetailPage = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white rounded-lg border border-neutral-200 p-4">
-          <p className="text-xs font-medium text-neutral-500">Cost price</p>
-          <p className="text-lg font-bold text-neutral-900 mt-1">{formatCurrency(product.costPrice ?? 0)}</p>
+        <div className="rounded-2xl bg-white p-4">
+          <p className="text-[13px] font-semibold text-[#5856D6]">Cost price</p>
+          <p className="mt-1 text-[22px] font-bold tracking-[-0.02em] text-neutral-900">{formatCurrency(product.costPrice ?? 0)}</p>
         </div>
-        <div className="bg-white rounded-lg border border-neutral-200 p-4">
-          <p className="text-xs font-medium text-neutral-500">Sell price</p>
-          <p className="text-lg font-bold text-neutral-900 mt-1">{formatCurrency(product.sellPrice ?? 0)}</p>
+        <div className="rounded-2xl bg-white p-4">
+          <p className="text-[13px] font-semibold text-[#248A3D]">Sell price</p>
+          <p className="mt-1 text-[22px] font-bold tracking-[-0.02em] text-neutral-900">{formatCurrency(product.sellPrice ?? 0)}</p>
         </div>
-        <div className="bg-white rounded-lg border border-neutral-200 p-4">
-          <p className="text-xs font-medium text-neutral-500">Unit / conversion</p>
-          <p className="text-lg font-bold text-neutral-900 mt-1">
+        <div className="rounded-2xl bg-white p-4">
+          <p className="text-[13px] font-semibold text-[#6E6E73]">Unit / conversion</p>
+          <p className="mt-1 text-[22px] font-bold tracking-[-0.02em] text-neutral-900">
             {product.unitType || '—'}
             {product.conversionToBase != null && product.conversionToBase !== 1 ? (
               <span className="text-sm font-normal text-neutral-600"> ×{product.conversionToBase}</span>
             ) : null}
           </p>
         </div>
-        <div className={`bg-white rounded-lg border p-4 ${isLowStock ? 'border-red-300 bg-error-bg/50' : 'border-neutral-200'}`}>
-          <p className="text-xs font-medium text-neutral-500 flex items-center gap-1">
+        <div className={`rounded-2xl bg-white p-4 ${isLowStock ? 'ring-1 ring-[#FF3B30]/40' : ''}`}>
+          <p className="flex items-center gap-1 text-[13px] font-semibold text-[#A05A00]">
             Stock
             {isLowStock && <AlertTriangle className="h-3.5 w-3.5 text-error" aria-hidden />}
           </p>
-          <p className={`text-lg font-bold mt-1 ${isLowStock ? 'text-error-fg' : 'text-neutral-900'}`}>
+          <p className={`mt-1 text-[22px] font-bold tracking-[-0.02em] ${isLowStock ? 'text-error-fg' : 'text-neutral-900'}`}>
             {product.stockQty ?? 0}
             <span className="text-sm font-normal text-neutral-600"> / reorder {product.reorderLevel ?? 0}</span>
           </p>
