@@ -1,10 +1,10 @@
 import { DatePresetChips } from '../../components/ui/DateRangeFilter'
 import { useState, useEffect, useCallback } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, RefreshCw, Package } from 'lucide-react'
+import { RefreshCw, CalendarDays } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { productsAPI } from '../../services/index'
-import { LoadingCard } from '../../components/Loading'
+import { ModernTable, ListPage, ListToolbar, FilterChip, Alert, TableSkeleton } from '../../components/ui'
 import { localDateString } from '../../utils/dateFormat'
 
 const todayStr = () => localDateString(new Date())
@@ -50,107 +50,78 @@ const StockAdjustmentsHistoryPage = () => {
     load()
   }, [load])
 
+  const [showDates, setShowDates] = useState(false)
+  const fmtWhen = (v) => (v ? new Date(v).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—')
+  const changeOf = (r) => {
+    const n = Number(r.adjustment)
+    return <span className={`font-medium tabular-nums ${n < 0 ? 'text-error-fg' : 'text-text-primary'}`}>{n > 0 ? '+' : ''}{r.adjustment}</span>
+  }
+  const columns = [
+    { key: 'productName', label: 'Product', mobile: 'title', render: (r) => <span className="text-text-primary">{r.productName || `#${r.productId}`}</span> },
+    { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (r) => [fmtWhen(r.adjustedAt), r.reason].filter(Boolean).join(' · ') },
+    { key: 'adjustedAt', label: 'Date', mobile: 'hidden', render: (r) => <span className="whitespace-nowrap text-neutral-600">{fmtWhen(r.adjustedAt)}</span> },
+    { key: 'adjustment', label: 'Change', align: 'right', mobile: 'trailing', render: changeOf },
+    { key: 'stock', label: 'Stock', align: 'right', mobile: 'trailingSub', render: (r) => <span className="whitespace-nowrap text-[13px] tabular-nums text-neutral-500 md:text-[14px] md:text-neutral-600">{r.oldStock} → {r.newStock}</span> },
+    { key: 'reason', label: 'Reason', mobile: 'hidden', hideBelow: 'lg', render: (r) => <span className="text-neutral-600">{r.reason || '—'}</span> },
+  ]
+
   return (
-    <div className="min-h-0 flex-1 space-y-4 overflow-y-auto">
-      <div className="flex flex-wrap items-center gap-3">
-        <Link
-          to="/more"
-          className="inline-flex items-center justify-center p-2 text-neutral-600 hover:bg-neutral-100 rounded-lg border border-neutral-200"
-          aria-label="Back"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </Link>
-        <div className="flex items-center gap-2 min-w-0">
-          <Package className="h-6 w-6 text-primary-600 shrink-0" />
-          <div>
-            <h1 className="text-xl font-bold text-neutral-900">Stock adjustment history</h1>
-            <p className="text-sm text-neutral-600">Manual corrections from the product catalog (same data as adjust-stock).</p>
-          </div>
-        </div>
-      </div>
-
-      <div data-sticky-toolbar className="sticky top-0 z-20 bg-white border border-neutral-200 rounded-lg p-4 shadow-sm flex flex-wrap items-end gap-3">
-        <div>
-          <label className="block text-xs font-medium text-neutral-600 mb-1">From</label>
-          <input aria-label="From"
-            type="date"
-            value={fromDate}
-            onChange={(e) => setFromDate(e.target.value)}
-            className="border border-neutral-300 rounded-md px-3 py-2 text-sm min-h-11"
+    <div className="flex min-h-0 w-full max-w-full flex-1 flex-col">
+      <ListPage
+        fill
+        title="Stock adjustments"
+        count={loading ? 'Loading…' : `${rows.length} manual correction${rows.length === 1 ? '' : 's'} from the product catalog`}
+        actions={(
+          <>
+            <button type="button" onClick={() => load()} aria-label="Refresh" title="Refresh" className="flex h-10 w-10 items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-neutral-700 hover:bg-[rgba(118,118,128,0.18)] max-md:!px-0">
+              <RefreshCw className="h-4 w-4" aria-hidden />
+            </button>
+            <Link to="/products" className="btn btn-secondary">Products</Link>
+          </>
+        )}
+        notices={filterProductId ? (
+          <Alert tone="info">
+            <span>Showing one product only. </span>
+            <Link to="/stock-adjustments" className="font-medium underline">Show all products</Link>
+          </Alert>
+        ) : null}
+        toolbar={(
+          <ListToolbar
+            filters={(
+              <FilterChip active aria-expanded={showDates} onClick={() => setShowDates((v) => !v)}>
+                <CalendarDays className="h-4 w-4" aria-hidden />
+                {`${fromDate || 'Any'} – ${toDate || 'Any'}`}
+              </FilterChip>
+            )}
+            below={showDates ? (
+              <div className="flex flex-wrap items-end gap-2 rounded-2xl bg-white p-3 shadow-card sm:p-4">
+                <label className="text-[13px] text-neutral-500">From
+                  <input type="date" value={fromDate} aria-label="From" onChange={(e) => setFromDate(e.target.value)} className="mt-1 block h-10 rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px] text-text-primary" />
+                </label>
+                <label className="text-[13px] text-neutral-500">To
+                  <input type="date" value={toDate} aria-label="To" onChange={(e) => setToDate(e.target.value)} className="mt-1 block h-10 rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px] text-text-primary" />
+                </label>
+                <DatePresetChips from={fromDate} to={toDate} onChange={(r) => { setFromDate(r.from); setToDate(r.to) }} className="lg:w-auto" />
+              </div>
+            ) : null}
           />
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-neutral-600 mb-1">To</label>
-          <input aria-label="To"
-            type="date"
-            value={toDate}
-            onChange={(e) => setToDate(e.target.value)}
-            className="border border-neutral-300 rounded-md px-3 py-2 text-sm min-h-11"
+        )}
+      >
+        {loading ? (
+          <TableSkeleton rows={6} />
+        ) : (
+          <ModernTable
+            fill
+            stickyHeader
+            mobileCards
+            caption="Stock adjustments"
+            data={rows}
+            columns={columns}
+            emptyTitle="No stock adjustments in this date range"
+            emptyDescription="Adjust stock from a product to see it here."
           />
-        </div>
-        <DatePresetChips from={fromDate} to={toDate} onChange={(r) => { setFromDate(r.from); setToDate(r.to) }} className="self-end" />
-        <button
-          type="button"
-          onClick={() => load()}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary-600 text-white text-sm font-medium hover:bg-primary-700 min-h-11"
-        >
-          <RefreshCw className="h-4 w-4" />
-          Refresh
-        </button>
-        <Link to="/products" className="ml-auto inline-flex min-h-11 items-center text-sm text-primary-700 hover:underline">
-          Back to products
-        </Link>
-      </div>
-
-      {filterProductId ? (
-        <div className="rounded-lg border border-primary-200 bg-primary-50 px-3 py-2 text-sm text-primary-900 flex flex-wrap items-center justify-between gap-2">
-          <span>Filtered to product ID <strong>{filterProductId}</strong> (from Products).</span>
-          <Link to="/stock-adjustments" className="font-medium text-primary-800 hover:underline">
-            Clear product filter
-          </Link>
-        </div>
-      ) : null}
-
-      {loading ? (
-        <LoadingCard message="Loading adjustments..." />
-      ) : rows.length === 0 ? (
-        <div className="bg-white border border-dashed border-neutral-300 rounded-lg p-8 text-center text-neutral-600">
-          No stock adjustments in this date range.
-        </div>
-      ) : (
-        <div className="bg-white border border-neutral-200 rounded-lg overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-neutral-200 text-sm">
-              <thead className="bg-neutral-50">
-                <tr>
-                  <th className="px-4 py-3 text-left font-medium text-neutral-600">Date</th>
-                  <th className="px-4 py-3 text-left font-medium text-neutral-600">Product</th>
-                  <th className="px-4 py-3 text-right font-medium text-neutral-600">Change</th>
-                  <th className="px-4 py-3 text-right font-medium text-neutral-600">Old → New</th>
-                  <th className="px-4 py-3 text-left font-medium text-neutral-600">Reason</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-neutral-200">
-                {rows.map((r) => (
-                  <tr key={r.id} className="hover:bg-neutral-50">
-                    <td className="px-4 py-3 whitespace-nowrap text-neutral-800">
-                      {r.adjustedAt ? new Date(r.adjustedAt).toLocaleString() : '—'}
-                    </td>
-                    <td className="px-4 py-3 text-neutral-900 font-medium">{r.productName || `#${r.productId}`}</td>
-                    <td className={`px-4 py-3 text-right font-mono ${Number(r.adjustment) < 0 ? 'text-error' : 'text-success-fg'}`}>
-                      {Number(r.adjustment) > 0 ? '+' : ''}{r.adjustment}
-                    </td>
-                    <td className="px-4 py-3 text-right text-neutral-700 font-mono text-xs">
-                      {r.oldStock} → {r.newStock}
-                    </td>
-                    <td className="px-4 py-3 text-neutral-600 max-w-md break-words">{r.reason || '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+        )}
+      </ListPage>
     </div>
   )
 }
