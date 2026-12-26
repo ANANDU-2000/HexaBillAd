@@ -104,9 +104,9 @@ const SuperAdminLayout = () => {
   const isActive = (href) => location.pathname === href
 
   return (
-    <div className="min-h-screen bg-neutral-50">
+    <div className="min-h-screen hb-clarity-bg">
       {/* Mobile Header - Premium Design */}
-      <div className="lg:hidden fixed top-0 left-0 right-0 bg-primary-900 text-white shadow-sm z-50 border-b border-primary-700">
+      <div className="lg:hidden fixed top-0 left-0 right-0 hb-frost hb-hairline-b text-neutral-900 z-50">
         <div className="flex items-center justify-between px-4 py-3">
           <button
             type="button"
@@ -115,14 +115,14 @@ const SuperAdminLayout = () => {
               e.stopPropagation()
               setSidebarOpen(true)
             }}
-            className="p-2.5 rounded-lg hover:bg-primary-700 active:bg-primary-600 transition-all duration-200 touch-manipulation shadow-sm"
+            className="p-2.5 rounded-lg hover:bg-black/[0.05] active:bg-black/[0.08] transition-all duration-200 touch-manipulation"
             aria-label="Open menu"
           >
             <Menu className="h-6 w-6" />
           </button>
           <div className="flex-1 flex items-center justify-center gap-2">
             <Logo size="default" showText={false} className="h-6 w-6" />
-            <span className="text-base font-bold">HexaBill Platform</span>
+            <span className="text-[17px] font-semibold tracking-tight">HexaBill Platform</span>
           </div>
           <button
             type="button"
@@ -130,7 +130,7 @@ const SuperAdminLayout = () => {
               e.preventDefault()
               navigate('/superadmin/error-logs')
             }}
-            className="relative p-2.5 rounded-lg hover:bg-primary-700 active:bg-primary-600 transition-all duration-200 touch-manipulation shadow-sm"
+            className="relative p-2.5 rounded-lg hover:bg-black/[0.05] active:bg-black/[0.08] transition-all duration-200 touch-manipulation"
             aria-label="Alerts"
           >
             <Bell className="h-5 w-5" />
@@ -146,7 +146,7 @@ const SuperAdminLayout = () => {
               e.preventDefault()
               navigate('/profile')
             }}
-            className="p-2.5 rounded-lg hover:bg-primary-700 active:bg-primary-600 transition-all duration-200 touch-manipulation shadow-sm"
+            className="p-2.5 rounded-lg hover:bg-black/[0.05] active:bg-black/[0.08] transition-all duration-200 touch-manipulation"
             aria-label="Profile"
           >
             <User className="h-5 w-5" />
@@ -165,8 +165,8 @@ const SuperAdminLayout = () => {
             onClick={() => setSidebarOpen(false)}
             onTouchEnd={() => setSidebarOpen(false)}
           />
-          <div className="fixed inset-y-0 left-0 w-80 max-w-[85vw] flex flex-col bg-primary-900 text-white shadow-sm transform transition-transform duration-300 ease-in-out border-r border-primary-700">
-            <div className="flex h-16 items-center justify-between px-6 border-b border-primary-700 bg-primary-900/50">
+          <div className="fixed inset-y-0 left-0 w-80 max-w-[85vw] flex flex-col bg-[#F2F2F7] text-neutral-900 shadow-lg transform transition-transform duration-300 ease-in-out">
+            <div className="flex h-16 items-center justify-between px-6 hb-hairline-b">
               <div className="flex items-center gap-3">
                 <Logo size="default" showText={false} />
                 <span className="text-lg font-bold">Platform Menu</span>
@@ -174,7 +174,7 @@ const SuperAdminLayout = () => {
               <button
                 type="button"
                 onClick={() => setSidebarOpen(false)}
-                className="p-2 rounded-lg hover:bg-primary-700 active:bg-primary-600 touch-manipulation transition-all duration-200"
+                className="p-2 rounded-full hover:bg-black/[0.05] active:bg-black/[0.08] touch-manipulation transition-all duration-200"
               >
                 <X className="h-6 w-6" />
               </button>
@@ -187,22 +187,22 @@ const SuperAdminLayout = () => {
                     key={item.name}
                     to={item.href}
                     onClick={() => setSidebarOpen(false)}
-                    className={`flex items-center px-4 py-3.5 text-base font-semibold rounded-lg touch-manipulation transition-all duration-200 ${isActive(item.href)
- ? 'bg-primary-700 text-white'
- : 'text-primary-100 hover:bg-primary-700/50 active:bg-primary-600'
+                    className={`flex items-center px-3 py-3 text-[17px] font-medium rounded-[12px] touch-manipulation transition-all duration-200 ${isActive(item.href)
+ ? 'bg-primary-600 text-white shadow-sm'
+ : 'text-neutral-900 hover:bg-black/[0.05] active:bg-black/[0.08]'
                       }`}
                   >
-                    <Icon className={`mr-4 h-5 w-5 ${isActive(item.href) ? 'text-white' : 'text-primary-300'}`} />
+                    <Icon className={`mr-4 h-5 w-5 ${isActive(item.href) ? 'text-white' : 'text-neutral-500'}`} />
                     {item.name}
                   </Link>
                 )
               })}
             </nav>
-            <div className="border-t border-primary-700 p-4 space-y-2 bg-primary-900/30">
+            <div className="hb-hairline-t p-4 space-y-2">
               <Link
                 to="/profile"
                 onClick={() => setSidebarOpen(false)}
-                className="flex items-center px-4 py-3 text-base font-semibold rounded-lg text-primary-100 hover:bg-primary-700 active:bg-primary-600 touch-manipulation transition-all duration-200"
+                className="flex items-center px-4 py-3 text-base font-semibold rounded-[12px] text-neutral-900 hover:bg-black/[0.05] active:bg-black/[0.08] touch-manipulation transition-all duration-200"
               >
                 <User className="mr-4 h-5 w-5" />
                 My Profile
@@ -213,7 +213,7 @@ const SuperAdminLayout = () => {
                   setSidebarOpen(false)
                   logout()
                 }}
-                className="flex items-center w-full px-4 py-3 text-base font-semibold text-red-300 hover:text-white hover:bg-error/20 rounded-lg touch-manipulation transition-all duration-200"
+                className="flex items-center w-full px-4 py-3 text-base font-semibold text-error-fg hover:bg-error-bg rounded-[12px] touch-manipulation transition-all duration-200"
               >
                 <LogOut className="mr-4 h-5 w-5" />
                 Sign out
@@ -225,21 +225,21 @@ const SuperAdminLayout = () => {
 
       {/* Desktop sidebar - Premium Blue Theme (collapsible) */}
       <div className={`hidden lg:fixed lg:inset-y-0 lg:flex lg:flex-col transition-all duration-300 ${sidebarCollapsed ? 'lg:w-20' : 'lg:w-60'}`}>
-        <div className="flex flex-col flex-grow bg-primary-900 text-white shadow-sm border-r border-primary-700">
+        <div className="flex flex-col flex-grow hb-frost-side hb-hairline-r text-neutral-900">
           {/* Logo Section + Toggle */}
-          <div className={`flex items-center border-b border-primary-700 py-5 ${sidebarCollapsed ? 'flex-col gap-3 px-2' : 'justify-between px-4'}`}>
+          <div className={`flex items-center hb-hairline-b py-4 ${sidebarCollapsed ? 'flex-col gap-3 px-2' : 'justify-between px-4'}`}>
             <div className={`flex items-center overflow-hidden ${sidebarCollapsed ? 'justify-center' : 'flex-1 min-w-0'}`}>
               <Logo size="default" showText={false} className="flex-shrink-0" />
               {!sidebarCollapsed && (
                 <div className="ml-3 min-w-0">
-                  <h2 className="text-lg font-bold truncate">HexaBill</h2>
-                  <p className="text-xs text-primary-300 truncate">Platform Admin</p>
+                  <h2 className="text-[17px] font-semibold tracking-tight truncate">HexaBill</h2>
+                  <p className="text-xs text-neutral-500 truncate">Platform Admin</p>
                 </div>
               )}
             </div>
             <button
               onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-              className="p-2 rounded-lg hover:bg-primary-700 text-primary-200 hover:text-white transition-all flex-shrink-0"
+              className="p-2 rounded-full hover:bg-black/[0.05] text-neutral-500 hover:text-neutral-900 transition-all flex-shrink-0"
               aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
               {sidebarCollapsed ? <PanelLeftOpen className="h-5 w-5" /> : <PanelLeftClose className="h-5 w-5" />}
@@ -247,7 +247,7 @@ const SuperAdminLayout = () => {
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 px-2 py-6 space-y-2 overflow-y-auto">
+          <nav className="flex-1 px-2.5 py-4 space-y-1 overflow-y-auto">
             {navigation.map((item) => {
               const Icon = item.icon
               return (
@@ -255,25 +255,25 @@ const SuperAdminLayout = () => {
                   key={item.name}
                   to={item.href}
                   title={sidebarCollapsed ? item.name : undefined}
-                  className={`group flex items-center rounded-lg transition-all duration-200 ${sidebarCollapsed ? 'px-3 py-3 justify-center' : 'px-4 py-3'
+                  className={`group flex items-center rounded-[10px] transition-all duration-200 ${sidebarCollapsed ? 'px-3 py-2.5 justify-center' : 'px-3 py-2.5'
  } ${isActive(item.href)
- ? 'bg-primary-700 text-white'
-                      : 'text-primary-100 hover:bg-primary-700/50 hover:text-white'
+ ? 'bg-primary-600 text-white shadow-sm'
+                      : 'text-neutral-900 hover:bg-black/[0.05]'
                     }`}
                 >
-                  <Icon className={`h-5 w-5 flex-shrink-0 ${isActive(item.href) ? 'text-white' : 'text-primary-300 group-hover:text-white'}`} />
-                  {!sidebarCollapsed && <span className="ml-3 text-sm font-semibold">{item.name}</span>}
+                  <Icon className={`h-5 w-5 flex-shrink-0 ${isActive(item.href) ? 'text-white' : 'text-neutral-500 group-hover:text-neutral-900'}`} />
+                  {!sidebarCollapsed && <span className="ml-3 text-[15px] font-medium">{item.name}</span>}
                 </Link>
               )
             })}
           </nav>
 
           {/* Logout Section */}
-          <div className="border-t border-primary-700 p-2">
+          <div className="hb-hairline-t p-2.5">
             <button
               onClick={logout}
               title={sidebarCollapsed ? 'Sign Out' : undefined}
-              className={`flex items-center w-full text-sm font-semibold text-red-200 hover:text-white hover:bg-error/20 rounded-lg transition-all duration-200 ${sidebarCollapsed ? 'px-3 py-3 justify-center' : 'px-4 py-3'
+              className={`flex items-center w-full text-[15px] font-medium text-error-fg hover:bg-error-bg rounded-[10px] transition-all duration-200 ${sidebarCollapsed ? 'px-3 py-3 justify-center' : 'px-4 py-3'
  }`}
             >
               <LogOut className="h-5 w-5 flex-shrink-0" />
@@ -292,11 +292,11 @@ const SuperAdminLayout = () => {
           </div>
         )}
         {/* Top Header Bar - Premium Design */}
-        <div className={`hidden lg:block fixed top-0 right-0 bg-white border-b border-neutral-200 shadow-sm z-30 transition-all duration-150 ${sidebarCollapsed ? 'left-20' : 'left-60'}`}>
+        <div className={`hidden lg:block fixed top-0 right-0 hb-frost hb-hairline-b z-30 transition-all duration-150 ${sidebarCollapsed ? 'left-20' : 'left-60'}`}>
           <div className="flex items-center justify-between px-6 py-4">
             <div className="flex items-center space-x-4 flex-1 min-w-0">
               <div className="min-w-0 flex-1">
-                <h1 className="text-xl font-bold text-neutral-900">Platform Administration</h1>
+                <h1 data-keep-size className="text-[20px] font-semibold tracking-tight text-neutral-900">Platform Administration</h1>
                 <p className="text-sm text-neutral-500">Manage tenants, subscriptions, and platform metrics</p>
               </div>
             </div>
@@ -306,7 +306,7 @@ const SuperAdminLayout = () => {
                 <button
                   type="button"
                   onClick={() => setShowAlertDropdown(!showAlertDropdown)}
-                  className="relative p-2.5 hover:bg-neutral-100 rounded-lg transition-all"
+                  className="relative p-2.5 hover:bg-black/[0.05] rounded-full transition-all"
                   aria-label="Critical alerts"
                 >
                   <Bell className="h-5 w-5 text-neutral-600" />
@@ -317,7 +317,7 @@ const SuperAdminLayout = () => {
                   )}
                 </button>
                 {showAlertDropdown && (
-                  <div className="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-sm border border-neutral-200 py-2 z-50">
+                  <div className="absolute right-0 mt-2 w-80 hb-frost rounded-2xl shadow-lg py-2 z-50">
                     <div className="px-4 py-2 border-b border-neutral-100">
                       <p className="text-sm font-semibold text-neutral-900">Critical events</p>
                       <p className="text-xs text-neutral-500 mt-0.5">
@@ -346,7 +346,7 @@ const SuperAdminLayout = () => {
                 )}
               </div>
 
-              <div className="flex items-center space-x-2 px-3 py-1.5 bg-primary-700 text-white rounded-md">
+              <div className="flex items-center space-x-2 px-3 py-1.5 bg-primary-600/10 text-primary-700 rounded-full">
                 <Shield className="h-4 w-4" />
                 <span className="text-sm font-semibold">System Admin</span>
               </div>
@@ -355,21 +355,21 @@ const SuperAdminLayout = () => {
               <div className="relative" ref={profileDropdownRef}>
                 <button
                   onClick={() => setShowProfileDropdown(!showProfileDropdown)}
-                  className="flex items-center space-x-3 px-4 py-2 hover:bg-neutral-100 rounded-lg transition-all duration-200"
+                  className="flex items-center space-x-3 px-3 py-1.5 hover:bg-black/[0.05] rounded-full transition-all duration-200"
                 >
                   <div className="hidden md:block text-right">
                     <p className="text-sm font-semibold text-neutral-900">{user?.name || 'Admin'}</p>
                     <p className="text-xs text-neutral-500">Super Admin</p>
                   </div>
-                  <div className="h-8 w-8 rounded-full bg-primary-600 flex items-center justify-center">
+                  <div className="h-8 w-8 rounded-full bg-gradient-to-b from-neutral-400 to-neutral-500 flex items-center justify-center">
                     <User className="h-5 w-5 text-white" />
                   </div>
                   <ChevronDown className={`h-4 w-4 text-neutral-600 transition-transform duration-200 ${showProfileDropdown ? 'rotate-180' : ''}`} />
                 </button>
 
                 {showProfileDropdown && (
-                  <div className="absolute right-0 mt-2 w-64 bg-white rounded-lg shadow-sm border border-neutral-200 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
-                    <div className="px-3 py-2 border-b border-neutral-200 bg-primary-50">
+                  <div className="absolute right-0 mt-2 w-64 hb-frost rounded-2xl shadow-lg py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-200">
+                    <div className="px-4 py-2 border-b border-black/[0.06]">
                       <p className="text-sm font-semibold text-neutral-900">{user?.name}</p>
                       <p className="text-xs text-primary-600">Super Admin</p>
                     </div>
@@ -401,7 +401,7 @@ const SuperAdminLayout = () => {
           </div>
         </div>
         {/* Page content - use full available width */}
-        <main className="flex-1 pb-6 pt-14 lg:pt-24 min-w-0">
+        <main id="main-content" className="flex-1 pb-6 pt-14 lg:pt-24 min-w-0">
           <div className="py-1 sm:py-2 lg:py-6">
             <div className="w-full px-4 sm:px-6 lg:px-8">
           {maintenanceOn && (

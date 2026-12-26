@@ -60,7 +60,7 @@ export function DriverRoutesPage() {
         <ul className="space-y-2" data-testid="my-routes-list">
           {state.routes.map((r) => (
             <li key={r.id}>
-              <Link to={`/my-routes/${r.id}`} className="flex min-h-[56px] items-center justify-between rounded-lg border border-neutral-200 bg-white px-4 py-3 hover:bg-neutral-50">
+              <Link to={`/my-routes/${r.id}`} className="flex min-h-[60px] items-center justify-between rounded-2xl bg-white px-4 py-3 shadow-card hover:bg-neutral-50">
                 <span>
                   <span className="block font-medium text-text-primary">{r.name}</span>
                   {r.branchName && <span className="block text-sm text-neutral-600">{r.branchName}</span>}
@@ -329,7 +329,7 @@ export default function DriverRoutePage() {
       )}
 
       {undo && (
-        <div className="flex items-center justify-between gap-2 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm text-neutral-800" role="status" data-testid="reorder-undo">
+        <div className="flex items-center justify-between gap-2 rounded-xl bg-[rgba(118,118,128,0.12)] px-3 py-2 text-sm text-neutral-800" role="status" data-testid="reorder-undo">
           <span>Order updated to save distance</span>
           <button type="button" onClick={() => { setLocalOrder(undo.prevIds); setUndo(null); clearTimeout(undoTimer.current) }} className="inline-flex min-h-[36px] items-center gap-1 font-medium text-primary-700 underline">
             <Undo2 className="h-4 w-4" aria-hidden="true" /> Undo
@@ -340,7 +340,7 @@ export default function DriverRoutePage() {
       {summaryRun && phase !== 'running' && (
         <div className="grid grid-cols-4 gap-2 text-center" data-testid="run-summary">
           {runSummaryParts(summaryRun).map((p) => (
-            <div key={p.key} className="rounded-lg border border-neutral-200 bg-white px-1 py-2">
+            <div key={p.key} className="rounded-2xl bg-white px-1 py-2 shadow-card">
               <div className="text-lg font-semibold text-text-primary" data-testid={`summary-${p.key}`}>{p.value}</div>
               <div className="text-xs text-neutral-600">{p.label}</div>
             </div>
@@ -364,7 +364,7 @@ export default function DriverRoutePage() {
       )}
 
       {needLocation.length > 0 && (
-        <div className="rounded-lg border border-neutral-200 bg-white p-3" data-testid="location-needed">
+        <div className="rounded-2xl bg-white p-4 shadow-card" data-testid="location-needed">
           <p className="flex items-center gap-1 text-sm font-medium text-warning-fg"><MapPin className="h-4 w-4" aria-hidden="true" /> Location needed</p>
           <p className="mt-1 text-sm text-neutral-700">These stops have no shop location, so they are not on the map and have no directions. When you press Delivered there, your location goes to the office to confirm.</p>
           <ul className="mt-1 list-disc pl-5 text-sm text-neutral-800">
@@ -393,11 +393,11 @@ export default function DriverRoutePage() {
           />
           {line.source === 'straight' && points.length > 1 && <p className="text-xs text-neutral-600">Straight-line route: road directions are not available right now.</p>}
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={showMe} data-testid="show-me" className="inline-flex min-h-[44px] items-center gap-1 rounded-md border border-neutral-300 bg-white px-3 text-sm">
+            <button type="button" onClick={showMe} data-testid="show-me" className="inline-flex min-h-[44px] items-center gap-1 rounded-full border-0 bg-[rgba(118,118,128,0.12)] px-3 text-sm">
               <MapPinned className="h-4 w-4" aria-hidden="true" /> Show me on map
             </button>
             {nav && (
-              <a href={nav.url} target="_blank" rel="noopener noreferrer" data-testid="navigate-remaining" className="inline-flex min-h-[44px] items-center gap-1 rounded-md border border-neutral-300 bg-white px-3 text-sm">
+              <a href={nav.url} target="_blank" rel="noopener noreferrer" data-testid="navigate-remaining" className="inline-flex min-h-[44px] items-center gap-1 rounded-full border-0 bg-[rgba(118,118,128,0.12)] px-3 text-sm">
                 <Navigation className="h-4 w-4" aria-hidden="true" /> Navigate remaining stops ({nav.count})
               </a>
             )}
@@ -436,10 +436,10 @@ export default function DriverRoutePage() {
               ))}
             </div>
             <label className="block text-sm font-medium text-neutral-800" htmlFor="end-note">Note for the office (optional)</label>
-            <textarea id="end-note" rows={2} maxLength={500} value={endNote} onChange={(e) => setEndNote(e.target.value)} className="w-full rounded-md border border-neutral-300 px-3 py-2 text-sm" />
+            <textarea id="end-note" rows={2} maxLength={500} value={endNote} onChange={(e) => setEndNote(e.target.value)} className="w-full rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 py-2 text-[15px]" />
             <div className="flex justify-end gap-2">
-              <button type="button" className="min-h-[44px] rounded-md border border-neutral-300 px-3 text-sm" disabled={busy} onClick={() => setEndOpen(false)}>Keep going</button>
-              <button type="button" className="min-h-[44px] rounded-md bg-primary-600 px-3 text-sm font-medium text-white disabled:opacity-60" disabled={busy} onClick={endRoute}>End route</button>
+              <button type="button" className="min-h-[44px] rounded-full border-0 bg-[rgba(118,118,128,0.12)] px-4 text-sm" disabled={busy} onClick={() => setEndOpen(false)}>Keep going</button>
+              <button type="button" className="min-h-[44px] rounded-full bg-primary-600 px-3 text-sm font-medium text-white disabled:opacity-60" disabled={busy} onClick={endRoute}>End route</button>
             </div>
           </div>
         </Modal>

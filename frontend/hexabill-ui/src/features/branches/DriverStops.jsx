@@ -22,7 +22,7 @@ export function NextStopCard({ stop, busy, canRecordPayment, meters, showImHere,
   const navUrl = stopNavigationUrl(stop)
   const done = ['delivered', 'failed', 'skipped'].includes(stop.mapStatus)
   return (
-    <section className="rounded-lg border-2 border-primary-600 bg-white p-4 space-y-3" data-testid="next-stop" aria-label="Next stop">
+    <section className="rounded-2xl bg-white p-4 space-y-3 shadow-card ring-2 ring-primary-600/80" data-testid="next-stop" aria-label="Next stop">
       <div className="flex items-start gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-600 text-base font-semibold text-white" aria-label={`Stop ${stop.position}`}>{stop.position}</span>
         <div className="min-w-0 flex-1">
@@ -39,23 +39,23 @@ export function NextStopCard({ stop, busy, canRecordPayment, meters, showImHere,
       {!done && (
         <div className="space-y-2">
           {navUrl && (
-            <a href={navUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-md border border-neutral-300 bg-white px-4 text-base font-medium text-neutral-900">
+            <a href={navUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full border border-neutral-300 bg-white px-4 text-base font-medium text-neutral-900">
               <Navigation className="h-5 w-5" aria-hidden="true" /> Navigate
             </a>
           )}
-          <button type="button" disabled={busy} onClick={() => onDelivered(stop)} className="inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-md bg-success px-4 text-lg font-semibold text-white disabled:opacity-60">
+          <button type="button" disabled={busy} onClick={() => onDelivered(stop)} className="inline-flex min-h-[56px] w-full items-center justify-center gap-2 rounded-full bg-success px-4 text-lg font-semibold text-white disabled:opacity-60">
             <Check className="h-5 w-5" aria-hidden="true" /> Delivered
           </button>
-          <button type="button" disabled={busy} onClick={() => onProblem(stop)} className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-neutral-300 bg-white px-3 text-sm font-medium text-neutral-800 disabled:opacity-60">
+          <button type="button" disabled={busy} onClick={() => onProblem(stop)} className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-neutral-300 bg-white px-3 text-sm font-medium text-neutral-800 disabled:opacity-60">
             <AlertTriangle className="h-4 w-4" aria-hidden="true" /> Problem
           </button>
           {canRecordPayment && hasBalance(stop) && (
-            <Link to={`/payments?customerId=${stop.customerId}`} className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md border border-neutral-300 bg-white px-3 text-sm font-medium text-neutral-800">
+            <Link to={`/payments?customerId=${stop.customerId}`} className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-neutral-300 bg-white px-3 text-sm font-medium text-neutral-800">
               <Wallet className="h-4 w-4" aria-hidden="true" /> Collect
             </Link>
           )}
           {showImHere && stop.mapStatus !== 'arrived' && (
-            <button type="button" disabled={busy} onClick={() => onArrive(stop)} data-testid={`im-here-${stop.customerId}`} className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-md px-3 text-sm font-medium text-info-fg underline disabled:opacity-60">
+            <button type="button" disabled={busy} onClick={() => onArrive(stop)} data-testid={`im-here-${stop.customerId}`} className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-3 text-sm font-medium text-info-fg underline disabled:opacity-60">
               <LocateFixed className="h-4 w-4" aria-hidden="true" /> I'm here
             </button>
           )}
@@ -69,9 +69,9 @@ export function NextStopCard({ stop, busy, canRecordPayment, meters, showImHere,
 export function StopRow({ stop, onFocus }) {
   return (
     <li data-testid={`stop-${stop.customerId}`}>
-      <button type="button" onClick={() => onFocus(stop)} className="flex min-h-[44px] w-full items-center gap-3 rounded-md border border-neutral-200 bg-white px-3 text-left hover:bg-neutral-50">
+      <button type="button" onClick={() => onFocus(stop)} className="flex min-h-[52px] w-full items-center gap-3 rounded-2xl bg-white px-4 text-left shadow-card hover:bg-neutral-50">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-sm font-semibold text-neutral-800">{stop.position}</span>
-        <span className="min-w-0 flex-1 truncate text-sm font-medium text-text-primary">{stop.customerName}</span>
+        <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-text-primary">{stop.customerName}</span>
         <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-neutral-700" data-testid={`stop-status-${stop.customerId}`}>
           <span className={`h-2 w-2 rounded-full ${DOT[stop.mapStatus] || DOT.not_reached}`} aria-hidden="true" />{statusLabel(stop.mapStatus)}
         </span>
@@ -88,12 +88,12 @@ export function ProblemSheet({ stop, busy, onPick, onClose }) {
     <Modal isOpen title={`Problem at ${stop.customerName}`} onClose={() => !busy && onClose()}>
       <div className="space-y-2" data-testid="problem-sheet">
         {PROBLEM_REASONS.map((r) => (
-          <button key={r.id} type="button" disabled={busy} onClick={() => onPick(problemOutcome(r.id))} className="min-h-[52px] w-full rounded-md border border-neutral-300 bg-white px-4 text-base font-medium text-neutral-900 hover:bg-neutral-50 disabled:opacity-60">
+          <button key={r.id} type="button" disabled={busy} onClick={() => onPick(problemOutcome(r.id))} className="min-h-[52px] w-full rounded-full border-0 bg-[rgba(118,118,128,0.12)] px-4 text-base font-medium text-neutral-900 hover:bg-neutral-50 disabled:opacity-60">
             {r.label}
           </button>
         ))}
         {!other ? (
-          <button type="button" onClick={() => setOther(true)} className="min-h-[52px] w-full rounded-md border border-neutral-300 bg-white px-4 text-base font-medium text-neutral-900 hover:bg-neutral-50">Other</button>
+          <button type="button" onClick={() => setOther(true)} className="min-h-[52px] w-full rounded-full border-0 bg-[rgba(118,118,128,0.12)] px-4 text-base font-medium text-neutral-900 hover:bg-neutral-50">Other</button>
         ) : (
           <div className="space-y-2">
             <label htmlFor="problem-other" className="block text-sm font-medium text-neutral-800">What happened?</label>

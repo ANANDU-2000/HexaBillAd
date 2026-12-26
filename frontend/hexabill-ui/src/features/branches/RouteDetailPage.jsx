@@ -695,31 +695,31 @@ const RouteDetailPage = () => {
       {activeTab === 'overview' && (
         <>
           <div className="mb-3 flex flex-wrap items-center gap-2">
-            <input aria-label="Date" type="date" value={dateDraftFrom} onChange={(e) => setDateDraftFrom(e.target.value)} className="border border-neutral-300 rounded px-2 py-1 text-sm" />
-            <input aria-label="Date" type="date" value={dateDraftTo} onChange={(e) => setDateDraftTo(e.target.value)} className="border border-neutral-300 rounded px-2 py-1 text-sm" />
-            <button type="button" onClick={applyDateRange} className="px-3 py-1.5 bg-primary-600 text-white rounded-lg hover:bg-primary-700 text-sm font-medium">Apply</button>
+            <input aria-label="Date" type="date" value={dateDraftFrom} onChange={(e) => setDateDraftFrom(e.target.value)} className="min-h-[36px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-sm" />
+            <input aria-label="Date" type="date" value={dateDraftTo} onChange={(e) => setDateDraftTo(e.target.value)} className="min-h-[36px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-sm" />
+            <button type="button" onClick={applyDateRange} className="min-h-[36px] px-4 bg-primary-600 text-white rounded-full hover:bg-primary-700 text-sm font-semibold">Apply</button>
           </div>
           {summary && (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-4">
-              <div className="bg-white rounded-lg border border-neutral-200 p-3">
+              <div className="bg-white rounded-2xl shadow-card px-4 py-3">
                 <p className="text-sm text-neutral-500">Total Sales</p>
-                <p className="text-lg font-semibold text-neutral-900">{formatCurrency(summary.totalSales)}</p>
+                <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{formatCurrency(summary.totalSales)}</p>
               </div>
-              <div className="bg-white rounded-lg border border-neutral-200 p-3">
+              <div className="bg-white rounded-2xl shadow-card px-4 py-3">
                 <p className="text-sm text-neutral-500">Paid</p>
-                <p className="text-lg font-semibold text-success">{formatCurrency(summary.totalPayments ?? 0)}</p>
+                <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-success">{formatCurrency(summary.totalPayments ?? 0)}</p>
               </div>
-              <div className="bg-white rounded-lg border border-neutral-200 p-3">
+              <div className="bg-white rounded-2xl shadow-card px-4 py-3">
                 <p className="text-sm text-neutral-500">Unpaid / Pending</p>
-                <p className="text-lg font-semibold text-warning">{formatCurrency(summary.unpaidAmount ?? 0)}</p>
+                <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-warning">{formatCurrency(summary.unpaidAmount ?? 0)}</p>
               </div>
-              <div className="bg-white rounded-lg border border-neutral-200 p-3">
+              <div className="bg-white rounded-2xl shadow-card px-4 py-3">
                 <p className="text-sm text-neutral-500">Total Expenses</p>
-                <p className="text-lg font-semibold text-neutral-900">{formatCurrency(summary.totalExpenses)}</p>
+                <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{formatCurrency(summary.totalExpenses)}</p>
               </div>
-              <div className="bg-white rounded-lg border border-neutral-200 p-3">
+              <div className="bg-white rounded-2xl shadow-card px-4 py-3">
                 <p className="text-sm text-neutral-500">Profit</p>
-                <p className={`text-lg font-semibold ${summary.profit >= 0 ? 'text-success' : 'text-error'}`}>{formatCurrency(summary.profit)}</p>
+                <p className={`mt-0.5 text-[19px] font-semibold tracking-tight ${summary.profit >= 0 ? 'text-success' : 'text-error'}`}>{formatCurrency(summary.profit)}</p>
               </div>
             </div>
           )}
@@ -736,7 +736,7 @@ const RouteDetailPage = () => {
           {(!route.customers || route.customers.length === 0) ? (
             <p className="text-neutral-500 py-6">No customers on this route. Add customers and assign them to this route.</p>
           ) : (
-            <div className="overflow-x-auto border border-neutral-200 rounded-lg">
+            <div className="overflow-x-auto rounded-2xl bg-white shadow-card">
               <table className="min-w-full divide-y divide-neutral-200">
                 <thead className="bg-neutral-50 sticky top-0">
                   <tr>
@@ -777,7 +777,7 @@ const RouteDetailPage = () => {
           ) : (
             <>
             {/* Phone: invoice, customer, total and status together with a 44px View action (UX-02) */}
-            <ul className="md:hidden divide-y divide-neutral-200 border border-neutral-200 rounded-lg bg-white" aria-label="Route invoices">
+            <ul className="md:hidden divide-y divide-neutral-100 rounded-2xl bg-white shadow-card" aria-label="Route invoices">
               {routeSales.map(s => {
                 const status = (s.status || 'Pending')
                 const tone = status.toLowerCase() === 'paid' ? 'bg-green-100 text-success-fg' : status.toLowerCase() === 'partial' ? 'bg-warning-bg text-warning-fg' : 'bg-red-100 text-error-fg'
@@ -806,7 +806,7 @@ const RouteDetailPage = () => {
                 )
               })}
             </ul>
-            <div className="hidden md:block overflow-x-auto border border-neutral-200 rounded-lg">
+            <div className="hidden md:block overflow-x-auto rounded-2xl bg-white shadow-card">
               <table className="min-w-full divide-y divide-neutral-200">
                 <thead className="bg-neutral-50 sticky top-0">
                   <tr>
@@ -977,7 +977,7 @@ const RouteDetailPage = () => {
             {(!route?.staff || route.staff.length === 0) && !route?.assignedStaffName ? (
               <p className="text-neutral-500 py-6">No staff assigned to this route. Click "Assign Staff" above.</p>
             ) : (
-              <div className="overflow-x-auto border border-neutral-200 rounded-lg">
+              <div className="overflow-x-auto rounded-2xl bg-white shadow-card">
                 <table className="min-w-full divide-y divide-neutral-200">
                   <thead className="bg-neutral-50 sticky top-0">
                     <tr>
@@ -1031,7 +1031,7 @@ const RouteDetailPage = () => {
               ) : (
                 <ul className="space-y-2 max-h-64 overflow-y-auto">
                   {routeStaffToAssign.map(u => (
-                    <li key={u.id} className="flex items-center justify-between p-2 rounded border border-neutral-200 hover:bg-neutral-50">
+                    <li key={u.id} className="flex min-h-[48px] items-center justify-between px-4 py-2.5 rounded-2xl bg-white shadow-card hover:bg-neutral-50">
                       <div>
                         <span className="font-medium">{u.name}</span>
                         <span className="text-sm text-neutral-500 ml-2">{u.email}</span>
@@ -1056,9 +1056,9 @@ const RouteDetailPage = () => {
       {activeTab === 'performance' && (
         <div>
           <div className="mb-4 flex flex-wrap items-center gap-2">
-            <input aria-label="Date" type="date" value={dateDraftFrom} onChange={(e) => setDateDraftFrom(e.target.value)} className="border border-neutral-300 rounded px-2 py-1 text-sm" />
-            <input aria-label="Date" type="date" value={dateDraftTo} onChange={(e) => setDateDraftTo(e.target.value)} className="border border-neutral-300 rounded px-2 py-1 text-sm" />
-            <button type="button" onClick={applyDateRange} className="px-3 py-1.5 bg-primary-600 text-white rounded-lg hover:bg-primary-700 text-sm font-medium">Apply</button>
+            <input aria-label="Date" type="date" value={dateDraftFrom} onChange={(e) => setDateDraftFrom(e.target.value)} className="min-h-[36px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-sm" />
+            <input aria-label="Date" type="date" value={dateDraftTo} onChange={(e) => setDateDraftTo(e.target.value)} className="min-h-[36px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-sm" />
+            <button type="button" onClick={applyDateRange} className="min-h-[36px] px-4 bg-primary-600 text-white rounded-full hover:bg-primary-700 text-sm font-semibold">Apply</button>
           </div>
           {summary && (
             <>
@@ -1097,17 +1097,17 @@ const RouteDetailPage = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
                 <div className="bg-white rounded-lg border border-neutral-200 p-4">
                   <p className="text-sm text-neutral-500">Cost of Goods Sold</p>
-                  <p className="text-lg font-semibold text-neutral-900">{formatCurrency(summary.costOfGoodsSold || 0)}</p>
+                  <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{formatCurrency(summary.costOfGoodsSold || 0)}</p>
                 </div>
                 <div className="bg-white rounded-lg border border-neutral-200 p-4">
                   <p className="text-sm text-neutral-500">Gross Profit</p>
-                  <p className={`text-lg font-semibold ${(summary.totalSales - (summary.costOfGoodsSold || 0)) >= 0 ? 'text-success' : 'text-error'}`}>
+                  <p className={`mt-0.5 text-[19px] font-semibold tracking-tight ${(summary.totalSales - (summary.costOfGoodsSold || 0)) >= 0 ? 'text-success' : 'text-error'}`}>
                     {formatCurrency(summary.totalSales - (summary.costOfGoodsSold || 0))}
                   </p>
                 </div>
                 <div className="bg-white rounded-lg border border-neutral-200 p-4">
                   <p className="text-sm text-neutral-500">Gross Margin</p>
-                  <p className={`text-lg font-semibold ${summary.totalSales > 0 && ((summary.totalSales - (summary.costOfGoodsSold || 0)) / summary.totalSales * 100) >= 0 ? 'text-success' : 'text-error'}`}>
+                  <p className={`mt-0.5 text-[19px] font-semibold tracking-tight ${summary.totalSales > 0 && ((summary.totalSales - (summary.costOfGoodsSold || 0)) / summary.totalSales * 100) >= 0 ? 'text-success' : 'text-error'}`}>
                     {summary.totalSales > 0 ? `${((summary.totalSales - (summary.costOfGoodsSold || 0)) / summary.totalSales * 100).toFixed(1)}%` : '—'}
                   </p>
                 </div>
@@ -1120,21 +1120,21 @@ const RouteDetailPage = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div>
                     <p className="text-sm text-neutral-500">Invoice Count</p>
-                    <p className="text-lg font-semibold text-neutral-900">{summary.invoiceCount ?? 0}</p>
+                    <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{summary.invoiceCount ?? 0}</p>
                   </div>
                   <div>
                     <p className="text-sm text-neutral-500">Average Invoice Size</p>
-                    <p className="text-lg font-semibold text-neutral-900">
+                    <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">
                       {(summary.invoiceCount ?? 0) > 0 ? formatCurrency(summary.totalSales / (summary.invoiceCount ?? 1)) : '—'}
                     </p>
                   </div>
                   <div>
                     <p className="text-sm text-neutral-500">Visits Recorded</p>
-                    <p className="text-lg font-semibold text-neutral-900">{summary.visitCount ?? 0}</p>
+                    <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{summary.visitCount ?? 0}</p>
                   </div>
                   <div>
                     <p className="text-sm text-neutral-500">Expense Ratio</p>
-                    <p className="text-lg font-semibold text-neutral-900">
+                    <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">
                       {summary.totalSales > 0 ? `${(summary.totalExpenses / summary.totalSales * 100).toFixed(1)}%` : '—'}
                     </p>
                   </div>
@@ -1161,7 +1161,7 @@ const RouteDetailPage = () => {
               </p>
               <div className="grid grid-cols-4 gap-2 text-center">
                 {runSummaryParts(runState.current || runState.last).map((p) => (
-                  <div key={p.key} className="rounded border border-neutral-200 px-1 py-1">
+                  <div key={p.key} className="rounded-xl bg-white shadow-card px-1.5 py-1.5">
                     <div className="font-semibold">{p.value}</div>
                     <div className="text-xs text-neutral-600">{p.label}</div>
                   </div>
@@ -1176,7 +1176,7 @@ const RouteDetailPage = () => {
               type="date"
               value={collectionSheetDate}
               onChange={(e) => setCollectionSheetDate(e.target.value)}
-              className="border border-neutral-300 rounded px-2 py-1 text-sm"
+              className="min-h-[36px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-sm"
             />
             <button
               type="button"

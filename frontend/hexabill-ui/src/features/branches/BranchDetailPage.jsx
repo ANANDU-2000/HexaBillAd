@@ -577,52 +577,52 @@ const BranchDetailPage = () => {
       {activeTab === 'overview' && (
         <>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-3">
-            <div className="bg-white rounded-lg border border-neutral-200 p-2.5">
+            <div className="bg-white rounded-2xl shadow-card px-4 py-3">
               <p className="text-xs text-neutral-500">Total Sales</p>
-              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="text-base font-semibold text-neutral-900">{formatCurrency(summary?.totalSales ?? 0)}</p>}
+              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{formatCurrency(summary?.totalSales ?? 0)}</p>}
             </div>
-            <div className="bg-white rounded-lg border border-neutral-200 p-2.5">
+            <div className="bg-white rounded-2xl shadow-card px-4 py-3">
               <p className="text-xs text-neutral-500">Paid</p>
-              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="text-base font-semibold text-success">{formatCurrency(summary?.totalPayments ?? 0)}</p>}
+              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-success">{formatCurrency(summary?.totalPayments ?? 0)}</p>}
             </div>
-            <div className="bg-white rounded-lg border border-neutral-200 p-2.5">
+            <div className="bg-white rounded-2xl shadow-card px-4 py-3">
               <p className="text-xs text-neutral-500">Unpaid</p>
-              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="text-base font-semibold text-warning">{formatCurrency(summary?.unpaidAmount ?? 0)}</p>}
+              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-warning">{formatCurrency(summary?.unpaidAmount ?? 0)}</p>}
             </div>
-            <div className="bg-white rounded-lg border border-neutral-200 p-2.5">
+            <div className="bg-white rounded-2xl shadow-card px-4 py-3">
               <p className="text-xs text-neutral-500">COGS</p>
-              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="text-base font-semibold text-neutral-900">{formatCurrency(summary?.costOfGoodsSold ?? 0)}</p>}
+              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{formatCurrency(summary?.costOfGoodsSold ?? 0)}</p>}
             </div>
-            <div className="bg-white rounded-lg border border-neutral-200 p-2.5">
+            <div className="bg-white rounded-2xl shadow-card px-4 py-3">
               <p className="text-xs text-neutral-500">Expenses</p>
-              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="text-base font-semibold text-neutral-900">{formatCurrency(summary?.totalExpenses ?? 0)}</p>}
+              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{formatCurrency(summary?.totalExpenses ?? 0)}</p>}
             </div>
-            <div className="bg-white rounded-lg border border-neutral-200 p-2.5">
+            <div className="bg-white rounded-2xl shadow-card px-4 py-3">
               <p className="text-xs text-neutral-500">Profit / Loss</p>
-              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className={`text-base font-semibold ${(summary?.profit ?? 0) >= 0 ? 'text-success' : 'text-error'}`}>{formatCurrency(summary?.profit ?? 0)}</p>}
+              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className={`mt-0.5 text-[19px] font-semibold tracking-tight ${(summary?.profit ?? 0) >= 0 ? 'text-success' : 'text-error'}`}>{formatCurrency(summary?.profit ?? 0)}</p>}
             </div>
           </div>
           <p className="text-xs text-neutral-500 mb-1">Date range: {fromDate} to {toDate}</p>
           <div className="flex items-center gap-2 mb-3 flex-wrap">
-            <input aria-label="Date" type="date" value={dateDraft.from} onChange={(e) => setDateDraft(prev => ({ ...prev, from: e.target.value }))} className="border border-neutral-300 rounded px-2 py-1 text-xs" />
+            <input aria-label="Date" type="date" value={dateDraft.from} onChange={(e) => setDateDraft(prev => ({ ...prev, from: e.target.value }))} className="min-h-[36px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-sm" />
             <span className="text-neutral-500 text-sm">to</span>
-            <input aria-label="Date" type="date" value={dateDraft.to} onChange={(e) => setDateDraft(prev => ({ ...prev, to: e.target.value }))} className="border border-neutral-300 rounded px-2 py-1 text-xs" />
-            <button type="button" onClick={applyDateRange} className="inline-flex items-center gap-1 px-2 py-1 bg-primary-600 text-white text-xs font-medium rounded hover:bg-primary-700"><Filter className="h-3 w-3" />Apply</button>
+            <input aria-label="Date" type="date" value={dateDraft.to} onChange={(e) => setDateDraft(prev => ({ ...prev, to: e.target.value }))} className="min-h-[36px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-sm" />
+            <button type="button" onClick={applyDateRange} className="inline-flex items-center gap-1 min-h-[36px] px-4 bg-primary-600 text-white text-sm font-semibold rounded-full hover:bg-primary-700"><Filter className="h-3 w-3" />Apply</button>
           </div>
-          <h2 className="text-sm font-medium text-neutral-800 mb-2">Routes</h2>
+          <h2 className="mt-2 text-[17px] font-semibold tracking-tight text-neutral-900 mb-2">Routes</h2>
           {(!summary?.routes || summary.routes.length === 0) ? (
             <p className="text-sm text-neutral-500">No routes in this branch.{canManage && ' Click "Add Route" to create one.'}</p>
           ) : (
             <ul className="space-y-1.5">
               {summary.routes?.map((r) => (
-                <li key={r.routeId || r.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-2 px-2.5 bg-white rounded border border-neutral-200 text-sm">
+                <li key={r.routeId || r.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 min-h-[52px] py-3 px-4 bg-white rounded-2xl shadow-card text-[15px]">
                   <Link
                     to={`/routes/${r.routeId || r.id}?fromDate=${fromDate}&toDate=${toDate}`}
                     className="font-medium text-primary-600 hover:underline"
                   >
                     {r.routeName || r.name}
                   </Link>
-                  <div className="flex gap-3 flex-wrap text-xs">
+                  <div className="flex gap-3 flex-wrap text-[13px]">
                     {(r.invoiceCount ?? 0) > 0 && <span className="text-neutral-500">{r.invoiceCount} inv.</span>}
                     <span className="text-neutral-600">Sales: {formatCurrency(r.totalSales)}</span>
                     <span className="text-neutral-600">Exp: {formatCurrency(r.totalExpenses)}</span>
@@ -639,15 +639,15 @@ const BranchDetailPage = () => {
         <div>
           <p className="text-xs text-neutral-500 mb-1">Date range: {fromDate} to {toDate}</p>
           <div className="flex items-center gap-2 mb-3 flex-wrap">
-            <input aria-label="Date" type="date" value={dateDraft.from} onChange={(e) => setDateDraft(prev => ({ ...prev, from: e.target.value }))} className="border border-neutral-300 rounded px-2 py-1 text-xs" />
+            <input aria-label="Date" type="date" value={dateDraft.from} onChange={(e) => setDateDraft(prev => ({ ...prev, from: e.target.value }))} className="min-h-[36px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-sm" />
             <span className="text-neutral-500 text-sm">to</span>
-            <input aria-label="Date" type="date" value={dateDraft.to} onChange={(e) => setDateDraft(prev => ({ ...prev, to: e.target.value }))} className="border border-neutral-300 rounded px-2 py-1 text-xs" />
-            <button type="button" onClick={applyDateRange} className="inline-flex items-center gap-1 px-2 py-1 bg-primary-600 text-white text-xs font-medium rounded hover:bg-primary-700"><Filter className="h-3 w-3" />Apply</button>
+            <input aria-label="Date" type="date" value={dateDraft.to} onChange={(e) => setDateDraft(prev => ({ ...prev, to: e.target.value }))} className="min-h-[36px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-sm" />
+            <button type="button" onClick={applyDateRange} className="inline-flex items-center gap-1 min-h-[36px] px-4 bg-primary-600 text-white text-sm font-semibold rounded-full hover:bg-primary-700"><Filter className="h-3 w-3" />Apply</button>
           </div>
           {(!summary?.routes || summary.routes.length === 0) ? (
             <p className="text-sm text-neutral-500 py-4">No routes yet. {canManage && 'Click "Add Route" above.'}</p>
           ) : (
-            <div className="overflow-x-auto border border-neutral-200 rounded-lg">
+            <div className="overflow-x-auto rounded-2xl bg-white shadow-card">
               <table className="min-w-full divide-y divide-neutral-200 text-sm">
                 <thead className="bg-neutral-50 sticky top-0">
                   <tr>
@@ -711,7 +711,7 @@ const BranchDetailPage = () => {
           ) : branchStaff.length === 0 ? (
             <p className="text-neutral-500 py-6">No staff assigned to this branch. {canManage && 'Click "Assign staff" or assign from the Users page.'}</p>
           ) : (
-            <div className="overflow-x-auto border border-neutral-200 rounded-lg">
+            <div className="overflow-x-auto rounded-2xl bg-white shadow-card">
               <table className="min-w-[520px] w-full divide-y divide-neutral-200">
                 <thead className="bg-neutral-50 sticky top-0">
                   <tr>
@@ -772,7 +772,7 @@ const BranchDetailPage = () => {
               ) : (
                 <ul className="space-y-2 max-h-64 overflow-y-auto">
                   {staffToAssignList.map(u => (
-                    <li key={u.id} className="flex items-center justify-between p-2 rounded border border-neutral-200 hover:bg-neutral-50">
+                    <li key={u.id} className="flex min-h-[48px] items-center justify-between px-4 py-2.5 rounded-2xl bg-white shadow-card hover:bg-neutral-50">
                       <span className="font-medium">{u.name}</span>
                       <span className="text-sm text-neutral-500">{u.email}</span>
                       <button
@@ -802,7 +802,7 @@ const BranchDetailPage = () => {
           ) : branchCustomers.length === 0 ? (
             <p className="text-neutral-500 py-6">No customers in this branch. Add customers and assign them to a route in this branch.</p>
           ) : (
-            <div className="overflow-x-auto border border-neutral-200 rounded-lg">
+            <div className="overflow-x-auto rounded-2xl bg-white shadow-card">
               <table className="min-w-full divide-y divide-neutral-200">
                 <thead className="bg-neutral-50 sticky top-0">
                   <tr>
@@ -884,7 +884,7 @@ const BranchDetailPage = () => {
             No branch expenses in this period. {canManage && 'Click "Add Expense" to record rent, utilities, etc.'}
           </p>
         ) : (
-          <div className="overflow-x-auto border border-neutral-200 rounded-lg">
+          <div className="overflow-x-auto rounded-2xl bg-white shadow-card">
             <table className="min-w-full divide-y divide-neutral-200">
               <thead className="bg-neutral-50">
                 <tr>
@@ -1050,7 +1050,7 @@ const BranchDetailPage = () => {
           </div>
           <h3 className="text-sm font-medium text-neutral-800 mb-2 flex items-center gap-2"><BarChart3 className="h-4 w-4" />Route performance in this branch</h3>
           {summary?.routes?.length > 0 ? (
-            <div className="overflow-x-auto border border-neutral-200 rounded-lg">
+            <div className="overflow-x-auto rounded-2xl bg-white shadow-card">
               <table className="min-w-full divide-y divide-neutral-200 text-sm">
                 <thead className="bg-neutral-50">
                   <tr>
