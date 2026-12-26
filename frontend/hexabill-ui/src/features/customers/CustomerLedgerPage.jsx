@@ -48,7 +48,7 @@ import { LoadingCard, LoadingButton } from '../../components/Loading'
 import { Input, Select } from '../../components/Form'
 import Modal from '../../components/Modal'
 import ConfirmDangerModal from '../../components/ConfirmDangerModal'
-import { OverflowMenu, Money, Segmented, ModernTable, RowMenu, Badge, FilterChip, FilterSelect } from '../../components/ui'
+import { OverflowMenu, Money, Segmented, ModernTable, RowMenu, Badge, FilterChip, FilterSelect, StatStrip } from '../../components/ui'
 import { customersAPI, paymentsAPI, salesAPI, reportsAPI, adminAPI, returnsAPI, subscriptionAPI, legacyAPI, openLegacyInvoicePdf, legacyPdfErrorMessage } from '../../services/index'
 import {
   computeInvoiceSettlementShortfall,
@@ -4375,254 +4375,124 @@ const LedgerStatementTab = ({ ledgerEntries, customer, onExportExcel, onGenerate
     0
   )
 
+  const downloadReturnPdf = async (entry) => {
+    try {
+      const blob = await returnsAPI.getReturnBillPdf(entry.returnId ?? entry.ReturnId)
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `Return_${entry.reference || entry.returnId || entry.ReturnId}_${localDateString(new Date())}.pdf`
+      document.body.appendChild(a)
+      a.click()
+      window.URL.revokeObjectURL(url)
+      document.body.removeChild(a)
+      toast.success('Return bill PDF downloaded')
+    } catch (e) {
+      if (!e?._handledByInterceptor) toast.error('Failed to generate PDF')
+    }
+  }
+  const entryMenu = (entry) => {
+    const saleId = entry.saleId ?? entry.SaleId
+    const legacyPaymentId = entry.legacyPaymentId ?? entry.LegacyPaymentId
+    const paymentId = entry.paymentId ?? entry.PaymentId
+    const returnId = entry.returnId ?? entry.ReturnId
+    const ledgerPay = entry.type === 'Payment' && paymentId ? paymentFromCustomerLedgerEntry(entry) : null
+    return [
+      { label: 'Create return for this bill', icon: RotateCcw, hidden: !((entry.type === 'Sale' || entry.type === 'Invoice') && saleId), onClick: () => navigate(`/returns/create?saleId=${saleId}`, { state: { returnTo: location.pathname + location.search } }) },
+      { label: 'Print Starplus receipt', icon: Printer, hidden: !(entry.type === 'Payment' && (entry.isLegacy || entry.LegacyPaymentId) && legacyPaymentId && onViewLegacyReceipt), onClick: () => onViewLegacyReceipt(legacyPaymentId) },
+      { label: 'Print payment receipt', icon: Printer, hidden: !(entry.type === 'Payment' && !(entry.isLegacy || entry.LegacyPaymentId) && paymentId && onViewReceipt && !(ledgerPay && !canReceivePaymentReceipt(ledgerPay))), onClick: () => onViewReceipt(paymentId) },
+      { label: 'Return bill PDF', icon: FileText, hidden: !(entry.type === 'Sale Return' && returnId), onClick: () => downloadReturnPdf(entry) },
+      { label: 'Apply credit or refund', icon: CreditCard, hidden: !(entry.type === 'Sale Return' && returnId && (entry.status === 'Credit Issued' || entry.status === 'CreditIssued') && onSettleCredit), onClick: () => onSettleCredit(entry) },
+      { label: 'Delete this return', icon: Trash2, danger: true, separatorBefore: true, hidden: !(entry.type === 'Sale Return' && returnId && onDeleteReturn), onClick: () => onDeleteReturn(returnId) },
+    ]
+  }
+  const hasMenu = (entry) => entryMenu(entry).some((i) => !i.hidden)
+  const statusVariant = (st) => (st === 'Paid' ? 'success' : st === 'Unpaid' ? 'error' : st === 'Partial' ? 'warning' : 'neutral')
+  const fmt2 = (n) => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+  const rows = displayedEntries.map((entry, idx) => ({ ...entry, __key: idx }))
+  const columns = [
+    { key: 'particulars', label: 'Particulars', mobile: 'title', render: (entry) => (
+      <div className="min-w-0">
+        <div className="truncate text-text-primary">{entry.type}{entry.reference ? ` · ${entry.reference}` : ''}</div>
+        <div className="mt-0.5 hidden items-center gap-2 md:flex">
+          {entry[STATUS_PROP] && entry[STATUS_PROP] !== '-' && <Badge plain variant={statusVariant(entry[STATUS_PROP])}>{entry[STATUS_PROP]}</Badge>}
+          {entry.paymentMode && <span className="text-[13px] text-neutral-500">{entry.paymentMode}</span>}
+        </div>
+      </div>
+    ) },
+    { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (entry) => [new Date(entry.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }), entry[STATUS_PROP] && entry[STATUS_PROP] !== '-' ? entry[STATUS_PROP] : null, entry.paymentMode].filter(Boolean).join(' · ') },
+    { key: 'date', label: 'Date', mobile: 'hidden', render: (entry) => <span className="whitespace-nowrap text-neutral-600" title={new Date(entry.date).toLocaleDateString('en-GB')}>{new Date(entry.date).toLocaleDateString('en-GB')}</span> },
+    { key: 'debit', label: 'Debit', align: 'right', mobile: 'hidden', render: (entry) => (Number(entry.debit) > 0 ? <span className="tabular-nums">{fmt2(entry.debit)}</span> : null) },
+    { key: 'credit', label: 'Credit', align: 'right', mobile: 'hidden', render: (entry) => (Number(entry.credit) > 0 ? <span className="tabular-nums">{fmt2(entry.credit)}</span> : null) },
+    { key: 'movement', label: 'Amount', mobile: 'trailing', desktop: false, render: (entry) => {
+      const d = Number(entry.debit) || 0
+      const c = Number(entry.credit) || 0
+      return <span className="tabular-nums">{d > 0 ? `+${fmt2(d)}` : c > 0 ? `−${fmt2(c)}` : '0.00'}</span>
+    } },
+    { key: 'balance', label: 'Balance', align: 'right', mobile: 'trailingSub', render: (entry) => {
+      const bal = Number(entry.balance) || 0
+      return <span className="text-[13px] tabular-nums text-neutral-500 md:text-[14px] md:font-semibold md:text-text-primary"><span className="md:hidden">bal </span>{bal === 0 ? '0.00' : `${bal < 0 ? '-' : ''}${fmt2(Math.abs(bal))}`}</span>
+    } },
+  ]
+
   return (
-    <div className="flex w-full min-w-0 flex-col bg-neutral-50">
-      {/* 5 Customer KPI Cards — compact one-row strip so Ledger rows get the vertical space */}
-      <div className="shrink-0 grid grid-cols-2 gap-1.5 border-b border-neutral-200 bg-neutral-50 px-2.5 py-1.5 sm:grid-cols-3 xl:grid-cols-5" aria-label="Customer summary">
-        <div className="px-2 py-1.5 rounded-lg border bg-white flex flex-col justify-between">
-          <p className="text-xs font-bold text-neutral-500">Total Billed</p>
-          <p className="text-sm sm:text-base font-extrabold tabular-nums text-neutral-900">{formatCurrency(Number(totalDebit) || 0)}</p>
-        </div>
-        <div className="px-2 py-1.5 rounded-lg border bg-white flex flex-col justify-between">
-          <p className="text-xs font-bold text-neutral-500">Total Received</p>
-          <p className="text-sm sm:text-base font-extrabold tabular-nums text-emerald-700">{formatCurrency(Number(totalCredit) || 0)}</p>
-        </div>
-        <div className="px-2 py-1.5 rounded-lg border bg-white flex flex-col justify-between">
-          <p className="text-xs font-bold text-neutral-500">Period Net</p>
-          <p className="text-sm sm:text-base font-extrabold tabular-nums text-warning-fg">{formatCurrency((Number(totalDebit) || 0) - (Number(totalCredit) || 0))}</p>
-        </div>
-        <div className="px-2 py-1.5 rounded-lg border bg-white flex flex-col justify-between">
-          <p className="text-xs font-bold text-neutral-500">Transactions</p>
-          <p className="text-sm sm:text-base font-extrabold tabular-nums text-neutral-900">{displayedEntries.length}</p>
-        </div>
-        <div className="px-2 py-1.5 rounded-lg border bg-white flex flex-col justify-between">
-          <p className="text-xs font-bold text-neutral-500">Closing Balance</p>
-          <p className={`text-sm sm:text-base font-extrabold tabular-nums ${(Number(closingBalance) || 0) > 0 ? 'text-red-700' : (Number(closingBalance) || 0) < 0 ? 'text-emerald-700' : 'text-neutral-900'}`}>{formatBalancePlain(Number(closingBalance) || 0)}</p>
-        </div>
+    <div className="flex w-full min-w-0 flex-col gap-3">
+      <StatStrip
+        items={[
+          { label: 'Total billed', value: <Money value={Number(totalDebit) || 0} /> },
+          { label: 'Total received', value: <Money value={Number(totalCredit) || 0} /> },
+          { label: 'Period net', value: <Money value={(Number(totalDebit) || 0) - (Number(totalCredit) || 0)} /> },
+          { label: (Number(closingBalance) || 0) > 0 ? 'Closing balance · owes' : (Number(closingBalance) || 0) < 0 ? 'Closing balance · we owe' : 'Closing balance', value: <Money value={Math.abs(Number(closingBalance) || 0)} /> },
+        ]}
+      />
+
+      <div className="flex flex-wrap items-center gap-2">
+        <FilterSelect
+          label="Filter by status"
+          idleValue="all"
+          value={safeFilters.statusFilterValue || 'all'}
+          onChange={(v) => safeOnFilterChange('status', v)}
+          options={[{ value: 'all', label: 'All status' }, { value: 'paid', label: 'Paid' }, { value: 'partial', label: 'Partial' }, { value: 'unpaid', label: 'Unpaid' }]}
+        />
+        <FilterSelect
+          label="Filter by type"
+          idleValue="all"
+          value={safeFilters.typeFilterValue || 'all'}
+          onChange={(v) => safeOnFilterChange('type', v)}
+          options={[{ value: 'all', label: 'All types' }, { value: 'Invoice', label: 'Invoices' }, { value: 'Payment', label: 'Payments' }, { value: 'Sale Return', label: 'Returns' }]}
+        />
+        <span className="ms-auto hidden text-[13px] text-neutral-500 sm:inline">{displayedEntries.length} of {ledgerEntries.length} entries</span>
+        <OverflowMenu
+          label="Statement actions"
+          items={[
+            { label: 'Print preview', icon: Eye, onClick: onPrintPreview },
+            { label: 'Export to Excel', icon: FileText, onClick: onExportExcel },
+            { label: 'Download PDF statement', icon: Printer, onClick: onGeneratePDF },
+            { label: 'Share on WhatsApp', icon: Send, onClick: onShareWhatsApp },
+          ]}
+        />
       </div>
 
-      {/* Filters + statement actions (UX-L02): two selects and one menu instead of four coloured buttons. */}
-      <div className="shrink-0 bg-white border-b border-neutral-200 px-2 py-1.5">
-        <div className="flex items-center gap-2">
-          <span className="hidden sm:inline text-xs font-medium text-neutral-700">Ledger statement</span>
-          <select
-            value={safeFilters.statusFilterValue || 'all'}
-            onChange={(e) => safeOnFilterChange('status', e.target.value)}
-            className="input min-w-0 flex-1 text-sm sm:ml-auto sm:max-w-[9rem] md:min-h-9"
-            aria-label="Filter by status"
-          >
-            <option value="all">All status</option>
-            <option value="paid">Paid</option>
-            <option value="partial">Partial</option>
-            <option value="unpaid">Unpaid</option>
-          </select>
-          <select
-            value={safeFilters.typeFilterValue || 'all'}
-            onChange={(e) => safeOnFilterChange('type', e.target.value)}
-            className="input min-w-0 flex-1 text-sm sm:max-w-[9rem] md:min-h-9"
-            aria-label="Filter by type"
-          >
-            <option value="all">All types</option>
-            <option value="Invoice">Invoices</option>
-            <option value="Payment">Payments</option>
-            <option value="Sale Return">Returns</option>
-          </select>
-          <OverflowMenu
-            label="Statement actions"
-            items={[
-              { label: 'Print preview', icon: Eye, onClick: onPrintPreview },
-              { label: 'Export to Excel', icon: FileText, onClick: onExportExcel },
-              { label: 'Download PDF statement', icon: Printer, onClick: onGeneratePDF },
-              { label: 'Share on WhatsApp', icon: Send, onClick: onShareWhatsApp },
-            ]}
-          />
+      <ModernTable
+        mobileCards
+        caption="Ledger statement"
+        data={rows}
+        rowKey="__key"
+        columns={columns}
+        actions={(entry) => (hasMenu(entry) ? <RowMenu label={`Actions for ${entry.type} ${entry.reference || ''}`} items={entryMenu(entry)} /> : null)}
+        mobileActions={(entry) => (hasMenu(entry) ? <RowMenu label={`Actions for ${entry.type} ${entry.reference || ''}`} items={entryMenu(entry)} /> : <span className="inline-block w-10" aria-hidden />)}
+        emptyTitle="No transactions found"
+        footer={ledgerEntries.length > 0 ? (
+          <span className="flex flex-wrap justify-between gap-2"><span>Closing / totals</span><span className="tabular-nums">Debit {fmt2(totalDebit || 0)} · Credit {fmt2(totalCredit || 0)} · Balance {Number(closingBalance || 0) === 0 ? '0.00' : `${closingBalance < 0 ? '-' : ''}${fmt2(Math.abs(Number(closingBalance)))}`}</span></span>
+        ) : null}
+      />
+
+      {hasMore && (
+        <div className="flex flex-col items-center gap-1">
+          <button type="button" onClick={handleLoadMore} className="btn btn-secondary">Load more ({ledgerEntries.length - displayLimit} remaining)</button>
+          <p className="text-[13px] text-neutral-500">Showing {displayLimit} of {ledgerEntries.length} entries</p>
         </div>
-      </div>
-      {/* One compact ledger list at every width; no cards and no inner scroll trap. */}
-      <div className="w-full min-w-0 bg-white">
-        <div className="w-full overflow-x-auto">
-          <table className="w-full table-fixed divide-y divide-neutral-200 text-xs">
-            <thead className="border-b border-neutral-300 bg-neutral-100">
-              <tr>
-                <th className="w-[10%] px-1.5 py-2 text-left font-bold text-neutral-700">Date</th>
-                <th className="w-[34%] px-2 py-2 text-left font-bold text-neutral-700">Particulars</th>
-                <th className="w-[14%] px-1.5 py-2 text-right font-bold text-neutral-700">Debit</th>
-                <th className="w-[14%] px-1.5 py-2 text-right font-bold text-neutral-700">Credit</th>
-                <th className="w-[16%] px-1.5 py-2 text-right font-bold text-neutral-700">Balance</th>
-                <th className="w-[12%] px-1 py-2 text-center font-bold text-neutral-700">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-200 bg-white">
-              {displayedEntries.length === 0 ? (
-                <tr>
-                  <td colSpan="6" className="px-4 py-8 text-center text-neutral-500">No transactions found</td>
-                </tr>
-              ) : (
-                displayedEntries.map((entry, idx) => {
-                  const entryStatus = entry[STATUS_PROP] ?? '-'
-                  const debit = Number(entry.debit) || 0
-                  const credit = Number(entry.credit) || 0
-                  const bal = Number(entry.balance) || 0
-                  const compactDate = new Date(entry.date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit' })
-                  const fullDate = new Date(entry.date).toLocaleDateString('en-GB')
-                  const statusClass = entryStatus === 'Paid'
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : entryStatus === 'Unpaid'
-                      ? 'bg-red-100 text-red-700'
-                      : entryStatus === 'Partial'
-                        ? 'bg-amber-100 text-amber-800'
-                        : 'bg-neutral-100 text-neutral-700'
-                  return (
-                    <tr key={idx} className="h-12 hover:bg-neutral-50">
-                      <td className="px-1.5 py-1.5 align-middle text-[11px] text-neutral-600" title={fullDate}>{compactDate}</td>
-                      <td className="px-2 py-1.5 align-middle">
-                        <p className="truncate text-xs font-semibold text-neutral-900">
-                          {entry.type}{entry.reference ? ` · ${entry.reference}` : ''}
-                        </p>
-                        <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[10px] text-neutral-600">
-                          {entryStatus && entryStatus !== '-' && (
-                            <span className={`rounded-full px-1.5 py-0.5 font-semibold ${statusClass}`}>{entryStatus}</span>
-                          )}
-                          {entry.paymentMode && <span>{entry.paymentMode}</span>}
-                        </div>
-                      </td>
-                      <td className="px-1.5 py-1.5 text-right align-middle font-semibold tabular-nums text-neutral-900">
-                        {debit > 0 ? debit.toFixed(2) : ''}
-                      </td>
-                      <td className="px-1.5 py-1.5 text-right align-middle font-semibold tabular-nums text-neutral-900">
-                        {credit > 0 ? credit.toFixed(2) : ''}
-                      </td>
-                      <td className={`px-1.5 py-1.5 text-right align-middle font-semibold tabular-nums ${bal < 0 ? 'text-success' : bal > 0 ? 'text-error' : 'text-neutral-800'}`}>
-                        {bal === 0 ? '0.00' : `${bal < 0 ? '-' : ''}${Math.abs(bal).toFixed(2)}`}
-                      </td>
-                      <td className="px-1 py-1.5 text-center align-middle">
-                        <div className="flex flex-wrap items-center justify-center gap-1">
-                          {((entry.type === 'Sale' || entry.type === 'Invoice') && (entry.saleId ?? entry.SaleId)) && (
-                            <button
-                              type="button"
-                              onClick={() => navigate(`/returns/create?saleId=${entry.saleId ?? entry.SaleId}`, { state: { returnTo: location.pathname + location.search } })}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded bg-warning-bg text-warning-fg hover:bg-warning-border"
-                              title="Create return for this bill"
-                              aria-label="Create return"
-                            >
-                              <RotateCcw className="h-3.5 w-3.5" />
-                            </button>
-                          )}
-                          {entry.type === 'Payment' && (entry.isLegacy || entry.LegacyPaymentId) && (entry.legacyPaymentId ?? entry.LegacyPaymentId) && onViewLegacyReceipt ? (
-                            <button
-                              type="button"
-                              onClick={() => onViewLegacyReceipt(entry.legacyPaymentId ?? entry.LegacyPaymentId)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded border border-amber-200 bg-amber-50 text-amber-800"
-                              title="Print preserved Starplus receipt"
-                              aria-label="Print Starplus receipt"
-                            >
-                              <Printer className="h-3.5 w-3.5" />
-                            </button>
-                          ) : entry.type === 'Payment' && (entry.paymentId ?? entry.PaymentId) && onViewReceipt && (() => {
-                            const ledgerPay = paymentFromCustomerLedgerEntry(entry)
-                            if (ledgerPay && !canReceivePaymentReceipt(ledgerPay)) return null
-                            return (
-                              <button
-                                type="button"
-                                onClick={() => onViewReceipt(entry.paymentId ?? entry.PaymentId)}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded bg-primary-100 text-primary-800 hover:bg-primary-200"
-                                title="Print payment receipt"
-                                aria-label="Print payment receipt"
-                              >
-                                <Printer className="h-3.5 w-3.5" />
-                              </button>
-                            )
-                          })()}
-                          {entry.type === 'Sale Return' && (entry.returnId ?? entry.ReturnId) && (
-                            <>
-                              <button
-                                type="button"
-                                onClick={async () => {
-                                  try {
-                                    const blob = await returnsAPI.getReturnBillPdf(entry.returnId ?? entry.ReturnId)
-                                    const url = window.URL.createObjectURL(blob)
-                                    const a = document.createElement('a')
-                                    a.href = url
-                                    a.download = `Return_${entry.reference || entry.returnId || entry.ReturnId}_${localDateString(new Date())}.pdf`
-                                    document.body.appendChild(a)
-                                    a.click()
-                                    window.URL.revokeObjectURL(url)
-                                    document.body.removeChild(a)
-                                    toast.success('Return bill PDF downloaded')
-                                  } catch (e) {
-                                    if (!e?._handledByInterceptor) toast.error('Failed to generate PDF')
-                                  }
-                                }}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded bg-primary-100 text-primary-800 hover:bg-primary-200"
-                                title="View / download return bill PDF"
-                                aria-label="Return bill PDF"
-                              >
-                                <FileText className="h-3.5 w-3.5" />
-                              </button>
-                              {onDeleteReturn && (
-                                <button
-                                  type="button"
-                                  onClick={() => onDeleteReturn(entry.returnId ?? entry.ReturnId)}
-                                  className="inline-flex h-8 w-8 items-center justify-center rounded bg-red-100 text-red-800 hover:bg-red-200"
-                                  title="Delete this return"
-                                  aria-label="Delete return"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </button>
-                              )}
-                              {(entry.status === 'Credit Issued' || entry.status === 'CreditIssued') && onSettleCredit && (
-                                <button
-                                  type="button"
-                                  onClick={() => onSettleCredit(entry)}
-                                  className="inline-flex h-8 w-8 items-center justify-center rounded bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
-                                  title="Apply credit to invoice or issue refund"
-                                  aria-label="Settle credit"
-                                >
-                                  <CreditCard className="h-3.5 w-3.5" />
-                                </button>
-                              )}
-                            </>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  )
-                })
-              )}
-            </tbody>
-            {hasMore && (
-              <tfoot className="border-t border-neutral-200 bg-neutral-50">
-                <tr>
-                  <td colSpan="6" className="px-4 py-3 text-center">
-                    <button
-                      onClick={handleLoadMore}
-                      className="rounded-md bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700"
-                    >
-                      Load More ({ledgerEntries.length - displayLimit} remaining)
-                    </button>
-                    <p className="mt-1 text-xs text-neutral-500">Showing {displayLimit} of {ledgerEntries.length} entries</p>
-                  </td>
-                </tr>
-              </tfoot>
-            )}
-            <tfoot className="border-t-2 border-neutral-300 bg-neutral-100">
-              <tr>
-                <td colSpan="2" className="px-2 py-2 text-right text-xs font-bold text-neutral-900">Closing / totals</td>
-                <td className="px-1.5 py-2 text-right text-xs font-bold tabular-nums text-neutral-900">
-                  {(Number(totalDebit) || 0).toFixed(2)}
-                </td>
-                <td className="px-1.5 py-2 text-right text-xs font-bold tabular-nums text-neutral-900">
-                  {(Number(totalCredit) || 0).toFixed(2)}
-                </td>
-                <td className={`px-1.5 py-2 text-right text-xs font-bold tabular-nums ${closingBalance < 0 ? 'text-success' : closingBalance > 0 ? 'text-error' : 'text-neutral-900'}`}>
-                  {Number(closingBalance || 0) === 0 ? '0.00' : `${closingBalance < 0 ? '-' : ''}${Math.abs(Number(closingBalance)).toFixed(2)}`}
-                </td>
-                <td />
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      </div>
+      )}
     </div>
   )
 }
