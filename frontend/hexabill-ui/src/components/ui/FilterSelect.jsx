@@ -3,10 +3,11 @@ import { ChevronDown } from 'lucide-react'
 /**
  * Compact chip-style select for secondary filters. It sizes to its content (never collapses to an
  * empty box) and turns blue when a value other than the "all" option is picked.
- * options: [{ value, label }]; the first option is the "all" choice (value '').
+ * options: [{ value, label }]; the first option is the "all" choice (value ''). `idleValue` names a
+ * default that should not look like an active filter (e.g. a default sort).
  */
-export default function FilterSelect({ value, onChange, options = [], label, className = '' }) {
-  const active = value !== '' && value != null
+export default function FilterSelect({ value, onChange, options = [], label, idleValue = '', className = '' }) {
+  const active = value !== idleValue && value !== '' && value != null
   const current = options.find((o) => o.value === value) || options[0]
   return (
     <label className={`relative inline-flex shrink-0 items-center ${className}`}>
