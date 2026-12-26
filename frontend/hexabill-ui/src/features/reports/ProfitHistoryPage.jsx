@@ -185,7 +185,7 @@ export default function ProfitHistoryPage() {
   const btn = 'inline-flex h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm font-bold text-slate-800 hover:bg-slate-50 disabled:opacity-60'
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-3 p-3 sm:p-4 text-slate-900">
+    <div className="w-full space-y-3 py-2 text-slate-900">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-xl font-bold sm:text-2xl">Profit &amp; Margin Inspector</h1>

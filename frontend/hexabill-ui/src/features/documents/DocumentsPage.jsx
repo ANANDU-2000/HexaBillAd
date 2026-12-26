@@ -221,7 +221,7 @@ export default function DocumentsPage() {
   }, 'The file could not be downloaded.')
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-4 space-y-3">
+    <div className="w-full py-2 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-h2 font-semibold text-text-primary">Documents</h1>
         {canManage && (

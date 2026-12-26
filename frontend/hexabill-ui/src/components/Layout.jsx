@@ -712,7 +712,7 @@ const Layout = () => {
  : (isPosRoute ? 'pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] md:pt-0' : 'pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] md:pt-16')
           }`}>
           <div onScroll={isViewportShellRoute ? undefined : (e) => { const on = e.currentTarget.scrollTop > 56; if (on !== shellScrolled) setShellScrolled(on) }} className={`flex-1 min-h-0 ${isViewportShellRoute ? 'overflow-hidden flex flex-col' : 'overflow-auto'}`}>
-            <div className={`w-full max-w-[1520px] mx-auto px-4 sm:px-5 xl:px-5 ${isViewportShellRoute ? 'py-3 lg:py-5 min-h-0 flex-1 flex flex-col' : 'min-h-full py-3 lg:py-5'}`}>
+            <div className={`w-full max-w-[1880px] mx-auto px-4 sm:px-5 xl:px-5 ${isViewportShellRoute ? 'py-3 lg:py-5 min-h-0 flex-1 flex flex-col' : 'min-h-full py-3 lg:py-5'}`}>
               <div key={location.pathname} className="hb-page-in flex min-h-0 flex-1 flex-col"><RouteContent /></div>
             </div>
           </div>

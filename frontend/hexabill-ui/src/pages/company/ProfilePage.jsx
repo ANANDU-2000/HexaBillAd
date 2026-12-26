@@ -179,8 +179,8 @@ const ProfilePage = () => {
   const photoUrl = getUploadsUrl(profile?.profilePhotoUrl)
 
   return (
-    <div className="min-h-screen bg-white border border-neutral-200/30">
-      <div className="p-4 sm:p-6 w-full">
+    <div className="min-h-0">
+      <div className="py-2 w-full">
         <div className="mb-6 sm:mb-8">
           <h1 className="text-xl sm:text-xl font-semibold text-neutral-900 flex items-center gap-2">
             <User className="h-6 w-6 text-primary-600" />
@@ -189,11 +189,11 @@ const ProfilePage = () => {
           <p className="text-sm text-neutral-500 mt-1">Account details and security</p>
         </div>
 
-        <div className="bg-white rounded-lg border border-neutral-200 shadow-sm overflow-hidden mb-6">
-          <div className="bg-primary-700 text-white px-5 py-6 sm:px-6 sm:py-7">
-            <div className="flex items-center gap-4">
+        <div className="bg-white rounded-2xl shadow-card overflow-hidden mb-6 lg:grid lg:grid-cols-[300px_minmax(0,1fr)]">
+          <div className="px-5 py-6 sm:px-6 sm:py-7 border-b border-black/[0.06] lg:border-b-0 lg:border-r lg:flex lg:flex-col lg:items-center lg:justify-center lg:py-10 lg:text-center">
+            <div className="flex items-center gap-4 lg:flex-col">
               <div className="relative flex-shrink-0">
-                <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-full bg-white/20 flex items-center justify-center overflow-hidden border-2 border-white/40">
+                <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-full bg-neutral-100 text-neutral-400 flex items-center justify-center overflow-hidden border-2 border-white shadow-sm lg:h-24 lg:w-24">
                   {photoUrl ? (
                     <img src={photoUrl} alt="" className="h-full w-full object-cover" />
                   ) : (
@@ -212,15 +212,15 @@ const ProfilePage = () => {
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploadingPhoto}
-                  className="absolute bottom-0 right-0 p-1.5 rounded-full bg-primary-800 text-white hover:bg-primary-900 border-2 border-white shadow transition disabled:opacity-50"
+                  className="absolute bottom-0 right-0 p-1.5 rounded-full bg-primary-600 text-white hover:bg-primary-700 border-2 border-white shadow transition disabled:opacity-50"
                   title="Change photo"
                 >
                   <Camera className="h-4 w-4" />
                 </button>
               </div>
               <div className="min-w-0 flex-1">
-                <h2 title={profile?.name || currentUser?.name} className="text-lg sm:text-xl font-bold text-white truncate">{profile?.name || currentUser?.name}</h2>
-                <p className="text-white/90 text-sm truncate mt-0.5">{profile?.email || currentUser?.email}</p>
+                <h2 title={profile?.name || currentUser?.name} className="text-lg sm:text-xl font-semibold tracking-tight text-neutral-900 truncate">{profile?.name || currentUser?.name}</h2>
+                <p className="text-neutral-600 text-sm truncate mt-0.5">{profile?.email || currentUser?.email}</p>
                 <span className={`inline-flex items-center gap-1 mt-2 px-2.5 py-1 rounded-full text-xs font-medium ${roleChipClass}`}>
                   <Shield className="h-3.5 w-3.5" />
                   {role || 'User'}
@@ -229,7 +229,7 @@ const ProfilePage = () => {
             </div>
           </div>
 
-          <form onSubmit={handleSubmit(handleUpdateProfile)} className="p-5 sm:p-6 space-y-5">
+          <form onSubmit={handleSubmit(handleUpdateProfile)} className="p-5 sm:p-6 grid grid-cols-1 gap-5 md:grid-cols-2">
             <div>
               <label className="flex items-center gap-2 text-sm font-medium text-neutral-700 mb-1.5">
                 <Mail className="h-4 w-4 text-neutral-500" />
@@ -286,11 +286,11 @@ const ProfilePage = () => {
               </select>
               <p className="text-xs text-neutral-500 mt-1">Interface language (English / Arabic). Targets Arabic-speaking markets.</p>
             </div>
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            <div className="flex flex-col sm:flex-row gap-3 pt-2 md:col-span-2">
               <button
                 type="submit"
                 disabled={loading}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 px-6 py-2.5 min-h-[44px] text-sm font-semibold bg-primary-600 text-white rounded-full hover:bg-primary-700 disabled:opacity-60"
               >
                 <Save className="h-4 w-4" />
                 {loading ? 'Saving…' : 'Save changes'}
@@ -298,7 +298,7 @@ const ProfilePage = () => {
               <button
                 type="button"
                 onClick={() => setShowPasswordModal(true)}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] text-sm font-medium bg-white border border-neutral-300 text-neutral-700 rounded-lg hover:bg-neutral-50"
+                className="inline-flex items-center justify-center gap-2 px-6 py-2.5 min-h-[44px] text-sm font-medium bg-[rgba(118,118,128,0.12)] border-0 rounded-full text-neutral-900 hover:bg-[rgba(118,118,128,0.2)]"
               >
                 <Lock className="h-4 w-4" />
                 Change password

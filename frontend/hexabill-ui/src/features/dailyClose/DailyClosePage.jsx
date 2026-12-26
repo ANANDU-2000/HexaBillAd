@@ -326,8 +326,8 @@ const DailyClosePage = () => {
   }
 
   return (
-    <div data-shell-hides-nav className="p-4 md:p-6 max-w-3xl space-y-6">
-      <div>
+    <div data-shell-hides-nav className="p-4 md:p-6 space-y-6 xl:grid xl:grid-cols-2 xl:items-start xl:gap-6 xl:space-y-0">
+      <div className="xl:col-span-2">
         {returnTo && (
           <button
             type="button"
@@ -342,7 +342,7 @@ const DailyClosePage = () => {
         <p className="text-sm text-neutral-600 mt-1">Compare the expected cash to your physical count.</p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 xl:col-span-2">
         <label className="block text-sm">
           <span className="font-medium text-neutral-700">Business date</span>
           <input type="date" className="mt-1 w-full min-h-[44px] border rounded-lg px-3" value={businessDate} onChange={(e) => setBusinessDate(e.target.value)} />
@@ -386,7 +386,7 @@ const DailyClosePage = () => {
         {branches?.length > 0 && (
           <label className="block text-sm sm:col-span-2">
             <span className="font-medium text-neutral-700">Branch (optional)</span>
-            <select className="mt-1 w-full min-h-[44px] border rounded-lg px-3 bg-white" value={branchId} onChange={(e) => setBranchId(e.target.value)}>
+            <select className="mt-1 w-full sm:max-w-md min-h-[44px] border rounded-lg px-3 bg-white" value={branchId} onChange={(e) => setBranchId(e.target.value)}>
               <option value="">All branches (company cash)</option>
               {branches.map((b) => (
                 <option key={b.id} value={String(b.id)}>{b.name}</option>
@@ -591,7 +591,7 @@ const DailyClosePage = () => {
       )}
 
       {/* Phones: the actions stay at the bottom of the screen while the count is entered (sticky footer). */}
-      <div className="sticky bottom-0 -mx-4 flex items-center gap-2 border-t border-neutral-200 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:static md:mx-0 md:gap-3 md:border-0 md:bg-transparent md:p-0">
+      <div className="xl:col-span-2 sticky bottom-0 -mx-4 flex items-center gap-2 border-t border-neutral-200 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:static md:mx-0 md:gap-3 md:border-0 md:bg-transparent md:p-0">
         <button
           type="button"
           disabled={loading}
@@ -616,7 +616,7 @@ const DailyClosePage = () => {
       </div>
 
       {history.length > 0 && (
-        <div>
+        <div className="xl:col-span-2">
           <h2 className="text-sm font-semibold text-neutral-800 mb-2">Recent closes</h2>
           <ul className="text-sm divide-y border rounded-lg">
             {history.slice(0, 10).map((row) => (

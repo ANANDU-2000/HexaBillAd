@@ -58,7 +58,7 @@ const FeedbackPage = () => {
     <div className="bg-neutral-50 pb-8">
       <div className="w-full space-y-6">
         {/* Header */}
-        <div className="bg-white rounded-lg shadow p-6">
+        <div className="bg-white rounded-2xl shadow-card p-6">
           <h1 className="text-xl font-semibold text-neutral-900 mb-2">Share Your Feedback</h1>
           <p className="text-neutral-600">
             Your feedback helps us improve {companyName}. We value your input and suggestions.
@@ -66,7 +66,7 @@ const FeedbackPage = () => {
         </div>
 
         {/* Feedback Form */}
-        <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-lg shadow p-6 space-y-6">
+        <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-2xl shadow-card p-6 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:[&>*]:col-span-2">
           {/* Feedback Type */}
           <div>
             <label className="block text-sm font-medium text-neutral-700 mb-3">
@@ -132,7 +132,7 @@ const FeedbackPage = () => {
           )}
 
           {/* Subject */}
-          <div>
+          <div className="lg:!col-span-1">
             <Input
               label="Subject"
               placeholder="Brief summary of your feedback"
@@ -143,6 +143,26 @@ const FeedbackPage = () => {
                 minLength: { value: 5, message: 'Subject must be at least 5 characters' }
               })}
             />
+          </div>
+
+          {/* Contact Info (optional) */}
+          <div className="lg:!col-span-1">
+            <Input
+              label="Email (optional)"
+              type="email"
+              placeholder={user?.email || "your@email.com"}
+              defaultValue={user?.email || ''}
+              error={errors.email?.message}
+              {...register('email', {
+                pattern: {
+                  value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                  message: 'Invalid email address'
+                }
+              })}
+            />
+            <p className="mt-1 text-xs text-neutral-500">
+              We'll only use this to follow up if needed
+            </p>
           </div>
 
           {/* Message */}
@@ -162,26 +182,6 @@ const FeedbackPage = () => {
             {errors.message && (
               <p className="mt-1 text-sm text-error">{errors.message.message}</p>
             )}
-          </div>
-
-          {/* Contact Info (optional) */}
-          <div>
-            <Input
-              label="Email (optional)"
-              type="email"
-              placeholder={user?.email || "your@email.com"}
-              defaultValue={user?.email || ''}
-              error={errors.email?.message}
-              {...register('email', {
-                pattern: {
-                  value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                  message: 'Invalid email address'
-                }
-              })}
-            />
-            <p className="mt-1 text-xs text-neutral-500">
-              We'll only use this to follow up if needed
-            </p>
           </div>
 
           {/* Submit Button */}

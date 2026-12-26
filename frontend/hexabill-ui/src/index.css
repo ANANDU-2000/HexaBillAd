@@ -628,3 +628,11 @@ button, a, select, input, textarea, [role="button"], [role="tab"] {
     box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.05), 0 24px 60px -20px rgb(0 0 0 / 0.28);
   }
 }
+
+/* Clarity (Dec 26): search fields stop at a comfortable width on desktop instead of running across the page. */
+@media (min-width: 1024px) {
+  #main-content .relative:has(> input[placeholder^="Search" i]),
+  #main-content .relative:has(> input[type="search"]) { max-width: 560px; width: 100%; }
+  #main-content input[placeholder^="Search" i]:not(.relative > input),
+  #main-content input[type="search"]:not(.relative > input) { max-width: 560px; }
+}

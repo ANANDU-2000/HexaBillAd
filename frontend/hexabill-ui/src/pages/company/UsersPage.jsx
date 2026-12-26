@@ -643,7 +643,7 @@ const UsersPage = () => {
           <div className="mt-4 sm:mt-0 flex flex-wrap gap-2">
             <button
               onClick={fetchUsers}
-              className="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white rounded-lg transition flex items-center"
+              className="px-4 py-2 min-h-[44px] bg-[rgba(118,118,128,0.12)] hover:bg-[rgba(118,118,128,0.2)] text-neutral-900 font-medium rounded-full transition flex items-center"
             >
               <RefreshCw className="h-4 w-4 mr-2" />
               Refresh
@@ -659,14 +659,14 @@ const UsersPage = () => {
                   else { setSessions([]); setSessionsError('Sessions could not be loaded. Try again.') }
                 }).catch(() => { setSessions([]); setSessionsError('Sessions could not be loaded. Try again.') }).finally(() => setSessionsLoading(false))
               }}
-              className="px-4 py-2 min-h-[44px] bg-slate-600 hover:bg-slate-700 text-white rounded-lg transition flex items-center"
+              className="px-4 py-2 min-h-[44px] bg-[rgba(118,118,128,0.12)] hover:bg-[rgba(118,118,128,0.2)] text-neutral-900 font-medium rounded-full transition flex items-center"
             >
               <Monitor className="h-4 w-4 mr-2" />
               Sessions
             </button>
             <button
               onClick={openAddModal}
-              className="px-4 py-2 min-h-[44px] bg-success hover:bg-green-700 text-white rounded-lg transition flex items-center"
+              className="px-5 py-2 min-h-[44px] bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-full transition flex items-center"
             >
               <UserPlus className="h-4 w-4 mr-2" />
               Add User
@@ -819,7 +819,7 @@ const UsersPage = () => {
                 ) : (
                   filteredUsers.map((user) => (
                     <tr key={user.id} className="hover:bg-neutral-50">
-                      <td className="px-4 py-2 max-w-[220px]">
+                      <td className="px-4 py-2 min-w-[200px] max-w-[280px]">
                         <div className="flex items-center">
                           {user.role?.toLowerCase() === 'owner' ? (
                             <ShieldAlert className="h-5 w-5 text-error mr-2" />

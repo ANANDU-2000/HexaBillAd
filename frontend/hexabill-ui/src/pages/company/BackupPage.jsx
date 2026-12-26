@@ -248,7 +248,7 @@ const BackupPage = () => {
   const counts = preview?.manifest?.recordCounts
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
+    <div className="w-full py-2">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-xl font-semibold text-neutral-900 dark:text-[#F8FAFC]">Backup and restore</h1>

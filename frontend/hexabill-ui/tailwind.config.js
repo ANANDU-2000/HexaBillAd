@@ -50,7 +50,7 @@ module.exports = {
       minHeight: { touch: '44px' },
       minWidth: { touch: '44px' },
       maxWidth: {
-        'content': '1520px', // --content-max
+        'content': '1880px', // --content-max
       },
       colors: {
         // Clarity: Apple system blue as the one action colour.

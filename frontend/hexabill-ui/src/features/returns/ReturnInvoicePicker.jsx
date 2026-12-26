@@ -40,7 +40,7 @@ export default function ReturnInvoicePicker ({ onBack }) {
   const searching = search.trim().length >= 2
 
   return (
-    <div className="p-4 max-w-2xl">
+    <div className="py-2">
       <h1 className="text-lg font-semibold text-neutral-900">New return</h1>
       <p className="mt-1 text-sm text-neutral-600">Choose the invoice the goods came from.</p>
       <label className="mt-3 block">
