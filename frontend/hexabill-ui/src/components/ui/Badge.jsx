@@ -11,10 +11,18 @@ const VARIANTS = {
 }
 const DOTS = {
   success: 'bg-success',
-  warning: 'bg-warning-fg',
+  warning: 'bg-warning',
   error: 'bg-error',
   info: 'bg-info',
   neutral: 'bg-neutral-400',
+}
+
+const PLAIN_TEXT = {
+  success: 'text-success-fg',
+  warning: 'text-warning-fg',
+  error: 'text-error-fg',
+  info: 'text-info-fg',
+  neutral: 'text-neutral-600',
 }
 
 const Badge = ({ variant = 'neutral', dot = false, size = 'md', plain = false, children, className = '' }) => {
@@ -22,7 +30,7 @@ const Badge = ({ variant = 'neutral', dot = false, size = 'md', plain = false, c
   // plain: dot and word only, for phone rows and dense places where a pill is too loud.
   if (plain) {
     return (
-      <span className={`inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium text-neutral-600 ${className}`}>
+      <span className={`inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium ${PLAIN_TEXT[key] || PLAIN_TEXT.neutral} ${className}`}>
         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOTS[key] || DOTS.neutral}`} aria-hidden />
         {children}
       </span>

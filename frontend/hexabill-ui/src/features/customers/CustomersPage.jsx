@@ -103,11 +103,11 @@ function isOverdueCustomer (c) {
 // What the customer owes, in plain words. Colour always comes with a word.
 function balanceState (customer) {
   const balance = Number(customer.balance) || 0
-  if (balance === 0) return { label: 'Settled', variant: 'neutral' }
+  if (balance === 0) return { label: 'Settled', variant: 'success' }
   if (balance < 0) return { label: moneyWord('due', balance), variant: 'info' }
   return isOverdueCustomer(customer)
     ? { label: 'Overdue 30+ days', variant: 'error' }
-    : { label: moneyWord('due', balance), variant: 'neutral' }
+    : { label: moneyWord('due', balance), variant: 'warning' }
 }
 
 function BalanceAmount ({ customer }) {

@@ -41,6 +41,11 @@ import Money from '../../components/ui/Money'
 const surfaceClass = 'rounded-2xl bg-white shadow-card text-neutral-900'
 const focusClass = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2'
 
+// Each figure keeps one soft tint so it is easy to find at a glance (Dec 26, owner: colour carries meaning).
+const TINTS = [['sales', '#34C759'], ['expense', '#FF2D55'], ['profit', '#0A84FF'], ['purchase', '#30B0C7'], ['pending', '#FF9500'], ['received', '#00A3A3']]
+const softTint = (color) => ({ backgroundColor: `${color}1F`, color })
+const tintFor = (label) => (TINTS.find(([k]) => String(label || '').toLowerCase().includes(k)) || [null, '#8E8E93'])[1]
+
 // On phones the helper line is hidden to keep the cards short (it returns from sm up).
 const MetricCard = ({
     label,
@@ -61,7 +66,9 @@ const MetricCard = ({
         <>
             <div className="flex items-center gap-2 min-w-0 sm:gap-2.5">
                 {Icon && (
-                    <Icon className="h-4 w-4 shrink-0 text-neutral-400" strokeWidth={1.75} aria-hidden />
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[9px] sm:h-8 sm:w-8" style={{ backgroundColor: `${tintFor(label)}1F`, color: tintFor(label) }} aria-hidden>
+                        <Icon className="h-4 w-4" strokeWidth={2} />
+                    </span>
                 )}
                 <p className="min-w-0 text-[13px] font-medium leading-tight text-neutral-500 line-clamp-2 sm:text-[14px]">{label}</p>
                 {tooltip && (
@@ -662,6 +669,38 @@ const DashboardTally = () => {
                 </div>
             )}
 
+            {/* Attention first (Dec 26, owner): what needs action leads the page, each item opens the list behind it. */}
+            {hasFigures && (
+                <section aria-label="Needs attention" className={`${surfaceClass} flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4`}>
+                    <p className="shrink-0 text-[14px] font-semibold text-text-primary">
+                        {attention.length === 0 ? 'All clear' : `${attention.length} ${attention.length === 1 ? 'thing needs' : 'things need'} you`}
+                    </p>
+                    {attention.length === 0 ? (
+                        <p className="flex items-center gap-1.5 text-[13px] text-success-fg"><span className="h-1.5 w-1.5 rounded-full bg-success" aria-hidden />Nothing overdue, unpaid or low on stock for this period.</p>
+                    ) : (
+                        <div className="-mx-1 flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                            {attention.map((a) => {
+                                const tone = a.tone === 'danger' ? { dot: 'bg-error', text: 'text-error-fg', bg: 'bg-error-bg' } : { dot: 'bg-warning', text: 'text-warning-fg', bg: 'bg-warning-bg' }
+                                const body = (
+                                    <>
+                                        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${tone.dot}`} aria-hidden />
+                                        <span className={`font-semibold ${tone.text}`}>{a.label}</span>
+                                        <span className="text-neutral-600">{[a.count, a.unit].filter((v) => v != null && v !== '').join(' ')}</span>
+                                        {a.amount && <span className="font-semibold tabular-nums text-text-primary">{a.amount}</span>}
+                                        {a.onClick && <ChevronRight className="h-3.5 w-3.5 text-neutral-400" aria-hidden />}
+                                    </>
+                                )
+                                return a.onClick ? (
+                                    <button key={a.key} type="button" onClick={a.onClick} title={a.action} className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full ${tone.bg} px-3 text-[13px] ${focusClass}`}>{body}</button>
+                                ) : (
+                                    <span key={a.key} className={`inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full ${tone.bg} px-3 text-[13px]`}>{body}</span>
+                                )
+                            })}
+                        </div>
+                    )}
+                </section>
+            )}
+
             {(hasFigures || showSkeleton) && (
             <section className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:gap-5" aria-label="KPI summary">
                 {canShow('netSalesToday') && (
@@ -761,7 +800,7 @@ const DashboardTally = () => {
                         aria-keyshortcuts="F3"
                     >
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-600" aria-hidden>
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px]" style={softTint('#34C759')} aria-hidden>
                                 <ShoppingCart className="h-5 w-5" strokeWidth={2.1} />
                             </span>
                             <div className="min-w-0">
@@ -780,7 +819,7 @@ const DashboardTally = () => {
                         aria-keyshortcuts="F4"
                     >
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-600" aria-hidden>
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px]" style={softTint('#30B0C7')} aria-hidden>
                                 <Truck className="h-5 w-5" strokeWidth={2.1} />
                             </span>
                             <div className="min-w-0">
@@ -799,7 +838,7 @@ const DashboardTally = () => {
                         aria-keyshortcuts="F6"
                     >
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-600" aria-hidden>
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px]" style={softTint('#FF9500')} aria-hidden>
                                 <BookOpen className="h-5 w-5" strokeWidth={2.1} />
                             </span>
                             <div className="min-w-0">
@@ -818,7 +857,7 @@ const DashboardTally = () => {
                         aria-keyshortcuts="Ctrl+B"
                     >
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-600" aria-hidden>
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px]" style={softTint('#5856D6')} aria-hidden>
                                 <Database className="h-5 w-5" strokeWidth={2.1} />
                             </span>
                             <div className="min-w-0">
@@ -835,7 +874,7 @@ const DashboardTally = () => {
                         className={`flex min-h-[64px] items-center justify-between gap-2 rounded-2xl bg-white p-3 text-left shadow-card transition-[transform,box-shadow] duration-150 hover:-translate-y-px hover:shadow-md sm:p-4 ${focusClass}`}
                     >
                         <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-600" aria-hidden>
+                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px]" style={softTint('#00C7BE')} aria-hidden>
                                 <Banknote className="h-5 w-5" strokeWidth={2.1} />
                             </span>
                             <div className="min-w-0">
@@ -856,7 +895,7 @@ const DashboardTally = () => {
                     className={`${surfaceClass} flex min-h-[64px] items-center justify-between gap-2 p-3 sm:p-4 ${canOpenSalesLedger ? 'cursor-pointer transition-shadow hover:shadow-md' : ''}`}
                 >
                     <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-600" aria-hidden>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px]" style={softTint('#0A84FF')} aria-hidden>
                             <FileText className="h-5 w-5" strokeWidth={2.1} />
                         </span>
                         <div className="min-w-0">
@@ -872,7 +911,7 @@ const DashboardTally = () => {
                     className={`${surfaceClass} flex min-h-[64px] items-center justify-between gap-2 p-3 sm:p-4 ${canOpenExpenses ? 'cursor-pointer transition-shadow hover:shadow-md' : ''}`}
                 >
                     <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-600" aria-hidden>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px]" style={softTint('#FF2D55')} aria-hidden>
                             <Wallet className="h-5 w-5" strokeWidth={2.1} />
                         </span>
                         <div className="min-w-0">
@@ -888,7 +927,7 @@ const DashboardTally = () => {
                     className={`${surfaceClass} flex min-h-[64px] cursor-pointer items-center justify-between gap-2 p-3 transition-shadow hover:shadow-md sm:p-4`}
                 >
                     <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-600" aria-hidden>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px]" style={softTint((stats.pendingBills > 0 ? '#FF9500' : '#34C759'))} aria-hidden>
                             {stats.pendingBills > 0 ? <AlertTriangle className="h-5 w-5" strokeWidth={2.1} /> : <CheckCircle className="h-5 w-5" strokeWidth={2.1} />}
                         </span>
                         <div className="min-w-0">
@@ -906,7 +945,7 @@ const DashboardTally = () => {
                     className={`${surfaceClass} flex min-h-[64px] cursor-pointer items-center justify-between gap-2 p-3 transition-shadow hover:shadow-md sm:p-4`}
                 >
                     <div className="flex items-center gap-2.5 min-w-0">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-600" aria-hidden>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px]" style={softTint((stats.lowStockCount > 0 ? '#FF3B30' : '#34C759'))} aria-hidden>
                             {stats.lowStockCount > 0 ? <Package className="h-5 w-5" strokeWidth={2.1} /> : <CheckCircle className="h-5 w-5" strokeWidth={2.1} />}
                         </span>
                         <div className="min-w-0">
@@ -941,31 +980,6 @@ const DashboardTally = () => {
                     )}
                 </div>
             )}
-
-            {/* Additional Needs Attention Rows (e.g. Overdue or Damage) */}
-            {hasFigures && (() => {
-              const urgentRows = attention.filter(a => a.key === 'overdue' || a.key === 'damage')
-              if (urgentRows.length === 0) return null
-              return (
-            <section className="space-y-2" aria-label="Needs attention">
-                <h2 className="px-1 text-[13px] font-semibold uppercase tracking-[0.05em] text-neutral-600">Needs attention</h2>
-                <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                    {urgentRows.map((row) => (
-                        <AttentionRow
-                            key={row.key}
-                            label={row.label}
-                            count={row.count}
-                            unit={row.unit}
-                            amount={row.amount}
-                            action={row.action}
-                            tone={row.tone}
-                            onClick={row.onClick}
-                        />
-                    ))}
-                </div>
-            </section>
-              )
-            })()}
 
             {showGetStarted && (
                 <div className={`${surfaceClass} relative p-4 sm:p-5`}>

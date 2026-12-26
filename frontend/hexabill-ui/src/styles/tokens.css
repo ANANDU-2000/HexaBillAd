@@ -54,13 +54,13 @@
 
   /* ---------- Status (fg / bg / border) ---------- */
   --color-success: #34c759;
-  --success-fg: #1d1d1f;
-  --success-bg: rgb(118 118 128 / 0.12);
-  --success-border: rgb(118 118 128 / 0.18);
+  --success-fg: #1e7d36;
+  --success-bg: rgb(52 199 89 / 0.14);
+  --success-border: rgb(52 199 89 / 0.28);
 
   --color-warning: #ff9500;
-  --warning-fg: #a84f00;
-  --warning-bg: #fff4e5;
+  --warning-fg: #b25000;
+  --warning-bg: rgb(255 149 0 / 0.14);
   --warning-border: #fde68a;
 
   --color-error: #ff3b30;

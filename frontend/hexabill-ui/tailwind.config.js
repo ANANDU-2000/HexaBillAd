@@ -109,10 +109,10 @@ module.exports = {
         },
         // Status: DEFAULT is the solid colour; fg/bg/border are the tinted trio
         // (mirrors --{status}-fg/-bg/-border). Always pair colour with text or an icon.
-        success: { DEFAULT: '#1E7D36', fg: '#1D1D1F', bg: 'rgba(118,118,128,0.12)', border: 'rgba(118,118,128,0.18)' }, // Dec 26: success is calm and neutral; colour is kept for exceptions
-        warning: { DEFAULT: '#A84F00', fg: '#A84F00', bg: '#FFF4E5', border: '#FFD699' },
-        error: { DEFAULT: '#D70015', fg: '#C4161C', bg: '#FFEEED', border: '#FFC2BE' },
-        info: { DEFAULT: '#0071E3', fg: '#0066CC', bg: '#EEF5FF', border: '#B9D6FB' },
+        success: { DEFAULT: '#28A745', fg: '#1E7D36', bg: 'rgba(52,199,89,0.14)', border: 'rgba(52,199,89,0.28)' }, // Dec 26 (owner): green carries meaning again (paid, received, settled)
+        warning: { DEFAULT: '#FF9500', fg: '#B25000', bg: 'rgba(255,149,0,0.14)', border: 'rgba(255,149,0,0.30)' },
+        error: { DEFAULT: '#FF3B30', fg: '#C4161C', bg: 'rgba(255,59,48,0.12)', border: 'rgba(255,59,48,0.28)' },
+        info: { DEFAULT: '#0A84FF', fg: '#0066CC', bg: 'rgba(10,132,255,0.12)', border: 'rgba(10,132,255,0.28)' },
         tenant: 'var(--tenant-brand)',
       },
       borderRadius: {

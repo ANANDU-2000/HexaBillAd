@@ -34,6 +34,7 @@ import { isAdminOrOwner } from '../utils/roles'
 import { isSystemAdmin } from '../utils/superAdmin'  // Super Admin checking
 import { useBranding } from '../tenant/TenantBrandingContext'
 import { visibleSidebar, isItemActive } from '../navigation/moreMenuConfig'
+import { navTileColor } from '../navigation/navTiles'
 import { scheduler } from '../services/scheduler'
 
 // One width drives the rail, the content padding and the top-bar offset, so the three can never drift apart.
@@ -556,7 +557,7 @@ const Layout = () => {
                         onFocus={(event) => showNavTip(event, item.label)}
                         onBlur={() => setNavTip(null)}
                       >
-                        <Icon className={`h-[18px] w-[18px] shrink-0 ${labelsVisible ? 'mr-3' : 'mb-0.5'} ${active ? 'text-primary-600' : 'text-neutral-500 group-hover/nav:text-neutral-700'}`} strokeWidth={1.75} aria-hidden />
+                        <Icon className={`h-[18px] w-[18px] shrink-0 ${labelsVisible ? 'mr-3' : 'mb-0.5'}`} style={{ color: navTileColor(item.id) }} strokeWidth={active ? 2.1 : 1.85} aria-hidden />
                         {labelsVisible && <span className="truncate">{item.label}</span>}
                         {!labelsVisible && (railLabels ? <span className="w-full text-center text-xs font-medium leading-tight line-clamp-2 [overflow-wrap:normal] [word-break:keep-all] [hyphens:none]">{item.label}</span> : <span className="sr-only">{item.label}</span>)}
                       </Link>
