@@ -133,12 +133,12 @@ const SuperAdminAiPage = () => {
   const filteredCatalog = (catalog || []).filter((m) => !filter || m.id.toLowerCase().includes(filter.toLowerCase()) || (m.name || '').toLowerCase().includes(filter.toLowerCase()))
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 p-4 sm:p-6">
+    <div className="w-full max-w-5xl space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Sparkles className="h-6 w-6 text-primary-600" />
           <div>
-            <h1 className="text-xl font-semibold text-neutral-900">AI Control</h1>
+            <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px]">AI Control</h1>
             <p className="text-sm text-neutral-600">Models, order, daily limits and usage. API keys stay in the server environment.</p>
           </div>
         </div>

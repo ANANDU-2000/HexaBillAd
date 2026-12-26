@@ -626,7 +626,7 @@ const SuperAdminTenantDetailPage = () => {
           >
             <ArrowLeft className="h-4 w-4" /> Back to companies
           </button>
-          <div className="bg-white border border-neutral-200 rounded-lg p-6">
+          <div className="bg-white rounded-2xl shadow-card p-6">
             <p className="text-sm text-neutral-500">Company not found.</p>
           </div>
         </div>
@@ -648,7 +648,7 @@ const SuperAdminTenantDetailPage = () => {
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-3 flex-wrap">
-              <h1 className="text-xl font-semibold text-neutral-900">{tenant.name}</h1>
+              <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px]">{tenant.name}</h1>
               <div className="flex items-center gap-1.5 bg-neutral-100 rounded-lg px-3 py-1.5">
                 <span className="text-xs font-medium text-neutral-500">Database Client ID</span>
                 <code className="text-sm font-mono font-semibold">{tenant.id}</code>
@@ -780,7 +780,7 @@ const SuperAdminTenantDetailPage = () => {
           )}
 
           {/* Client controls – single block: Suspend, Activate, Clear data, Lockout, Limits */}
-          <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6">
+          <div className="bg-white rounded-2xl shadow-card p-6">
             <h2 className="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
               <Shield className="h-5 w-5 text-slate-700" />
               Client controls
@@ -809,7 +809,7 @@ const SuperAdminTenantDetailPage = () => {
           </div>
 
           {/* Usage, storage, and upgrade reminder */}
-          <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6">
+          <div className="bg-white rounded-2xl shadow-card p-6">
             <h2 className="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
               <TrendingUp className="h-5 w-5 text-slate-700" />
               Usage & storage
@@ -865,7 +865,7 @@ const SuperAdminTenantDetailPage = () => {
             })()}
           </div>
 
-          <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6">
+          <div className="bg-white rounded-2xl shadow-card p-6">
             <h2 className="text-xl font-semibold text-neutral-900 mb-4">Basic Information</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
@@ -985,7 +985,7 @@ const SuperAdminTenantDetailPage = () => {
       )}
 
       {activeTab === 'invoices' && (
-        <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6">
+        <div className="bg-white rounded-2xl shadow-card p-6">
           <h2 className="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
             <Receipt className="h-5 w-5" />
             Invoices (read-only)
@@ -1057,7 +1057,7 @@ const SuperAdminTenantDetailPage = () => {
       )}
 
       {activeTab === 'payments' && (
-        <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6">
+        <div className="bg-white rounded-2xl shadow-card p-6">
           <h2 className="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
             <CreditCard className="h-5 w-5" />
             Payment history
@@ -1107,7 +1107,7 @@ const SuperAdminTenantDetailPage = () => {
       )}
 
       {activeTab === 'users' && (
-        <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6">
+        <div className="bg-white rounded-2xl shadow-card p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold text-neutral-900">Users ({tenant.users?.length || 0})</h2>
             <button
@@ -1156,7 +1156,7 @@ const SuperAdminTenantDetailPage = () => {
 
       {activeTab === 'subscription' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6">
+          <div className="bg-white rounded-2xl shadow-card p-6">
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-xl font-semibold text-neutral-900 flex items-center gap-2">
                 <CreditCard className="h-6 w-6 text-slate-700" />
@@ -1239,7 +1239,7 @@ const SuperAdminTenantDetailPage = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6">
+            <div className="bg-white rounded-2xl shadow-card p-6">
               <h3 className="text-lg font-bold text-neutral-900 mb-4 flex items-center gap-2">
                 <Shield className="h-5 w-5 text-success" />
                 Plan Entitlements
@@ -1264,7 +1264,7 @@ const SuperAdminTenantDetailPage = () => {
               </div>
             </div>
 
-            <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6">
+            <div className="bg-white rounded-2xl shadow-card p-6">
               <h3 className="text-lg font-bold text-neutral-900 mb-4 flex items-center gap-2">
                 <History className="h-5 w-5 text-primary-600" />
                 Timeline
@@ -1297,7 +1297,7 @@ const SuperAdminTenantDetailPage = () => {
       {activeTab === 'usage' && tenant.usageMetrics && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6">
+            <div className="bg-white rounded-2xl shadow-card p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-neutral-600">Sales Invoices</p>
@@ -1306,7 +1306,7 @@ const SuperAdminTenantDetailPage = () => {
                 <FileText className="h-10 w-10 text-primary-500" />
               </div>
             </div>
-            <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6">
+            <div className="bg-white rounded-2xl shadow-card p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-neutral-600">Supplier Purchases</p>
@@ -1315,7 +1315,7 @@ const SuperAdminTenantDetailPage = () => {
                 <ShoppingCart className="h-10 w-10 text-slate-500" />
               </div>
             </div>
-            <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6">
+            <div className="bg-white rounded-2xl shadow-card p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-neutral-600">Expense Records</p>
@@ -1324,7 +1324,7 @@ const SuperAdminTenantDetailPage = () => {
                 <Receipt className="h-10 w-10 text-red-500" />
               </div>
             </div>
-            <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6">
+            <div className="bg-white rounded-2xl shadow-card p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-neutral-600">Customers</p>
@@ -1333,7 +1333,7 @@ const SuperAdminTenantDetailPage = () => {
                 <Users className="h-10 w-10 text-green-500" />
               </div>
             </div>
-            <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6">
+            <div className="bg-white rounded-2xl shadow-card p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-neutral-600">Products</p>
@@ -1342,7 +1342,7 @@ const SuperAdminTenantDetailPage = () => {
                 <Package className="h-10 w-10 text-slate-500" />
               </div>
             </div>
-            <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6">
+            <div className="bg-white rounded-2xl shadow-card p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-neutral-600">System Users</p>
@@ -1353,7 +1353,7 @@ const SuperAdminTenantDetailPage = () => {
             </div>
           </div>
 
-          <div className="bg-white rounded-lg border border-neutral-200 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-2xl shadow-card overflow-hidden">
             <div className="bg-neutral-50 px-6 py-4 border-b border-neutral-200">
               <h2 className="text-lg font-bold text-neutral-900">Financial Summary</h2>
             </div>
@@ -1387,7 +1387,7 @@ const SuperAdminTenantDetailPage = () => {
 
       {activeTab === 'reports' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6">
+          <div className="bg-white rounded-2xl shadow-card p-6">
             <h2 className="text-xl font-semibold text-neutral-900 mb-6 flex items-center gap-2">
               <BarChart3 className="h-6 w-6 text-primary-600" />
               Company Data & Reports
@@ -1431,7 +1431,7 @@ const SuperAdminTenantDetailPage = () => {
       )}
 
       {activeTab === 'limits' && (
-        <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6">
+        <div className="bg-white rounded-2xl shadow-card p-6">
           <h2 className="text-xl font-semibold text-neutral-900 mb-2 flex items-center gap-2">
             <Sliders className="h-6 w-6 text-slate-700" />
             Per-Tenant Limits & Rate Limiting
@@ -2356,7 +2356,7 @@ const TenantFeaturesTab = ({ tenantId }) => {
 
   if (featuresLoading) {
     return (
-      <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-8">
+      <div className="bg-white rounded-2xl shadow-card p-8">
         <div className="text-center text-neutral-500">Loading features...</div>
       </div>
     )
@@ -2372,7 +2372,7 @@ const TenantFeaturesTab = ({ tenantId }) => {
         </div>
       </div>
 
-      <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6">
+      <div className="bg-white rounded-2xl shadow-card p-6">
         <h2 className="text-xl font-semibold text-neutral-900 mb-2 flex items-center gap-2">
           <Receipt className="h-6 w-6 text-warning" />
           VAT profit-form basis
@@ -2414,7 +2414,7 @@ const TenantFeaturesTab = ({ tenantId }) => {
       </div>
 
       {/* Feature toggles */}
-      <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6">
+      <div className="bg-white rounded-2xl shadow-card p-6">
         <h2 className="text-xl font-semibold text-neutral-900 mb-2 flex items-center gap-2">
           <Sliders className="h-6 w-6 text-slate-700" />
           Feature Management

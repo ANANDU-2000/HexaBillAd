@@ -333,7 +333,7 @@ const SuperAdminSettingsPage = () => {
         <div className="space-y-4">
           <Link
             to="/help"
-            className="flex items-center justify-between p-4 bg-white rounded-lg border border-neutral-200 shadow-sm hover:border-neutral-300 transition"
+            className="flex items-center justify-between p-4 bg-white rounded-2xl shadow-card hover:border-neutral-300 transition"
           >
             <span className="flex items-center gap-3">
               <HelpCircle className="h-5 w-5 text-neutral-500" />
@@ -343,7 +343,7 @@ const SuperAdminSettingsPage = () => {
           </Link>
           <Link
             to="/feedback"
-            className="flex items-center justify-between p-4 bg-white rounded-lg border border-neutral-200 shadow-sm hover:border-neutral-300 transition"
+            className="flex items-center justify-between p-4 bg-white rounded-2xl shadow-card hover:border-neutral-300 transition"
           >
             <span className="flex items-center gap-3">
               <MessageSquare className="h-5 w-5 text-neutral-500" />
@@ -358,9 +358,9 @@ const SuperAdminSettingsPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <h1 className="text-xl font-semibold text-neutral-900 mb-6 flex items-center gap-2">
+    <div className="w-full">
+      <div className="max-w-4xl">
+        <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px] mb-6 flex items-center gap-2">
           <Shield className="h-7 w-7 text-primary-600" />
           Platform Settings
         </h1>
@@ -384,7 +384,7 @@ const SuperAdminSettingsPage = () => {
               )
             })}
           </nav>
-          <div className="flex-1 bg-white rounded-lg border border-neutral-200 p-6">
+          <div className="flex-1 bg-white rounded-2xl shadow-card p-6">
             <TabContent />
             {activeTab !== 'links' && (
               <div className="mt-6 pt-6 border-t flex justify-end">

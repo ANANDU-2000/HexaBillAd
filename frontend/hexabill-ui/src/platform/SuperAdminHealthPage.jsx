@@ -74,10 +74,10 @@ const SuperAdminHealthPage = () => {
   }
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 bg-neutral-50 min-h-screen">
-      <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="w-full">
+      <div className="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-neutral-900">Platform Health</h1>
+          <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px]">Platform Health</h1>
           <p className="text-neutral-500 mt-1">Database, migrations, and platform status</p>
         </div>
         <button
@@ -110,7 +110,7 @@ const SuperAdminHealthPage = () => {
       {health && !error && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Database */}
-          <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6">
+          <div className="bg-white rounded-2xl shadow-card p-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2.5 rounded-lg bg-primary-100">
                 <Database className="h-6 w-6 text-primary-600" />
@@ -136,7 +136,7 @@ const SuperAdminHealthPage = () => {
           </div>
 
           {/* Migrations */}
-          <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6">
+          <div className="bg-white rounded-2xl shadow-card p-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2.5 rounded-lg bg-slate-50">
                 <Hash className="h-6 w-6 text-slate-700" />
@@ -177,7 +177,7 @@ const SuperAdminHealthPage = () => {
           </div>
 
           {/* Company count */}
-          <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6">
+          <div className="bg-white rounded-2xl shadow-card p-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2.5 rounded-lg bg-green-100">
                 <Building2 className="h-6 w-6 text-success" />
@@ -189,7 +189,7 @@ const SuperAdminHealthPage = () => {
           </div>
 
           {/* Timestamp */}
-          <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-6">
+          <div className="bg-white rounded-2xl shadow-card p-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2.5 rounded-lg bg-neutral-100">
                 <Server className="h-6 w-6 text-neutral-600" />

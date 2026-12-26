@@ -114,10 +114,10 @@ const SuperAdminAuditLogsPage = () => {
   }
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 bg-[#F8FAFC] min-h-screen">
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="w-full">
+      <div className="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-neutral-900">Audit Logs</h1>
+          <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px]">Audit Logs</h1>
           <p className="text-neutral-500 text-sm mt-1">Platform-wide activity log</p>
         </div>
         <button
@@ -130,7 +130,7 @@ const SuperAdminAuditLogsPage = () => {
         </button>
       </div>
 
-      <div className="mb-4 p-4 bg-white rounded-lg border border-neutral-200 shadow-sm">
+      <div className="mb-4 p-4 bg-white rounded-2xl shadow-card">
         <div className="flex items-center gap-2 mb-3">
           <Filter className="h-4 w-4 text-neutral-500" />
           <span className="text-sm font-medium text-neutral-700">Filters</span>
@@ -205,7 +205,7 @@ const SuperAdminAuditLogsPage = () => {
         </div>
       )}
 
-      <div className="bg-white rounded-lg border border-neutral-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl shadow-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-neutral-200">
             <thead className="bg-neutral-50">

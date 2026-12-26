@@ -48,9 +48,9 @@ const SuperAdminGlobalSearchPage = () => {
   const showHint = debouncedQuery.length > 0 && debouncedQuery.length < 2
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 bg-neutral-50 min-h-screen">
-      <div className="max-w-4xl mx-auto">
-        <h1 className="text-xl font-semibold text-neutral-900 mb-2">Global Search</h1>
+    <div className="w-full">
+      <div className="max-w-4xl">
+        <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px] mb-2">Global Search</h1>
         <p className="text-neutral-500 mb-6">
           Find invoices or customers across all companies. Read-only; open the company to view details.
         </p>
@@ -87,7 +87,7 @@ const SuperAdminGlobalSearchPage = () => {
                       <FileText className="h-5 w-5 text-slate-700" />
                       Invoices ({result.invoices.length})
                     </h2>
-                    <ul className="bg-white rounded-lg border border-neutral-200 shadow-sm divide-y divide-neutral-100 overflow-hidden">
+                    <ul className="bg-white rounded-2xl shadow-card divide-y divide-neutral-100 overflow-hidden">
                       {result.invoices.map((inv) => (
                         <li key={`inv-${inv.tenantId}-${inv.saleId}`} className="p-4 hover:bg-neutral-50">
                           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -123,7 +123,7 @@ const SuperAdminGlobalSearchPage = () => {
                       <Users className="h-5 w-5 text-slate-700" />
                       Customers ({result.customers.length})
                     </h2>
-                    <ul className="bg-white rounded-lg border border-neutral-200 shadow-sm divide-y divide-neutral-100 overflow-hidden">
+                    <ul className="bg-white rounded-2xl shadow-card divide-y divide-neutral-100 overflow-hidden">
                       {result.customers.map((c) => (
                         <li key={`cust-${c.tenantId}-${c.customerId}`} className="p-4 hover:bg-neutral-50">
                           <div className="flex flex-wrap items-center justify-between gap-2">

@@ -63,10 +63,10 @@ const SuperAdminErrorLogsPage = () => {
   }
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 bg-neutral-50 min-h-screen">
-      <div className="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="w-full">
+      <div className="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold text-neutral-900">Error Logs</h1>
+          <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px]">Error Logs</h1>
           <p className="text-neutral-500 mt-1">Recent server errors and client-reported errors (e.g. connection refused, service unavailable) for easier identification and resolution</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -100,7 +100,7 @@ const SuperAdminErrorLogsPage = () => {
         </div>
       )}
 
-      <div className="bg-white rounded-lg border border-neutral-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl shadow-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-neutral-200">
             <thead className="bg-neutral-50">
