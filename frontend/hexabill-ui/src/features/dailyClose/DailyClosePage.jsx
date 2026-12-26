@@ -338,7 +338,7 @@ const DailyClosePage = () => {
             Back to {getReturnLabel(returnTo)}
           </button>
         )}
-        <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px]">Daily close</h1>
+        <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px]">Daily close</h1>
         <p className="mt-0.5 text-[14px] text-neutral-500 md:text-[15px]">
           {preview ? (
             <>

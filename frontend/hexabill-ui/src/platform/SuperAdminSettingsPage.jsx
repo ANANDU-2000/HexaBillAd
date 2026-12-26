@@ -360,7 +360,7 @@ const SuperAdminSettingsPage = () => {
   return (
     <div className="w-full">
       <div className="max-w-4xl">
-        <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px] mb-6 flex items-center gap-2">
+        <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px] mb-6 flex items-center gap-2">
           <Shield className="h-7 w-7 text-primary-600" />
           Platform Settings
         </h1>

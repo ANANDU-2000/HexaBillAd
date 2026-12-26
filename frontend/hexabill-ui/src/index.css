@@ -599,8 +599,8 @@ button, a, select, input, textarea, [role="button"], [role="tab"] {
 }
 @media (min-width: 640px) {
   #main-content:not([data-route='pos']) h1:not([data-keep-size]) {
-    font-size: 24px;
-    line-height: 30px;
+    font-size: 30px;
+    line-height: 36px;
     font-weight: 700;
     letter-spacing: -0.022em;
     color: #1d1d1f;
@@ -608,8 +608,8 @@ button, a, select, input, textarea, [role="button"], [role="tab"] {
 }
 @media (min-width: 1280px) {
   #main-content:not([data-route='pos']) h1:not([data-keep-size]) {
-    font-size: 28px;
-    line-height: 34px;
+    font-size: 34px;
+    line-height: 41px;
   }
 }
 
@@ -639,15 +639,25 @@ button, a, select, input, textarea, [role="button"], [role="tab"] {
    2. Short buttons never break their label onto two lines.
    3. Every form field shares one rounded, hairline style with a blue focus ring (POS and table cells keep theirs). */
 #main-content :is(button, a[class*="rounded"][class*="inline-flex"]):not(:has(p, div, h2, h3, h4, dl, ul, table)) { white-space: nowrap; }
-#main-content:not([data-route='pos']) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), select, textarea):not(td *):not(.hb-seg *) {
+/* Apple fields (Dec 26, owner picked the Apple style): grey filled, no outline, white with a blue ring when typing.
+   Same in pages and in dialogs. Fields with an error keep a red edge. */
+:is(#main-content:not([data-route='pos']), [role='dialog']) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), select, textarea):not(td *):not(.hb-seg *):not([data-keep-field]) {
   border-radius: 10px;
-  border-color: #D2D2D7;
+  border-color: transparent;
+  background-color: rgb(118 118 128 / 0.12);
+  font-size: 15px;
 }
-#main-content:not([data-route='pos']) :is(input, select, textarea):not(td *):focus-visible {
+:is(#main-content:not([data-route='pos']), [role='dialog']) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), select):not(td *):not(.hb-seg *):not([data-keep-field]) { min-height: 40px; }
+:is(#main-content:not([data-route='pos']), [role='dialog']) :is(input, select, textarea):not(td *):not([data-keep-field]):is(:focus, :focus-visible) {
+  background-color: #fff;
   border-color: #0071E3;
   box-shadow: 0 0 0 3px rgb(0 113 227 / 0.18);
   outline: none;
 }
+:is(#main-content:not([data-route='pos']), [role='dialog']) :is(input, select, textarea):not(td *):is([aria-invalid='true'], .border-error, .border-red-500, .border-error-border) {
+  border-color: #FF3B30;
+}
+:is(#main-content:not([data-route='pos']), [role='dialog']) :is(input, select, textarea):not(td *):disabled { opacity: 0.6; }
 @media (max-width: 639px) {
   #main-content:not([data-route='pos']) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), select):not(td *) { min-height: 44px; }
 }
@@ -731,3 +741,7 @@ button, a, select, input, textarea, [role="button"], [role="tab"] {
 .hb-tile-lg { width: 30px; height: 30px; border-radius: 8px; }
 /* People avatar (Apple style): initials on the People colour. */
 .hb-avatar { color: #fff; background: linear-gradient(180deg, #C77DEB, #AF52DE); }
+/* iOS zooms into fields under 16px, so touch screens keep 16px text in fields. */
+@media (pointer: coarse), (max-width: 639px) {
+  :is(#main-content:not([data-route='pos']), [role='dialog']) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), select, textarea):not(td *):not(.hb-seg *):not([data-keep-field]) { font-size: 16px; }
+}

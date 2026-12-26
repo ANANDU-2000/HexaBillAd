@@ -177,7 +177,7 @@ const SuperAdminDemoRequestsPage = () => {
     <div className="w-full">
       <div className="mb-5 flex items-center justify-between">
         <div>
-          <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px]">Demo Requests</h1>
+          <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px]">Demo Requests</h1>
           <p className="text-neutral-600 mt-1">Manage demo requests from marketing site</p>
         </div>
         <button

@@ -181,7 +181,7 @@ const SuperAdminDashboard = () => {
       <div className="w-full">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
           <div>
-            <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px]">Platform overview</h1>
+            <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px]">Platform overview</h1>
             <p className="mt-0.5 text-[14px] text-neutral-500 md:text-[15px]">Key metrics at a glance</p>
           </div>
           <div className="hidden items-center gap-2 text-sm text-neutral-500 sm:flex">

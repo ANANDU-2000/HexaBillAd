@@ -66,7 +66,7 @@ const SuperAdminErrorLogsPage = () => {
     <div className="w-full">
       <div className="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px]">Error Logs</h1>
+          <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px]">Error Logs</h1>
           <p className="text-neutral-500 mt-1">Recent server errors and client-reported errors (e.g. connection refused, service unavailable) for easier identification and resolution</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">

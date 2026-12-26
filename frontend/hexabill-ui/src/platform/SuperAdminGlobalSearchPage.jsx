@@ -50,7 +50,7 @@ const SuperAdminGlobalSearchPage = () => {
   return (
     <div className="w-full">
       <div className="max-w-4xl">
-        <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px] mb-2">Global Search</h1>
+        <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px] mb-2">Global Search</h1>
         <p className="text-neutral-500 mb-6">
           Find invoices or customers across all companies. Read-only; open the company to view details.
         </p>

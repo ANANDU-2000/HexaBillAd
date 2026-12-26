@@ -189,7 +189,7 @@ export default function ProfitHistoryPage() {
     <div className="w-full space-y-4 text-slate-900">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px]">Profit and margin</h1>
+          <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px]">Profit and margin</h1>
           <p className="mt-0.5 text-[14px] text-neutral-500 md:text-[15px]">
             {summary ? <><span className="font-semibold tabular-nums text-neutral-900">{money(summary.grossProfit)}</span> gross profit · {summary.grossMarginPercent}% margin{(summary.anomalousMarginCount ?? 0) > 0 && <button type="button" onClick={() => setIssuesOnly(true)} className="font-medium text-error-fg hover:underline"> · {summary.anomalousMarginCount} margin issues</button>}</> : 'Product costs, sales margins and 5% profit VAT'}
           </p>

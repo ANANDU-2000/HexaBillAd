@@ -156,7 +156,7 @@ const CustomerDetailPage = () => {
             <ArrowLeft className="h-5 w-5" />
           </button>
           <div>
-            <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px]">{customer.name}</h1>
+            <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px]">{customer.name}</h1>
             <p className="text-sm text-neutral-500">Customer Details</p>
           </div>
         </div>

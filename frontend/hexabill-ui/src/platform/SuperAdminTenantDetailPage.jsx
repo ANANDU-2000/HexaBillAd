@@ -648,7 +648,7 @@ const SuperAdminTenantDetailPage = () => {
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center gap-3 flex-wrap">
-              <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px]">{tenant.name}</h1>
+              <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px]">{tenant.name}</h1>
               <div className="flex items-center gap-1.5 bg-neutral-100 rounded-lg px-3 py-1.5">
                 <span className="text-xs font-medium text-neutral-500">Database Client ID</span>
                 <code className="text-sm font-mono font-semibold">{tenant.id}</code>

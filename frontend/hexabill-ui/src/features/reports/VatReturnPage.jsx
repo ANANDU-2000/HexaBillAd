@@ -571,7 +571,7 @@ const VatReturnPage = () => {
   return (
     <div className="w-full space-y-4">
       <div className="min-w-0">
-        <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px]">VAT report</h1>
+        <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px]">VAT report</h1>
         <p className="mt-0.5 text-[14px] text-neutral-500 md:text-[15px]">
           {v ? (
             <>

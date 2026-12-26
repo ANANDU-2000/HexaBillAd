@@ -77,7 +77,7 @@ const SuperAdminHealthPage = () => {
     <div className="w-full">
       <div className="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px]">Platform Health</h1>
+          <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px]">Platform Health</h1>
           <p className="text-neutral-500 mt-1">Database, migrations, and platform status</p>
         </div>
         <button

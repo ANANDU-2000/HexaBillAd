@@ -138,7 +138,7 @@ const SuperAdminAiPage = () => {
         <div className="flex items-center gap-2">
           <Sparkles className="h-6 w-6 text-primary-600" />
           <div>
-            <h1 data-keep-size className="text-[24px] font-bold leading-tight tracking-[-0.02em] text-text-primary md:text-[28px]">AI Control</h1>
+            <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px]">AI Control</h1>
             <p className="text-sm text-neutral-600">Models, order, daily limits and usage. API keys stay in the server environment.</p>
           </div>
         </div>
