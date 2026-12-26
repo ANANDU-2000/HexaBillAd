@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { DatePresetChips } from '../../components/ui/DateRangeFilter'
+import { ListToolbar, SearchField, Segmented, FilterSelect, FilterChip, StatStrip, Money, Alert, OverflowMenu, ModernTable, RowMenu, Badge } from '../../components/ui'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useCreateIntent } from '../../hooks/useCreateIntent'
 import { useForm } from 'react-hook-form'
@@ -20,7 +21,8 @@ import {
   Eye,
   MoreHorizontal,
   Filter,
-  ChevronDown
+  ChevronDown,
+  CalendarDays
 } from 'lucide-react'
 import { formatCurrency, roundMoney } from '../../utils/currency'
 import toast from 'react-hot-toast'
@@ -1125,6 +1127,7 @@ const ExpensesPage = () => {
     setCurrentPage(1)
     setDateRange(next)
   }
+  const [showExpenseDates, setShowExpenseDates] = useState(false)
   const presetActive = (next) => dateRange.from === next.from && dateRange.to === next.to
   const presetChip = (active) =>
     `min-h-[44px] shrink-0 rounded-md px-3 text-sm font-medium ${active ? 'bg-primary-600 text-white' : 'border border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-50'}`
@@ -1139,214 +1142,240 @@ const ExpensesPage = () => {
   const daysInRange = Math.max(1, (new Date(dateRange.to) - new Date(dateRange.from)) / (1000 * 60 * 60 * 24) + 1)
   const averagePerDay = expenseSummary ? expenseSummary.total / daysInRange : 0
 
-  return (
-    <div className="flex flex-col flex-1 min-h-0 w-full overflow-hidden bg-neutral-50">
-      <div className="shrink-0 px-1 py-2 md:px-1 md:py-3">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h1 className="hidden text-xl font-semibold text-neutral-900 md:block">Expenses</h1>
-            {user && !isAdminOrOwner(user) && (
-              <p className="text-xs text-neutral-500">Totals and list are for your assigned branch(es).</p>
-            )}
+  const expenseTotal = (expense) => (expense.totalAmount != null ? expense.totalAmount : (expense.vatAmount != null ? (Number(expense.amount) || 0) + (Number(expense.vatAmount) || 0) : expense.amount))
+  const expenseStatusVariant = (s) => ({ Rejected: 'error', Pending: 'warning' }[s] || 'success')
+  const toggleExpense = (id, on) => setSelectedExpenseIds((prev) => (on ? [...prev, id] : prev.filter((x) => x !== id)))
+  const vatMark = (expense) => (expense.isTaxClaimable && (expense.claimableVat > 0 || expense.ClaimableVat > 0)
+    ? <span title="VAT claimable (ITC)" className="text-[12px] text-neutral-500">ITC</span>
+    : expense.vatAmount != null && expense.vatAmount > 0 ? <span title="Has VAT but not claimable" className="text-[12px] text-neutral-500">VAT</span>
+      : <span title="No VAT data" className="text-[12px] text-warning-fg">No VAT</span>)
+  const expenseColumns = [
+    {
+      key: 'select',
+      mobile: 'leading',
+      width: '3rem',
+      label: (
+        <label className="-m-2 flex h-10 w-10 cursor-pointer items-center justify-center">
+          <input
+            type="checkbox"
+            aria-label="Select all expenses on this page"
+            checked={displayExpenses.length > 0 && displayExpenses.every(e => selectedExpenseIds.includes(e.id))}
+            onChange={(e) => {
+              if (e.target.checked) setSelectedExpenseIds(displayExpenses.map(ex => ex.id))
+              else setSelectedExpenseIds(prev => prev.filter(id => !displayExpenses.some(ex => ex.id === id)))
+            }}
+            className="h-[18px] w-[18px] rounded-[5px] border-neutral-300"
+          />
+        </label>
+      ),
+      render: (expense) => (
+        <label className="-m-1 flex h-11 w-11 cursor-pointer items-center justify-center md:-m-2 md:h-10 md:w-10">
+          <input type="checkbox" aria-label={`Select ${expense.categoryName || 'expense'}`} checked={selectedExpenseIds.includes(expense.id)} onChange={(e) => toggleExpense(expense.id, e.target.checked)} className="h-[18px] w-[18px] rounded-[5px] border-neutral-300" />
+        </label>
+      )
+    },
+    {
+      key: 'categoryName',
+      label: 'Category',
+      mobile: 'title',
+      render: (expense) => (
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="font-medium text-text-primary">{expense.categoryName || 'Uncategorized'}</span>
+            <span className="hidden md:inline">{vatMark(expense)}</span>
+            {expense.taxType && expense.taxType !== 'Standard' && <span className="text-[12px] text-neutral-500">{expense.taxType}</span>}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {isAdminOrOwner(user) && (
-              <button type="button" onClick={() => navigate('/vat-return')} className="text-sm text-primary-700 hover:underline">
-                VAT Return
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => handleRefresh()}
-              disabled={refreshing}
-              aria-label="Refresh"
-              className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-0 bg-[rgba(118,118,128,0.12)] hover:bg-[rgba(118,118,128,0.2)] disabled:opacity-40"
-            >
+          <div className="hidden md:block"><div className="max-w-[18rem] truncate text-[13px] text-neutral-500" title={expense.note || ''}>{expense.note || 'No description'}</div></div>
+        </div>
+      )
+    },
+    { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (e) => [e.date ? new Date(e.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '', e.note || '', e.branchName].filter(Boolean).join(' · ') },
+    { key: 'branchName', label: 'Branch', hideBelow: 'lg', mobile: 'hidden', render: (e) => <span className="text-neutral-600">{e.branchName || '—'}</span> },
+    { key: 'routeName', label: 'Route', hideBelow: '2xl', mobile: 'hidden', render: (e) => <span className="text-neutral-600">{e.routeName || '—'}</span> },
+    {
+      key: 'amount',
+      label: 'Amount',
+      align: 'right',
+      hideBelow: 'xl',
+      mobile: 'hidden',
+      render: (expense) => {
+        const incl = expense.vatInclusive ?? expense.VatInclusive
+        return (
+          <span className="text-neutral-700">
+            <Money value={expense.amount} />
+            {expense.vatAmount != null && expense.vatAmount > 0 && (incl === true || incl === false) && <span className="ms-1 text-[12px] text-neutral-500" title={incl ? 'Amount was entered VAT-inclusive' : 'Amount was entered VAT-exclusive'}>{incl ? 'incl.' : 'excl.'}</span>}
+          </span>
+        )
+      }
+    },
+    ...(showVatCols ? [
+      { key: 'vatAmount', label: 'VAT', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (e) => (e.vatAmount != null && e.vatAmount !== 0 ? <span className="text-neutral-600"><Money value={e.vatAmount} /></span> : <span className="text-neutral-400">—</span>) },
+      { key: 'claimableVat', label: 'Claimable', align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (e) => (e.claimableVat != null || e.ClaimableVat != null ? <span className="text-neutral-600"><Money value={e.claimableVat ?? e.ClaimableVat} />{e.isEntertainment && <span className="ms-1 text-[12px] text-warning-fg" title="50% cap">50%</span>}</span> : <span className="text-neutral-400">—</span>) },
+    ] : []),
+    { key: 'totalAmount', label: 'Total', align: 'right', mobile: 'trailing', render: (e) => <span className="font-semibold"><Money value={expenseTotal(e)} /></span> },
+    { key: 'date', label: 'Date', mobile: 'hidden', render: (e) => <span className="whitespace-nowrap text-neutral-600">{e.date ? new Date(e.date).toLocaleDateString('en-GB') : '—'}</span> },
+    { key: 'vatPeriod', label: 'VAT period', hideBelow: '2xl', mobile: 'hidden', render: (e) => <span className="text-neutral-600">{e.date ? getVatQuarter(e.date).label : '—'}</span> },
+    {
+      key: 'status',
+      label: 'Status',
+      mobile: 'trailingSub',
+      render: (e) => (
+        <>
+          <span className="md:hidden"><Badge variant={expenseStatusVariant(e.status)} plain>{e.status || 'Approved'}</Badge></span>
+          <span className="hidden md:inline-flex"><Badge variant={expenseStatusVariant(e.status)} dot size="sm">{e.status || 'Approved'}</Badge></span>
+        </>
+      )
+    },
+  ]
+  const expenseMenuItems = (expense, { withReview = false } = {}) => [
+    { label: 'Approve', icon: CheckCircle, hidden: !(withReview && isAdminOrOwner(user) && expense.status === 'Pending'), disabled: rowAction.isBusy(`review-${expense.id}`), onClick: () => handleApproveExpense(expense.id) },
+    { label: 'Reject', icon: XCircle, hidden: !(withReview && isAdminOrOwner(user) && expense.status === 'Pending'), onClick: () => handleRejectExpense(expense.id) },
+    { label: 'View receipt', icon: FileText, hidden: !expense.attachmentUrl, onClick: () => handleDownloadAttachment(expense) },
+    { label: 'Edit expense', icon: Edit, hidden: !isAdminOrOwner(user), onClick: () => handleEdit(expense) },
+    { label: 'Delete expense', icon: Trash2, danger: true, separatorBefore: true, hidden: !isAdminOrOwner(user), onClick: () => handleDelete(expense.id) },
+  ]
+  const renderExpenseActions = (expense) => (
+    <div className="flex items-center justify-end gap-1">
+      {isAdminOrOwner(user) && expense.status === 'Pending' && (
+        <>
+          <button type="button" onClick={() => handleApproveExpense(expense.id)} disabled={rowAction.isBusy(`review-${expense.id}`)} aria-busy={rowAction.isBusy(`review-${expense.id}`) || undefined} className="btn btn-secondary min-h-[32px] px-3 text-[13px] max-xl:min-h-[40px]" aria-label="Approve expense">
+            {rowAction.isBusy(`review-${expense.id}`) ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : null}
+            Approve
+          </button>
+        </>
+      )}
+      {expenseMenuItems(expense).some((i) => !i.hidden) || (isAdminOrOwner(user) && expense.status === 'Pending')
+        ? <RowMenu label={`More actions for ${expense.categoryName || 'expense'}`} items={[{ label: 'Reject', icon: XCircle, hidden: !(isAdminOrOwner(user) && expense.status === 'Pending'), onClick: () => handleRejectExpense(expense.id) }, ...expenseMenuItems(expense)]} />
+        : null}
+    </div>
+  )
+
+  const periodOptions = [
+    { value: '7', label: 'Last 7 days' },
+    { value: 'week', label: 'Week' },
+    { value: 'month', label: 'Month' },
+    { value: 'year', label: 'Year' },
+    ...[1, 2, 3, 4].map((q) => ({ value: `q${q}`, label: `Q${q}` })),
+  ]
+  const rangeForPeriod = (v) => (v.startsWith('q') ? getVatQuarterRange(Number(v.slice(1)), quarterYear) : presetRanges[v])
+  const activePeriod = periodOptions.find((o) => { const r = rangeForPeriod(o.value); return r && presetActive(r) })?.value || ''
+  const branchLocked = user && !isAdminOrOwner(user) && (branches || []).length <= 1
+
+  return (
+    <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">
+      <div className="flex shrink-0 flex-col gap-3 pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 md:items-end" data-page-header>
+          <div className="min-w-0">
+            <h1 data-keep-size className="sr-only md:not-sr-only md:text-[28px] md:font-bold md:leading-[34px] md:tracking-[-0.022em] md:text-text-primary">Expenses</h1>
+            <p className="text-[15px] text-neutral-500 md:mt-0.5">
+              {user && !isAdminOrOwner(user) ? 'Totals and list are for your assigned branch(es).' : `${displayExpenses.length} expense${displayExpenses.length === 1 ? '' : 's'} on this page`}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => handleRefresh()} disabled={refreshing} aria-label="Refresh" title="Refresh" className="flex h-10 w-10 items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-neutral-700 hover:bg-[rgba(118,118,128,0.18)] disabled:opacity-40">
               <RefreshCw className={`h-4 w-4 ${refreshing ? 'motion-safe:animate-spin' : ''}`} aria-hidden />
             </button>
-            <button
-              type="button"
-              onClick={() => setShowAddModal(true)}
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700 md:flex-none"
-            >
+            {isAdminOrOwner(user) && (
+              <OverflowMenu
+                label="More actions"
+                items={[
+                  { label: 'VAT Return', onClick: () => navigate('/vat-return') },
+                  { label: exportingCsv ? 'Exporting…' : 'Export CSV', disabled: exportingCsv || exportingPdf, separatorBefore: true, onClick: handleExportCsv },
+                  { label: exportingPdf ? 'Exporting…' : 'Export PDF', disabled: exportingCsv || exportingPdf, onClick: handleExportPdf },
+                  { label: 'Category VAT', separatorBefore: true, onClick: () => setShowCategorySettingsModal(true) },
+                  { label: 'Recurring', onClick: () => setShowRecurringModal(true) },
+                ]}
+              />
+            )}
+            <button type="button" onClick={() => setShowAddModal(true)} className="btn btn-primary max-md:min-h-[40px]">
               <Plus className="h-4 w-4" aria-hidden />
               Add expense
             </button>
-            {isAdminOrOwner(user) && (
-              <div className="relative">
-                <button
-                  type="button"
-                  aria-label="More actions"
-                  aria-expanded={moreOpen}
-                  onClick={() => setMoreOpen((open) => !open)}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border-0 bg-[rgba(118,118,128,0.12)] hover:bg-[rgba(118,118,128,0.2)] md:h-9 md:w-9"
-                >
-                  <MoreHorizontal className="h-4 w-4" aria-hidden />
-                </button>
-                {moreOpen && (
-                  <div className="absolute right-0 z-20 mt-1 w-44 rounded-lg border border-neutral-200 bg-white py-1 shadow-sm">
-                    <button type="button" className="block w-full px-3 py-2 text-left text-sm hover:bg-neutral-50 disabled:opacity-40" disabled={exportingCsv || exportingPdf} onClick={() => { setMoreOpen(false); handleExportCsv() }}>
-                      {exportingCsv ? 'Exporting…' : 'Export CSV'}
-                    </button>
-                    <button type="button" className="block w-full px-3 py-2 text-left text-sm hover:bg-neutral-50 disabled:opacity-40" disabled={exportingCsv || exportingPdf} onClick={() => { setMoreOpen(false); handleExportPdf() }}>
-                      {exportingPdf ? 'Exporting…' : 'Export PDF'}
-                    </button>
-                    <button type="button" className="block w-full px-3 py-2 text-left text-sm hover:bg-neutral-50" onClick={() => { setMoreOpen(false); setShowCategorySettingsModal(true) }}>
-                      Category VAT
-                    </button>
-                    <button type="button" className="block w-full px-3 py-2 text-left text-sm hover:bg-neutral-50" onClick={() => { setMoreOpen(false); setShowRecurringModal(true) }}>
-                      Recurring
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
           </div>
         </div>
-      </div>
 
-      <div className="flex flex-col flex-1 min-h-0 overflow-hidden w-full max-w-full px-0 sm:px-1">
-        <div className="shrink-0">
-        <div className="mb-3 space-y-2 rounded-lg border border-neutral-200 bg-white p-3">
-          <div className="flex items-center gap-2">
-          <div className="-mx-1 flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 pb-0.5 scrollbar-hide lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0">
-            <button type="button" className={presetChip(presetActive(presetRanges['7']))} onClick={() => applyRange(presetRanges['7'])}>Last 7 days</button>
-            <button type="button" className={presetChip(presetActive(presetRanges.week))} onClick={() => applyRange(presetRanges.week)}>Week</button>
-            <button type="button" className={presetChip(presetActive(presetRanges.month))} onClick={() => applyRange(presetRanges.month)}>Month</button>
-            <button type="button" className={presetChip(presetActive(presetRanges.year))} onClick={() => applyRange(presetRanges.year)}>Year</button>
-            {[1, 2, 3, 4].map((q) => {
-              const qr = getVatQuarterRange(q, quarterYear)
-              return (
-                <button key={q} type="button" className={presetChip(presetActive(qr))} onClick={() => applyRange(qr)}>
-                  Q{q}
-                </button>
-              )
-            })}
-          </div>
-          <button
-            type="button"
-            onClick={() => setMobileFiltersOpen((v) => !v)}
-            aria-expanded={mobileFiltersOpen}
-            aria-controls="expense-filters"
-            className="btn btn-secondary shrink-0 lg:hidden"
-          >
-            <span className="inline-flex items-center gap-2">
-              <Filter className="h-4 w-4" aria-hidden />
-              Filters
-              {[selectedBranchId, groupBy, searchDraft, filterNoVatOnly].filter(Boolean).length > 0 && (
-                <span className="rounded-full bg-primary-100 px-1.5 text-xs tabular-nums text-primary-700">{[selectedBranchId, groupBy, searchDraft, filterNoVatOnly].filter(Boolean).length}</span>
+        <ListToolbar
+          tabs={<Segmented label="Expense period" value={activePeriod} onChange={(v) => applyRange(rangeForPeriod(v))} options={periodOptions} />}
+          search={<SearchField label="Search this page" placeholder="Search this page" value={searchDraft} onChange={setSearchDraft} />}
+          filters={(
+            <>
+              <FilterChip active={!activePeriod} aria-expanded={showExpenseDates} onClick={() => setShowExpenseDates((v) => !v)}>
+                <CalendarDays className="h-4 w-4" aria-hidden />
+                {activePeriod ? 'Dates' : `${pendingDateRange.from || 'Any'} – ${pendingDateRange.to || 'Any'}`}
+              </FilterChip>
+              {!branchLocked && (
+                <FilterSelect
+                  label="Branch"
+                  value={String(selectedBranchId || '')}
+                  onChange={(v) => { setCurrentPage(1); setSelectedBranchId(v) }}
+                  options={[...(isAdminOrOwner(user) ? [{ value: '', label: 'All branches' }] : []), ...(branches || []).map((b) => ({ value: String(b.id), label: b.name }))]}
+                />
               )}
-            </span>
-            <ChevronDown className={`h-4 w-4 transition-transform duration-150 ${mobileFiltersOpen ? 'rotate-180' : ''}`} aria-hidden />
-          </button>
-          </div>
-          <div id="expense-filters" className={`${mobileFiltersOpen ? 'grid' : 'hidden'} grid-cols-1 gap-2 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end`}>
-            <label className="text-xs font-medium text-neutral-500">
-              From
-              <input type="date" value={pendingDateRange.from} aria-label="From" onChange={(e) => applyRange({ ...pendingDateRange, from: e.target.value })} className="mt-1 block min-h-[44px] w-full rounded-md border border-neutral-300 px-2 text-base md:text-sm" />
-            </label>
-            <label className="text-xs font-medium text-neutral-500">
-              To
-              <input type="date" value={pendingDateRange.to} aria-label="To" onChange={(e) => applyRange({ ...pendingDateRange, to: e.target.value })} className="mt-1 block min-h-[44px] w-full rounded-md border border-neutral-300 px-2 text-base md:text-sm" />
-            </label>
-            <DatePresetChips from={pendingDateRange.from} to={pendingDateRange.to} onChange={applyRange} className="sm:col-span-2 lg:w-auto lg:self-end" />
-            <label className="text-xs font-medium text-neutral-500">
-              Branch
-              <select
-                aria-label="Branch"
-                value={selectedBranchId || ''}
-                disabled={user && !isAdminOrOwner(user) && (branches || []).length <= 1}
-                onChange={(e) => { setCurrentPage(1); setSelectedBranchId(e.target.value) }}
-                className="mt-1 block min-h-[44px] w-full rounded-md border border-neutral-300 bg-white px-2 text-sm"
-              >
-                {isAdminOrOwner(user) && <option value="">All branches</option>}
-                {(branches || []).map((branch) => (
-                  <option key={branch.id} value={branch.id}>{branch.name}</option>
-                ))}
-              </select>
-            </label>
-            <label className="min-w-[8rem] text-xs font-medium text-neutral-500">
-              Group
-              <select
-                aria-label="Group by"
+              <FilterSelect
+                label="Group by"
                 value={groupBy}
-                onChange={(e) => {
-                  setGroupBy(e.target.value)
-                  setShowAggregated(e.target.value !== '')
-                  if (e.target.value !== '') setSelectedExpenseIds([])
-                }}
-                className="mt-1 block min-h-[44px] w-full rounded-md border border-neutral-300 bg-white px-2 text-sm"
-              >
-                <option value="">None</option>
-                <option value="weekly">Weekly</option>
-                <option value="monthly">Monthly</option>
-                <option value="yearly">Yearly</option>
-              </select>
-            </label>
-            <label className="relative min-w-[12rem] flex-1 text-xs font-medium text-neutral-500">
-              Search this page
-              <input aria-label="Search this page"
-                type="search"
-                value={searchDraft}
-                onChange={(e) => setSearchDraft(e.target.value)}
-                placeholder="Search this page"
-                className="mt-1 block min-h-[44px] w-full rounded-md border border-neutral-300 px-2 text-base md:text-sm"
+                onChange={(v) => { setGroupBy(v); setShowAggregated(v !== ''); if (v !== '') setSelectedExpenseIds([]) }}
+                options={[{ value: '', label: 'No grouping' }, { value: 'weekly', label: 'Weekly' }, { value: 'monthly', label: 'Monthly' }, { value: 'yearly', label: 'Yearly' }]}
               />
-            </label>
-            {isAdminOrOwner(user) && (
-              <button
-                type="button"
-                aria-pressed={filterNoVatOnly}
-                onClick={() => setFilterNoVatOnly((prev) => !prev)}
-                className={`min-h-[44px] rounded-md border px-3 text-sm ${filterNoVatOnly ? 'border-warning bg-warning-bg text-warning-fg' : 'border-neutral-300 bg-white text-neutral-800'}`}
-              >
-                VAT missing
-              </button>
-            )}
-          </div>
-          <p className={`${mobileFiltersOpen ? 'block' : 'hidden'} text-xs text-neutral-500 lg:block`}>Searches the rows on this page.</p>
-          {rangeInvalid && <p className="text-xs text-error-fg">End date is before the start date.</p>}
-        </div>
+              {isAdminOrOwner(user) && (
+                <FilterChip active={filterNoVatOnly} aria-pressed={filterNoVatOnly} onClick={() => setFilterNoVatOnly((prev) => !prev)}>VAT missing</FilterChip>
+              )}
+            </>
+          )}
+          below={(showExpenseDates || rangeInvalid) ? (
+            <div className="flex flex-col gap-2 rounded-2xl bg-white p-3 shadow-card sm:p-4">
+              <div className="flex flex-wrap items-end gap-2">
+                <label className="text-[13px] text-neutral-500">From
+                  <input type="date" value={pendingDateRange.from} aria-label="From" onChange={(e) => applyRange({ ...pendingDateRange, from: e.target.value })} className="mt-1 block h-10 rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px] text-text-primary" />
+                </label>
+                <label className="text-[13px] text-neutral-500">To
+                  <input type="date" value={pendingDateRange.to} aria-label="To" onChange={(e) => applyRange({ ...pendingDateRange, to: e.target.value })} className="mt-1 block h-10 rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px] text-text-primary" />
+                </label>
+                <DatePresetChips from={pendingDateRange.from} to={pendingDateRange.to} onChange={applyRange} className="lg:w-auto" />
+              </div>
+              {rangeInvalid && <p className="text-[13px] text-error-fg">End date is before the start date.</p>}
+            </div>
+          ) : null}
+        />
 
         {expenseSummary && (
-          <div className="mb-3 rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm">
-            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <p className="flex flex-wrap gap-x-4 gap-y-1">
-              <span className="text-xs font-medium text-neutral-500">Total <span className="text-sm font-semibold tabular-nums text-neutral-900">{formatCurrency(expenseSummary.total)}</span></span>
-              {showVatCols && <span className="text-xs font-medium text-neutral-500">VAT <span className="text-sm font-semibold tabular-nums text-neutral-900">{formatCurrency(expenseSummary.totalVat || 0)}</span></span>}
-              {showVatCols && <span className="text-xs font-medium text-neutral-500">Claimable VAT <span className="text-sm font-semibold tabular-nums text-success-fg">{formatCurrency(expenseSummary.totalClaimableVat || 0)}</span></span>}
-            </p>
-            <div className="flex shrink-0 gap-2" role="tablist" aria-label="Expense view">
-              <button type="button" role="tab" aria-selected={expenseView === 'ledger'} onClick={() => setExpenseView('ledger')} className={`min-h-[44px] rounded-md px-3 text-sm font-medium ${expenseView === 'ledger' ? 'bg-primary-600 text-white' : 'border border-neutral-300 bg-white text-neutral-800'}`}>Ledger</button>
-              <button type="button" role="tab" aria-selected={expenseView === 'category'} onClick={() => setExpenseView('category')} className={`min-h-[44px] rounded-md px-3 text-sm font-medium ${expenseView === 'category' ? 'bg-primary-600 text-white' : 'border border-neutral-300 bg-white text-neutral-800'}`}>By category</button>
+          <div className="flex flex-col gap-2">
+            <StatStrip
+              items={[
+                { label: 'Total', value: <Money value={expenseSummary.total} /> },
+                showVatCols && { label: 'VAT', value: <Money value={expenseSummary.totalVat || 0} /> },
+                showVatCols && { label: 'Claimable VAT', value: <Money value={expenseSummary.totalClaimableVat || 0} /> },
+              ]}
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="flex flex-wrap items-center gap-x-3 text-[13px] text-neutral-500 max-md:hidden">
+                <span>Average per day <Money value={averagePerDay} /></span>
+                {isAdminOrOwner(user) && dateRange.to && (
+                  <Link
+                    to={buildDailyCloseHref({ businessDate: dateRange.to, branchId: selectedBranchId || undefined })}
+                    state={{ returnTo: location.pathname + location.search }}
+                    className="inline-flex min-h-[36px] items-center font-medium text-primary-600 hover:underline"
+                  >
+                    Daily close for {dateRange.to}
+                  </Link>
+                )}
+              </p>
+              <Segmented label="Expense view" value={expenseView} onChange={setExpenseView} options={[{ value: 'ledger', label: 'Ledger' }, { value: 'category', label: 'By category' }]} />
             </div>
-            </div>
-            <p className="mt-1 hidden flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500 md:flex">
-              <span>Average per day {formatCurrency(averagePerDay)}</span>
-              {isAdminOrOwner(user) && dateRange.to && (
-                <Link
-                  to={buildDailyCloseHref({ businessDate: dateRange.to, branchId: selectedBranchId || undefined })}
-                  state={{ returnTo: location.pathname + location.search }}
-                  className="inline-flex min-h-[44px] items-center font-medium text-primary-700 underline-offset-2 hover:underline"
-                >
-                  Daily close for {dateRange.to}
-                </Link>
-              )}
-            </p>
             {expenseView === 'category' && (
-              <ul className="mt-3 space-y-2">
+              <ul className="space-y-3 rounded-2xl bg-white p-4 shadow-card">
                 {categoryPeriod.length === 0 ? (
-                  <li className="text-sm text-neutral-500">No expenses in this date range</li>
+                  <li className="text-[14px] text-neutral-500">No expenses in this date range</li>
                 ) : categoryPeriod.map((row) => {
                   const width = expenseSummary.total > 0 ? Math.max(4, (row.total / expenseSummary.total) * 100) : 0
                   return (
                     <li key={row.id}>
-                      <div className="flex items-center justify-between gap-3 text-sm">
-                        <span className="truncate text-neutral-800">{row.name}</span>
-                        <span className="shrink-0 font-semibold tabular-nums text-neutral-900">{formatCurrency(row.total)}</span>
+                      <div className="flex items-center justify-between gap-3 text-[14px]">
+                        <span className="truncate text-text-primary">{row.name}</span>
+                        <span className="shrink-0 font-semibold"><Money value={row.total} /></span>
                       </div>
-                      <div className="mt-1 h-2 rounded-full bg-neutral-100">
-                        <div className="h-2 rounded-full bg-primary-600" style={{ width: `${width}%` }} />
+                      <div className="mt-1.5 h-1.5 rounded-full bg-[rgba(118,118,128,0.14)]">
+                        <div className="h-1.5 rounded-full bg-primary-600" style={{ width: `${width}%` }} />
                       </div>
                     </li>
                   )
@@ -1356,7 +1385,7 @@ const ExpensesPage = () => {
           </div>
         )}
         {vatReadiness && (vatReadiness.vatReturnEligible > 0 || vatReadiness.petroleum > 0 || vatReadiness.exempt > 0 || vatReadiness.pending > 0 || vatReadiness.rejected > 0) && (
-          <p className="mb-3 text-xs text-neutral-500">
+          <p className="text-[13px] text-neutral-500">
             {showVatCols && vatReadiness.vatReturnEligible > 0 && <span>{vatReadiness.vatReturnEligible} eligible for VAT return. </span>}
             {vatReadiness.petroleum > 0 && <span>{vatReadiness.petroleum} petroleum, excluded from box 9b. </span>}
             {vatReadiness.exempt > 0 && <span>{vatReadiness.exempt} exempt. </span>}
@@ -1365,17 +1394,25 @@ const ExpensesPage = () => {
           </p>
         )}
         {noVatCount > 0 && isAdminOrOwner(user) && (
-          <div className="mb-3 flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-lg border border-neutral-200 border-l-2 bg-white px-3">
-            <p className="text-sm text-warning-fg">Missing VAT · {noVatCount} expenses need VAT</p>
-            <span className="flex gap-2">
-              <button type="button" className="min-h-[44px] rounded-md px-3 text-sm text-warning-fg hover:bg-warning-bg" onClick={() => setFilterNoVatOnly(true)}>Review</button>
-              <button type="button" className="min-h-[44px] rounded-md px-3 text-sm text-neutral-700 hover:bg-neutral-50" onClick={() => setShowBulkVatModal(true)}>Update VAT</button>
-            </span>
-          </div>
+          <Alert
+            tone="warning"
+            action={(
+              <span className="flex gap-2">
+                <button type="button" className="btn btn-secondary min-h-[36px] px-3" onClick={() => setFilterNoVatOnly(true)}>Review</button>
+                <button type="button" className="btn btn-secondary min-h-[36px] px-3" onClick={() => setShowBulkVatModal(true)}>Update VAT</button>
+              </span>
+            )}
+          >
+            {noVatCount} expense{noVatCount === 1 ? '' : 's'} need VAT.
+          </Alert>
         )}
+      </div>
+
+      <div className="flex flex-col flex-1 min-h-0 overflow-hidden w-full max-w-full">
+        <div className="shrink-0">
         {/* Aggregated View */}
         {showAggregated && aggregatedData.length > 0 && (
-          <div className="bg-white rounded-lg border border-neutral-200 overflow-hidden mb-6">
+          <div className="mb-3 overflow-hidden rounded-2xl bg-white shadow-card">
             <div className="p-3 border-b border-neutral-200 bg-neutral-50">
               <h3 className="text-sm font-bold text-neutral-900">
                 Expenses Aggregated by {groupBy.charAt(0).toUpperCase() + groupBy.slice(1)}
@@ -1604,353 +1641,33 @@ const ExpensesPage = () => {
 
         {/* Expenses Table - Tally Ledger Style — grows to fill remaining viewport */}
         {!showAggregated && expenseView === 'ledger' && (
-          <div className="flex flex-col flex-1 min-h-0 mt-3 md:mt-4 md:bg-white md:rounded-lg md:border md:border-neutral-200 overflow-hidden md:shadow-sm">
-            <div className="hidden md:block shrink-0 p-3 border-b border-neutral-200 bg-neutral-50">
-              <h3 className="text-sm font-bold text-neutral-900">Expenses ledger</h3>
-            </div>
-
-            {!listError && <LoadStatusNotice phase={expensesRequest.phase} onCancel={expensesRequest.cancel} onRetry={() => handleRefresh()} className="m-2 shrink-0" />}
+          <div className="flex min-h-0 flex-1 flex-col gap-2">
+            {!listError && <LoadStatusNotice phase={expensesRequest.phase} onCancel={expensesRequest.cancel} onRetry={() => handleRefresh()} className="shrink-0" />}
             {listError && displayExpenses.length > 0 && (
-              <div role="alert" className="m-2 shrink-0 flex flex-wrap items-center gap-3 rounded-lg border border-error-border bg-error-bg px-3 py-2 text-sm text-error-fg">
-                <span>Could not refresh. Showing the last loaded expenses.</span>
-                <button type="button" onClick={() => handleRefresh()} className="min-h-touch rounded-md border border-error-border bg-white px-3 text-sm font-medium text-error-fg hover:bg-error-bg">Try again</button>
-              </div>
+              <Alert tone="error" action={<button type="button" onClick={() => handleRefresh()} className="btn btn-secondary min-h-[36px] px-3">Try again</button>}>
+                Could not refresh. Showing the last loaded expenses.
+              </Alert>
             )}
-            {/* Desktop Table: 12 columns need ~1290px, so tablets (below xl) use the compact list */}
-            <div className="hidden md:flex md:flex-col md:flex-1 md:min-h-0 w-full">
-              <div className="flex-1 min-h-0 overflow-auto">
-              <table className="min-w-max w-full text-xs">
-                <thead className="bg-neutral-50 sticky top-0 z-10 shadow-sm">
-                  <tr>
-                    <th className="px-2 py-2 text-center font-semibold text-neutral-700 w-10 bg-neutral-50">
-                      <input
-                        type="checkbox"
-                        checked={displayExpenses.length > 0 && displayExpenses.every(e => selectedExpenseIds.includes(e.id))}
-                        onChange={(e) => {
-                          if (e.target.checked) setSelectedExpenseIds(displayExpenses.map(ex => ex.id))
-                          else setSelectedExpenseIds(prev => prev.filter(id => !displayExpenses.some(ex => ex.id === id)))
-                        }}
-                        className="rounded border-neutral-300"
-                      />
-                    </th>
-                    <th className="px-2 py-2 text-left font-semibold text-neutral-700 bg-neutral-50">Category</th>
-                    <th className="px-2 py-2 text-left font-semibold text-neutral-700">Branch</th>
-                    <th className="hidden px-2 py-2 text-left font-semibold text-neutral-700 xl:table-cell">Route</th>
-                    <th className="px-2 py-2 text-right font-semibold text-neutral-700">Amount</th>
-                    {showVatCols && <th className="px-2 py-2 text-right font-semibold text-neutral-700">VAT</th>}
-                    {showVatCols && <th className="px-2 py-2 text-right font-semibold text-neutral-700">Claimable VAT</th>}
-                    <th className="px-2 py-2 text-right font-semibold text-neutral-700">Total</th>
-                    <th className="px-2 py-2 text-left font-semibold text-neutral-700">Date</th>
-                    <th className="hidden px-2 py-2 text-center font-semibold text-neutral-700 xl:table-cell">VAT Period</th>
-                    <th className="px-2 py-2 text-left font-semibold text-neutral-700">Status</th>
-                    <th className="px-2 py-2 text-left font-semibold text-neutral-700">Note</th>
-                    <th className="sticky right-0 z-10 bg-neutral-50 px-2 py-2 text-center font-semibold text-neutral-700 shadow-[-6px_0_6px_-6px_rgba(0,0,0,0.15)]">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-neutral-100">
-                  {displayExpenses.length === 0 ? (
-                    <tr>
-                      <td colSpan="14" className="px-6 py-8 text-center text-neutral-500">
-                        {loading && displayExpenses.length === 0 && !listError
-                          ? 'Loading expenses…'
-                          : listError
-                          ? 'Expenses could not be loaded. Check your connection, then try again.'
-                          : user && !isAdminOrOwner(user)
-                          ? 'No expenses in your assigned branch(es) for this period.'
-                          : 'No expenses in this period.'}
-                        {listError && (
-                          <button type="button" className="btn btn-secondary mx-auto mt-3" onClick={() => handleRefresh()}>Try again</button>
-                        )}
-                        {!loading && !listError && isAdminOrOwner(user) && (
-                          <button type="button" onClick={() => setShowAddModal(true)} className="btn btn-primary mx-auto mt-3">
-                            <Plus className="h-4 w-4" aria-hidden />
-                            Add expense
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  ) : (
-                    displayExpenses.map((expense) => (
-                      <tr key={expense.id} className="hover:bg-neutral-50">
-                        <td className="px-2 py-2 text-center">
-                          <input
-                            type="checkbox"
-                            checked={selectedExpenseIds.includes(expense.id)}
-                            onChange={(e) => {
-                              if (e.target.checked) setSelectedExpenseIds(prev => [...prev, expense.id])
-                              else setSelectedExpenseIds(prev => prev.filter(id => id !== expense.id))
-                            }}
-                            className="rounded border-neutral-300"
-                          />
-                        </td>
-                        <td className="px-2 py-2 whitespace-nowrap">
-                          <div className="flex items-center">
-                            <span className="font-medium text-neutral-900">{expense.categoryName}</span>
-                            {expense.isTaxClaimable && (expense.claimableVat > 0 || expense.ClaimableVat > 0) ? (
-                              <span className="ml-1.5 flex-shrink-0" title="VAT Claimable (ITC)">
-                                <CheckCircle className="h-3.5 w-3.5 text-green-500" />
-                              </span>
-                            ) : expense.vatAmount != null && expense.vatAmount > 0 ? (
-                              <span className="ml-1.5 flex-shrink-0" title="Has VAT but not claimable">
-                                <DollarSign className="h-3.5 w-3.5 text-warning-fg" />
-                              </span>
-                            ) : (
-                              <span className="ml-1.5 flex-shrink-0" title="No VAT data">
-                                <XCircle className="h-3.5 w-3.5 text-slate-500" />
-                              </span>
-                            )}
-                            {expense.taxType && expense.taxType !== 'Standard' && (
-                              <span className="ml-1 px-1 py-0.5 text-micro rounded bg-neutral-100 text-neutral-600">{expense.taxType}</span>
-                            )}
-                          </div>
-                        </td>
-                        <td className="px-2 py-2 text-sm text-neutral-700">
-                          {expense.branchName || '-'}
-                        </td>
-                        <td className="hidden px-2 py-2 text-sm text-neutral-700 xl:table-cell">
-                          {expense.routeName || '-'}
-                        </td>
-                        <td className="px-2 py-2 whitespace-nowrap text-right font-medium text-neutral-900">
-                          {formatCurrency(expense.amount)}
-                          {expense.vatAmount != null && expense.vatAmount > 0 && ((expense.vatInclusive ?? expense.VatInclusive) === true || (expense.vatInclusive ?? expense.VatInclusive) === false) && (
-                            <span className={`ml-1 text-xs font-normal ${(expense.vatInclusive ?? expense.VatInclusive) ? 'text-primary-600' : 'text-neutral-500'}`} title={(expense.vatInclusive ?? expense.VatInclusive) ? 'Amount was entered VAT-inclusive' : 'Amount was entered VAT-exclusive'}>
-                              ({(expense.vatInclusive ?? expense.VatInclusive) ? 'Incl.' : 'Excl.'})
-                            </span>
-                          )}
-                        </td>
-                        {showVatCols && <td className="px-2 py-2 whitespace-nowrap text-right text-neutral-700">
-                          {expense.vatAmount != null && expense.vatAmount !== 0 ? formatCurrency(expense.vatAmount) : ''}
-                        </td>}
-                        {showVatCols && <td className="px-2 py-2 whitespace-nowrap text-right text-success-fg">
-                          {expense.claimableVat != null || expense.ClaimableVat != null ? formatCurrency(expense.claimableVat ?? expense.ClaimableVat) : '-'}
-                          {expense.isEntertainment && (expense.claimableVat != null || expense.ClaimableVat != null) && (
-                            <span className="ml-1 text-xs text-warning" title="50% cap">50%</span>
-                          )}
-                        </td>}
-                        <td className="px-2 py-2 whitespace-nowrap text-right font-medium text-neutral-900">
-                          {expense.totalAmount != null ? formatCurrency(expense.totalAmount) : (expense.vatAmount != null ? formatCurrency((Number(expense.amount) || 0) + (Number(expense.vatAmount) || 0)) : formatCurrency(expense.amount))}
-                        </td>
-                        <td className="px-2 py-2 whitespace-nowrap text-neutral-900">
-                          {expense.date ? new Date(expense.date).toLocaleDateString('en-GB') : '-'}
-                        </td>
-                        <td className="hidden px-2 py-2 whitespace-nowrap text-center xl:table-cell">
-                          {expense.date ? (
-                            <span className="text-xs text-neutral-600">
-                              {getVatQuarter(expense.date).label}
-                            </span>
-                          ) : '-'}
-                        </td>
-                        <td className="px-2 py-2 whitespace-nowrap">
-                          <div className="flex items-center">
-                            {getStatusIcon(expense.status)}
-                            <span className={`ml-2 inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(expense.status)}`}>
-                              {expense.status || 'Approved'}
-                            </span>
-                          </div>
-                        </td>
-                        <td className="px-2 py-2 text-neutral-900 max-w-[220px] truncate" title={expense.note || ''}>
-                          {expense.note || '-'}
-                        </td>
-                        {/* UI-STATES: actions pinned right so they never scroll off-screen; 44px targets on touch, compact on desktop. */}
-                        <td className="sticky right-0 z-[1] bg-white px-1 py-1 whitespace-nowrap text-center shadow-[-6px_0_6px_-6px_rgba(0,0,0,0.15)]">
-                          <div className="inline-flex items-center gap-0.5">
-                          {expense.attachmentUrl && (
-                            <button
-                              type="button"
-                              onClick={() => handleDownloadAttachment(expense)}
-                              className={`${expenseActionBtn} text-primary-600 hover:text-primary-900`}
-                              title="View receipt"
-                              aria-label="View receipt"
-                            >
-                              <FileText className="h-4 w-4" />
-                            </button>
-                          )}
-                          {isAdminOrOwner(user) && expense.status === 'Pending' && (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => handleApproveExpense(expense.id)}
-                                disabled={rowAction.isBusy(`review-${expense.id}`)}
-                                aria-busy={rowAction.isBusy(`review-${expense.id}`) || undefined}
-                                className={`${expenseActionBtn} text-success hover:text-green-900`}
-                                title="Approve"
-                                aria-label="Approve expense"
-                              >
-                                {rowAction.isBusy(`review-${expense.id}`) ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle className="h-4 w-4" />}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleRejectExpense(expense.id)}
-                                disabled={rowAction.isBusy(`review-${expense.id}`)}
-                                className={`${expenseActionBtn} text-error hover:text-red-900`}
-                                title="Reject"
-                                aria-label="Reject expense"
-                              >
-                                <XCircle className="h-4 w-4" />
-                              </button>
-                            </>
-                          )}
-                          {isAdminOrOwner(user) && (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => handleEdit(expense)}
-                                className={`${expenseActionBtn} text-slate-700 hover:text-slate-900`}
-                                title="Edit expense"
-                                aria-label="Edit expense"
-                              >
-                                <Edit className="h-4 w-4" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleDelete(expense.id)}
-                                className={`${expenseActionBtn} text-error hover:text-red-900`}
-                                title="Delete expense"
-                                aria-label="Delete expense"
-                              >
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            </>
-                          )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-              </div>
-            </div>
-
-            {/* Mobile rows (UX-E02/E03): one compact row per expense; category and note on the left,
-                amount and date on the right, status as text. Actions: edit and delete as icons with
-                labels; approve/reject only for pending items. Amounts stay neutral. */}
-            <div className="md:hidden">
-              {displayExpenses.length === 0 ? (
-                loading && !listError ? (
-                  <div aria-busy="true" aria-label="Loading expenses" className="p-3">
-                    <ListSkeleton count={5} />
-                  </div>
-                ) : (
-                <div className="px-4 py-10 text-center">
-                  {/* UI-STATES: the load error comes first, for every role — a failure is never shown as "no expenses". */}
-                  <p className="text-sm font-medium text-neutral-700">
-                    {listError
-                      ? 'Expenses could not be loaded. Check your connection, then try again.'
-                      : user && !isAdminOrOwner(user)
-                      ? 'No expenses in your branches for this period.'
-                      : 'No expenses for this period.'}
-                  </p>
-                  {listError ? (
-                    <button type="button" onClick={() => handleRefresh()} className="btn btn-secondary mt-3">
-                      Try again
-                    </button>
-                  ) : (
-                    <p className="mt-1 text-xs text-neutral-500">
-                      {isAdminOrOwner(user) ? 'Use “Add expense” above to record the first one.' : 'Ask an owner or admin to add expenses.'}
-                    </p>
-                  )}
-                </div>
-                )
-              ) : (
-                <ul className="divide-y divide-surface-border">
-                  {displayExpenses.map((expense) => {
-                    const total = expense.totalAmount != null ? expense.totalAmount : (expense.vatAmount != null ? (Number(expense.amount) || 0) + (Number(expense.vatAmount) || 0) : expense.amount)
-                    const label = expense.categoryName || 'Uncategorized'
-                    const where = [expense.branchName && `Branch: ${expense.branchName}`, expense.routeName && `Route: ${expense.routeName}`].filter(Boolean).join(' · ')
-                    return (
-                      <li key={expense.id} className="flex items-start gap-2 px-3 py-2.5">
-                        <input
-                          type="checkbox"
-                          checked={selectedExpenseIds.includes(expense.id)}
-                          onChange={(e) => {
-                            if (e.target.checked) setSelectedExpenseIds(prev => [...prev, expense.id])
-                            else setSelectedExpenseIds(prev => prev.filter(id => id !== expense.id))
-                          }}
-                          aria-label={`Select ${label} expense`}
-                          className="mt-1 h-5 w-5 shrink-0 rounded border-neutral-300"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-text-primary">
-                            {label}
-                            <span className="ml-2 text-xs font-normal text-neutral-500">{expense.date ? new Date(expense.date).toLocaleDateString('en-GB') : '-'}</span>
-                          </p>
-                          <p className="truncate text-xs text-neutral-600">{expense.note || 'No description'}</p>
-                          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-neutral-500">
-                            <span className={`font-medium ${
- expense.status === 'Rejected' ? 'text-error-fg' :
- expense.status === 'Pending' ? 'text-warning-fg' : 'text-success-fg'
-                            }`}>
-                              {expense.status || 'Approved'}
-                            </span>
-                            {where && <span className="truncate">{where}</span>}
-                            {expense.date && <span>{getVatQuarter(expense.date).label}</span>}
-                            {expense.attachmentUrl && (
-                              <button type="button" onClick={() => handleDownloadAttachment(expense)} className="inline-flex min-h-[32px] items-center gap-1 text-primary-700 hover:underline">
-                                <FileText className="h-3 w-3" aria-hidden />
-                                Receipt
-                              </button>
-                            )}
-                          </p>
-                        </div>
-                        <div className="shrink-0 text-end">
-                          <p className="text-sm font-semibold tabular-nums text-text-primary">{formatCurrency(total)}</p>
-                          {expense.vatAmount != null && <p className="text-xs tabular-nums text-neutral-500">VAT {formatCurrency(expense.vatAmount)}</p>}
-                          <div className="mt-1 flex items-center justify-end">
-                            {isAdminOrOwner(user) && expense.status === 'Pending' && (
-                              <>
-                                <button type="button" onClick={() => handleApproveExpense(expense.id)} aria-label={`Approve ${label} expense`} className="inline-flex h-9 w-9 items-center justify-center rounded-md text-success-fg hover:bg-success-bg">
-                                  <CheckCircle className="h-4 w-4" aria-hidden />
-                                </button>
-                                <button type="button" onClick={() => handleRejectExpense(expense.id)} aria-label={`Reject ${label} expense`} className="inline-flex h-9 w-9 items-center justify-center rounded-md text-error-fg hover:bg-error-bg">
-                                  <XCircle className="h-4 w-4" aria-hidden />
-                                </button>
-                              </>
-                            )}
-                            {isAdminOrOwner(user) && (
-                              <>
-                                <button type="button" onClick={() => handleEdit(expense)} aria-label={`Edit ${label} expense`} className="inline-flex h-9 w-9 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100">
-                                  <Edit className="h-4 w-4" aria-hidden />
-                                </button>
-                                <button type="button" onClick={() => handleDelete(expense.id)} aria-label={`Delete ${label} expense`} className="inline-flex h-9 w-9 items-center justify-center rounded-md text-neutral-500 hover:bg-error-bg hover:text-error-fg">
-                                  <Trash2 className="h-4 w-4" aria-hidden />
-                                </button>
-                              </>
-                            )}
-                          </div>
-                        </div>
-                      </li>
-                    )
-                  })}
-                </ul>
-              )}
-            </div>
-
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <div className="shrink-0 flex justify-center py-3 px-2 border-t border-neutral-200 bg-neutral-50/90">
-                <div className="flex space-x-2">
-                  <button
-                    type="button"
-                    onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                    disabled={currentPage === 1}
-                    className="px-3 py-1 border border-neutral-200 rounded-lg text-xs disabled:opacity-50"
-                  >
-                    Previous
-                  </button>
-                  <span className="flex items-center px-4 text-xs">
-                    Page {currentPage} of {totalPages}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setCurrentPage(Math.min(totalPages, currentPage + 1))}
-                    disabled={currentPage === totalPages}
-                    className="px-3 py-1 border border-neutral-200 rounded-lg text-xs disabled:opacity-50"
-                  >
-                    Next
-                  </button>
-                </div>
-              </div>
+            {loading && displayExpenses.length === 0 && !listError ? (
+              <div aria-busy="true" aria-label="Loading expenses"><ListSkeleton count={5} /></div>
+            ) : (
+              <ModernTable
+                fill
+                stickyHeader
+                mobileCards
+                busy={loading && displayExpenses.length > 0}
+                caption="Expenses"
+                data={displayExpenses}
+                columns={expenseColumns}
+                actions={isAdminOrOwner(user) || displayExpenses.some((e) => e.attachmentUrl) ? renderExpenseActions : null}
+                mobileActions={(e) => (expenseMenuItems(e).some((i) => !i.hidden) ? <RowMenu label={`Actions for ${e.categoryName || 'expense'}`} items={expenseMenuItems(e, { withReview: true })} /> : null)}
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={(n) => setCurrentPage(n)}
+                emptyTitle={listError ? 'Expenses could not be loaded' : (user && !isAdminOrOwner(user) ? 'No expenses in your branches for this period' : 'No expenses in this period')}
+                emptyDescription={listError ? 'Check your connection, then try again.' : (isAdminOrOwner(user) ? 'Record the first one with Add expense.' : 'Ask an owner or admin to add expenses.')}
+                emptyAction={listError ? { label: 'Try again', onClick: () => handleRefresh() } : (isAdminOrOwner(user) ? { label: 'Add expense', icon: Plus, onClick: () => setShowAddModal(true) } : undefined)}
+              />
             )}
           </div>
         )}

@@ -377,7 +377,7 @@ const Layout = () => {
   const bottomNavVisible = routeShowsBottomNav && !keyboardOpen && !overlayOpen
   // Data-heavy pages: fill viewport height, internal scroll (no airy document scroll)
   // Clarity (Dec 26): on phones these list pages scroll as one page, so the list is not squeezed into a small inner box.
-  const phonePageScroll = !isDesktopNav && ['/payments', '/customers', '/billing-history', '/products', '/purchases', '/audit', '/stock-adjustments', '/users', '/reports', '/suppliers', '/branches', '/routes', '/quotations', '/agreements', '/salary-certificates', '/delivery-notes'].includes(location.pathname)
+  const phonePageScroll = !isDesktopNav && ['/payments', '/expenses', '/customers', '/billing-history', '/products', '/purchases', '/audit', '/stock-adjustments', '/users', '/reports', '/suppliers', '/branches', '/routes', '/quotations', '/agreements', '/salary-certificates', '/delivery-notes'].includes(location.pathname)
   const isViewportShellRoute = !phonePageScroll && (
     isSalesLedger ||
     isExpensesLedger ||
