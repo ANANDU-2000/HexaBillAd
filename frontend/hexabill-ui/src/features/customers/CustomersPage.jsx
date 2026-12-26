@@ -880,7 +880,17 @@ const CustomersPage = () => {
       <ListPage
         fill
         title="Customers"
-        count={`${shownCount} ${shownCount === 1 ? 'customer' : 'customers'}`}
+        count={(
+          <>
+            {`${shownCount} ${shownCount === 1 ? 'customer' : 'customers'}`}
+            {count('outstanding') > 0 && (
+              <> · <button type="button" onClick={() => { setActiveTab('outstanding'); setCurrentPage(1) }} className="font-medium text-warning-fg hover:underline">{count('outstanding')} owe money</button></>
+            )}
+            {count('overdue') > 0 && (
+              <> · <button type="button" onClick={() => { setActiveTab('overdue'); setCurrentPage(1) }} className="font-medium text-error-fg hover:underline">{count('overdue')} overdue</button></>
+            )}
+          </>
+        )}
         notices={loadNotice}
         actions={(
           <>

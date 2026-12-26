@@ -937,7 +937,14 @@ const ProductsPage = () => {
         title="Products"
         count={activeTab === 'movements'
           ? `${movementsTotalCount} movement${movementsTotalCount !== 1 ? 's' : ''}`
-          : `${totalCount} product${totalCount === 1 ? '' : 's'}`}
+          : (
+            <>
+              {`${totalCount} product${totalCount === 1 ? '' : 's'}`}
+              {tabs[1].badge > 0 && activeTab !== 'lowStock' && (
+                <> · <button type="button" onClick={() => { setActiveTab('lowStock'); setCurrentPage(1) }} className="font-medium text-warning-fg hover:underline">{tabs[1].badge} low on stock</button></>
+              )}
+            </>
+          )}
         notices={(canManageInventory && zeroStockCount > 0 && activeTab !== 'movements') ? (
           <Alert
             tone="warning"
