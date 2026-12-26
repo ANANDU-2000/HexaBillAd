@@ -10,12 +10,12 @@
  */
 export function ListPage({ title, count, actions, toolbar, notices, children, fill = false, className = '' }) {
   return (
-    <div className={`flex min-w-0 flex-col gap-4 ${fill ? 'min-h-0 flex-1' : ''} ${className}`}>
+    <div className={`flex min-w-0 flex-col gap-3 md:gap-4 ${fill ? 'min-h-0 flex-1' : ''} ${className}`}>
       {notices}
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 md:items-end" data-page-header>
         <div className="min-w-0">
           <h1 data-keep-size className="sr-only md:not-sr-only md:text-[28px] md:font-bold md:leading-[34px] md:tracking-[-0.022em] md:text-text-primary">{title}</h1>
-          {count != null && <p className="text-[15px] tabular-nums text-neutral-500 md:mt-0.5" aria-live="polite">{count}</p>}
+          {count != null && <p className="text-[14px] tabular-nums text-neutral-500 md:mt-0.5 md:text-[15px]" aria-live="polite">{count}</p>}
         </div>
         {actions && <div className="flex items-center gap-2 max-md:[&>*]:!min-h-[40px] max-md:[&>*]:!px-4">{actions}</div>}
       </div>

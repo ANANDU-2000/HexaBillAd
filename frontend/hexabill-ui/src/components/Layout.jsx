@@ -35,7 +35,6 @@ import { isSystemAdmin } from '../utils/superAdmin'  // Super Admin checking
 import { useBranding } from '../tenant/TenantBrandingContext'
 import { visibleSidebar, isItemActive } from '../navigation/moreMenuConfig'
 import { scheduler } from '../services/scheduler'
-import { navTileColor } from '../navigation/navTiles'
 
 // One width drives the rail, the content padding and the top-bar offset, so the three can never drift apart.
 const NAV_RAIL_PX = 92
@@ -366,7 +365,7 @@ const Layout = () => {
     const parent = location.pathname.replace(/\/[^/]+\/?$/, '')
     navigate(parent && parent !== location.pathname ? parent : '/dashboard')
   }
-  const backButtonClass = 'flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-md text-neutral-700 transition-colors hover:bg-neutral-100 active:bg-neutral-200 touch-manipulation'
+  const backButtonClass = 'flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-neutral-700 transition-colors hover:bg-black/[0.05] active:bg-black/[0.08] touch-manipulation xl:min-h-10 xl:min-w-10'
 
   const isSalesLedger = location.pathname === '/sales-ledger'
   const isExpensesLedger = location.pathname === '/expenses'
@@ -491,12 +490,12 @@ const Layout = () => {
         <div className="fixed inset-0 z-[75] bg-black/40 xl:hidden" onClick={closeSidebarDrawer} aria-hidden />
       )}
       <div className={`no-print ${posCompact ? 'hidden xl:flex' : 'flex'} fixed inset-y-0 left-0 z-[80] flex-col transition-transform duration-200 ease-out motion-reduce:transition-none ${sidebarDrawerOpen ? 'translate-x-0 w-72' : `-translate-x-full ${posCompact ? '' : 'w-72 md:w-[var(--hb-nav-w)] md:translate-x-0'}`} xl:w-[var(--hb-nav-w)] xl:translate-x-0 xl:transition-[width] xl:duration-150 ${userIsSystemAdmin && selectedTenantId ? 'top-10' : ''} xl:min-h-0`}>
-        <div className={`hb-frost-side hb-hairline-r flex h-full min-h-0 w-full flex-col overflow-hidden text-neutral-900 ${sidebarDrawerOpen ? '!bg-[#F2F2F7]' : ''}`}>
-          <div className={`flex shrink-0 items-center px-3 ${labelsVisible ? 'h-[76px] justify-between gap-2' : 'min-h-16 flex-col justify-center gap-1 py-2'}`}>
+        <div className="hb-hairline-r flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#F7F7F8] text-neutral-900">
+          <div className={`flex shrink-0 items-center px-3 ${labelsVisible ? 'h-16 justify-between gap-2' : 'min-h-16 flex-col justify-center gap-1 py-2'}`}>
             <Link to="/dashboard" className={`flex items-center gap-2.5 rounded-md ${labelsVisible ? 'min-h-touch min-w-0 flex-1 pl-1' : 'h-touch w-touch justify-center'}`} title={companyName} aria-label={`${companyName} — dashboard`}>
               <Logo size="small" showText={false} className="!space-x-0" />
               {labelsVisible && (
-                <span className="line-clamp-2 text-[15px] font-bold leading-tight tracking-tight text-neutral-900 [overflow-wrap:anywhere]">{companyName}</span>
+                <span className="line-clamp-2 text-[14px] font-semibold leading-tight tracking-tight text-neutral-900 [overflow-wrap:anywhere]">{companyName}</span>
               )}
             </Link>
             <button
@@ -517,7 +516,7 @@ const Layout = () => {
               <X className="h-5 w-5" aria-hidden />
             </button>
           </div>
-          <nav className={`sidebar-scroll min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain pb-4 pt-1 ${labelsVisible ? 'px-3' : 'px-2'}`} aria-label="Main">
+          <nav className={`sidebar-scroll min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain pb-4 pt-1 ${labelsVisible ? 'px-3' : 'px-2'}`} aria-label="Main">
             {navGroups.map((group, groupIndex) => {
               const open = groupIsOpen(group)
               return (
@@ -526,11 +525,11 @@ const Layout = () => {
                     <button
                       type="button"
                       onClick={() => toggleGroup(group)}
-                      className="flex min-h-8 w-full items-center justify-between rounded-md px-2.5 text-left text-[13px] font-semibold text-neutral-600 transition-colors hover:text-neutral-900"
+                      className="group/grp flex min-h-8 w-full items-center justify-between rounded-md px-2.5 pt-1 text-left text-[12px] font-medium text-neutral-500 transition-colors hover:text-neutral-800"
                       aria-expanded={open}
                     >
                       <span className="truncate">{group.label}</span>
-                      <ChevronDown className={`h-3.5 w-3.5 shrink-0 transition-transform duration-150 motion-reduce:transition-none ${open ? '' : '-rotate-90'}`} aria-hidden />
+                      <ChevronDown className={`h-3.5 w-3.5 shrink-0 opacity-0 transition duration-150 group-hover/grp:opacity-100 group-focus-visible/grp:opacity-100 motion-reduce:transition-none ${open ? '' : '-rotate-90 !opacity-100'}`} aria-hidden />
                     </button>
                   ) : groupIndex > 0 ? (
                     <div className="mx-2 border-t border-black/10" aria-hidden />
@@ -542,12 +541,12 @@ const Layout = () => {
                       <Link
                         key={item.id}
                         to={item.href}
-                        className={`group/nav relative flex rounded-[10px] text-[15px] font-medium transition-colors duration-150 motion-reduce:transition-none ${
+                        className={`group/nav relative flex rounded-lg text-[14px] transition-colors duration-150 motion-reduce:transition-none ${
  labelsVisible
- ? 'items-center min-h-11 lg:min-h-[42px] px-2'
-                            : `flex-col items-center justify-center gap-0.5 px-1 ${railLabels ? 'min-h-[60px] py-1' : 'min-h-[48px]'}`
+ ? 'items-center min-h-11 lg:min-h-9 px-2.5'
+                            : `flex-col items-center justify-center gap-0.5 px-1 ${railLabels ? 'min-h-[56px] py-1' : 'min-h-[44px]'}`
                         } ${
-                          active ? 'bg-primary-600 text-white shadow-sm' : 'text-neutral-900 hover:bg-black/[0.05]'
+                          active ? 'bg-black/[0.07] font-semibold text-text-primary' : 'font-medium text-neutral-700 hover:bg-black/[0.04] hover:text-text-primary'
                         }`}
                         aria-label={item.label}
                         title={item.label}
@@ -557,9 +556,7 @@ const Layout = () => {
                         onFocus={(event) => showNavTip(event, item.label)}
                         onBlur={() => setNavTip(null)}
                       >
-                        <span className={`hb-tile ${labelsVisible ? 'mr-3 h-[30px] w-[30px] rounded-[8px]' : 'mb-1 h-8 w-8 rounded-[9px]'}`} style={{ backgroundColor: active ? 'rgba(255,255,255,0.22)' : navTileColor(item.id) }} aria-hidden>
-                          <Icon className="h-[18px] w-[18px]" strokeWidth={2.1} />
-                        </span>
+                        <Icon className={`h-[18px] w-[18px] shrink-0 ${labelsVisible ? 'mr-3' : 'mb-0.5'} ${active ? 'text-primary-600' : 'text-neutral-500 group-hover/nav:text-neutral-700'}`} strokeWidth={1.75} aria-hidden />
                         {labelsVisible && <span className="truncate">{item.label}</span>}
                         {!labelsVisible && (railLabels ? <span className="w-full text-center text-xs font-medium leading-tight line-clamp-2 [overflow-wrap:normal] [word-break:keep-all] [hyphens:none]">{item.label}</span> : <span className="sr-only">{item.label}</span>)}
                       </Link>
@@ -570,12 +567,12 @@ const Layout = () => {
             })}
             <Link
               to="/more"
-              className={`group/nav relative flex rounded-[10px] text-[15px] font-medium transition-colors duration-150 motion-reduce:transition-none ${
+              className={`group/nav relative flex rounded-lg text-[14px] transition-colors duration-150 motion-reduce:transition-none ${
  labelsVisible
- ? 'items-center min-h-11 lg:min-h-[42px] px-2'
-                  : `flex-col items-center justify-center gap-0.5 px-1 ${railLabels ? 'min-h-[60px] py-1' : 'min-h-[48px]'}`
+ ? 'items-center min-h-11 lg:min-h-9 px-2.5'
+                  : `flex-col items-center justify-center gap-0.5 px-1 ${railLabels ? 'min-h-[56px] py-1' : 'min-h-[44px]'}`
               } ${
-                location.pathname === '/more' ? 'bg-primary-600 text-white shadow-sm' : 'text-neutral-900 hover:bg-black/[0.05]'
+                location.pathname === '/more' ? 'bg-black/[0.07] font-semibold text-text-primary' : 'font-medium text-neutral-700 hover:bg-black/[0.04] hover:text-text-primary'
               }`}
               aria-label="More"
               title="More tools"
@@ -585,9 +582,7 @@ const Layout = () => {
               onFocus={(event) => showNavTip(event, 'More')}
               onBlur={() => setNavTip(null)}
             >
-              <span className={`hb-tile ${labelsVisible ? 'mr-3 h-[30px] w-[30px] rounded-[8px]' : 'mb-1 h-8 w-8 rounded-[9px]'}`} style={{ backgroundColor: location.pathname === '/more' ? 'rgba(255,255,255,0.22)' : navTileColor('more') }} aria-hidden>
-                <MoreHorizontal className="h-[18px] w-[18px]" strokeWidth={2.1} />
-              </span>
+              <MoreHorizontal className={`h-[18px] w-[18px] shrink-0 ${labelsVisible ? 'mr-3' : 'mb-0.5'} ${location.pathname === '/more' ? 'text-primary-600' : 'text-neutral-500'}`} strokeWidth={1.75} aria-hidden />
               {labelsVisible && <span className="truncate">More tools</span>}
               {!labelsVisible && (railLabels ? <span className="w-full text-center text-xs font-medium leading-tight">More</span> : <span className="sr-only">More</span>)}
             </Link>
@@ -618,9 +613,8 @@ const Layout = () => {
               <Menu className="h-5 w-5" strokeWidth={1.75} aria-hidden />
             </button>
             {showShellBack && (
-              <button type="button" onClick={goBack} className={`${backButtonClass} gap-1 pr-3 text-sm font-medium`} aria-label="Go back" data-testid="shell-back">
+              <button type="button" onClick={goBack} className={backButtonClass} aria-label="Go back" title="Back" data-testid="shell-back">
                 <ArrowLeft className="h-5 w-5" strokeWidth={1.75} aria-hidden />
-                <span>Back</span>
               </button>
             )}
             <p className={`min-w-0 flex-1 truncate px-2 text-[17px] font-semibold tracking-tight text-neutral-900 transition-opacity duration-200 ${shellScrolled ? 'opacity-100' : 'opacity-0'}`}>
@@ -653,19 +647,15 @@ const Layout = () => {
                 <button
                   type="button"
                   onClick={() => setShowProfileDropdown(!showProfileDropdown)}
-                  className="flex min-h-[44px] items-center gap-2 rounded-md px-2 transition-colors hover:bg-neutral-100"
+                  className="flex h-touch w-touch items-center justify-center rounded-full transition-colors hover:bg-black/[0.05] xl:h-10 xl:w-10"
                   aria-label="Account menu"
                   aria-haspopup="menu"
                   aria-expanded={showProfileDropdown}
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-b from-neutral-400 to-neutral-500 text-sm font-semibold text-white" aria-hidden>
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-200 text-[13px] font-semibold text-neutral-700" aria-hidden>
                     {(user?.name || 'U').charAt(0).toUpperCase()}
                   </span>
-                  <span className="hidden text-left leading-tight xl:block">
-                    <span title={user?.name || 'User'} className="block max-w-[10rem] truncate text-sm font-medium text-text-primary">{user?.name || 'User'}</span>
-                    <span className="block text-xs text-neutral-500">{user?.role || 'Staff'}</span>
-                  </span>
-                  <ChevronDown className="h-4 w-4 text-slate-500" aria-hidden />
+
                 </button>
                 {showProfileDropdown && (
                   <div role="menu" className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl bg-white/95 py-1 shadow-lg backdrop-blur">

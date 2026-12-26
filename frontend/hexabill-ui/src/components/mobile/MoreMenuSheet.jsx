@@ -1,4 +1,3 @@
-import { navTileColor } from '../../navigation/navTiles'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ChevronRight, Search } from 'lucide-react'
@@ -130,7 +129,7 @@ const MoreMenuSheet = ({ open, onClose }) => {
           <div className="space-y-5 bg-neutral-50 px-4 py-3">
             {visible.map((group) => (
               <section key={group.id}>
-                <h2 className="mb-1.5 px-3 text-[13px] font-semibold uppercase tracking-[0.05em] text-neutral-600">
+                <h2 className="mb-1.5 px-4 text-[13px] font-normal text-neutral-500">
                   {group.label}
                 </h2>
                 <ul className="flex flex-col divide-y divide-neutral-100 overflow-hidden rounded-2xl bg-white shadow-card">
@@ -145,12 +144,10 @@ const MoreMenuSheet = ({ open, onClose }) => {
                           onClick={() => (isSignOut ? signOut() : go(item.href))}
                           className={`${box(active)} w-full text-left`}
                         >
-                          <span className="hb-tile h-9 w-9 rounded-[10px]" style={{ backgroundColor: navTileColor(item.id) }}>
-                            <Icon className="h-5 w-5" strokeWidth={2.1} aria-hidden />
-                          </span>
+                          <Icon className={`h-5 w-5 shrink-0 ${isSignOut ? 'text-error' : active ? 'text-primary-600' : 'text-neutral-500'}`} strokeWidth={1.75} aria-hidden />
                           <span className="min-w-0 flex-1">
                             <span
-                              className={`block text-[15px] ${isSignOut ? 'font-semibold text-error' : active ? 'font-semibold text-primary-700' : 'font-semibold text-text-primary'}`}
+                              className={`block text-[15px] ${isSignOut ? 'font-medium text-error' : active ? 'font-semibold text-primary-700' : 'font-normal text-text-primary'}`}
                             >
                               {item.label}
                             </span>
