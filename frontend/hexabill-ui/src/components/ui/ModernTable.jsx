@@ -204,7 +204,7 @@ const ModernTable = ({
       {/* relative: keeps absolutely positioned content (e.g. the sr-only Actions label) inside the
           scroll box; without it that label escaped the clip and widened the whole page. */}
       <div className={`${mobileCards ? 'hidden md:block' : ''} relative overflow-auto ${fill ? 'min-h-0 flex-1' : ''}`} style={scrollStyle}>
-        <table className="min-w-full border-separate border-spacing-0">
+        <table data-hb-table className="min-w-full border-separate border-spacing-0">
           {caption && <caption className="sr-only">{caption}</caption>}
           <thead>
             <tr>
