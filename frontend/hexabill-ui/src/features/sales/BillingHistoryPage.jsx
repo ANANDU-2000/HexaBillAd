@@ -3,24 +3,16 @@ import { askAgentItem } from '../assistant/askAgent'
 import { isAssistantEnabled } from '../assistant/assistantDraft'
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import {
-  Search,
   Eye,
   Download,
   Printer,
   RefreshCw,
-  FileText,
   Wallet,
-  ChevronLeft,
-  ChevronRight,
-  X,
   Trash2,
   Edit,
-  CheckSquare,
-  Square,
-  AlertTriangle,
   Lock
 } from 'lucide-react'
-import { OverflowMenu, TableSkeleton } from '../../components/ui'
+import { TableSkeleton, ModernTable, Badge, Money, RowMenu, ListPage, ListToolbar, SearchField, Segmented, FilterSelect, ErrorState } from '../../components/ui'
 import { useAuth } from '../../hooks/useAuth'
 import { salesAPI, paymentsAPI, legacyAPI, settingsAPI } from '../../services/index'
 import { canDeleteInvoices } from '../../utils/roles'
@@ -398,8 +390,6 @@ const BillingHistoryPage = () => {
     return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Dubai' })
   }
 
-  const firstRow = totalCount === 0 ? 0 : (currentPage - 1) * pageSize + 1
-  const lastRow = Math.min(totalCount, currentPage * pageSize)
 
   const rowActions = (inv) => {
     const sale = toSale(inv)
@@ -426,287 +416,186 @@ const BillingHistoryPage = () => {
     </span>
   )
 
-  return (
-    <div className="space-y-2 max-w-full overflow-x-hidden h-full min-h-0 flex flex-col">
-      <div className="flex flex-col gap-2 shrink-0">
-        <div className="flex flex-wrap justify-between items-center gap-2">
-          <div>
-            <h1 className="text-lg sm:text-xl font-bold text-neutral-900">Billing History</h1>
-            <p className="text-xs text-neutral-500" aria-live="polite">
-              {loading ? 'Loading…' : listError ? '' : `${totalCount.toLocaleString('en-US')} invoice${totalCount === 1 ? '' : 's'}`}
-            </p>
-          </div>
-          {selectedInvoices.length > 0 && (
-            <button
-              type="button"
-              onClick={handleCombinedPdf}
-              className="inline-flex items-center px-3 py-1.5 bg-success text-white rounded-md text-xs font-medium hover:bg-green-700"
-            >
-              <Download className="h-3.5 w-3.5 mr-1.5" />
-              Combined PDF ({selectedInvoices.length})
-            </button>
-          )}
+  const PERIOD_LABELS = { today: 'Today', yesterday: 'Yesterday', week: 'This week', last30: 'Last 30 days', month: 'This month', lastMonth: 'Last month', custom: 'Custom dates' }
+  const statusVariant = (label) => ({ Paid: 'success', Partial: 'warning' }[label] || 'neutral')
+  const money = (v) => <Money value={v || 0} />
+
+  const invoiceColumns = [
+    {
+      key: 'select',
+      mobile: 'hidden',
+      width: '3rem',
+      label: (
+        <label className="-m-2 flex h-10 w-10 cursor-pointer items-center justify-center">
+          <input type="checkbox" checked={allSelected} disabled={selectableIds.length === 0} onChange={toggleSelectAll} className="h-[18px] w-[18px] rounded-[5px] border-neutral-300 disabled:opacity-40" aria-label="Select all current invoices on this page" />
+        </label>
+      ),
+      render: (inv) => (!inv.isLegacy && !inv.isDeleted ? (
+        <label className="-m-2 flex h-10 w-10 cursor-pointer items-center justify-center" onClick={(e) => e.stopPropagation()}>
+          <input type="checkbox" checked={selectedInvoices.includes(inv.operatingSaleId)} onChange={() => toggleSelectInvoice(inv.operatingSaleId)} className="h-[18px] w-[18px] rounded-[5px] border-neutral-300" aria-label={`Select invoice ${inv.invoiceNumber}`} />
+        </label>
+      ) : null)
+    },
+    {
+      key: 'invoiceNumber',
+      label: 'Invoice',
+      mobile: 'title',
+      render: (inv) => (
+        <div className="min-w-0 max-w-[14rem]">
+          <span className={`font-medium [overflow-wrap:anywhere] ${inv.isDeleted ? 'text-neutral-500 line-through' : 'text-text-primary'}`}>{renderInvoiceNumber(inv)}</span>
+          <div className="hidden md:block lg:hidden"><div className="text-[13px] text-neutral-500">{formatDate(inv.invoiceDate)}</div></div>
         </div>
-
-        <form
-          onSubmit={(e) => { e.preventDefault(); setCurrentPage(1); fetchDataRef.current() }}
-          className="space-y-2"
-        >
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative basis-full sm:basis-auto min-w-0 sm:min-w-[9rem] flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" aria-hidden />
-              <input
-                type="search"
-                placeholder="Search invoice number or customer…"
-                aria-label="Search invoices"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="input w-full pl-9 text-xs sm:text-sm"
-              />
-            </div>
-            <label className="sr-only" htmlFor="bh-status">Payment status</label>
-            <select id="bh-status" value={status} onChange={(e) => { setStatus(e.target.value); setCurrentPage(1) }} className="input min-w-0 flex-1 sm:flex-none sm:w-auto text-xs sm:text-sm">
-              {STATUS_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
-            </select>
-            <label className="sr-only" htmlFor="bh-sort">Sort</label>
-            <select id="bh-sort" value={sort} onChange={(e) => { setSort(e.target.value); setCurrentPage(1) }} className="input min-w-0 flex-1 sm:flex-none sm:w-auto text-xs sm:text-sm">
-              <option value="newest">Newest</option>
-              <option value="oldest">Oldest</option>
-            </select>
-            {hasFilters && (
-              <button type="button" onClick={clearFilters} className="btn btn-ghost shrink-0" aria-label="Clear filters">
-                <X className="h-4 w-4" aria-hidden />
-                <span className="hidden lg:inline text-xs">Clear</span>
-              </button>
-            )}
-            <button type="button" onClick={() => fetchDataRef.current()} className="btn btn-ghost h-touch w-touch shrink-0 xl:h-10 xl:w-10" aria-label="Refresh">
-              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden />
-            </button>
-          </div>
-          <div className="flex flex-nowrap md:flex-wrap items-center gap-1 overflow-x-auto -mx-0.5 px-0.5 pb-0.5" role="group" aria-label="Date period">
-            {PERIOD_PRESETS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => choosePeriod(p.id)}
-                aria-pressed={period === p.id}
-                className={`shrink-0 whitespace-nowrap px-3 min-h-touch xl:min-h-0 py-1 rounded-md text-xs font-semibold transition ${
-                  period === p.id ? 'bg-primary-600 text-white' : 'bg-white text-neutral-700 border border-neutral-300 hover:bg-neutral-50'
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
-            {period === 'custom' && (
-              <span className="flex shrink-0 items-center gap-1.5 ml-1">
-                <label className="sr-only" htmlFor="bh-from">From date</label>
-                <input id="bh-from" type="date" value={customRange.from} onChange={(e) => setCustomDate('from', e.target.value)} className="input w-36 text-xs" />
-                <span className="text-xs text-neutral-500">to</span>
-                <label className="sr-only" htmlFor="bh-to">To date</label>
-                <input id="bh-to" type="date" value={customRange.to} onChange={(e) => setCustomDate('to', e.target.value)} className="input w-36 text-xs" />
-              </span>
-            )}
-            {period !== 'all' && period !== 'custom' && range.from && (
-              <span className="ml-1 shrink-0 whitespace-nowrap text-xs text-neutral-500">
-                {range.from === range.to ? formatDate(range.from) : `${formatDate(range.from)} – ${formatDate(range.to)}`}
-              </span>
-            )}
-          </div>
-          {rangeInvalid && <p className="text-xs text-rose-600">From date must be on or before To date.</p>}
-        </form>
-      </div>
-
-      <LoadStatusNotice phase={listRequest.phase} onCancel={listRequest.cancel} onRetry={() => fetchDataRef.current()} className="mb-2" />
-      <div className="bg-white border border-neutral-200 rounded-lg overflow-hidden flex-1 min-h-0 overflow-y-auto">
-        {loading && rows.length === 0 ? (
-          <TableSkeleton rows={10} className="border-0 rounded-none" />
-        ) : listError ? (
-          <div className="flex flex-col items-center justify-center gap-2 px-4 py-12 text-center" role="alert">
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-error-bg text-error-fg" aria-hidden>
-              <AlertTriangle className="h-5 w-5" />
-            </span>
-            <p className="text-sm font-semibold text-neutral-900">Billing history could not be loaded</p>
-            <p className="max-w-xs text-xs text-neutral-500">No totals are shown until it loads.</p>
-            <button type="button" className="mt-1 inline-flex min-h-touch items-center gap-2 rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary-700 active:scale-[0.99]" onClick={() => fetchDataRef.current()}>
-              <RefreshCw className="h-4 w-4" aria-hidden />
-              Try again
-            </button>
-          </div>
-        ) : rows.length === 0 ? (
-          <div className="text-center py-12">
-            <FileText className="mx-auto h-12 w-12 text-neutral-400" />
-            <h3 className="mt-2 text-sm font-medium text-neutral-900">No invoices found</h3>
-            <p className="mt-1 text-sm text-neutral-500">
-              {hasFilters ? 'Try a different period, status or search.' : 'Create your first invoice from POS.'}
-            </p>
-          </div>
-        ) : (
+      )
+    },
+    { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (inv) => [inv.customerName || 'Cash customer', formatDate(inv.invoiceDate)].join(' · ') },
+    { key: 'invoiceDate', label: 'Date', mobile: 'hidden', hideBelow: 'lg', width: '8.5rem', render: (inv) => <span className="whitespace-nowrap text-neutral-600">{formatDate(inv.invoiceDate)}</span> },
+    { key: 'customerName', label: 'Customer', mobile: 'hidden', render: (inv) => <div className="min-w-[9rem] [overflow-wrap:break-word]">{inv.customerName || <span className="text-neutral-500">Cash customer</span>}</div> },
+    { key: 'subtotal', label: 'Subtotal', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (inv) => <span className="text-neutral-600">{money(inv.subtotal)}</span> },
+    { key: 'vatTotal', label: 'VAT', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (inv) => <span className="text-neutral-600">{money(inv.vatTotal)}</span> },
+    { key: 'grandTotal', label: 'Total', align: 'right', mobile: 'trailing', render: (inv) => <span className="font-semibold">{money(inv.grandTotal)}</span> },
+    { key: 'paidAmount', label: 'Paid', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (inv) => <span className="text-neutral-600">{money(inv.paidAmount)}</span> },
+    {
+      key: 'outstandingBalance',
+      label: 'Outstanding',
+      align: 'right',
+      hideBelow: 'lg',
+      mobile: 'hidden',
+      render: (inv) => {
+        const outstanding = inv.isDeleted ? 0 : (Number(inv.outstandingBalance) || 0)
+        return <span className={outstanding > 0 ? 'font-medium text-text-primary' : 'text-neutral-400'}>{money(outstanding)}</span>
+      }
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      mobile: 'trailingSub',
+      width: '7.5rem',
+      render: (inv) => {
+        const badge = rowBadge(inv)
+        return (
           <>
-            <div className={`hidden md:block overflow-x-auto ${loading ? 'opacity-60' : ''}`}>
-              <table className="min-w-full divide-y divide-neutral-200 text-xs">
-                <thead className="bg-neutral-50 sticky top-0 z-20">
-                  <tr>
-                    <th className="px-2 py-1.5 text-left">
-                      <button type="button" onClick={toggleSelectAll} disabled={selectableIds.length === 0} className="text-neutral-500 hover:text-neutral-700 disabled:opacity-30" aria-label="Select all current invoices on this page">
-                        {allSelected ? <CheckSquare className="h-4 w-4 text-primary-600" /> : <Square className="h-4 w-4" />}
-                      </button>
-                    </th>
-                    <th className="px-2 py-1.5 text-left font-semibold text-neutral-600">Invoice #</th>
-                    <th className="px-2 py-1.5 text-left font-semibold text-neutral-600">Date</th>
-                    <th className="px-2 py-1.5 text-left font-semibold text-neutral-600">Customer</th>
-                    <th className="hidden xl:table-cell px-2 py-1.5 text-right font-semibold text-neutral-600">Subtotal</th>
-                    <th className="hidden xl:table-cell px-2 py-1.5 text-right font-semibold text-neutral-600">VAT</th>
-                    <th className="px-2 py-1.5 text-right font-semibold text-neutral-600">Total</th>
-                    <th className="hidden xl:table-cell px-2 py-1.5 text-right font-semibold text-neutral-600">Paid</th>
-                    <th className="px-2 py-1.5 text-right font-semibold text-neutral-600">Outstanding</th>
-                    <th className="px-2 py-1.5 text-left font-semibold text-neutral-600">Status</th>
-                    <th className="px-2 py-1.5 text-right font-semibold text-neutral-600 lg:sticky lg:right-0 bg-neutral-50">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="bg-white divide-y divide-neutral-100">
-                  {rows.map((inv) => {
-                    const badge = rowBadge(inv)
-                    const selectable = !inv.isLegacy && !inv.isDeleted
-                    const outstanding = Number(inv.outstandingBalance) || 0
-                    return (
-                      <tr key={inv.id} className="group hover:bg-neutral-50">
-                        <td className="px-2 py-1.5 whitespace-nowrap">
-                          {selectable && (
-                            <button type="button" onClick={() => toggleSelectInvoice(inv.operatingSaleId)} className="text-neutral-500 hover:text-primary-600" aria-label={`Select invoice ${inv.invoiceNumber}`}>
-                              {selectedInvoices.includes(inv.operatingSaleId) ? <CheckSquare className="h-4 w-4 text-primary-600" /> : <Square className="h-4 w-4" />}
-                            </button>
-                          )}
-                        </td>
-                        <td className="px-2 py-1.5 whitespace-nowrap font-semibold text-neutral-900 max-w-[180px] truncate">
-                          <button type="button" onClick={() => openInvoice(inv)} disabled={!inv.isLegacy && inv.isDeleted} className="max-w-full truncate hover:underline disabled:no-underline" title={inv.invoiceNumber || ''}>
-                            {renderInvoiceNumber(inv)}
-                          </button>
-                        </td>
-                        <td className="px-2 py-1.5 whitespace-nowrap text-neutral-600">{formatDate(inv.invoiceDate)}</td>
-                        <td className="px-2 py-1.5 font-medium text-neutral-900 max-w-[180px] truncate" title={inv.customerName || ''}>
-                          {inv.customerName || <span className="text-neutral-400 italic">Cash customer</span>}
-                        </td>
-                        <td className="hidden xl:table-cell px-2 py-1.5 whitespace-nowrap text-right text-neutral-800 tabular-nums">{formatCurrency(inv.subtotal || 0)}</td>
-                        <td className="hidden xl:table-cell px-2 py-1.5 whitespace-nowrap text-right text-neutral-800 tabular-nums">{formatCurrency(inv.vatTotal || 0)}</td>
-                        <td className="px-2 py-1.5 whitespace-nowrap text-right font-bold text-neutral-900 tabular-nums">{formatCurrency(inv.grandTotal || 0)}</td>
-                        <td className="hidden xl:table-cell px-2 py-1.5 whitespace-nowrap text-right text-neutral-700 tabular-nums">{formatCurrency(inv.paidAmount || 0)}</td>
-                        <td className={`px-2 py-1.5 whitespace-nowrap text-right tabular-nums ${outstanding > 0 && !inv.isDeleted ? 'font-semibold text-neutral-900' : 'text-neutral-400'}`}>
-                          {formatCurrency(inv.isDeleted ? 0 : outstanding)}
-                        </td>
-                        <td className="px-2 py-1.5 whitespace-nowrap">
-                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${badge.colorClass}`}>{badge.label}</span>
-                        </td>
-                        <td className="px-2 py-1 whitespace-nowrap text-right lg:sticky lg:right-0 z-10 bg-white group-hover:bg-neutral-50">
-                          <div className="flex items-center justify-end gap-1">
-                            {(inv.isLegacy || !inv.isDeleted) && (
-                              <button type="button" onClick={() => openInvoice(inv)} className="inline-flex h-11 w-11 lg:h-7 lg:w-7 items-center justify-center rounded-md text-primary-600 hover:bg-primary-50" title={inv.isLegacy ? 'View invoice & items' : 'View invoice'} aria-label={`View invoice ${inv.invoiceNumber}`}>
-                                <Eye className="h-4 w-4" />
-                              </button>
-                            )}
-                            {inv.customerId && (
-                              <button type="button" onClick={() => openCustomerLedger(inv)} className="inline-flex h-11 w-11 lg:h-7 lg:w-7 items-center justify-center rounded-md text-emerald-700 hover:bg-emerald-50" title="Customer ledger" aria-label={`Customer ledger for invoice ${inv.invoiceNumber}`}>
-                                <Wallet className="h-4 w-4" />
-                              </button>
-                            )}
-                            {hasReceipt(inv) && (
-                              <button type="button" onClick={() => handlePrintPaymentReceipt(inv)} disabled={loadingReceiptSaleId === inv.operatingSaleId} className="inline-flex h-11 w-11 lg:h-7 lg:w-7 items-center justify-center rounded-md text-neutral-700 hover:bg-neutral-100 disabled:opacity-50" title="Print receipt" aria-label={`Print receipt for invoice ${inv.invoiceNumber}`}>
-                                <Printer className="h-4 w-4" />
-                              </button>
-                            )}
-                            {canEdit && selectable && (
-                              <button type="button" onClick={() => handleEditSale(inv)} className="inline-flex h-11 w-11 lg:h-7 lg:w-7 items-center justify-center rounded-md text-neutral-700 hover:bg-neutral-100" title="Edit invoice" aria-label={`Edit invoice ${inv.invoiceNumber}`}>
-                                <Edit className="h-4 w-4" />
-                              </button>
-                            )}
-                            {isAdmin && selectable && (
-                              <button type="button" onClick={() => setSaleToDelete(inv.operatingSaleId)} className="inline-flex h-11 w-11 lg:h-7 lg:w-7 items-center justify-center rounded-md text-neutral-500 hover:bg-rose-50 hover:text-rose-600" title="Delete invoice" aria-label={`Delete invoice ${inv.invoiceNumber}`}>
-                                <Trash2 className="h-4 w-4" />
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
-
-            <ul className={`md:hidden divide-y divide-neutral-200 ${loading ? 'opacity-60' : ''}`}>
-              {rows.map((inv) => {
-                const badge = rowBadge(inv)
-                const outstanding = Number(inv.outstandingBalance) || 0
-                const collectable = collectionTargetFor(inv) !== undefined
-                return (
-                  <li key={inv.id} className="flex items-center gap-2 px-4 py-3">
-                    <button type="button" onClick={() => openInvoice(inv)} className="min-w-0 flex-1 text-start">
-                      <span className="flex items-center justify-between gap-2">
-                        <span className="min-w-0 truncate text-[15px] font-semibold text-neutral-900">{renderInvoiceNumber(inv)}</span>
-                        <span className="shrink-0 text-[15px] font-semibold tabular-nums text-neutral-900">{formatCurrency(inv.grandTotal || 0)}</span>
-                      </span>
-                      <span className="mt-0.5 block truncate text-[13px] text-neutral-600">{inv.customerName || 'Cash customer'}</span>
-                      <span className="mt-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-[13px]">
-                        <span className="flex min-w-0 items-center gap-1.5">
-                          <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${badge.colorClass}`}>{badge.label}</span>
-                          <span className="whitespace-nowrap tabular-nums text-neutral-500">{formatDate(inv.invoiceDate)}</span>
-                        </span>
-                        {outstanding > 0 && !inv.isDeleted && (
-                          <span className="shrink-0 whitespace-nowrap tabular-nums text-neutral-600">Due {formatCurrency(outstanding)}</span>
-                        )}
-                      </span>
-                    </button>
-                    {collectable && (
-                      <button type="button" onClick={() => openCustomerLedger(inv)} className="btn btn-secondary btn-sm shrink-0 text-xs min-h-11 lg:min-h-0">
-                        Collect
-                      </button>
-                    )}
-                    <OverflowMenu label={`Actions for ${inv.invoiceNumber}`} items={rowActions(inv)} />
-                  </li>
-                )
-              })}
-            </ul>
-
-            {/* UI-STATES: pagination stays visible at the bottom of the scroll box instead of scrolling away. */}
-            <div className="sm:sticky bottom-0 z-10 bg-neutral-50 px-3 py-2 flex items-center justify-between border-t border-neutral-200 flex-wrap gap-2 text-xs">
-              <div className="flex items-center gap-2">
-                <label htmlFor="bh-page-size" className="text-neutral-600">Rows</label>
-                <select
-                  id="bh-page-size"
-                  value={pageSize}
-                  onChange={(e) => { setPageSize(Number(e.target.value)); setCurrentPage(1) }}
-                  className="border border-neutral-300 rounded px-2 py-1 text-xs bg-white"
-                >
-                  {[20, 50, 100].map((n) => <option key={n} value={n}>{n}</option>)}
-                </select>
-              </div>
-              <div className="text-neutral-700 tabular-nums">
-                {firstRow.toLocaleString('en-US')}–{lastRow.toLocaleString('en-US')} of {totalCount.toLocaleString('en-US')}
-              </div>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  disabled={currentPage <= 1 || loading}
-                  className="inline-flex items-center px-2.5 py-1.5 border border-neutral-300 rounded-md text-xs font-medium text-neutral-700 bg-white hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <ChevronLeft className="h-3.5 w-3.5 mr-0.5" />
-                  Previous
-                </button>
-                <span className="text-neutral-600 tabular-nums">{currentPage} / {totalPages}</span>
-                <button
-                  type="button"
-                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={currentPage >= totalPages || loading}
-                  className="inline-flex items-center px-2.5 py-1.5 border border-neutral-300 rounded-md text-xs font-medium text-neutral-700 bg-white hover:bg-neutral-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  Next
-                  <ChevronRight className="h-3.5 w-3.5 ml-0.5" />
-                </button>
-              </div>
-            </div>
+            <span className="md:hidden"><Badge variant={statusVariant(badge.label)} plain>{badge.label}</Badge></span>
+            <span className="hidden md:inline-flex"><Badge variant={statusVariant(badge.label)} dot size="sm">{badge.label}</Badge></span>
           </>
+        )
+      }
+    },
+  ]
+
+  const menuItemsFor = (inv, { withCollect }) => [
+    { label: 'Collect payment', icon: Wallet, hidden: !(withCollect && collectionTargetFor(inv) !== undefined), onClick: () => openCustomerLedger(inv) },
+    ...rowActions(inv),
+  ]
+  const renderInvoiceActions = (inv) => (
+    <div className="flex items-center justify-end gap-1">
+      {collectionTargetFor(inv) !== undefined && (
+        <button type="button" onClick={() => openCustomerLedger(inv)} className="btn btn-secondary min-h-[32px] px-3 text-[13px] max-xl:min-h-[40px]" aria-label={`Collect payment for invoice ${inv.invoiceNumber}`}>
+          Collect
+        </button>
+      )}
+      <RowMenu label={`More actions for invoice ${inv.invoiceNumber}`} items={menuItemsFor(inv, { withCollect: false })} />
+    </div>
+  )
+
+  return (
+    <div className="flex min-h-0 max-w-full flex-1 flex-col">
+      <ListPage
+        fill
+        title="Billing History"
+        count={loading && rows.length === 0 ? 'Loading…' : listError ? '' : `${totalCount.toLocaleString('en-US')} invoice${totalCount === 1 ? '' : 's'}`}
+        notices={<LoadStatusNotice phase={listRequest.phase} onCancel={listRequest.cancel} onRetry={() => fetchDataRef.current()} />}
+        actions={selectedInvoices.length > 0 ? (
+          <button type="button" onClick={handleCombinedPdf} className="btn btn-primary">
+            <Download className="h-4 w-4" aria-hidden />
+            Combined PDF ({selectedInvoices.length})
+          </button>
+        ) : null}
+        toolbar={(
+          <form onSubmit={(e) => { e.preventDefault(); setCurrentPage(1); fetchDataRef.current() }}>
+            <ListToolbar
+              tabs={(
+                <Segmented
+                  label="Payment status"
+                  value={status}
+                  onChange={(v) => { setStatus(v); setCurrentPage(1) }}
+                  options={STATUS_OPTIONS.map((o) => ({ value: o.id, label: o.id === 'all' ? 'All' : o.label }))}
+                />
+              )}
+              search={<SearchField label="Search invoices" placeholder="Search invoice number or customer" value={searchTerm} onChange={setSearchTerm} />}
+              filters={(
+                <>
+                  <FilterSelect
+                    label="Date period"
+                    value={period === 'all' ? '' : period}
+                    onChange={(v) => choosePeriod(v || 'all')}
+                    options={[{ value: '', label: 'All time' }, ...PERIOD_PRESETS.filter((p) => p.id !== 'all').map((p) => ({ value: p.id, label: PERIOD_LABELS[p.id] || p.label }))]}
+                  />
+                  <FilterSelect
+                    label="Sort"
+                    value={sort === 'newest' ? '' : sort}
+                    onChange={(v) => { setSort(v || 'newest'); setCurrentPage(1) }}
+                    options={[{ value: '', label: 'Newest first' }, { value: 'oldest', label: 'Oldest first' }]}
+                  />
+                  {period !== 'all' && period !== 'custom' && range.from && (
+                    <span className="shrink-0 whitespace-nowrap text-[13px] tabular-nums text-neutral-500">
+                      {range.from === range.to ? formatDate(range.from) : `${formatDate(range.from)} – ${formatDate(range.to)}`}
+                    </span>
+                  )}
+                  {hasFilters && (
+                    <button type="button" onClick={clearFilters} className="shrink-0 px-2 text-[14px] font-medium text-primary-600 hover:underline" aria-label="Clear filters">Clear</button>
+                  )}
+                </>
+              )}
+              end={(
+                <button type="button" onClick={() => fetchDataRef.current()} aria-label="Refresh" title="Refresh" className="flex h-9 w-9 items-center justify-center rounded-full text-neutral-600 hover:bg-black/[0.05] max-xl:h-10 max-xl:w-10">
+                  <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden />
+                </button>
+              )}
+              below={period === 'custom' ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="sr-only" htmlFor="bh-from">From date</label>
+                  <input id="bh-from" type="date" value={customRange.from} onChange={(e) => setCustomDate('from', e.target.value)} className="h-10 rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px]" />
+                  <span className="text-[14px] text-neutral-500">to</span>
+                  <label className="sr-only" htmlFor="bh-to">To date</label>
+                  <input id="bh-to" type="date" value={customRange.to} onChange={(e) => setCustomDate('to', e.target.value)} className="h-10 rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px]" />
+                  {rangeInvalid && <p className="basis-full text-[13px] text-error-fg">From date must be on or before To date.</p>}
+                </div>
+              ) : null}
+            />
+          </form>
         )}
-      </div>
+      >
+        {listError ? (
+          <div className="shrink-0">
+            <ErrorState title="Billing history could not be loaded" message="No totals are shown until it loads." onAction={() => fetchDataRef.current()} />
+          </div>
+        ) : loading && rows.length === 0 ? (
+          <TableSkeleton rows={10} />
+        ) : (
+          <ModernTable
+            fill
+            stickyHeader
+            mobileCards
+            busy={loading && rows.length > 0}
+            caption="Invoices"
+            data={rows}
+            columns={invoiceColumns}
+            onRowClick={(inv) => { if (inv.isLegacy || !inv.isDeleted) openInvoice(inv) }}
+            actions={renderInvoiceActions}
+            mobileActions={(inv) => <RowMenu label={`Actions for invoice ${inv.invoiceNumber}`} items={menuItemsFor(inv, { withCollect: true })} />}
+            totalCount={totalCount}
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={(n) => setCurrentPage(n)}
+            pageSize={pageSize}
+            pageSizeOptions={[20, 50, 100]}
+            onPageSizeChange={(n) => { setPageSize(n); setCurrentPage(1) }}
+            emptyTitle="No invoices found"
+            emptyDescription={hasFilters ? 'Try a different period, status or search.' : 'Create your first invoice from POS.'}
+            emptyAction={hasFilters ? { label: 'Clear filters', onClick: clearFilters } : undefined}
+          />
+        )}
+      </ListPage>
 
       {selectedSale && (
         <InvoicePreviewModal
