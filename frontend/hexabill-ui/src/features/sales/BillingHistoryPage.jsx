@@ -667,7 +667,7 @@ const BillingHistoryPage = () => {
             </ul>
 
             {/* UI-STATES: pagination stays visible at the bottom of the scroll box instead of scrolling away. */}
-            <div className="sticky bottom-0 z-10 bg-neutral-50 px-3 py-2 flex items-center justify-between border-t border-neutral-200 flex-wrap gap-2 text-xs">
+            <div className="sm:sticky bottom-0 z-10 bg-neutral-50 px-3 py-2 flex items-center justify-between border-t border-neutral-200 flex-wrap gap-2 text-xs">
               <div className="flex items-center gap-2">
                 <label htmlFor="bh-page-size" className="text-neutral-600">Rows</label>
                 <select
