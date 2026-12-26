@@ -13,6 +13,7 @@ import { useDebounce } from '../../hooks/useDebounce'
 import { isAdminOrOwner } from '../../utils/roles'
 import { settingsAPI } from '../../services'
 import Modal from '../../components/Modal'
+import { ModernTable, ListPage, ListToolbar, SearchField, FilterSelect, Alert, TableSkeleton } from '../../components/ui'
 import { mobilePageTitleClass } from '../../components/mobilePageUi'
 import {
   formatAuditDetails,
@@ -35,7 +36,7 @@ const controlClass =
 function ActionBadge({ action }) {
   const { label, className } = getAuditActionBadge(action)
   return (
-    <span className={`inline-flex max-w-full items-center truncate rounded-md border px-2 py-0.5 text-sm font-medium ${className}`}>
+    <span className={`inline-flex max-w-full items-center whitespace-nowrap rounded-full px-2 py-px text-[12.5px] font-semibold ${className} !border-transparent`}>
       {label}
     </span>
   )
@@ -272,234 +273,91 @@ const AuditLogPage = () => {
   const start = totalCount === 0 ? 0 : (page - 1) * PAGE_SIZE + 1
   const end = Math.min(page * PAGE_SIZE, totalCount)
 
-  return (
-    <div className="min-h-0 flex-1 bg-neutral-50 w-full max-w-full overflow-x-hidden overflow-y-auto">
-      <div className="p-3 sm:p-6 w-full max-w-full space-y-3">
-        <div className="flex items-start justify-between gap-3">
+  const auditColumns = [
+    { key: 'createdAt', label: 'Date', mobile: 'hidden', width: '10rem', render: (log) => <span className="whitespace-nowrap tabular-nums text-neutral-600">{formatAuditDateTime(log.createdAt)}</span> },
+    { key: 'userName', label: 'User', mobile: 'hidden', render: (log) => <span className="font-medium text-text-primary">{log.userName || '—'}</span> },
+    { key: 'action', label: 'Action', mobile: 'hidden', render: (log) => <ActionBadge action={log.action} /> },
+    {
+      key: 'record',
+      label: 'Record',
+      mobile: 'hidden',
+      render: (log) => {
+        const view = formatAuditDetails(log.action, log.details)
+        return (
           <div className="min-w-0">
-            <h1 className={`${mobilePageTitleClass} md:flex items-center gap-2`}>
-              <History className="h-5 w-5 text-primary-600 shrink-0" aria-hidden="true" />
-              Activity log
-            </h1>
-            <p className="text-sm text-neutral-500 mt-0.5">Who changed what in your company</p>
+            <div className="text-text-primary [overflow-wrap:anywhere] md:max-w-[16rem]">{view.record}</div>
           </div>
-          <button
-            type="button"
-            aria-label="Refresh activity log" onClick={() => fetchLogs(page)}
-            disabled={loading}
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-3 rounded-md border border-neutral-200 bg-white text-sm font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-50 shrink-0"
-          >
+        )
+      }
+    },
+    { key: 'phoneTitle', label: 'Record', mobile: 'title', desktop: false, render: (log) => { const v = formatAuditDetails(log.action, log.details); return v.record && v.record !== '—' ? v.record : (v.summary || '—') } },
+    { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (log) => [getAuditActionBadge(log.action).label, log.userName, formatAuditDateTime(log.createdAt)].filter(Boolean).join(' · ') },
+    { key: 'summary', label: 'Summary', hideBelow: 'lg', mobile: 'hidden', render: (log) => <div className="max-w-md truncate text-neutral-600">{formatAuditDetails(log.action, log.details).summary}</div> },
+  ]
+
+  return (
+    <div className="w-full max-w-full">
+      <ListPage
+        title="Activity log"
+        count={loading && logs.length === 0 ? 'Loading…' : `${totalCount} entr${totalCount === 1 ? 'y' : 'ies'}`}
+        actions={(
+          <button type="button" aria-label="Refresh activity log" title="Refresh" onClick={() => fetchLogs(page)} disabled={loading} className="flex h-10 w-10 items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-neutral-700 hover:bg-[rgba(118,118,128,0.18)] disabled:opacity-50 max-md:!px-0">
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-            <span className="hidden sm:inline">Refresh</span>
           </button>
-        </div>
-
-        <div data-sticky-toolbar className="sticky top-0 z-20 bg-white rounded-lg border border-neutral-200 p-3 shadow-sm">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-            <label className="relative block sm:col-span-2 lg:col-span-1">
-              <span className="sr-only">Search activity</span>
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" aria-hidden="true" />
-              <input aria-label="Search activity"
-                type="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search activity"
-                className={`${controlClass} pl-9`}
-              />
-            </label>
-            <label className="block">
-              <span className="sr-only">Action</span>
-              <select value={action} onChange={(e) => setAction(e.target.value)} className={controlClass}>
-                {AUDIT_ACTION_FILTER_OPTIONS.map((opt) => (
-                  <option key={opt.value || 'all'} value={opt.value}>{opt.label}</option>
-                ))}
-              </select>
-            </label>
-            <label className="block">
-              <span className="sr-only">User</span>
-              <select value={userId} onChange={(e) => setUserId(e.target.value)} className={controlClass}>
-                <option value="">All users</option>
-                {actors.map((actor) => (
-                  <option key={actor.userId} value={actor.userId}>{actor.userName || `User ${actor.userId}`}</option>
-                ))}
-              </select>
-            </label>
-            <label className="block">
-              <span className="sr-only">Date range</span>
-              <select value={datePreset} onChange={(e) => setDatePreset(e.target.value)} className={controlClass}>
-                {AUDIT_DATE_RANGES.map((opt) => (
-                  <option key={opt.value || 'any'} value={opt.value}>{opt.label}</option>
-                ))}
-              </select>
-            </label>
-          </div>
-          {datePreset === 'custom' && (
-            <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 max-w-md">
-              <label className="block">
-                <span className="text-xs text-neutral-500">From</span>
-                <input type="date" value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} className={controlClass} />
-              </label>
-              <label className="block">
-                <span className="text-xs text-neutral-500">To</span>
-                <input type="date" value={customTo} onChange={(e) => setCustomTo(e.target.value)} className={controlClass} />
-              </label>
-            </div>
-          )}
-          <div className="mt-2 flex items-center justify-between gap-2">
-            {dateInvalid ? (
-              <p className="text-xs text-error">From date must be on or before to date.</p>
-            ) : <span />}
-            <button
-              type="button"
-              onClick={handleClear}
-              disabled={!hasFilters && !search && !customFrom && !customTo}
-              className="text-sm font-medium text-neutral-600 hover:text-neutral-900 disabled:opacity-40 min-h-11 md:min-h-8 px-2"
-            >
-              Clear
-            </button>
-          </div>
-        </div>
-
+        )}
+        toolbar={(
+          <ListToolbar
+            search={<div data-sticky-toolbar><SearchField label="Search activity" placeholder="Search activity" value={search} onChange={setSearch} /></div>}
+            filters={(
+              <>
+                <FilterSelect label="Action" value={action} onChange={setAction} options={AUDIT_ACTION_FILTER_OPTIONS.map((o) => ({ value: o.value, label: o.label }))} />
+                <FilterSelect label="User" value={String(userId || '')} onChange={setUserId} options={[{ value: '', label: 'All users' }, ...actors.map((a) => ({ value: String(a.userId), label: a.userName || `User ${a.userId}` }))]} />
+                <FilterSelect label="Date range" value={datePreset} onChange={setDatePreset} options={AUDIT_DATE_RANGES.map((o) => ({ value: o.value, label: o.label }))} />
+                {(hasFilters || search || customFrom || customTo) && <button type="button" onClick={handleClear} className="shrink-0 px-2 text-[14px] font-medium text-primary-600 hover:underline">Clear</button>}
+              </>
+            )}
+            below={datePreset === 'custom' || dateInvalid ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <input type="date" aria-label="From" value={customFrom} onChange={(e) => setCustomFrom(e.target.value)} className="h-10 rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px]" />
+                <span className="text-[14px] text-neutral-500">to</span>
+                <input type="date" aria-label="To" value={customTo} onChange={(e) => setCustomTo(e.target.value)} className="h-10 rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px]" />
+                {dateInvalid && <p className="basis-full text-[13px] text-error-fg">From date must be on or before to date.</p>}
+              </div>
+            ) : null}
+          />
+        )}
+      >
         {error && (
-          <div className="bg-white rounded-lg border border-error-border px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm text-error-fg">Unable to load activity log.</p>
-            <button
-              type="button"
-              onClick={() => fetchLogs(page)}
-              className="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-md bg-primary-600 text-white text-sm font-medium"
-            >
-              <RefreshCw className="h-4 w-4" aria-hidden="true" />
-              Retry
-            </button>
-          </div>
+          <Alert tone="error" action={<button type="button" onClick={() => fetchLogs(page)} className="btn btn-secondary min-h-[36px] px-3">Retry</button>}>
+            Unable to load activity log.
+          </Alert>
         )}
-
-        {loading && logs.length === 0 && !error && (
-          <div className="bg-white rounded-lg border border-neutral-200 p-3 space-y-2" aria-busy="true" aria-label="Loading activity log">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-9 rounded bg-neutral-100 animate-pulse" />
-            ))}
-          </div>
-        )}
-
-        {!loading && !error && logs.length === 0 && (
-          <div className="bg-white rounded-lg border border-neutral-200 px-4 py-12 text-center">
-            <History className="h-5 w-5 mx-auto text-slate-500 mb-2" aria-hidden="true" />
-            <p className="text-sm font-medium text-neutral-800">
-              {hasFilters ? 'No activity matches these filters.' : 'No activity found.'}
-            </p>
-            {hasFilters && (
-              <button type="button" onClick={handleClear} className="mt-3 text-sm font-medium text-primary-700 hover:underline min-h-11">
-                Clear filters
+        {loading && logs.length === 0 && !error ? (
+          <TableSkeleton rows={6} />
+        ) : !error && (
+          <ModernTable
+            mobileCards
+            busy={loading && logs.length > 0}
+            caption="Activity log"
+            data={logs}
+            columns={auditColumns}
+            onRowClick={openDetail}
+            mobileActions={() => null}
+            actions={(log) => (
+              <button type="button" onClick={(e) => { e.stopPropagation(); openDetail(log) }} className="btn btn-ghost min-h-[32px] px-2 text-[13px] text-primary-600">
+                View
               </button>
             )}
-          </div>
+            totalCount={totalCount}
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={setPage}
+            pageSize={PAGE_SIZE}
+            emptyTitle={hasFilters ? 'No activity matches these filters' : 'No activity found'}
+            emptyAction={hasFilters ? { label: 'Clear filters', onClick: handleClear } : undefined}
+          />
         )}
-
-        {logs.length > 0 && (
-          <>
-            <div className={`xl:hidden space-y-2 ${loading ? 'opacity-60' : ''}`}>
-              {logs.map((log) => {
-                const view = formatAuditDetails(log.action, log.details)
-                return (
-                  <button
-                    key={log.id}
-                    type="button"
-                    onClick={() => openDetail(log)}
-                    className="w-full text-left rounded-lg border border-neutral-200 bg-white p-3 min-h-11"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <ActionBadge action={log.action} />
-                      <span className="text-xs text-neutral-500 tabular-nums shrink-0">{formatAuditDateTime(log.createdAt)}</span>
-                    </div>
-                    <p className="mt-2 text-sm font-medium text-neutral-900 truncate">{log.userName || '—'}</p>
-                    <p className="text-sm text-neutral-800 mt-1">{view.record}</p>
-                    <p className="text-sm text-neutral-600 mt-0.5 line-clamp-2">{view.summary}</p>
-                    <span className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary-700">
-                      <Eye className="h-4 w-4" aria-hidden="true" />
-                      View
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-
-            <div className={`hidden xl:block bg-white rounded-lg border border-neutral-200 overflow-hidden ${loading ? 'opacity-60' : ''}`}>
-              <div className="overflow-x-auto">
-                <table className="min-w-full text-sm">
-                  <thead className="bg-neutral-50 border-b border-neutral-200">
-                    <tr>
-                      <th className="px-3 py-2 text-left text-xs font-medium text-neutral-500">Date</th>
-                      <th className="px-3 py-2 text-left text-xs font-medium text-neutral-500">User</th>
-                      <th className="px-3 py-2 text-left text-xs font-medium text-neutral-500">Action</th>
-                      <th className="px-3 py-2 text-left text-xs font-medium text-neutral-500">Record</th>
-                      <th className="px-3 py-2 text-left text-xs font-medium text-neutral-500">Summary</th>
-                      <th className="px-3 py-2 text-right text-xs font-medium text-neutral-500">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-neutral-100">
-                    {logs.map((log) => {
-                      const view = formatAuditDetails(log.action, log.details)
-                      return (
-                        <tr
-                          key={log.id}
-                          className="hover:bg-neutral-50 cursor-pointer"
-                          onClick={() => openDetail(log)}
-                        >
-                          <td className="px-3 py-2 text-neutral-600 whitespace-nowrap tabular-nums">{formatAuditDateTime(log.createdAt)}</td>
-                          <td className="px-3 py-2 text-neutral-900 font-medium max-w-[10rem] truncate">{log.userName || '—'}</td>
-                          <td className="px-3 py-2"><ActionBadge action={log.action} /></td>
-                          <td className="px-3 py-2 text-neutral-800 max-w-[12rem] truncate">{view.record}</td>
-                          <td className="px-3 py-2 text-neutral-600 max-w-md truncate">{view.summary}</td>
-                          <td className="px-3 py-2 text-right">
-                            <button
-                              type="button"
-                              onClick={(e) => { e.stopPropagation(); openDetail(log) }}
-                              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm font-medium text-primary-700 hover:bg-primary-50 min-h-9"
-                            >
-                              <Eye className="h-4 w-4" aria-hidden="true" />
-                              View
-                            </button>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-              <p className="text-xs text-neutral-500 tabular-nums">
-                Showing {start}–{end} of {totalCount}
-              </p>
-              {totalPages > 1 && (
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    disabled={page <= 1 || loading}
-                    className="inline-flex items-center gap-1 min-h-[44px] px-3 rounded-md border border-neutral-200 bg-white text-sm disabled:opacity-50"
-                  >
-                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                    Previous
-                  </button>
-                  <span className="text-xs text-neutral-600 tabular-nums">Page {page} of {totalPages}</span>
-                  <button
-                    type="button"
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    disabled={page >= totalPages || loading}
-                    className="inline-flex items-center gap-1 min-h-[44px] px-3 rounded-md border border-neutral-200 bg-white text-sm disabled:opacity-50"
-                  >
-                    Next
-                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
-              )}
-            </div>
-          </>
-        )}
-      </div>
+      </ListPage>
 
       <Modal
         isOpen={Boolean(selected)}
