@@ -17,9 +17,18 @@ const DOTS = {
   neutral: 'bg-neutral-400',
 }
 
-const Badge = ({ variant = 'neutral', dot = false, size = 'md', children, className = '' }) => {
+const Badge = ({ variant = 'neutral', dot = false, size = 'md', plain = false, children, className = '' }) => {
   const key = variant === 'default' ? 'neutral' : variant
-  const sizeCls = size === 'sm' ? 'px-1.5 text-micro' : size === 'lg' ? 'px-2.5 py-0.5 text-sm' : 'px-2.5 py-0.5 text-[13px]'
+  // plain: dot and word only, for phone rows and dense places where a pill is too loud.
+  if (plain) {
+    return (
+      <span className={`inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] font-medium text-neutral-600 ${className}`}>
+        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOTS[key] || DOTS.neutral}`} aria-hidden />
+        {children}
+      </span>
+    )
+  }
+  const sizeCls = size === 'sm' ? 'px-2 py-px text-[12.5px]' : size === 'lg' ? 'px-2.5 py-0.5 text-sm' : 'px-2.5 py-0.5 text-[13px]'
   return (
     <span
       className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-transparent font-semibold ${sizeCls} ${VARIANTS[key] || VARIANTS.neutral} ${className}`}

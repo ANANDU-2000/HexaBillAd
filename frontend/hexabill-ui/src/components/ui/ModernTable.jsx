@@ -11,6 +11,7 @@ import { TableSkeleton } from './TableSkeleton'
  *   hideBelow?: 'sm' | 'md' | 'lg' | 'xl'   hide this column under that breakpoint (low-priority columns on small tablets),
  *   sticky?: 'start'                        keep this column visible while the table scrolls sideways,
  *   width?: string                          e.g. '9rem'
+ *   desktop?: false                         phone-list only (e.g. a combined subtitle line)
  * }]
  *
  * Sorting: uncontrolled by default (sorts the rows given). For server-paged lists pass
@@ -20,7 +21,12 @@ import { TableSkeleton } from './TableSkeleton'
  * Layout: `stickyHeader` + `maxHeight` give the table its own vertical scroll so the header stays visible.
  * `fill`: stretch to the height of a flex parent (page with a fixed-height list area); the rows scroll inside, header and pagination stay put.
  * `density`: 'compact' (default, ~40 px rows) | 'comfortable' (~48 px). `footer` is a node rendered as a sticky totals row.
- * `mobileCards` (opt-in): below md each row renders as a card (see mobile:'title'|'subtitle').
+ * `mobileCards` (opt-in): below md each row renders as a plain list row inside the same surface.
+ *   Column roles for that row: mobile 'title' (left, bold), 'subtitle' and 'meta' (one grey line under
+ *   the title, joined with a dot), the first right-aligned column or 'trailing' (right, bold),
+ *   'trailingSub' (right, under the amount, e.g. a status), 'hidden'. Columns with no role are shown
+ *   as "Label value" pairs (older pages). `mobileActions(row)` renders a compact control at the row's
+ *   end (e.g. a RowMenu); without it `actions(row)` sits under the row.
  * Pagination: `currentPage`, `totalPages`, `onPageChange`, plus optional `totalCount`, `pageSize`,
  * `pageSizeOptions`, `onPageSizeChange` for the "Showing 1-25 of 5,330" bar.
  */
@@ -82,6 +88,7 @@ const ModernTable = ({
   density = 'compact',
   footer = null,
   caption,
+  mobileActions = null,
 }) => {
   const currentPage = propCurrentPage || pagination?.currentPage || 1
   const totalPages = propTotalPages || pagination?.totalPages || 1
@@ -112,60 +119,77 @@ const ModernTable = ({
 
   const titleCol = columns.find((c) => c.mobile === 'title') || columns[0]
   const subtitleCol = columns.find((c) => c.mobile === 'subtitle')
-  const amountCol = columns.find((c) => c.align === 'right' && c !== titleCol && c.mobile !== 'hidden')
+  const metaCols = columns.filter((c) => c.mobile === 'meta')
+  const amountCol = columns.find((c) => c.mobile === 'trailing')
+    || columns.find((c) => c.align === 'right' && c !== titleCol && !c.mobile)
+  const trailingSubCol = columns.find((c) => c.mobile === 'trailingSub')
   const detailCols = columns.filter(
-    (c) => c !== titleCol && c !== subtitleCol && c !== amountCol && c.mobile !== 'hidden'
+    (c) => c !== titleCol && c !== subtitleCol && c !== amountCol && !c.mobile
   )
 
-  const cellPad = density === 'comfortable' ? 'px-3 py-3' : 'px-2.5 py-2'
+  const tableColumns = columns.filter((c) => c.desktop !== false)
+  const cellPad = density === 'comfortable' ? 'px-4 py-3' : 'px-4 py-2.5'
   const showFooterBar = (onPageChange && totalPages > 1) || (totalCount != null && totalCount > 0)
   const firstShown = totalCount ? (currentPage - 1) * (pageSize || sortedData.length || 1) + 1 : 0
   const lastShown = totalCount ? Math.min(totalCount, firstShown + sortedData.length - 1) : 0
   const scrollStyle = maxHeight ? { maxHeight } : undefined
   const colClass = (column, extra = '') =>
-    `${column.hideBelow ? HIDE_BELOW[column.hideBelow] : ''} ${column.sticky === 'start' ? 'sticky left-0 z-10 bg-white' : ''} ${extra}`
+    `${column.hideBelow ? HIDE_BELOW[column.hideBelow] : ''} ${column.sticky === 'start' ? 'sticky left-0 z-10 bg-white' : ''} first:ps-5 last:pe-5 ${extra}`
 
   return (
-    <div className={`overflow-hidden rounded-lg border border-surface-border bg-white ${fill ? 'flex min-h-0 flex-1 flex-col' : ''} ${busy ? 'opacity-70 transition-opacity' : ''}`} aria-busy={busy || undefined}>
+    <div className={`overflow-hidden rounded-2xl bg-white shadow-card ${fill ? 'flex min-h-0 flex-1 flex-col' : ''} ${busy ? 'opacity-70 transition-opacity' : ''}`} aria-busy={busy || undefined}>
       {mobileCards && (
-        <ul className={`divide-y divide-surface-border md:hidden ${fill ? 'min-h-0 flex-1 overflow-auto' : ''}`}>
+        <ul className={`md:hidden ${fill ? 'min-h-0 flex-1 overflow-auto' : ''}`}>
           {sortedData.length === 0 ? (
             <li>{empty}</li>
           ) : (
             sortedData.map((row, index) => {
               const Body = onRowClick ? 'button' : 'div'
+              const meta = [subtitleCol, ...metaCols].filter(Boolean).map((c) => ({ key: c.key, node: cell(c, row) }))
+                .filter((m) => m.node !== null && m.node !== undefined && m.node !== '' && m.node !== false)
               return (
-                <li key={keyOf(row, index)} className="px-4 py-3">
-                  <Body
-                    type={onRowClick ? 'button' : undefined}
-                    onClick={onRowClick ? () => onRowClick(row) : undefined}
-                    className={`block w-full text-start ${onRowClick ? '-m-1 rounded-md p-1 active:bg-neutral-50' : ''}`}
-                  >
-                    <div className="flex items-start justify-between gap-3">
+                <li key={keyOf(row, index)} className="relative ps-4 after:absolute after:bottom-0 after:end-0 after:start-4 after:h-px after:bg-black/[0.06] last:after:hidden">
+                  <div className="flex items-center gap-2 py-3 pe-2">
+                    <Body
+                      type={onRowClick ? 'button' : undefined}
+                      onClick={onRowClick ? () => onRowClick(row) : undefined}
+                      className={`flex min-w-0 flex-1 items-start justify-between gap-3 text-start ${onRowClick ? 'active:opacity-70' : ''} ${mobileActions ? '' : 'pe-2'}`}
+                    >
                       <div className="min-w-0">
-                        <div className="truncate text-[15px] font-semibold text-text-primary">{cell(titleCol, row)}</div>
-                        {subtitleCol && <div className="truncate text-[13px] text-neutral-500">{cell(subtitleCol, row)}</div>}
+                        <div className="truncate text-[15px] font-semibold leading-5 text-text-primary">{cell(titleCol, row)}</div>
+                        {meta.length > 0 && (
+                          <div className="mt-0.5 flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap text-[13px] leading-[18px] text-neutral-500">
+                            {meta.map((m, i) => (
+                              <span key={m.key} className="flex min-w-0 items-center gap-1.5 overflow-hidden">
+                                {i > 0 && <span aria-hidden className="text-neutral-400">·</span>}
+                                <span className="overflow-hidden text-ellipsis whitespace-nowrap">{m.node}</span>
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                      {amountCol && (
-                        <div className="shrink-0 text-end text-[15px] font-semibold tabular-nums text-text-primary">
-                          {cell(amountCol, row)}
+                      {(amountCol || trailingSubCol) && (
+                        <div className="shrink-0 text-end">
+                          {amountCol && <div className="text-[15px] font-semibold leading-5 tabular-nums text-text-primary">{cell(amountCol, row)}</div>}
+                          {trailingSubCol && <div className="mt-0.5 flex justify-end text-[13px] leading-[18px]">{cell(trailingSubCol, row)}</div>}
                         </div>
                       )}
-                    </div>
-                    {detailCols.length > 0 && (
-                      <dl className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[13px]">
-                        {detailCols.map((column) => (
-                          <div key={column.key} className="flex min-w-0 items-baseline gap-1">
-                            <dt className="text-neutral-500">{column.label}</dt>
-                            <dd className={`truncate text-neutral-800 ${column.align === 'right' ? 'tabular-nums' : ''}`}>
-                              {cell(column, row)}
-                            </dd>
-                          </div>
-                        ))}
-                      </dl>
-                    )}
-                  </Body>
-                  {actions && <div className="mt-2 flex flex-wrap justify-end gap-1.5 [&_button]:min-h-9 [&_a]:min-h-9">{actions(row)}</div>}
+                    </Body>
+                    {mobileActions && <div className="flex shrink-0 items-center">{mobileActions(row)}</div>}
+                  </div>
+                  {detailCols.length > 0 && (
+                    <dl className="-mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 pb-3 pe-4 text-[13px]">
+                      {detailCols.map((column) => (
+                        <div key={column.key} className="flex min-w-0 items-baseline gap-1">
+                          <dt className="text-neutral-500">{column.label}</dt>
+                          <dd className={`truncate text-neutral-800 ${column.align === 'right' ? 'tabular-nums' : ''}`}>
+                            {cell(column, row)}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                  {actions && !mobileActions && <div className="-mt-1 flex flex-wrap justify-end gap-1.5 pb-3 pe-4 [&_button]:min-h-9 [&_a]:min-h-9">{actions(row)}</div>}
                 </li>
               )
             })
@@ -180,7 +204,7 @@ const ModernTable = ({
           {caption && <caption className="sr-only">{caption}</caption>}
           <thead>
             <tr>
-              {columns.map((column) => {
+              {tableColumns.map((column) => {
                 const active = activeSort.key === column.key
                 return (
                   <th
@@ -188,7 +212,7 @@ const ModernTable = ({
                     scope="col"
                     aria-sort={active ? (activeSort.direction === 'asc' ? 'ascending' : 'descending') : undefined}
                     style={column.width ? { width: column.width } : undefined}
-                    className={`${colClass(column, stickyHeader ? '!z-20' : '')} ${stickyHeader ? 'sticky top-0 z-sticky' : ''} whitespace-nowrap border-b border-surface-border bg-neutral-50 ${density === 'comfortable' ? 'px-3' : 'px-2.5'} py-2 text-sm font-semibold text-neutral-700 ${column.align === 'right' ? 'text-right' : 'text-left'}`}
+                    className={`${colClass(column, stickyHeader ? '!z-20' : '')} ${stickyHeader ? 'sticky top-0 z-sticky' : ''} whitespace-nowrap border-b border-black/[0.07] bg-white px-4 py-2.5 text-[13px] font-medium text-neutral-500 ${column.align === 'right' ? 'text-right' : 'text-left'}`}
                   >
                     {column.sortable ? (
                       <button
@@ -213,9 +237,9 @@ const ModernTable = ({
               {actions && (
                 <th
                   scope="col"
-                  className={`${stickyHeader ? 'sticky top-0 z-sticky' : ''} whitespace-nowrap border-b border-surface-border bg-neutral-50 px-2.5 py-2 text-right text-sm font-semibold text-neutral-700`}
+                  className={`${stickyHeader ? 'sticky top-0 z-sticky' : ''} whitespace-nowrap border-b border-black/[0.07] bg-white px-4 py-2.5 pe-5 text-right text-[13px] font-medium text-neutral-500`}
                 >
-                  {actionsLabel}
+                  <span className={actionsLabel === 'Actions' ? 'sr-only' : ''}>{actionsLabel}</span>
                 </th>
               )}
             </tr>
@@ -223,27 +247,27 @@ const ModernTable = ({
           <tbody>
             {sortedData.length === 0 ? (
               <tr>
-                <td colSpan={columns.length + (actions ? 1 : 0)}>{empty}</td>
+                <td colSpan={tableColumns.length + (actions ? 1 : 0)}>{empty}</td>
               </tr>
             ) : (
               sortedData.map((row, index) => (
                 <tr
                   key={keyOf(row, index)}
                   tabIndex={onRowClick ? 0 : undefined}
-                  className={`group transition-colors duration-150 hover:bg-neutral-50 focus-visible:bg-primary-50 focus-visible:outline-none ${onRowClick ? 'cursor-pointer' : ''} ${rowClassName ? rowClassName(row) || '' : ''}`}
+                  className={`group transition-colors duration-150 hover:bg-black/[0.02] focus-visible:bg-primary-50 focus-visible:outline-none ${onRowClick ? 'cursor-pointer' : ''} ${rowClassName ? rowClassName(row) || '' : ''}`}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
                   onKeyDown={onRowClick ? (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) onRowClick(row) } : undefined}
                 >
-                  {columns.map((column) => (
+                  {tableColumns.map((column) => (
                     <td
                       key={column.key}
-                      className={`${colClass(column, column.sticky === 'start' ? 'group-hover:bg-neutral-50' : '')} border-b border-surface-border ${cellPad} text-sm text-text-primary ${column.align === 'right' ? 'whitespace-nowrap text-right tabular-nums' : ''}`}
+                      className={`${colClass(column, column.sticky === 'start' ? 'group-hover:bg-neutral-50' : '')} border-b border-black/[0.05] ${cellPad} text-[14px] text-text-primary group-last:border-b-0 ${column.align === 'right' ? 'whitespace-nowrap text-right tabular-nums' : ''}`}
                     >
                       {cell(column, row)}
                     </td>
                   ))}
                   {actions && (
-                    <td className={`whitespace-nowrap border-b border-surface-border px-2.5 ${density === 'comfortable' ? 'py-2' : 'py-1'} text-right text-sm`} onClick={(e) => e.stopPropagation()}>
+                    <td className={`whitespace-nowrap border-b border-black/[0.05] px-4 pe-4 ${density === 'comfortable' ? 'py-2' : 'py-1.5'} text-right text-sm group-last:border-b-0`} onClick={(e) => e.stopPropagation()}>
                       {actions(row)}
                     </td>
                   )}
@@ -254,7 +278,7 @@ const ModernTable = ({
           {footer && (
             <tfoot>
               <tr>
-                <td colSpan={columns.length + (actions ? 1 : 0)} className="sticky bottom-0 border-t border-surface-border bg-neutral-50 px-3 py-2 text-sm font-semibold text-text-primary">
+                <td colSpan={tableColumns.length + (actions ? 1 : 0)} className="sticky bottom-0 border-t border-black/[0.07] bg-neutral-50 px-5 py-2.5 text-sm font-semibold text-text-primary">
                   {footer}
                 </td>
               </tr>
@@ -265,13 +289,13 @@ const ModernTable = ({
 
       {showFooterBar && (
         <nav
-          className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-surface-border bg-white px-3 py-2"
+          className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-black/[0.07] bg-white px-4 py-2 md:px-5"
           aria-label="Pagination"
         >
           <p className="text-sm text-neutral-600" aria-live="polite">
             {totalCount != null ? (
               <>
-                Showing <span className="font-medium tabular-nums text-text-primary">{firstShown.toLocaleString()}-{lastShown.toLocaleString()}</span> of{' '}
+                <span className="font-medium tabular-nums text-text-primary">{firstShown.toLocaleString()}–{lastShown.toLocaleString()}</span> of{' '}
                 <span className="font-medium tabular-nums text-text-primary">{totalCount.toLocaleString()}</span>
               </>
             ) : (
@@ -283,12 +307,12 @@ const ModernTable = ({
           </p>
           <div className="flex flex-wrap items-center gap-3">
             {onPageSizeChange && pageSizeOptions && (
-              <label className="flex items-center gap-2 text-sm text-neutral-600">
-                Rows per page
+              <label className="hidden items-center gap-2 text-sm text-neutral-600 sm:flex">
+                Rows
                 <select
                   value={pageSize}
                   onChange={(e) => onPageSizeChange(Number(e.target.value))}
-                  className="input h-10 w-20 py-0"
+                  className="h-9 w-[4.5rem] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-2.5 text-sm"
                 >
                   {pageSizeOptions.map((n) => <option key={n} value={n}>{n}</option>)}
                 </select>
@@ -300,7 +324,7 @@ const ModernTable = ({
                   type="button"
                   onClick={() => onPageChange(Math.max(1, currentPage - 1))}
                   disabled={currentPage === 1}
-                  className="btn btn-secondary min-h-[40px] px-3"
+                  className="btn btn-secondary min-h-[36px] px-3 max-xl:min-h-[44px]"
                   aria-label="Previous page"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden />
@@ -316,8 +340,8 @@ const ModernTable = ({
                         type="button"
                         onClick={() => onPageChange(p)}
                         aria-current={p === currentPage ? 'page' : undefined}
-                        className={`min-h-[40px] min-w-[40px] rounded-md px-2 text-sm tabular-nums ${
- p === currentPage ? 'bg-primary-600 font-semibold text-white' : 'text-neutral-700 hover:bg-neutral-100'
+                        className={`min-h-[36px] min-w-[36px] rounded-full px-2 text-sm tabular-nums ${
+ p === currentPage ? 'bg-text-primary font-semibold text-white' : 'text-neutral-700 hover:bg-black/[0.05]'
  }`}
                       >
                         {p}
@@ -330,7 +354,7 @@ const ModernTable = ({
                   type="button"
                   onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
                   disabled={currentPage === totalPages}
-                  className="btn btn-secondary min-h-[40px] px-3"
+                  className="btn btn-secondary min-h-[36px] px-3 max-xl:min-h-[44px]"
                   aria-label="Next page"
                 >
                   <span className="hidden sm:inline">Next</span>

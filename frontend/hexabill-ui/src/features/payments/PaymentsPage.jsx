@@ -10,8 +10,6 @@ import LoadStatusNotice from '../../components/LoadStatusNotice'
 import {
   Loader2,
   Plus,
-  Search,
-  Filter,
   RefreshCw,
   ArrowLeft,
   CheckCircle,
@@ -29,6 +27,7 @@ import {
   MapPin,
   Printer,
   RotateCcw,
+  CalendarDays,
   X
 } from 'lucide-react'
 import { formatCurrency, formatBalancePlain } from '../../utils/currency'
@@ -55,7 +54,7 @@ import { canReceivePaymentReceipt as canReceiveBase, currentReceiptSelection, re
 import { useBranding } from '../../tenant/TenantBrandingContext'
 import Alert from '../../components/ui/Alert'
 import TableSkeleton from '../../components/ui/TableSkeleton'
-import { ModernTable, Badge, OverflowMenu } from '../../components/ui'
+import { ModernTable, Badge, Money, RowMenu, ListPage, ListToolbar, SearchField, Segmented, FilterSelect, FilterChip } from '../../components/ui'
 import { statusKind } from '../../utils/statusTone'
 import UnconfirmedPaymentsAlert from './UnconfirmedPaymentsAlert'
 import { bulkRowFromSaved, createLedgerPaymentJournal, createPaymentBatchJournal, isDefinitivePaymentRejection, ledgerPaymentAccountPrefix, ledgerPaymentForm, ledgerPaymentScope, paymentBatchScope, paymentRejectionMessage, reconcilePaymentKey, settleAllPendingPayments } from '../../utils/ledgerPaymentIntent'
@@ -796,15 +795,22 @@ const PaymentsPage = () => {
     return statusTone(status, 'cheque')
   }
 
-  const statusBadge = (payment) => (
-    <Badge variant={statusKind(payment.status, 'cheque')} dot size="lg">{paymentStatusLabel(payment)}</Badge>
+  const statusBadge = (payment, plain = false) => (
+    <Badge variant={statusKind(payment.status, 'cheque')} dot size="sm" plain={plain}>{paymentStatusLabel(payment)}</Badge>
   )
+  const shortDate = (dateString) => {
+    if (!dateString) return ''
+    const d = new Date(dateString)
+    if (Number.isNaN(d.getTime())) return dateString
+    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+  }
+  const amountCell = (value) => <Money value={value} currency={tenantCurrency || 'AED'} />
 
   const paymentColumns = [
     {
       key: 'select',
       mobile: 'hidden',
-      width: '2.75rem',
+      width: '3rem',
       label: (
         <label className="-m-2 flex h-10 w-10 cursor-pointer items-center justify-center" title="Tick cleared incoming payments to print one combined receipt">
           <input
@@ -812,7 +818,7 @@ const PaymentsPage = () => {
             checked={selectionSummary.allVisibleSelected}
             disabled={eligibleFilteredReceiptIds.length === 0}
             onChange={toggleSelectAllPayments}
-            className="h-5 w-5 rounded border-neutral-300 disabled:opacity-40"
+            className="h-[18px] w-[18px] rounded-[5px] border-neutral-300 disabled:opacity-40"
             aria-label="Select all eligible payments for receipt"
           />
         </label>
@@ -824,7 +830,7 @@ const PaymentsPage = () => {
               type="checkbox"
               checked={receiptSelectedIds.includes(payment.id)}
               onChange={() => togglePaymentSelection(payment.id)}
-              className="h-5 w-5 rounded border-neutral-300"
+              className="h-[18px] w-[18px] rounded-[5px] border-neutral-300"
               aria-label={`Select payment ${payment.id} for receipt`}
             />
           </label>
@@ -836,185 +842,181 @@ const PaymentsPage = () => {
       label: 'Customer',
       mobile: 'title',
       render: (payment) => (
-        <div className="min-w-0">
-          <div className="line-clamp-2 text-sm font-semibold text-text-primary" title={payment.customerName || ''}>{payment.customerName || 'Cash customer'}</div>
-          <div className="text-sm text-neutral-600">
-            {paymentInvoiceLabel(payment)}
-            {payment.isHistorical && <Badge variant="neutral" size="lg" className="ms-2 align-middle">Historical</Badge>}
+        <div className="min-w-0 max-md:contents">
+          <div className="font-medium text-text-primary [overflow-wrap:anywhere] md:min-w-[10rem]" title={payment.customerName || ''}>{payment.customerName || 'Cash customer'}</div>
+          <div className="hidden md:block">
+            <div className="truncate text-[13px] text-neutral-500">
+              {paymentInvoiceLabel(payment)}
+              {payment.isHistorical && <span className="ms-1.5">· Historical</span>}
+            </div>
           </div>
         </div>
       )
+    },
+    {
+      key: 'phoneMeta',
+      label: 'Details',
+      mobile: 'meta',
+      desktop: false,
+      render: (payment) => [paymentInvoiceLabel(payment), getPaymentMethod(payment), shortDate(payment.paymentDate)].filter(Boolean).join(' · ')
     },
     {
       key: 'amount',
       label: 'Amount',
       align: 'right',
+      mobile: 'trailing',
+      width: '9rem',
+      render: (payment) => <span className="font-semibold">{amountCell(payment.amount)}</span>
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      mobile: 'trailingSub',
+      width: '8.5rem',
       render: (payment) => (
-        <div className="leading-tight">
-          <div className="font-semibold">{money(payment.amount)}</div>
-          <div className="text-sm text-neutral-600 lg:hidden">{getPaymentMethod(payment)}</div>
-        </div>
+        <>
+          <span className="md:hidden">{statusBadge(payment, true)}</span>
+          <span className="hidden md:inline-flex">{statusBadge(payment)}</span>
+        </>
       )
     },
     {
       key: 'method',
       label: 'Method',
-      hideBelow: 'lg',
+      hideBelow: 'xl',
+      width: '13rem',
       mobile: 'hidden',
       render: (payment) => (
-        <div className="leading-tight">
+        <div className="min-w-0 leading-tight">
           <div>{getPaymentMethod(payment) || '-'}</div>
-          {paymentReferenceLabel(payment) && <div className="text-sm text-neutral-600">{paymentReferenceLabel(payment)}</div>}
+          {paymentReferenceLabel(payment) && <div className="truncate text-[13px] text-neutral-500">{paymentReferenceLabel(payment)}</div>}
         </div>
       )
     },
-    {
-      key: 'status',
-      label: 'Status',
-      render: (payment) => (
-        <div className="leading-tight">
-          {statusBadge(payment)}
-          <div className="mt-1 text-sm tabular-nums text-neutral-600 lg:hidden">{formatDate(payment.paymentDate)}</div>
-        </div>
-      )
-    },
-    { key: 'paymentDate', label: 'Date', hideBelow: 'lg', mobile: 'hidden', render: (payment) => <span className="whitespace-nowrap tabular-nums">{formatDate(payment.paymentDate)}</span> }
+    { key: 'paymentDate', label: 'Date', mobile: 'hidden', width: '7.5rem', render: (payment) => <span className="whitespace-nowrap tabular-nums text-neutral-600">{formatDate(payment.paymentDate)}</span> }
   ]
 
-  // One visible next step per row, the rest under a labelled "More". Historical rows are read-only.
-  const renderPaymentActions = (payment) => {
-    if (payment.isHistorical) return <span className="text-sm text-neutral-500">Read-only</span>
+  // Row actions: the one step a row is waiting for stays visible on desktop (clear a pending
+  // cheque, restore a cancelled payment); everything else lives in the row's quiet "..." menu.
+  const paymentRowState = (payment) => {
     const cancelled = String(payment.status || '').toUpperCase() === 'VOID'
+    const method = getPaymentMethod(payment)
+    const chequeStatus = getChequeStatus(payment)
+    return { cancelled, method, chequeStatus, pendingCheque: method === 'Cheque' && chequeStatus === 'Pending', canReceipt: canReceivePaymentReceipt(payment) }
+  }
+  const paymentMenuItems = (payment, { withPrimary }) => {
+    const { cancelled, method, chequeStatus, pendingCheque, canReceipt } = paymentRowState(payment)
     if (cancelled) {
-      if (!canAdminRecover) return <span className="text-sm text-neutral-500">Cancelled</span>
-      return (
-        <div className="flex items-center justify-end gap-2">
+      return [
+        { label: 'Restore payment', icon: RotateCcw, hidden: !(withPrimary && canAdminRecover), onClick: () => handleRestorePayment(payment) },
+        { label: 'Edit payment', icon: Edit, hidden: !canAdminRecover, onClick: () => handleEdit(payment) },
+      ]
+    }
+    return [
+      { label: 'Mark cheque cleared', icon: CheckCircle, hidden: !(withPrimary && pendingCheque && canEditPayments), disabled: rowAction.isBusy(`cheque-${payment.id}`), onClick: () => handleChequeStatusUpdate(payment.id, 'Cleared') },
+      { label: 'Print receipt', icon: Printer, disabled: !canReceipt, hidden: pendingCheque && !canReceipt, onClick: () => openReceiptPreview([payment.id]) },
+      { label: 'Edit payment', icon: Edit, hidden: !canEditPayments, onClick: () => handleEdit(payment) },
+      { label: 'Return cheque', icon: XCircle, hidden: !(canEditPayments && pendingCheque), separatorBefore: true, onClick: () => handleChequeStatusUpdate(payment.id, 'Returned') },
+      { label: 'Mark cheque pending again', icon: Clock, hidden: !(canEditPayments && method === 'Cheque' && chequeStatus === 'Cleared'), onClick: () => handleChequeStatusUpdate(payment.id, 'Pending') },
+      { label: 'Cancel payment', icon: Trash2, danger: true, hidden: !canEditPayments, separatorBefore: true, onClick: () => handleDeletePayment(payment) }
+    ]
+  }
+  const renderPaymentActions = (payment) => {
+    if (payment.isHistorical) return <span className="text-[13px] text-neutral-500">Read-only</span>
+    const { cancelled, pendingCheque } = paymentRowState(payment)
+    if (cancelled && !canAdminRecover) return <span className="text-[13px] text-neutral-500">Cancelled</span>
+    return (
+      <div className="flex items-center justify-end gap-1">
+        {cancelled && (
           <button
             type="button"
             onClick={() => handleRestorePayment(payment)}
-            className="btn btn-secondary px-3 border-success-border text-success-fg hover:bg-success-bg"
+            className="btn btn-secondary min-h-[32px] px-3 text-[13px] max-xl:min-h-[40px]"
             title="Restore this cancelled payment and recalculate the invoice and customer balance"
           >
-            <RotateCcw className="h-4 w-4" aria-hidden />
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden />
             Restore
           </button>
-          <button
-            type="button"
-            onClick={() => handleEdit(payment)}
-            className="btn btn-secondary px-3"
-            title="Edit this cancelled payment"
-          >
-            <Edit className="h-4 w-4" aria-hidden />
-            Edit
-          </button>
-        </div>
-      )
-    }
-    const method = getPaymentMethod(payment)
-    const chequeStatus = getChequeStatus(payment)
-    const pendingCheque = method === 'Cheque' && chequeStatus === 'Pending'
-    const canReceipt = canReceivePaymentReceipt(payment)
-    return (
-      <div className="flex items-center justify-end gap-2">
-        {pendingCheque && canEditPayments && (
+        )}
+        {!cancelled && pendingCheque && canEditPayments && (
           <button
             type="button"
             onClick={() => handleChequeStatusUpdate(payment.id, 'Cleared')}
             disabled={rowAction.isBusy(`cheque-${payment.id}`)}
             aria-busy={rowAction.isBusy(`cheque-${payment.id}`) || undefined}
-            className="btn btn-secondary px-3 border-success-border text-success-fg hover:bg-success-bg disabled:opacity-60"
+            className="btn btn-secondary min-h-[32px] px-3 text-[13px] disabled:opacity-60 max-xl:min-h-[40px]"
           >
             {rowAction.isBusy(`cheque-${payment.id}`)
-              ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-              : <CheckCircle className="h-4 w-4" aria-hidden />}
+              ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
+              : <CheckCircle className="h-3.5 w-3.5" aria-hidden />}
             Mark cleared
           </button>
         )}
-        {!pendingCheque && canReceipt && (
-          <button type="button" onClick={() => openReceiptPreview([payment.id])} className="btn btn-secondary px-3" aria-label={`Print receipt for payment ${payment.id}`}>
-            <Printer className="h-4 w-4" aria-hidden />
-            Receipt
-          </button>
-        )}
-        <OverflowMenu
-          label={`More actions for payment ${payment.id}`}
-          buttonText="More"
-          buttonClassName="px-3"
-          showLabel
-          items={[
-            { label: 'Print receipt', icon: Printer, hidden: !pendingCheque && canReceipt, disabled: !canReceipt, onClick: () => openReceiptPreview([payment.id]) },
-            { label: 'Edit payment', icon: Edit, hidden: !canEditPayments, onClick: () => handleEdit(payment) },
-            { label: 'Return cheque', icon: XCircle, hidden: !(canEditPayments && pendingCheque), separatorBefore: true, onClick: () => handleChequeStatusUpdate(payment.id, 'Returned') },
-            { label: 'Mark cheque pending again', icon: Clock, hidden: !(canEditPayments && method === 'Cheque' && chequeStatus === 'Cleared'), onClick: () => handleChequeStatusUpdate(payment.id, 'Pending') },
-            { label: 'Cancel payment', icon: Trash2, danger: true, hidden: !canEditPayments, separatorBefore: true, onClick: () => handleDeletePayment(payment) }
-          ]}
-        />
+        <RowMenu label={`More actions for payment ${payment.id}`} items={paymentMenuItems(payment, { withPrimary: false })} />
       </div>
     )
+  }
+  const renderPaymentMobileActions = (payment) => {
+    if (payment.isHistorical) return null
+    const { cancelled } = paymentRowState(payment)
+    if (cancelled && !canAdminRecover) return null
+    return <RowMenu label={`Actions for payment ${payment.id}`} items={paymentMenuItems(payment, { withPrimary: true })} />
   }
 
   const filtersActive = Boolean(debouncedSearchTerm || filterMethod || filterStatus || fromDate || toDate)
   const showSourceFilter = historyKnown && historicalCount > 0
   const tableBusy = loading || listScope !== accountPrefix
+  const clearAllFilters = () => {
+    setSearchTerm(''); setFilterMethod(''); setFilterStatus('')
+    setFromDate(''); setToDate(''); setPage(1)
+  }
+  const writeBlocked = submitting || Boolean(user?.supportReadOnly) || listScope !== accountPrefix
+  const countLine = tableBusy && !payments.length
+    ? 'Loading...'
+    : `${totalCount.toLocaleString()} ${filtersActive ? 'matching ' : ''}payment${totalCount === 1 ? '' : 's'}`
 
   return (
-    <div className={`flex min-h-0 flex-1 flex-col gap-3 ${receiptSelectedIds.length ? 'pb-48 lg:pb-20' : ''}`}>
-      {returnTo && (
-        <button
-          type="button"
-          onClick={() => navigate(returnTo)}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm font-medium text-neutral-800 shadow-sm hover:bg-neutral-50"
-        >
-          <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
-          Back to {getReturnLabel(returnTo)}
-        </button>
-      )}
-      {/* Header */}
-      {recoveryError && <Alert tone="error">{recoveryError}</Alert>}
-      <UnconfirmedPaymentsAlert
-        intents={unconfirmedPayments}
-        money={money}
-        customerLabel={customerLabel}
-        submitting={submitting}
-        onRetry={executePayment}
-      />
-      {savedBatch && (
-        <Alert
-          tone="warning"
-          action={<button type="button" disabled={submitting} onClick={() => setShowBulkPaymentModal(true)} className="min-h-[36px] rounded-sm border border-neutral-300 bg-white px-3 text-sm font-medium text-neutral-900 hover:bg-neutral-50 disabled:opacity-50">Resume bulk payments</button>}
-        >
-          Saved bulk payments: {savedBatch.rows.filter(row => row.confirmed).length} of {savedBatch.rows.length} confirmed. Remaining payments retain their original amounts and keys.
-        </Alert>
-      )}
-      {/* Header and filters in one block: title with the real total, one primary action, filters on one row. */}
-      <div className="shrink-0">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 pt-3 sm:px-4">
-          <div className="min-w-0 lg:w-44 lg:shrink-0">
-            <h1 className="text-lg font-semibold text-text-primary">Payments</h1>
-            <p className="text-sm text-neutral-600 tabular-nums" aria-live="polite">
-              {tableBusy && !payments.length ? 'Loading...' : `${totalCount.toLocaleString()} ${filtersActive ? 'matching ' : ''}payment${totalCount === 1 ? '' : 's'}`}
-            </p>
+    <div className={`flex min-h-0 flex-1 flex-col ${receiptSelectedIds.length ? 'pb-40 lg:pb-24' : ''}`}>
+      <ListPage
+        fill
+        title="Payments"
+        count={countLine}
+        notices={(returnTo || recoveryError || unconfirmedPayments?.length || savedBatch) ? (
+          <div className="flex shrink-0 flex-col gap-2">
+            {returnTo && (
+              <button
+                type="button"
+                onClick={() => navigate(returnTo)}
+                className="inline-flex min-h-[40px] w-fit items-center gap-1.5 rounded-full px-2 text-[15px] font-medium text-primary-600 hover:bg-primary-600/10"
+              >
+                <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
+                Back to {getReturnLabel(returnTo)}
+              </button>
+            )}
+            {recoveryError && <Alert tone="error">{recoveryError}</Alert>}
+            <UnconfirmedPaymentsAlert
+              intents={unconfirmedPayments}
+              money={money}
+              customerLabel={customerLabel}
+              submitting={submitting}
+              onRetry={executePayment}
+            />
+            {savedBatch && (
+              <Alert
+                tone="warning"
+                action={<button type="button" disabled={submitting} onClick={() => setShowBulkPaymentModal(true)} className="btn btn-secondary min-h-[36px] px-3 disabled:opacity-50">Resume bulk payments</button>}
+              >
+                Saved bulk payments: {savedBatch.rows.filter(row => row.confirmed).length} of {savedBatch.rows.length} confirmed. Remaining payments retain their original amounts and keys.
+              </Alert>
+            )}
           </div>
-          {showSourceFilter && (
-            <div role="group" aria-label="Payment source" className="inline-flex rounded-md border border-neutral-300 bg-white p-0.5">
-              {[['all', 'All'], ['current', 'Recorded here'], ['historical', 'Historical']].map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={source === id}
-                  onClick={() => { setSource(id); setPage(1) }}
-                  className={`min-h-[40px] rounded px-3 text-sm font-medium ${source === id ? 'bg-primary-600 text-white' : 'text-neutral-700 hover:bg-neutral-100'}`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
-          <div className="ms-auto flex shrink-0 items-center gap-2">
+        ) : null}
+        actions={(
+          <>
             <button
               type="button"
               onClick={() => setShowBulkPaymentModal(true)}
-              disabled={submitting || Boolean(user?.supportReadOnly) || listScope !== accountPrefix}
+              disabled={writeBlocked}
               className="btn btn-secondary disabled:opacity-50"
               title="Add multiple payments at once"
             >
@@ -1023,145 +1025,164 @@ const PaymentsPage = () => {
             <button
               type="button"
               onClick={() => setShowAddModal(true)}
-              disabled={submitting || Boolean(user?.supportReadOnly) || listScope !== accountPrefix}
+              disabled={writeBlocked}
               className="btn btn-primary disabled:opacity-50"
             >
               <Plus className="h-4 w-4" aria-hidden />
               Add Payment
             </button>
-          </div>
-        </div>
-        <div data-sticky-toolbar className="flex flex-wrap items-center gap-2 px-3 pb-3 pt-3 sm:px-4">
-          <div className="relative min-w-0 flex-[1_1_100%] lg:flex-[1_1_14rem] lg:max-w-[26rem]">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden />
-            <input
-              type="search" aria-label="Search payments" maxLength={120}
-              placeholder="Search customer, invoice or reference"
-              value={searchTerm}
-              onChange={(e) => { setSearchTerm(e.target.value); setPage(1) }}
-              className="input h-11 w-full pl-9"
-            />
-          </div>
-          <select
-            aria-label="Payment method" value={filterMethod}
-            onChange={(e) => { setFilterMethod(e.target.value); setPage(1) }}
-            className="input h-11 min-w-0 flex-1 lg:w-32 lg:flex-none"
-          >
-            <option value="">All methods</option>
-            <option value="Cash">Cash</option>
-            <option value="Cheque">Cheque</option>
-            <option value="Online">Online</option>
-            <option value="Debit">Debit</option>
-            <option value="Credit">Credit</option>
-          </select>
-          <select
-            aria-label="Payment status" value={filterStatus}
-            onChange={(e) => { setFilterStatus(e.target.value); setPage(1) }}
-            className="input h-11 min-w-0 flex-1 lg:w-32 lg:flex-none"
-          >
-            <option value="">All statuses</option>
-            <option value="completed">Completed</option>
-            <option value="pending">Pending</option>
-            <option value="credit">Credit</option>
-            <option value="void">Cancelled</option>
-            <option value="returned">Returned</option>
-          </select>
-          <button
-            type="button" aria-label="Payment date filters" aria-expanded={showDateFilters}
-            onClick={() => setShowDateFilters(value => !value)}
-            title={fromDate || toDate ? ('Payment dates: ' + (fromDate || 'any') + ' to ' + (toDate || 'any')) : 'Filter by payment date'}
-            className="btn btn-secondary"
-          >
-            <Filter className="h-4 w-4" aria-hidden /> Dates
-            {(fromDate || toDate) && <span className="h-2 w-2 rounded-full bg-primary-600" aria-label="Date range active" />}
-          </button>
-          <button type="button" onClick={() => fetchDataRef.current?.()} className="btn btn-ghost">
-            <RefreshCw className="h-4 w-4" aria-hidden />
-            Refresh
-          </button>
-          {filtersActive && (
-            <button
-              type="button" aria-label="Clear payment filters"
-              onClick={() => {
-                setSearchTerm(''); setFilterMethod(''); setFilterStatus('')
-                setFromDate(''); setToDate(''); setPage(1)
-              }}
-              className="btn btn-ghost"
-            >Clear filters</button>
-          )}
-        </div>
-        {showDateFilters && (
-          <div className="border-t border-surface-border px-3 pb-3 pt-3 sm:px-4">
-            <DateRangeFilter
-              label="Payment date range" from={fromDate} to={toDate} error={dateRangeError}
-              onChange={({ from, to }) => { setFromDate(from); setToDate(to); setPage(1) }}
-            />
+          </>
+        )}
+        toolbar={(
+          <ListToolbar
+            tabs={(
+              <Segmented
+                label="Payment status"
+                value={filterStatus}
+                onChange={(v) => { setFilterStatus(v); setPage(1) }}
+                options={[
+                  { value: '', label: 'All' },
+                  { value: 'completed', label: 'Completed' },
+                  { value: 'pending', label: 'Pending' },
+                  { value: 'credit', label: 'Credit' },
+                  { value: 'returned', label: 'Returned' },
+                  { value: 'void', label: 'Cancelled' },
+                ]}
+              />
+            )}
+            search={(
+              <div data-sticky-toolbar>
+                <SearchField
+                  label="Search payments"
+                  placeholder="Search customer, invoice or reference"
+                  value={searchTerm}
+                  onChange={(v) => { setSearchTerm(v); setPage(1) }}
+                />
+              </div>
+            )}
+            filters={(
+              <>
+                <FilterSelect
+                  label="Payment method"
+                  value={filterMethod}
+                  onChange={(v) => { setFilterMethod(v); setPage(1) }}
+                  options={[
+                    { value: '', label: 'All methods' },
+                    { value: 'Cash', label: 'Cash' },
+                    { value: 'Cheque', label: 'Cheque' },
+                    { value: 'Online', label: 'Online' },
+                    { value: 'Debit', label: 'Debit' },
+                    { value: 'Credit', label: 'Credit' },
+                  ]}
+                />
+                {showSourceFilter && (
+                  <FilterSelect
+                    label="Payment source"
+                    value={source === 'all' ? '' : source}
+                    onChange={(v) => { setSource(v || 'all'); setPage(1) }}
+                    options={[
+                      { value: '', label: 'All sources' },
+                      { value: 'current', label: 'Recorded here' },
+                      { value: 'historical', label: 'Historical' },
+                    ]}
+                  />
+                )}
+                <FilterChip
+                  active={Boolean(fromDate || toDate)}
+                  aria-label="Payment date filters"
+                  aria-expanded={showDateFilters}
+                  onClick={() => setShowDateFilters(value => !value)}
+                  title={fromDate || toDate ? ('Payment dates: ' + (fromDate || 'any') + ' to ' + (toDate || 'any')) : 'Filter by payment date'}
+                >
+                  <CalendarDays className="h-4 w-4" aria-hidden />
+                  {fromDate || toDate ? `${fromDate ? formatDate(fromDate) : 'Any'} – ${toDate ? formatDate(toDate) : 'Any'}` : 'Dates'}
+                </FilterChip>
+                {filtersActive && (
+                  <button type="button" aria-label="Clear payment filters" onClick={clearAllFilters} className="shrink-0 px-2 text-[14px] font-medium text-primary-600 hover:underline">
+                    Clear
+                  </button>
+                )}
+              </>
+            )}
+            end={(
+              <button
+                type="button"
+                onClick={() => fetchDataRef.current?.()}
+                aria-label="Refresh payments"
+                title="Refresh"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-neutral-600 hover:bg-black/[0.05] max-xl:h-10 max-xl:w-10"
+              >
+                <RefreshCw className="h-4 w-4" aria-hidden />
+              </button>
+            )}
+            below={showDateFilters && (
+              <div className="rounded-2xl bg-white p-3 shadow-card sm:p-4">
+                <DateRangeFilter
+                  label="Payment date range" from={fromDate} to={toDate} error={dateRangeError}
+                  onChange={({ from, to }) => { setFromDate(from); setToDate(to); setPage(1) }}
+                />
+              </div>
+            )}
+          />
+        )}
+      >
+        {(dateRangeError || listError) && (
+          <div className="shrink-0">
+            <Alert
+              tone="error"
+              action={!dateRangeError && <button type="button" onClick={fetchData} className="btn btn-secondary">Try again</button>}
+            >
+              {dateRangeError || listError}
+            </Alert>
           </div>
         )}
-      </div>
-      {(dateRangeError || listError) && (
-        <div className="shrink-0">
-          <Alert
-            tone="error"
-            action={!dateRangeError && <button type="button" onClick={fetchData} className="btn btn-secondary">Try again</button>}
-          >
-            {dateRangeError || listError}
-          </Alert>
-        </div>
-      )}
 
-      {!dateRangeError && !listError && (
-        <LoadStatusNotice phase={paymentsRequest.phase} onCancel={paymentsRequest.cancel} onRetry={fetchData} className="mb-2 shrink-0" />
-      )}
+        {!dateRangeError && !listError && (
+          <LoadStatusNotice phase={paymentsRequest.phase} onCancel={paymentsRequest.cancel} onRetry={fetchData} className="shrink-0" />
+        )}
 
-      {!dateRangeError && !(listError && filteredPayments.length === 0) && (
-        <ModernTable
-          fill
-          stickyHeader
-          mobileCards
-          busy={tableBusy && payments.length > 0}
-          loading={tableBusy && payments.length === 0}
-          caption="Payments"
-          data={filteredPayments}
-          columns={paymentColumns}
-          actions={renderPaymentActions}
-          actionsLabel="Actions"
-          totalCount={totalCount}
-          currentPage={page}
-          totalPages={totalPages}
-          onPageChange={(next) => setPage(next)}
-          pageSize={pageSize}
-          pageSizeOptions={[25, 50, 100]}
-          onPageSizeChange={(n) => { setPageSize(n); setPage(1) }}
-          emptyTitle={filtersActive ? 'No payments match these filters' : 'No payments yet'}
-          emptyDescription={filtersActive ? 'Clear the filters or try a different name or invoice number.' : 'Record the first payment to see it here.'}
-          emptyAction={filtersActive
-            ? { label: 'Clear filters', onClick: () => { setSearchTerm(''); setFilterMethod(''); setFilterStatus(''); setFromDate(''); setToDate(''); setPage(1) } }
-            : { label: 'Add payment', icon: Plus, onClick: () => setShowAddModal(true) }}
-        />
-      )}
+        {!dateRangeError && !(listError && filteredPayments.length === 0) && (
+          <ModernTable
+            fill
+            stickyHeader
+            mobileCards
+            busy={tableBusy && payments.length > 0}
+            loading={tableBusy && payments.length === 0}
+            caption="Payments"
+            data={filteredPayments}
+            columns={paymentColumns}
+            actions={renderPaymentActions}
+            mobileActions={renderPaymentMobileActions}
+            actionsLabel="Actions"
+            totalCount={totalCount}
+            currentPage={page}
+            totalPages={totalPages}
+            onPageChange={(next) => setPage(next)}
+            pageSize={pageSize}
+            pageSizeOptions={[25, 50, 100]}
+            onPageSizeChange={(n) => { setPageSize(n); setPage(1) }}
+            emptyTitle={filtersActive ? 'No payments match these filters' : 'No payments yet'}
+            emptyDescription={filtersActive ? 'Clear the filters or try a different name or invoice number.' : 'Record the first payment to see it here.'}
+            emptyAction={filtersActive
+              ? { label: 'Clear filters', onClick: clearAllFilters }
+              : { label: 'Add payment', icon: Plus, onClick: () => setShowAddModal(true) }}
+          />
+        )}
+      </ListPage>
 
-      {/* Selection action bar - Generate Receipt */}
+      {/* Selection bar: print one combined receipt for the ticked payments. */}
       {receiptSelectedIds.length > 0 && (
-        <div className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom,0px))] lg:bottom-0 left-0 right-0 z-40 bg-white border-t border-neutral-200 shadow-sm px-4 py-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-          <span className="text-sm font-medium text-neutral-700">
-            {receiptSelectedIds.length} payment(s) selected — Total: {money(selectedTotal)}
+        <div className="fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] z-40 mx-auto flex max-w-2xl flex-col gap-2 rounded-2xl bg-white/90 px-4 py-3 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.35),0_0_0_0.5px_rgba(0,0,0,0.08)] backdrop-blur-xl sm:flex-row sm:items-center sm:justify-between lg:bottom-6">
+          <span className="text-[15px] text-text-primary">
+            <span className="font-semibold tabular-nums">{receiptSelectedIds.length}</span> selected · <span className="font-semibold">{money(selectedTotal)}</span>
           </span>
           <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={handleGenerateReceiptFromBar}
-              className="inline-flex min-h-[44px] items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 text-sm font-medium"
-            >
-              <Printer className="h-4 w-4" />
-              Generate Receipt
-            </button>
-            <button
-              type="button"
-              onClick={() => setSelectedPaymentIds([])}
-              className="min-h-[44px] px-4 py-2 border border-neutral-300 rounded-lg hover:bg-neutral-50 text-sm font-medium"
-            >
+            <button type="button" onClick={() => setSelectedPaymentIds([])} className="btn btn-secondary flex-1 sm:flex-none">
               Cancel
+            </button>
+            <button type="button" onClick={handleGenerateReceiptFromBar} className="btn btn-primary flex-1 sm:flex-none">
+              <Printer className="h-4 w-4" aria-hidden />
+              Generate Receipt
             </button>
           </div>
         </div>

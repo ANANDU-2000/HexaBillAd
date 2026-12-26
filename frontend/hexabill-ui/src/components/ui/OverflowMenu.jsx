@@ -83,20 +83,20 @@ export default function OverflowMenu({ items = [], label = 'More actions', butto
           aria-label={label}
           onKeyDown={onMenuKeyDown}
           style={pos || { visibility: 'hidden' }}
-          className="fixed z-dropdown min-w-[12rem] max-w-[calc(100vw-2rem)] rounded-lg border border-surface-border bg-white py-1 shadow-sm"
+          className="fixed z-dropdown min-w-[13rem] max-w-[calc(100vw-2rem)] rounded-xl bg-white/95 p-1 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.35),0_0_0_0.5px_rgba(0,0,0,0.10)] backdrop-blur-xl"
         >
           {visible.map((item, idx) => {
             const Icon = item.icon
             return (
               <div key={item.label}>
-                {item.separatorBefore && idx > 0 && <div className="my-1 border-t border-surface-border" role="separator" />}
+                {item.separatorBefore && idx > 0 && <div className="mx-2 my-1 border-t border-black/[0.08]" role="separator" />}
                 <button
                   type="button"
                   role="menuitem"
                   disabled={item.disabled}
                   onClick={() => { setOpen(false); item.onClick?.() }}
-                  className={`flex min-h-[44px] w-full items-center gap-2.5 px-3 text-start text-sm xl:min-h-[36px] disabled:cursor-not-allowed disabled:opacity-40 ${
- item.danger ? 'text-error-fg hover:bg-error-bg focus:bg-error-bg' : 'text-text-primary hover:bg-neutral-50 focus:bg-neutral-50'
+                  className={`flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-2.5 text-start text-[14px] xl:min-h-[34px] disabled:cursor-not-allowed disabled:opacity-40 ${
+ item.danger ? 'text-error-fg hover:bg-error-bg focus:bg-error-bg' : 'text-text-primary hover:bg-black/[0.05] focus:bg-black/[0.05]'
  } focus:outline-none`}
                 >
                   {Icon && <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />}
