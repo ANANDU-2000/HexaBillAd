@@ -216,7 +216,7 @@ const ModernTable = ({
                     scope="col"
                     aria-sort={active ? (activeSort.direction === 'asc' ? 'ascending' : 'descending') : undefined}
                     style={column.width ? { width: column.width } : undefined}
-                    className={`${colClass(column, stickyHeader ? '!z-20' : '')} ${stickyHeader ? 'sticky top-0 z-sticky' : ''} whitespace-nowrap border-b border-black/[0.07] bg-white px-4 py-2.5 text-[13px] font-medium text-neutral-500 ${column.align === 'right' ? 'text-right' : 'text-left'}`}
+                    className={`${colClass(column, stickyHeader ? '!z-20' : '')} ${stickyHeader ? 'sticky top-0 z-sticky' : ''} whitespace-nowrap border-b border-black/[0.07] bg-white/70 backdrop-blur-xl px-4 py-2.5 text-[13px] font-medium text-neutral-500 ${column.align === 'right' ? 'text-right' : 'text-left'}`}
                   >
                     {column.sortable ? (
                       <button

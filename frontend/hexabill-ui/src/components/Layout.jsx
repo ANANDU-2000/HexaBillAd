@@ -490,7 +490,7 @@ const Layout = () => {
         <div className="fixed inset-0 z-[75] bg-black/40 xl:hidden" onClick={closeSidebarDrawer} aria-hidden />
       )}
       <div className={`no-print ${posCompact ? 'hidden xl:flex' : 'flex'} fixed inset-y-0 left-0 z-[80] flex-col transition-transform duration-200 ease-out motion-reduce:transition-none ${sidebarDrawerOpen ? 'translate-x-0 w-72' : `-translate-x-full ${posCompact ? '' : 'w-72 md:w-[var(--hb-nav-w)] md:translate-x-0'}`} xl:w-[var(--hb-nav-w)] xl:translate-x-0 xl:transition-[width] xl:duration-150 ${userIsSystemAdmin && selectedTenantId ? 'top-10' : ''} xl:min-h-0`}>
-        <div className="hb-hairline-r flex h-full min-h-0 w-full flex-col overflow-hidden bg-[#F7F7F8] text-neutral-900">
+        <div className={`hb-hairline-r flex h-full min-h-0 w-full flex-col overflow-hidden text-neutral-900 ${sidebarDrawerOpen ? 'bg-[#F7F7F8]/95 backdrop-blur-2xl' : 'hb-glass-side'}`}>
           <div className={`flex shrink-0 items-center px-3 ${labelsVisible ? 'h-16 justify-between gap-2' : 'min-h-16 flex-col justify-center gap-1 py-2'}`}>
             <Link to="/dashboard" className={`flex items-center gap-2.5 rounded-md ${labelsVisible ? 'min-h-touch min-w-0 flex-1 pl-1' : 'h-touch w-touch justify-center'}`} title={companyName} aria-label={`${companyName} — dashboard`}>
               <Logo size="small" showText={false} className="!space-x-0" />
