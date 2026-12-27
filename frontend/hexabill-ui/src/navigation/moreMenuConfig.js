@@ -63,6 +63,8 @@ import { isSystemAdmin } from '../utils/superAdmin'
  *  - action            { type: 'signOut' }
  */
 export const MORE_MENU_GROUPS = [
+  // Task-based groups (Dec 27): grouped by the job people come to do (sell, get paid, buy, stock,
+  // reports) instead of by data type; 'Operations' was a catch-all of nine unrelated pages.
   {
     id: 'MAIN',
     label: 'Main',
@@ -73,54 +75,59 @@ export const MORE_MENU_GROUPS = [
     ],
   },
   {
-    id: 'TRANSACTIONS',
-    label: 'Transactions',
+    id: 'SELL',
+    label: 'Sell',
     sidebar: true,
     defaultOpen: true,
     items: [
       { id: 'pos', description: 'Create invoices and take payments', label: 'POS', href: '/pos', icon: ShoppingCart, pageId: 'pos', sidebar: true, bottomNav: true },
-      // Not a BottomNav tab — keep in mobile More (bottomNav would hide it incorrectly).
       { id: 'billing-history', description: 'Find and reprint past invoices', label: 'Billing History', href: '/billing-history', icon: History, pageId: 'pos', sidebar: true },
       { id: 'sales-ledger', description: 'Day-by-day sales register', label: 'Sales Ledger', href: '/sales-ledger', icon: FileSpreadsheet, pageId: 'reports', sidebar: true },
-      { id: 'ledger', description: 'Customer balances and statements', label: 'Customer Ledger', href: '/ledger', icon: BookOpen, pageId: 'invoices', sidebar: true, bottomNav: true },
-      { id: 'payments', description: 'Record and track customer payments', label: 'Payments', href: '/payments', icon: Wallet, managePaymentsOnly: true, sidebar: true },
-      { id: 'purchases', description: 'Supplier bills and stock in', label: 'Purchases', href: '/purchases', icon: Truck, adminOnly: true, sidebar: true },
-      { id: 'expenses', description: 'Track business spending', label: 'Expenses', href: '/expenses', icon: Receipt, pageId: 'expenses', sidebar: true },
-    ],
-  },
-  {
-    id: 'MASTERS',
-    label: 'Masters',
-    sidebar: true,
-    defaultOpen: true,
-    items: [
-      { id: 'customers', description: 'Customer list and contacts', label: 'Customers', href: '/customers', icon: Users, pageId: 'customers', sidebar: true },
-      { id: 'products', description: 'Items, prices and stock levels', label: 'Products', href: '/products', icon: Package, pageId: 'products', sidebar: true },
-      { id: 'suppliers', description: 'Vendors you buy from', label: 'Suppliers', href: '/suppliers', icon: Building2, adminOnly: true, sidebar: true },
-      { id: 'branches', description: 'Branches and delivery routes', label: 'Branches & Routes', href: '/branches', icon: LayoutGrid, adminOnly: true, sidebar: true },
+      { id: 'quotations', description: 'Send price quotes to customers', label: 'Quotations', href: '/quotations', icon: Quote, sidebar: true },
+      { id: 'delivery-notes', description: 'Record goods delivered', label: 'Delivery Notes', href: '/delivery-notes', icon: PackageCheck, sidebar: true },
+      { id: 'returns-create', description: 'Credit notes and returned goods', label: 'Returns', href: '/returns/create', icon: RotateCcw, sidebar: true },
       { id: 'pricelist', description: 'Browse and share your product prices', label: 'Price List', href: '/pricelist', icon: List, pageId: 'products', sidebar: true },
     ],
   },
   {
-    id: 'OPERATIONS',
-    label: 'Operations',
+    id: 'GET_PAID',
+    label: 'Get paid',
+    sidebar: true,
+    defaultOpen: true,
+    items: [
+      { id: 'ledger', description: 'Customer balances and statements', label: 'Customer Ledger', href: '/ledger', icon: BookOpen, pageId: 'invoices', sidebar: true, bottomNav: true },
+      { id: 'payments', description: 'Record and track customer payments', label: 'Payments', href: '/payments', icon: Wallet, managePaymentsOnly: true, sidebar: true },
+      { id: 'customers', description: 'Customer list and contacts', label: 'Customers', href: '/customers', icon: Users, pageId: 'customers', sidebar: true },
+    ],
+  },
+  {
+    id: 'BUY',
+    label: 'Buy and spend',
+    sidebar: true,
+    defaultOpen: true,
+    items: [
+      { id: 'purchases', description: 'Supplier bills and stock in', label: 'Purchases', href: '/purchases', icon: Truck, adminOnly: true, sidebar: true },
+      { id: 'expenses', description: 'Track business spending', label: 'Expenses', href: '/expenses', icon: Receipt, pageId: 'expenses', sidebar: true },
+      { id: 'suppliers', description: 'Vendors you buy from', label: 'Suppliers', href: '/suppliers', icon: Building2, adminOnly: true, sidebar: true },
+    ],
+  },
+  {
+    id: 'STOCK',
+    label: 'Stock and routes',
     sidebar: true,
     items: [
-      { id: 'documents', label: 'Documents', href: '/documents', icon: FolderOpen, sidebar: true },
+      { id: 'products', description: 'Items, prices and stock levels', label: 'Products', href: '/products', icon: Package, pageId: 'products', sidebar: true },
+      { id: 'stock-adjustments', description: 'Correct stock counts', label: 'Stock Adjustments', href: '/stock-adjustments', icon: Boxes, pageId: 'products', sidebar: true },
+      { id: 'branches', description: 'Branches and delivery routes', label: 'Branches & Routes', href: '/branches', icon: LayoutGrid, adminOnly: true, sidebar: true },
       { id: 'my-routes', description: 'Your delivery routes and stops for today', label: 'My routes', href: '/my-routes', icon: Navigation, sidebar: true },
       { id: 'route-map', description: 'Customers, balances and the route on a map', label: 'Route map', href: '/route-map', icon: MapPinned, sidebar: true },
-      { id: 'stock-adjustments', description: 'Correct stock counts', label: 'Stock Adjustments', href: '/stock-adjustments', icon: Boxes, pageId: 'products', sidebar: true },
-      { id: 'quotations', description: 'Send price quotes to customers', label: 'Quotations', href: '/quotations', icon: Quote, sidebar: true },
-      { id: 'delivery-notes', description: 'Record goods delivered', label: 'Delivery Notes', href: '/delivery-notes', icon: PackageCheck, sidebar: true },
-      { id: 'returns-create', description: 'Credit notes and returned goods', label: 'Returns', href: '/returns/create', icon: RotateCcw, sidebar: true },
-      { id: 'agreements', description: 'Create and manage customer agreements', label: 'Agreements', href: '/agreements', icon: FileSignature, sidebar: true },
-      { id: 'salary-certificates', description: 'Issue salary certificates for staff', label: 'Salary Certificates', href: '/salary-certificates', icon: BadgeDollarSign, sidebar: true },
     ],
   },
   {
     id: 'REPORTING',
-    label: 'Reporting',
+    label: 'Reports',
     sidebar: true,
+    defaultOpen: true,
     items: [
       { id: 'reports', description: 'Sales, profit and stock reports', label: 'Reports', href: '/reports', icon: BarChart3, pageId: 'reports', sidebar: true },
       { id: 'daily-close', description: 'Close the day and reconcile cash', label: 'Daily close', href: '/daily-close', icon: CalendarCheck, adminOnly: true, sidebar: true },
@@ -130,8 +137,18 @@ export const MORE_MENU_GROUPS = [
     ],
   },
   {
+    id: 'DOCUMENTS',
+    label: 'Documents',
+    sidebar: true,
+    items: [
+      { id: 'documents', label: 'Documents', href: '/documents', icon: FolderOpen, sidebar: true },
+      { id: 'agreements', description: 'Create and manage customer agreements', label: 'Agreements', href: '/agreements', icon: FileSignature, sidebar: true },
+      { id: 'salary-certificates', description: 'Issue salary certificates for staff', label: 'Salary Certificates', href: '/salary-certificates', icon: BadgeDollarSign, sidebar: true },
+    ],
+  },
+  {
     id: 'SYSTEM',
-    label: 'System',
+    label: 'Admin',
     sidebar: true,
     items: [
       { id: 'users', description: 'Staff accounts and roles', label: 'Users', href: '/users', icon: Shield, pageId: 'users', adminOnly: true, sidebar: true },
