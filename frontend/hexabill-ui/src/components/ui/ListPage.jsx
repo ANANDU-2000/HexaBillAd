@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, isValidElement, cloneElement } from 'react'
+import Segmented from './Segmented'
 import { SlidersHorizontal } from 'lucide-react'
 /**
  * Layout for list pages so every list has the same header, toolbar and spacing.
@@ -21,8 +22,13 @@ export function ListPage({ title, count, actions, toolbar, notices, children, fi
         </div>
         {actions && <div className="flex items-center gap-2 max-md:[&>*]:!min-h-[40px] max-md:[&>*]:!px-4">{actions}</div>}
       </div>
-      {toolbar && <div className="shrink-0">{toolbar}</div>}
-      {children}
+      {/* The list card: view tabs, then search and filters, then the rows, read as one unit. */}
+      {toolbar ? (
+        <section className={`flex min-w-0 flex-col rounded-2xl bg-white ${fill ? 'min-h-0 flex-1' : ''}`}>
+          <div className="shrink-0 px-3 pb-3 sm:px-4">{toolbar}</div>
+          <div className={`flex min-w-0 flex-col ${fill ? 'min-h-0 flex-1' : ''}`}>{children}</div>
+        </section>
+      ) : children}
     </div>
   )
 }
@@ -35,9 +41,10 @@ export function ListPage({ title, count, actions, toolbar, notices, children, fi
 export function ListToolbar({ tabs, search, filters, end, below }) {
   const [open, setOpen] = useState(false)
   const foldable = Boolean(search && filters)
+  const viewTabs = isValidElement(tabs) && tabs.type === Segmented ? cloneElement(tabs, { variant: 'tabs' }) : tabs
   return (
-    <div className="flex flex-col gap-2">
-      {tabs}
+    <div className={`flex flex-col gap-3 ${viewTabs ? '' : 'pt-3'}`}>
+      {viewTabs}
       <div className="flex flex-col gap-2 md:flex-row md:items-center">
         {search && (
           <div className="flex min-w-0 items-center gap-2 md:w-[18rem] lg:w-[22rem] xl:w-[26rem]">
