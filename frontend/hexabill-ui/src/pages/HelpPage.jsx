@@ -115,8 +115,8 @@ const HelpPage = () => {
     <div className="bg-neutral-50 pb-8">
       <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
         {/* Sidebar — sticky on desktop */}
-        <aside className="lg:w-56 flex-shrink-0">
-          <nav className="lg:sticky lg:top-4 bg-white rounded-lg shadow p-4 border border-neutral-200">
+        <aside className="hidden flex-shrink-0 lg:block lg:w-56">
+          <nav className="rounded-2xl bg-white p-4 shadow-card lg:sticky lg:top-4">
             <h2 className="text-sm font-semibold text-neutral-500 mb-3">On this page</h2>
             <ul className="space-y-1">
               {helpSections.map(({ id, label }) => (
