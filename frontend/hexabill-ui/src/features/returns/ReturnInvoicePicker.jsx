@@ -1,3 +1,4 @@
+import ReturnSteps from './ReturnSteps'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { salesAPI } from '../../services/index'
@@ -47,13 +48,7 @@ export default function ReturnInvoicePicker ({ onBack }) {
       <div>
         <button type="button" className="-ml-1 mb-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-1 text-[15px] font-medium text-primary-600 hover:text-primary-700" onClick={onBack}>‹ Back</button>
         <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px]">New return</h1>
-        <ol className="mt-3 flex flex-wrap items-center gap-2 text-sm" aria-label="Return steps">
-          <li className="inline-flex items-center gap-2 font-semibold text-primary-700"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary-600 text-xs text-white">1</span>Choose the invoice</li>
-          <li aria-hidden="true" className="text-neutral-300">—</li>
-          <li className="inline-flex items-center gap-2 text-neutral-500"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-neutral-200 text-xs text-neutral-600">2</span>Pick items</li>
-          <li aria-hidden="true" className="text-neutral-300">—</li>
-          <li className="inline-flex items-center gap-2 text-neutral-500"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-neutral-200 text-xs text-neutral-600">3</span>Confirm</li>
-        </ol>
+        <ReturnSteps current={1} />
       </div>
       <section className="rounded-2xl bg-white" aria-label="Invoices">
       <div className="px-4 pb-2 pt-4">

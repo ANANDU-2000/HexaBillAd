@@ -1,3 +1,4 @@
+import ReturnSteps from './ReturnSteps'
 ﻿/*
  * Return Create Page – ERP-style sales return from an invoice.
  * Route: /returns/create?saleId=...
@@ -202,21 +203,23 @@ export default function ReturnCreatePage() {
   const customerName = sale.customerName ?? sale.customer?.name ?? '—'
 
   return (
-    <div className="p-3 sm:p-6">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div className="max-w-5xl space-y-4 py-2">
+      <div>
         <button
           type="button"
           onClick={goBack}
-          className="inline-flex min-h-11 items-center gap-2 text-sm text-neutral-600 hover:text-neutral-900"
+          className="-ml-1 mb-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-1 text-[15px] font-medium text-primary-600 hover:text-primary-700"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-4 w-4" aria-hidden />
           {returnTo?.startsWith('/ledger') ? 'Back to Customer Ledger' : 'Back'}
         </button>
-        <h1 className="text-xl font-semibold text-neutral-900">Create Sales Return</h1>
+        <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px]">New return</h1>
+        <p className="mt-0.5 text-[15px] text-neutral-500">Invoice {invoiceNo} · {customerName}</p>
+        <ReturnSteps current={hasLines ? 3 : 2} />
       </div>
 
-      <div className="bg-white border border-neutral-200 rounded-lg overflow-hidden">
-        <div className="p-4 border-b border-neutral-200 grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="overflow-hidden rounded-2xl bg-white shadow-card">
+        <div className="p-4 sm:p-5 border-b border-black/[0.06] grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-neutral-700">Original Invoice</label>
             <p className="mt-0.5 text-neutral-900 font-medium">{invoiceNo}</p>
@@ -251,7 +254,7 @@ export default function ReturnCreatePage() {
 
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-neutral-200">
-            <thead className="bg-neutral-50">
+            <thead>
               <tr>
                 <th className="px-4 py-3 text-left text-xs font-medium text-neutral-600 ">Product</th>
                 <th className="px-4 py-3 text-right text-xs font-medium text-neutral-600 ">Sold Qty</th>
@@ -302,33 +305,35 @@ export default function ReturnCreatePage() {
           </table>
         </div>
 
-        <div className="px-4 py-3 bg-neutral-50 border-t border-neutral-200 flex justify-end">
-          <div className="text-sm space-y-1 text-right tabular-nums">
-            <p>Subtotal: {formatCurrency(subtotal)}</p>
-            <p>VAT (5%): {formatCurrency(vatTotal)}</p>
-            <p className="font-semibold">Grand Total: {formatCurrency(grandTotal)}</p>
-          </div>
-        </div>
-
-        <div className="px-4 py-4 border-t border-neutral-200 flex flex-wrap gap-3">
+        <div className="flex flex-col gap-4 border-t border-black/[0.06] px-4 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-5">
+          <dl className="grid grid-cols-[auto_auto] gap-x-6 gap-y-1 text-[14px] tabular-nums sm:order-2 sm:text-right">
+            <dt className="text-neutral-500">Subtotal</dt><dd className="text-right">{formatCurrency(subtotal)}</dd>
+            <dt className="text-neutral-500">VAT (5%)</dt><dd className="text-right">{formatCurrency(vatTotal)}</dd>
+            <dt className="text-[15px] font-semibold text-text-primary">Credit note total</dt><dd className="text-right text-[17px] font-bold text-text-primary">{formatCurrency(grandTotal)}</dd>
+          </dl>
+          <div className="flex flex-col gap-2 sm:order-1">
+          {!hasLines && <p className="text-[13px] text-neutral-500">Enter a return quantity on at least one item to continue.</p>}
+          <div className="flex flex-wrap gap-3">
           <button
             type="button"
             onClick={() => handleSave(false)}
             disabled={!hasLines || saving}
-            className="inline-flex min-h-11 items-center gap-2 px-4 rounded-md bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-40 text-sm font-medium"
+            className="btn btn-primary disabled:opacity-40"
           >
             <Save className="h-4 w-4" />
-            {saving ? 'Saving…' : 'Save Return'}
+            {saving ? 'Saving…' : 'Save return'}
           </button>
           <button
             type="button"
             onClick={() => handleSave(true)}
             disabled={!hasLines || saving}
-            className="inline-flex min-h-11 items-center gap-2 px-4 rounded-md border border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-50 disabled:opacity-40 text-sm font-medium"
+            className="btn btn-secondary disabled:opacity-40"
           >
             <FileText className="h-4 w-4" />
-            Save & Print Credit Note
+            Save and print credit note
           </button>
+          </div>
+          </div>
         </div>
       </div>
     </div>
