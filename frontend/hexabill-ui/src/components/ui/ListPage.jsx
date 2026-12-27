@@ -41,9 +41,12 @@ export function ListPage({ title, count, actions, toolbar, notices, children, fi
 export function ListToolbar({ tabs, search, filters, end, below }) {
   const [open, setOpen] = useState(false)
   const foldable = Boolean(search && filters)
-  const viewTabs = isValidElement(tabs) && tabs.type === Segmented ? cloneElement(tabs, { variant: 'tabs' }) : tabs
+  // A Segmented that switches the list's view (status, list type) becomes underline tabs on the card.
+  // A period or date choice is a filter, so it keeps the segmented look.
+  const isView = isValidElement(tabs) && tabs.type === Segmented && !tabs.props.variant && !/period|range|date/i.test(tabs.props.label || '')
+  const viewTabs = isView ? cloneElement(tabs, { variant: 'tabs' }) : tabs
   return (
-    <div className={`flex flex-col gap-3 ${viewTabs ? '' : 'pt-3'}`}>
+    <div className={`flex flex-col gap-3 ${isView ? '' : 'pt-3'}`}>
       {viewTabs}
       <div className="flex flex-col gap-2 md:flex-row md:items-center">
         {search && (

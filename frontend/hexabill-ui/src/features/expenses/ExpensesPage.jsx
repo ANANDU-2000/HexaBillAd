@@ -1360,7 +1360,7 @@ const ExpensesPage = () => {
                   </Link>
                 )}
               </p>
-              <Segmented label="Expense view" value={expenseView} onChange={setExpenseView} options={[{ value: 'ledger', label: 'Ledger' }, { value: 'category', label: 'By category' }]} />
+              <Segmented variant="tabs" label="Expense view" value={expenseView} onChange={setExpenseView} options={[{ value: 'ledger', label: 'Ledger' }, { value: 'category', label: 'By category' }]} />
             </div>
             {expenseView === 'category' && (
               <ul className="space-y-3 rounded-2xl bg-white p-4 shadow-card">

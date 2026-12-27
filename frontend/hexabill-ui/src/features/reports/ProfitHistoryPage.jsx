@@ -182,7 +182,7 @@ export default function ProfitHistoryPage() {
     setTimeout(() => window.URL.revokeObjectURL(url), 1000)
   }
 
-  const pill = (active) => `inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition-colors ${active ? 'bg-primary-600 text-white' : 'bg-[rgba(118,118,128,0.12)] text-neutral-700 hover:bg-[rgba(118,118,128,0.2)]'}`
+  const pill = (active) => `inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[13px] font-medium transition-colors ${active ? 'hb-seg-on text-text-primary' : 'text-neutral-600 hover:text-text-primary'}`
   const btn = 'inline-flex min-h-[36px] items-center gap-2 whitespace-nowrap rounded-full bg-[rgba(118,118,128,0.12)] px-3.5 text-sm font-medium text-neutral-800 hover:bg-[rgba(118,118,128,0.2)] disabled:opacity-60'
 
   return (
@@ -204,7 +204,7 @@ export default function ProfitHistoryPage() {
       </div>
 
       <div className="space-y-2 print:hidden">
-        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Date range">
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between"><div className="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-[10px] bg-[rgba(118,118,128,0.12)] p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Date range">
           {PRESETS.map((p) => (
             <button key={p.id} type="button" onClick={() => setPreset(p.id)} className={pill(preset === p.id)} aria-pressed={preset === p.id}>{p.label}</button>
           ))}
@@ -220,21 +220,12 @@ export default function ProfitHistoryPage() {
               </label>
             </>
           )}
-          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search invoice # or customer..." aria-label="Search invoice number or customer"
-            className="h-10 w-full rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3 text-sm placeholder:text-neutral-500 focus:bg-white focus:ring-2 focus:ring-primary-500/40 sm:max-w-md" />
-        </div>
+
+        </div></div>
         <p className="text-xs text-neutral-500">UAE business dates: {from === to ? from : `${from} to ${to}`}</p>
       </div>
 
-      <Segmented
-        label="Invoice scope"
-        value={issuesOnly ? 'issues' : 'all'}
-        onChange={(v) => setIssuesOnly(v === 'issues')}
-        options={[
-          { value: 'all', label: 'All bills', count: invoices.length },
-          { value: 'issues', label: 'Margin issues', count: summary?.anomalousMarginCount ?? 0 },
-        ]}
-      />
+
 
       {error && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-800">{error} <button type="button" className="underline" onClick={load}>Try again</button></div>}
       {loading && !data ? <LoadingCard /> : null}
@@ -259,6 +250,21 @@ export default function ProfitHistoryPage() {
           ))}
 
           <div className="rounded-2xl bg-white shadow-card">
+            {/* Bills card: view tabs and search sit on top of the table they filter */}
+            <div className="space-y-3 px-3 pb-3 sm:px-4 print:hidden">
+            <Segmented
+              variant="tabs"
+        label="Invoice scope"
+        value={issuesOnly ? 'issues' : 'all'}
+        onChange={(v) => setIssuesOnly(v === 'issues')}
+        options={[
+          { value: 'all', label: 'All bills', count: invoices.length },
+          { value: 'issues', label: 'Margin issues', count: summary?.anomalousMarginCount ?? 0 },
+        ]}
+      />
+          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search invoice # or customer..." aria-label="Search invoice number or customer"
+            className="h-10 w-full rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3 text-sm placeholder:text-neutral-500 focus:bg-white focus:ring-2 focus:ring-primary-500/40 sm:max-w-sm" />
+            </div>
             <table data-hb-table className="w-full table-fixed border-collapse text-left text-[15px]">
               <thead className="sticky top-0 z-10 bg-white/70 text-[13px] font-medium text-neutral-500 backdrop-blur-xl md:top-16">
                 <tr>
