@@ -190,7 +190,7 @@ const SuperAdminDashboard = () => {
           </div>
         </div>
 
-        <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-3 md:gap-4">
+        <div className="mb-6 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4 [&>*:last-child:nth-child(odd)]:col-span-2 lg:[&>*:last-child:nth-child(odd)]:col-span-1 lg:[&>*:nth-child(7):last-child]:col-span-2">
           {metrics.map((m) => {
             const Icon = m.icon
             return (

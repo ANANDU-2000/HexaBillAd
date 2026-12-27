@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { Sparkles, RefreshCw, ArrowUp, ArrowDown, X, Plus, Play, Save, RotateCcw, Search } from 'lucide-react'
+import { RefreshCw, ArrowUp, ArrowDown, X, Plus, Play, Save, RotateCcw, Search } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { superAdminAPI } from '../services/index'
 import { LoadingCard } from '../components/Loading'
@@ -133,19 +133,16 @@ const SuperAdminAiPage = () => {
   const filteredCatalog = (catalog || []).filter((m) => !filter || m.id.toLowerCase().includes(filter.toLowerCase()) || (m.name || '').toLowerCase().includes(filter.toLowerCase()))
 
   return (
-    <div className="w-full max-w-5xl space-y-5">
+    <div className="w-full space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Sparkles className="h-6 w-6 text-primary-600" />
-          <div>
-            <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px]">AI Control</h1>
-            <p className="text-sm text-neutral-600">Models, order, daily limits and usage. API keys stay in the server environment.</p>
-          </div>
+        <div>
+          <h1 data-keep-size className="text-[22px] font-bold leading-7 tracking-[-0.02em] text-text-primary md:text-[28px] md:leading-[34px] md:tracking-[-0.022em]">AI Control</h1>
+          <p className="mt-0.5 text-[15px] text-neutral-500">Models, order, daily limits and usage. API keys stay in the server environment.</p>
         </div>
-        <button type="button" onClick={load} className="inline-flex items-center gap-1 rounded-md border border-neutral-300 px-3 py-1.5 text-sm hover:bg-neutral-50"><RefreshCw className="h-4 w-4" />Refresh</button>
+        <button type="button" onClick={load} className="btn btn-secondary"><RefreshCw className="h-4 w-4" aria-hidden />Refresh</button>
       </div>
 
-      <section className="rounded-lg border border-neutral-200 bg-white p-4">
+      <section className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
         <div className="flex flex-wrap items-center gap-4 text-sm">
           <label className="inline-flex items-center gap-2">
             <input type="checkbox" checked={draft.enabled} disabled={!data.effective?.envEnabled} onChange={(e) => setDraft({ ...draft, enabled: e.target.checked })} />
@@ -157,7 +154,7 @@ const SuperAdminAiPage = () => {
         </div>
       </section>
 
-      <section className="rounded-lg border border-neutral-200 bg-white p-4">
+      <section className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
         <h2 className="mb-3 text-sm font-semibold text-neutral-900">Provider order</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="text-sm">First choice
@@ -186,7 +183,7 @@ const SuperAdminAiPage = () => {
       </section>
 
       {realProviders.map((p) => (
-        <section key={p.key} className="rounded-lg border border-neutral-200 bg-white p-4">
+        <section key={p.key} className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="text-sm font-semibold text-neutral-900">{p.key} <span className={`ml-1 rounded px-1.5 py-0.5 text-xs ${p.paid ? 'bg-warning-bg text-warning-fg' : 'bg-green-100 text-green-800'}`}>{p.paid ? 'paid' : 'free'}</span></h2>
@@ -240,7 +237,7 @@ const SuperAdminAiPage = () => {
         </section>
       ))}
 
-      <section className="rounded-lg border border-neutral-200 bg-white p-4">
+      <section className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
         <h2 className="mb-3 text-sm font-semibold text-neutral-900">Daily limit per company</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="text-sm">Calls per day
@@ -257,7 +254,7 @@ const SuperAdminAiPage = () => {
         <button type="button" onClick={reset} className="inline-flex items-center gap-1 rounded-md border border-neutral-300 px-4 py-2 text-sm hover:bg-neutral-50"><RotateCcw className="h-4 w-4" />Reset to server settings</button>
       </div>
 
-      <section className="rounded-lg border border-neutral-200 bg-white p-4">
+      <section className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
         <h2 className="mb-3 text-sm font-semibold text-neutral-900">Usage (last 7 days, counts only)</h2>
         {!usage || usage.perTenant.length === 0 ? <p className="text-sm text-neutral-500">No AI use yet.</p> : (
           <div className="overflow-x-auto">

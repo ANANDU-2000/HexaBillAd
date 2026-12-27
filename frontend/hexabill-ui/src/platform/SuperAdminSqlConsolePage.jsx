@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Play, AlertCircle, Database } from 'lucide-react'
+import { Play, AlertCircle } from 'lucide-react'
 import { superAdminAPI } from '../services/index'
 import toast from 'react-hot-toast'
 import { showToast } from '../utils/toast'
@@ -48,18 +48,12 @@ const SuperAdminSqlConsolePage = () => {
   const rows = result?.rows || []
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="flex items-center gap-2 mb-6">
-          <Database className="h-6 w-6 text-slate-700" />
-          <h1 className="text-xl font-semibold text-neutral-900">SQL Console</h1>
+    <div className="w-full">
+      <div className="w-full">
+        <div className="mb-4">
+          <h1 data-keep-size className="text-[22px] font-bold leading-7 tracking-[-0.02em] text-text-primary md:text-[28px] md:leading-[34px] md:tracking-[-0.022em]">SQL Console</h1>
+          <p className="mt-0.5 text-[15px] text-neutral-500">Read only: SELECT queries only, 30 second timeout, up to 1000 rows.</p>
         </div>
-        <div className="rounded-sm border border-neutral-200 bg-white px-4 py-3 mb-4 text-sm text-neutral-800">
-          <strong>Read-Only Mode:</strong> Only SELECT queries allowed. DROP, DELETE, UPDATE, INSERT and other write operations are blocked.
-        </div>
-        <p className="text-sm text-neutral-600 mb-4">
-          Timeout 30s, max 1000 rows. PostgreSQL only.
-        </p>
 
         <div className="bg-white border border-neutral-200 rounded-lg shadow-sm overflow-hidden mb-6">
           <textarea

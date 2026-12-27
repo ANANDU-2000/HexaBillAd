@@ -123,9 +123,9 @@ const SuperAdminAuditLogsPage = () => {
         <button
           onClick={() => fetchLogs()}
           disabled={loading}
-          className="inline-flex items-center justify-center px-4 py-2 bg-primary-600 text-white font-medium rounded-lg hover:bg-primary-700 disabled:opacity-60"
+          className="btn btn-secondary disabled:opacity-60"
         >
-          <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
           Refresh
         </button>
       </div>

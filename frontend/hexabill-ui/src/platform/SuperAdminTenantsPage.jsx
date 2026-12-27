@@ -113,7 +113,7 @@ const SuperAdminTenantsPage = () => {
       if (response.success) {
         setTenants(response.data.items || [])
         setTotalCount(response.data.totalCount || 0)
-        setDirectory(response.data.statusCounts ? { total: response.data.directoryTotal ?? 0, statusCounts: response.data.statusCounts, asOf: response.data.asOf ?? null } : null)
+        setDirectory(response.data.statusCounts ? { total: response.data.directoryTotal ?? 0, statusCounts: Object.fromEntries(Object.entries(response.data.statusCounts).map(([k, v]) => [k.charAt(0).toUpperCase() + k.slice(1), v])), asOf: response.data.asOf ?? null } : null)
       } else {
         toast.error(response.message || 'Failed to load companies')
       }
