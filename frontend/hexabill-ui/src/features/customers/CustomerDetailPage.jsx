@@ -259,7 +259,7 @@ const CustomerDetailPage = () => {
                   <th className="px-4 py-3 text-left text-xs font-medium text-neutral-500 ">Date</th>
                   <th className="px-4 py-3 text-left text-xs font-medium text-neutral-500 ">Type</th>
                   <th className="px-4 py-3 text-left text-xs font-medium text-neutral-500 ">Reference</th>
-                  <th className="px-4 py-3 text-left text-xs font-medium text-neutral-500 ">Remarks</th>
+                  <th className="hidden px-4 py-3 text-left text-xs font-medium text-neutral-500 lg:table-cell">Remarks</th>
                   <th className="px-4 py-3 text-right text-xs font-medium text-neutral-500 ">Debit</th>
                   <th className="px-4 py-3 text-right text-xs font-medium text-neutral-500 ">Credit</th>
                   <th className="px-4 py-3 text-right text-xs font-medium text-neutral-500 ">Balance</th>
@@ -273,7 +273,7 @@ const CustomerDetailPage = () => {
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-sm text-neutral-900">{entry.type}</td>
                     <td className="px-4 py-3 whitespace-nowrap text-sm text-neutral-900">{entry.reference || '-'}</td>
-                    <td className="px-4 py-3 text-sm text-neutral-900">{entry.remarks || '-'}</td>
+                    <td className="hidden px-4 py-3 text-sm text-neutral-900 lg:table-cell">{entry.remarks || '-'}</td>
                     <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-neutral-900">
                       {entry.debit > 0 ? fcx(entry.debit) : '-'}
                     </td>

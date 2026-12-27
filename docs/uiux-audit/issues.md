@@ -15,6 +15,8 @@ IDs are stable. Status: Fixed (commit), Open, Won't fix (reason). Evidence paths
 | SYS-008 | Chart panels fixed at 400 px regardless of data | Reports | fixed ResponsiveContainer height | Fixed round 12: chartHeight(n) |
 | SYS-009 | Three stacked rows of navigation on Reports (areas, reports, period) inside a card | Reports | ReportSwitcher plus a separate period row | Fixed round 12: two rows, no card |
 | SYS-010 | Platform pages had a tall title bar repeating the page title | 11 platform pages | SuperAdminLayout header | Fixed 07b7bd6 |
+| SYS-012 | Filter chips and tab strips scroll sideways on tablets | Expenses, Settings and other list pages at 768–1024 px | ListPage filter row never wrapped; tab padding fixed at 12 px | Fixed round 12: filter row wraps from 768 px; tabs 10 px padding below 1280 px |
+| SYS-013 | Tables scroll slightly at 768 px portrait | Billing history, Payments, Customer detail, Activity log | select and low-priority columns shown at every tablet width | Fixed round 12: select column, Remarks and Record show from 1024 px. Trade-off: bulk select is not offered in tablet portrait |
 | SYS-011 | Long tab strips overflow on phones | Reports, Dashboard, VAT, Profit | segmented controls had no phone form | Fixed 484416d (PhonePicker) |
 
 ## Page-specific
@@ -24,9 +26,9 @@ IDs are stable. Status: Fixed (commit), Open, Won't fix (reason). Evidence paths
 | PG-002 | Worksheet | 5 squeezed figures, oversized cash card, separate date area | Fixed (round 10) |
 | PG-003 | Daily close | one long form | Fixed d7835ed (3 steps) |
 | PG-004 | Settings | long company tab with no way to jump | Partly fixed d7835ed (section links); still one long page |
-| PG-005 | Expenses | period chips scroll ~20 px at 1024 px | Open |
+| PG-005 | Expenses | period chips scroll ~20 px at 1024 px | Fixed round 12: one compact period select; filter rows wrap from 768 px (SYS-012) |
 | PG-006 | More | nearly empty page on desktop | Open (needs a decision on what belongs there) |
 | PG-007 | Help, Feedback | older visual style | Open |
-| PG-008 | Platform search | only a search box until you type | Open |
-| PG-009 | Customer detail | details card lists empty fields as N/A | Open |
+| PG-008 | Platform search | only a search box until you type | Fixed round 12: explains what it finds |
+| PG-009 | Customer detail | details card lists empty fields as N/A | Fixed round 12: Not added, muted |
 | PG-010 | Daily close | browser date box format | Won't fix: native picker keeps phone keyboards and accessibility |

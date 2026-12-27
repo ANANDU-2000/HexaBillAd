@@ -812,6 +812,7 @@ const PaymentsPage = () => {
     {
       key: 'select',
       mobile: 'hidden',
+      hideBelow: 'lg',
       width: '3rem',
       label: (
         <label className="-m-2 flex h-10 w-10 cursor-pointer items-center justify-center" title="Tick cleared incoming payments to print one combined receipt">

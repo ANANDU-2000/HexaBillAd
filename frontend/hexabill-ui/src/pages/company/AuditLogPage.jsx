@@ -281,6 +281,7 @@ const AuditLogPage = () => {
       key: 'record',
       label: 'Record',
       mobile: 'hidden',
+      hideBelow: 'lg',
       render: (log) => {
         const view = formatAuditDetails(log.action, log.details)
         return (

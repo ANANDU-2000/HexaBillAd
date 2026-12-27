@@ -66,7 +66,7 @@ export function ListToolbar({ tabs, search, filters, end, below }) {
           </div>
         )}
         {(filters || end) && (
-          <div className={`${foldable && !open ? 'max-md:hidden' : ''} -mx-1 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
+          <div className={`${foldable && !open ? 'max-md:hidden' : ''} -mx-1 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex-wrap md:overflow-visible`}>
             {filters}
             {end && <div className="ms-auto flex shrink-0 items-center gap-1">{end}</div>}
           </div>

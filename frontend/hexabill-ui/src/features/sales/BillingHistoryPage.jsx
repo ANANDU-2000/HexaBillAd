@@ -424,6 +424,7 @@ const BillingHistoryPage = () => {
     {
       key: 'select',
       mobile: 'hidden',
+      hideBelow: 'lg',
       width: '3rem',
       label: (
         <label className="-m-2 flex h-10 w-10 cursor-pointer items-center justify-center">
@@ -449,7 +450,7 @@ const BillingHistoryPage = () => {
     },
     { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (inv) => [inv.customerName || 'Cash customer', formatDate(inv.invoiceDate)].join(' · ') },
     { key: 'invoiceDate', label: 'Date', mobile: 'hidden', hideBelow: 'xl', width: '8.5rem', render: (inv) => <span className="whitespace-nowrap text-neutral-600">{formatDate(inv.invoiceDate)}</span> },
-    { key: 'customerName', label: 'Customer', mobile: 'hidden', render: (inv) => <div className="max-w-[10rem] truncate whitespace-nowrap xl:max-w-[16rem]" title={inv.customerName || 'Cash customer'}>{inv.customerName || <span className="text-neutral-500">Cash customer</span>}</div> },
+    { key: 'customerName', label: 'Customer', mobile: 'hidden', render: (inv) => <div className="max-w-[8rem] truncate whitespace-nowrap lg:max-w-[10rem] xl:max-w-[16rem]" title={inv.customerName || 'Cash customer'}>{inv.customerName || <span className="text-neutral-500">Cash customer</span>}</div> },
     { key: 'subtotal', label: 'Subtotal', align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (inv) => <span className="text-neutral-600">{money(inv.subtotal)}</span> },
     { key: 'vatTotal', label: 'VAT', align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (inv) => <span className="text-neutral-600">{money(inv.vatTotal)}</span> },
     { key: 'grandTotal', label: 'Total', align: 'right', mobile: 'trailing', render: (inv) => <span className="font-semibold">{money(inv.grandTotal)}</span> },
