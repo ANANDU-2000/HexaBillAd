@@ -20,7 +20,9 @@ import {
   RotateCcw,
   Printer,
   Plug,
-  ChevronDown
+  ChevronDown,
+  ChevronRight,
+  ChevronLeft
 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { Input, Select, TextArea } from '../../components/Form'
@@ -55,6 +57,8 @@ const SettingsPage = () => {
   const [backups, setBackups] = useState([])
   const [loadingBackups, setLoadingBackups] = useState(false)
   const [activeTab, setActiveTab] = useState(['backup', 'ai'].includes(location.state?.tab) ? location.state.tab : 'company')
+  // Phones: grouped rows first, then one section at a time (tablets and desktop keep the tabs).
+  const [mobileView, setMobileView] = useState(['backup', 'ai'].includes(location.state?.tab) ? 'detail' : 'list')
   const [showClearDataModal, setShowClearDataModal] = useState(false)
   const [clearDataConfirmation, setClearDataConfirmation] = useState('')
   const [clearDataCheckbox, setClearDataCheckbox] = useState(false)
@@ -869,13 +873,13 @@ const SettingsPage = () => {
   }
 
   const tabs = [
-    { id: 'company', label: 'Company', icon: Building2 },
-    { id: 'billing', label: 'Billing', icon: DollarSign },
-    { id: 'email', label: 'Email', icon: Globe },
-    { id: 'notifications', label: 'Notifications', icon: Shield },
-    ...(isAdminOrOwner(user) ? [{ id: 'backup', label: 'Backup', icon: Database }] : []),
+    { id: 'company', label: 'Company', hint: 'Name, VAT TRN, address, logo', icon: Building2, color: '#007AFF' },
+    { id: 'billing', label: 'Billing', hint: 'Currency, VAT, invoice layout', icon: DollarSign, color: '#34C759' },
+    { id: 'email', label: 'Email', hint: 'Sending invoices by email', icon: Globe, color: '#30B0C7' },
+    { id: 'notifications', label: 'Notifications', hint: 'Alerts and reminders', icon: Shield, color: '#FF9500' },
+    ...(isAdminOrOwner(user) ? [{ id: 'backup', label: 'Backup', hint: 'Download and restore your data', icon: Database, color: '#8E8E93' }] : []),
     // AI connections are Owner-only (the server enforces it too).
-    ...(String(user?.role || '').toLowerCase() === 'owner' ? [{ id: 'ai', label: 'AI connections', icon: Plug }] : [])
+    ...(String(user?.role || '').toLowerCase() === 'owner' ? [{ id: 'ai', label: 'AI connections', hint: 'Connect HexaBill to AI tools', icon: Plug, color: '#5856D6' }] : [])
   ]
 
   const renderTemplatePreview = (templateHtml) => {
@@ -941,13 +945,13 @@ const SettingsPage = () => {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
+      {/* Header (on phones the top bar already says Settings, so it shows only when there are unsaved changes) */}
+      <div className={`${hasUnsavedChanges ? 'flex' : 'hidden sm:flex'} flex-col sm:flex-row sm:items-center sm:justify-between`}>
         <div>
           <h1 className="text-xl font-semibold text-neutral-900">Settings</h1>
-          <p className="text-neutral-600">Manage your company settings and preferences</p>
+          <p className="hidden text-neutral-600 sm:block">Manage your company settings and preferences</p>
         </div>
-        <div className="mt-4 sm:mt-0 flex space-x-3">
+        <div className={`${hasUnsavedChanges ? 'mt-4' : ''} sm:mt-0 flex space-x-3`}>
           {hasUnsavedChanges && (
             <div className="flex items-center gap-2">
               <span className="text-sm text-warning font-medium">● Unsaved changes</span>
@@ -963,23 +967,55 @@ const SettingsPage = () => {
               </button>
             </div>
           )}
-          <button 
-            type="button"
-            className="inline-flex items-center px-4 py-2 border border-neutral-300 rounded-md shadow-sm text-sm font-medium text-neutral-700 bg-white hover:bg-neutral-50"
-          >
-            <Download className="h-4 w-4 mr-2" />
-            Export Settings
-          </button>
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="bg-white rounded-lg shadow-sm border border-neutral-200">
+      {/* Phones: iOS-style grouped rows */}
+      {mobileView === 'list' && (
+        <nav aria-label="Settings sections" className="overflow-hidden rounded-2xl bg-white md:hidden">
+          <ul className="divide-y divide-black/[0.06]">
+            {tabs.map((t) => {
+              const Icon = t.icon
+              return (
+                <li key={t.id}>
+                  <button
+                    type="button"
+                    onClick={() => { setActiveTab(t.id); setMobileView('detail') }}
+                    className="flex w-full min-h-[60px] items-center gap-3 px-4 py-2.5 text-left hover:bg-neutral-50"
+                  >
+                    <span className="hb-navtile h-8 w-8 shrink-0 rounded-lg" style={{ '--c': t.color }}>
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-medium text-neutral-900">{t.label}</span>
+                      <span className="block truncate text-xs text-neutral-500">{t.hint}</span>
+                    </span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </nav>
+      )}
+      {mobileView === 'detail' && (
+        <div className="md:hidden">
+          <button type="button" onClick={() => setMobileView('list')} className="-ml-1 inline-flex items-center gap-1 text-[15px] font-medium text-primary-600">
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            Settings
+          </button>
+          <h2 className="mt-2 text-[22px] font-bold tracking-[-0.02em] text-neutral-900">{tabs.find((t) => t.id === activeTab)?.label}</h2>
+          <div className="mt-3"><PageSectionJump key={activeTab} /></div>
+        </div>
+      )}
+
+      {/* Tablets and desktop: tabs */}
+      <div className="hidden md:block bg-white rounded-lg shadow-sm border border-neutral-200">
         <TabNavigation tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
-        <div className="mt-3"><PageSectionJump key={activeTab} /></div>
+        <div className="mt-3 lg:hidden"><PageSectionJump key={activeTab} /></div>
       </div>
 
-      <form id="settings-form" onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+      <form id="settings-form" onSubmit={handleSubmit(onSubmit)} className={`space-y-8 ${mobileView === 'list' ? 'max-md:hidden' : ''}`}>
         {/* Company Tab */}
         {activeTab === 'company' && (
           <>
@@ -991,8 +1027,8 @@ const SettingsPage = () => {
               </div>
 
               {!settings.companyTrn && (
-                <p role="status" className="mb-4 rounded border border-neutral-200 bg-white p-3 text-sm text-neutral-800">
-                  VAT TRN missing: update in Settings &gt; Company. Documents print as Invoice (not Tax Invoice) until a real 15-digit VAT TRN is entered.
+                <p role="status" className="mb-4 rounded-xl bg-amber-50 p-3 text-sm leading-relaxed text-amber-900">
+                  <span className="font-semibold">No VAT TRN yet.</span> Documents print as Invoice, not Tax Invoice, until you enter your 15-digit VAT TRN below.
                 </p>
               )}
               {!!settings.companyTrn && ['900000000000001', '900000000000002', '900000000000003', '123456789012345', '543210987654321'].includes(String(settings.companyTrn).trim()) && (
