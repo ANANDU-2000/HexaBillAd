@@ -1213,7 +1213,7 @@ const ExpensesPage = () => {
       { key: 'claimableVat', label: 'Claimable', align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (e) => (e.claimableVat != null || e.ClaimableVat != null ? <span className="text-neutral-600"><Money value={e.claimableVat ?? e.ClaimableVat} />{e.isEntertainment && <span className="ms-1 text-[12px] text-warning-fg" title="50% cap">50%</span>}</span> : <span className="text-neutral-400">—</span>) },
     ] : []),
     { key: 'totalAmount', label: 'Total', align: 'right', mobile: 'trailing', render: (e) => <span className="font-semibold"><Money value={expenseTotal(e)} /></span> },
-    { key: 'date', label: 'Date', mobile: 'hidden', render: (e) => <span className="whitespace-nowrap text-neutral-600">{e.date ? new Date(e.date).toLocaleDateString('en-GB') : '—'}</span> },
+    { key: 'date', label: 'Date', mobile: 'hidden', render: (e) => <span className="whitespace-nowrap text-neutral-600">{e.date ? new Date(e.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</span> },
     { key: 'vatPeriod', label: 'VAT period', hideBelow: '2xl', mobile: 'hidden', render: (e) => <span className="text-neutral-600">{e.date ? getVatQuarter(e.date).label : '—'}</span> },
     {
       key: 'status',

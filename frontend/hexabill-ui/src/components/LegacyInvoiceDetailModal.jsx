@@ -133,7 +133,7 @@ export default function LegacyInvoiceDetailModal({ invoiceId, isOpen, onClose })
                 <div>
                   <span className="text-neutral-500 block">Invoice Date</span>
                   <span className="font-semibold text-neutral-800">
-                    {invoice.invoiceDate ? new Date(invoice.invoiceDate).toLocaleDateString('en-GB') : '—'}
+                    {invoice.invoiceDate ? new Date(invoice.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
                   </span>
                 </div>
                 <div>
@@ -227,7 +227,7 @@ export default function LegacyInvoiceDetailModal({ invoiceId, isOpen, onClose })
                           <tr key={p.id || idx} className="hover:bg-neutral-50">
                             <td className="px-3 py-2 font-mono text-neutral-700">#{p.sourcePaymentId}</td>
                             <td className="px-3 py-2 text-neutral-600">
-                              {p.paymentDate ? new Date(p.paymentDate).toLocaleDateString('en-GB') : '—'}
+                              {p.paymentDate ? new Date(p.paymentDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
                             </td>
                             <td className="px-3 py-2 text-center font-medium text-neutral-800">{p.mode}</td>
                             <td className="px-3 py-2 text-center">

@@ -229,7 +229,7 @@ const SupplierLedgerModal = ({ isOpen, onClose, supplierName, onPaymentRecorded,
                   ) : (
                     transactions.map((t, i) => (
                       <tr key={i} className="border-t border-primary-100 hover:bg-primary-50">
-                        <td className="p-2">{new Date(t.date).toLocaleDateString('en-GB')}</td>
+                        <td className="p-2">{new Date(t.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
                         <td className="p-2 font-medium">{t.type}</td>
                         <td className="p-2">{t.reference || '-'}</td>
                         <td className="p-2 text-right">{t.debit > 0 ? money(t.debit) : '-'}</td>

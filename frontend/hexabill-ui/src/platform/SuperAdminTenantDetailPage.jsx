@@ -841,7 +841,7 @@ const SuperAdminTenantDetailPage = () => {
                     <AlertTriangle className="h-5 w-5 text-warning flex-shrink-0 mt-0.5" />
                     <div>
                       <p className="font-medium text-warning-fg">Trial ends in {daysLeft} day{daysLeft !== 1 ? 's' : ''}</p>
-                      <p className="text-sm text-warning-fg">Remind this client to upgrade before {endDate.toLocaleDateString()} to avoid service interruption.</p>
+                      <p className="text-sm text-warning-fg">Remind this client to upgrade before {endDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} to avoid service interruption.</p>
                     </div>
                   </div>
                 )
@@ -1007,7 +1007,7 @@ const SuperAdminTenantDetailPage = () => {
                     {(invoicesData.items || []).map((inv) => (
                       <tr key={inv.id} className="border-b border-neutral-100">
                         <td className="py-2 font-mono">{inv.invoiceNo || inv.id}</td>
-                        <td className="py-2 text-neutral-700">{inv.invoiceDate ? new Date(inv.invoiceDate).toLocaleDateString() : '—'}</td>
+                        <td className="py-2 text-neutral-700">{inv.invoiceDate ? new Date(inv.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</td>
                         <td className="py-2">{inv.customerName || '—'}</td>
                         <td className="py-2 text-right font-medium">{formatCurrency(Number(inv.grandTotal) || 0)}</td>
                         <td className="py-2 text-right">{formatCurrency(Number(inv.paidAmount) || 0)}</td>
@@ -1084,9 +1084,9 @@ const SuperAdminTenantDetailPage = () => {
                       <td className="py-2 font-medium">{row.planName || '—'}</td>
                       <td className="py-2">{row.status || '—'}</td>
                       <td className="py-2">{row.billingCycle || '—'}</td>
-                      <td className="py-2 text-neutral-700">{row.startDate ? new Date(row.startDate).toLocaleDateString() : '—'}</td>
+                      <td className="py-2 text-neutral-700">{row.startDate ? new Date(row.startDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</td>
                       <td className="py-2 text-neutral-700">
-                        {row.expiresAt ? new Date(row.expiresAt).toLocaleDateString() : row.nextBillingDate ? new Date(row.nextBillingDate).toLocaleDateString() + ' (next)' : '—'}
+                        {row.expiresAt ? new Date(row.expiresAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : row.nextBillingDate ? new Date(row.nextBillingDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) + ' (next)' : '—'}
                       </td>
                       <td className="py-2 text-right font-medium">{formatCurrency(Number(row.amount) || 0)} {row.currency || ''}</td>
                       <td className="py-2">{row.paymentMethod || '—'}</td>
@@ -1203,7 +1203,7 @@ const SuperAdminTenantDetailPage = () => {
                   </p>
                   <p className="text-xs text-neutral-500 mt-2 font-bold flex items-center gap-1">
                     <Calendar className="h-3 w-3" />
-                    Next Billing: {tenant.subscription.nextBillingDate ? new Date(tenant.subscription.nextBillingDate).toLocaleDateString() : 'N/A'}
+                    Next Billing: {tenant.subscription.nextBillingDate ? new Date(tenant.subscription.nextBillingDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A'}
                   </p>
                 </div>
 
@@ -1268,16 +1268,16 @@ const SuperAdminTenantDetailPage = () => {
               <div className="space-y-4 text-sm font-bold">
                 <div className="flex justify-between items-center">
                   <span className="text-neutral-500">Member Since</span>
-                  <span className="text-neutral-900">{new Date(tenant.createdAt).toLocaleDateString()}</span>
+                  <span className="text-neutral-900">{new Date(tenant.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                 </div>
                 <div className="flex justify-between items-center">
                   <span className="text-neutral-500">Current Plan Start</span>
-                  <span className="text-neutral-900">{tenant.subscription ? new Date(tenant.subscription.startDate).toLocaleDateString() : 'N/A'}</span>
+                  <span className="text-neutral-900">{tenant.subscription ? new Date(tenant.subscription.startDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'N/A'}</span>
                 </div>
                 {tenant.subscription?.trialEndDate && (
                   <div className="flex justify-between items-center">
                     <span className="text-neutral-500">Trial Period Ends</span>
-                    <span className="text-error">{new Date(tenant.subscription.trialEndDate).toLocaleDateString()}</span>
+                    <span className="text-error">{new Date(tenant.subscription.trialEndDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                   </div>
                 )}
                 <div className="flex justify-between items-center">

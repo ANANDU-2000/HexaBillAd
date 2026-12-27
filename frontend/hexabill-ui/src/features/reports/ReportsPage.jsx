@@ -1482,7 +1482,7 @@ const ReportsPage = () => {
                     <tr key={r.id} className="hover:bg-neutral-50">
                       <td className="px-4 py-2.5 font-medium text-neutral-900">{r.customerName}</td>
                       <td className="px-4 py-2.5 text-center text-neutral-600">{r.reconciledInvoicesCount} invoices</td>
-                      <td className="px-4 py-2.5 text-neutral-500">{new Date(r.cutoffDate).toLocaleDateString()}</td>
+                      <td className="px-4 py-2.5 text-neutral-500">{new Date(r.cutoffDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
                       <td className="px-4 py-2.5 text-right font-bold text-rose-600">{formatCurrency(r.openingBalance)}</td>
                     </tr>
                   ))}
@@ -1805,7 +1805,7 @@ const ReportsPage = () => {
                                     {sale.invoiceNo}
                                   </td>
                                   <td className="px-4 py-3 whitespace-nowrap text-sm text-neutral-500">
-                                    {new Date(sale.invoiceDate).toLocaleDateString()}
+                                    {new Date(sale.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                                   </td>
                                   <td className="px-4 py-3 whitespace-nowrap text-sm text-neutral-900">
                                     {sale.customerName || 'Cash Customer'}
@@ -2460,7 +2460,7 @@ const ReportsPage = () => {
                             <tr key={inv.id}>
                               <td className="px-4 py-2 text-sm font-medium">{inv.invoiceNo || inv.invoice_no}</td>
                               <td className="px-4 py-2 text-sm">{inv.customerName || inv.customer_name || '—'}</td>
-                              <td className="px-4 py-2 text-sm">{inv.invoiceDate ? new Date(inv.invoiceDate).toLocaleDateString() : '—'}</td>
+                              <td className="px-4 py-2 text-sm">{inv.invoiceDate ? new Date(inv.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</td>
                               <td className="px-4 py-2 text-sm text-right font-medium">{formatCurrency(inv.balanceAmount ?? inv.balance_amount ?? 0)}</td>
                               <td className={`px-4 py-2 text-sm text-right ${(inv.daysOverdue ?? inv.days_overdue ?? 0) > 90 ? 'text-error font-medium' : ''}`}>
                                 {inv.daysOverdue ?? inv.days_overdue ?? 0}
@@ -2694,7 +2694,7 @@ const ReportsPage = () => {
                             formatter={(value) => formatCurrency(value)}
                             labelFormatter={(value) => {
                               try {
-                                return new Date(value).toLocaleDateString()
+                                return new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
                               } catch {
                                 return value
                               }
@@ -2943,7 +2943,7 @@ const ReportsPage = () => {
                               {bill.customerName || 'Cash Customer'}
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-sm text-neutral-600">
-                              {new Date(bill.invoiceDate).toLocaleDateString('en-GB')}
+                              {new Date(bill.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-neutral-900">
                               {formatCurrency(bill.grandTotal)}
@@ -3025,7 +3025,7 @@ const ReportsPage = () => {
                               {bill.paymentStatus}
                             </span>
                           </div>
-                          <p className="text-xs text-neutral-500 mb-2">{new Date(bill.invoiceDate).toLocaleDateString('en-GB')}
+                          <p className="text-xs text-neutral-500 mb-2">{new Date(bill.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                             {daysOverdue > 0 && (
                               <span className={`ml-2 font-medium ${daysOverdue > 90 ? 'text-error' : daysOverdue > 60 ? 'text-slate-700' : 'text-yellow-600'}`}>
                                 {daysOverdue} days overdue
@@ -3104,7 +3104,7 @@ const ReportsPage = () => {
                           const lines = ret.items || ret.Items || []
                           if (lines.length === 0) {
                             return [[
-                              ret.returnDate ? new Date(ret.returnDate).toLocaleDateString() : '—',
+                              ret.returnDate ? new Date(ret.returnDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—',
                               ret.returnNo ?? '—',
                               ret.saleInvoiceNo ?? '—',
                               (ret.customerName ?? '').replace(/"/g, '""'),
@@ -3116,7 +3116,7 @@ const ReportsPage = () => {
                             ]]
                           }
                           return lines.map(line => [
-                            ret.returnDate ? new Date(ret.returnDate).toLocaleDateString() : '—',
+                            ret.returnDate ? new Date(ret.returnDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—',
                             ret.returnNo ?? '—',
                             ret.saleInvoiceNo ?? '—',
                             (ret.customerName ?? '').replace(/"/g, '""'),
@@ -3251,7 +3251,7 @@ const ReportsPage = () => {
                           if (items.length === 0) {
                             return [(
                               <tr key={ret.id} className="hover:bg-neutral-50">
-                                <td className="px-4 py-3 whitespace-nowrap text-neutral-600">{ret.returnDate ? new Date(ret.returnDate).toLocaleDateString() : '—'}</td>
+                                <td className="px-4 py-3 whitespace-nowrap text-neutral-600">{ret.returnDate ? new Date(ret.returnDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</td>
                                 <td className="px-4 py-3 whitespace-nowrap font-medium">{ret.saleInvoiceNo ?? '—'}</td>
                                 <td className="px-4 py-3 whitespace-nowrap">{ret.customerName ?? '—'}</td>
                                 <td className="px-4 py-3">—</td>
@@ -3268,7 +3268,7 @@ const ReportsPage = () => {
                           }
                           return items.map((line, idx) => (
                             <tr key={`${ret.id}-${line.id || idx}`} className="hover:bg-neutral-50">
-                              <td className="px-4 py-3 whitespace-nowrap text-neutral-600">{ret.returnDate ? new Date(ret.returnDate).toLocaleDateString() : '—'}</td>
+                              <td className="px-4 py-3 whitespace-nowrap text-neutral-600">{ret.returnDate ? new Date(ret.returnDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</td>
                               <td className="px-4 py-3 whitespace-nowrap font-medium">{ret.saleInvoiceNo ?? '—'}</td>
                               <td className="px-4 py-3 whitespace-nowrap">{ret.customerName ?? '—'}</td>
                               <td className="px-4 py-3">{line.productName ?? line.ProductName ?? '—'}</td>
@@ -3321,7 +3321,7 @@ const ReportsPage = () => {
                         const headers = ['Return No', 'Date', 'Invoice No', 'Customer', 'Product', 'Qty', 'Condition', 'Amount', 'Branch', 'Route']
                         const rows = list.map(r => [
                           (r.returnNo ?? '').replace(/"/g, '""'),
-                          r.returnDate ? new Date(r.returnDate).toLocaleDateString() : '—',
+                          r.returnDate ? new Date(r.returnDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—',
                           (r.invoiceNo ?? '—').replace(/"/g, '""'),
                           (r.customerName ?? '').replace(/"/g, '""'),
                           (r.productName ?? '').replace(/"/g, '""'),
@@ -3376,7 +3376,7 @@ const ReportsPage = () => {
                         {(reportData.damageReport || []).map((r, idx) => (
                           <tr key={`${r.returnId}-${idx}`} className="hover:bg-neutral-50">
                             <td className="px-4 py-3 whitespace-nowrap font-medium">{r.returnNo ?? '—'}</td>
-                            <td className="px-4 py-3 whitespace-nowrap text-neutral-600">{r.returnDate ? new Date(r.returnDate).toLocaleDateString() : '—'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap text-neutral-600">{r.returnDate ? new Date(r.returnDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</td>
                             <td className="px-4 py-3 whitespace-nowrap">{r.invoiceNo ?? '—'}</td>
                             <td className="px-4 py-3 whitespace-nowrap">{r.customerName ?? '—'}</td>
                             <td className="px-4 py-3">{r.productName ?? '—'}</td>
@@ -3422,7 +3422,7 @@ const ReportsPage = () => {
                         }
                         const headers = ['Date', 'Customer', 'Linked Return No', 'Amount', 'Currency', 'Status', 'Created By']
                         const rows = list.map(c => [
-                          c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '—',
+                          c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—',
                           (c.customerName ?? '').replace(/"/g, '""'),
                           (c.linkedReturnNo ?? '').replace(/"/g, '""'),
                           String(Number(c.amount ?? 0).toFixed(2)),
@@ -3471,7 +3471,7 @@ const ReportsPage = () => {
                       <tbody className="divide-y divide-neutral-200">
                         {(reportData.creditNotesReport || []).map((c) => (
                           <tr key={c.id} className="hover:bg-neutral-50">
-                            <td className="px-4 py-3 whitespace-nowrap text-neutral-600">{c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '—'}</td>
+                            <td className="px-4 py-3 whitespace-nowrap text-neutral-600">{c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</td>
                             <td className="px-4 py-3 whitespace-nowrap font-medium">{c.customerName ?? '—'}</td>
                             <td className="px-4 py-3 whitespace-nowrap">{c.linkedReturnNo ?? '—'}</td>
                             <td className="px-4 py-3 text-right font-medium">{formatCurrency(c.amount ?? 0)}</td>
@@ -3715,7 +3715,7 @@ const ReportsPage = () => {
                               {formatCurrency(cheque.amount || 0)}
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-sm text-neutral-600">
-                              {cheque.chequeDate ? new Date(cheque.chequeDate).toLocaleDateString('en-GB') : '-'}
+                              {cheque.chequeDate ? new Date(cheque.chequeDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
                               <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${

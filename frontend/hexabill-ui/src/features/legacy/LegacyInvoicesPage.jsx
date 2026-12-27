@@ -269,7 +269,7 @@ const LegacyInvoicesPage = () => {
                       )}
                     </td>
                     <td className="px-4 py-3 text-neutral-600 text-xs">
-                      {new Date(inv.invoiceDate).toLocaleDateString()}
+                      {new Date(inv.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </td>
                     <td className="px-4 py-3 text-neutral-800 font-medium max-w-[200px] truncate">
                       {inv.customerName || <span className="text-slate-500 italic">Unassigned (Walk-in)</span>}
@@ -383,7 +383,7 @@ const LegacyInvoicesPage = () => {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-neutral-50 rounded-xl p-4 text-xs">
                   <div>
                     <span className="text-neutral-500 font-medium">Invoice Date:</span>
-                    <p className="font-semibold text-neutral-900 mt-0.5">{new Date(selectedInvoice.invoiceDate).toLocaleDateString()}</p>
+                    <p className="font-semibold text-neutral-900 mt-0.5">{new Date(selectedInvoice.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                   </div>
                   <div>
                     <span className="text-neutral-500 font-medium">Customer:</span>
@@ -497,7 +497,7 @@ const LegacyInvoicesPage = () => {
                         <tbody className="divide-y divide-neutral-200">
                           {selectedInvoice.payments.map((p, pIdx) => (
                             <tr key={pIdx}>
-                              <td className="px-3 py-2 text-neutral-700">{new Date(p.paymentDate).toLocaleDateString()}</td>
+                              <td className="px-3 py-2 text-neutral-700">{new Date(p.paymentDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
                               <td className="px-3 py-2 text-neutral-700">{p.mode}</td>
                               <td className="px-3 py-2 text-neutral-500 font-mono text-xs">{p.reference || '—'}</td>
                               <td className="px-3 py-2 text-center">

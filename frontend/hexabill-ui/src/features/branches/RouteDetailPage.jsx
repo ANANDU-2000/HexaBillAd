@@ -787,7 +787,7 @@ const RouteDetailPage = () => {
                       <div className="min-w-0">
                         <p className="font-medium">{s.invoiceNumber || s.invoiceNo || s.id}</p>
                         <p className="break-words text-sm text-neutral-700">{s.customerName || '—'}</p>
-                        <p className="text-xs text-neutral-500">{s.invoiceDate ? new Date(s.invoiceDate).toLocaleDateString() : '—'}</p>
+                        <p className="text-xs text-neutral-500">{s.invoiceDate ? new Date(s.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</p>
                       </div>
                       <div className="shrink-0 text-right">
                         <p className="text-sm font-semibold tabular-nums">{formatCurrency(s.grandTotal ?? s.total ?? 0)}</p>
@@ -823,7 +823,7 @@ const RouteDetailPage = () => {
                     <tr key={s.id} className="hover:bg-neutral-50">
                       <td className="px-4 py-2 font-medium">{s.invoiceNumber || s.invoiceNo || s.id}</td>
                       <td className="px-4 py-2 text-sm">{s.customerName || '—'}</td>
-                      <td className="px-4 py-2 text-sm">{s.invoiceDate ? new Date(s.invoiceDate).toLocaleDateString() : '—'}</td>
+                      <td className="px-4 py-2 text-sm">{s.invoiceDate ? new Date(s.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</td>
                       <td className="px-4 py-2 text-sm text-right">{formatCurrency(s.grandTotal ?? s.total ?? 0)}</td>
                       <td className="px-4 py-2 text-right"><span className={`px-2 py-0.5 rounded text-xs font-medium ${(s.status || '').toLowerCase() === 'paid' ? 'bg-green-100 text-success-fg' : (s.status || '').toLowerCase() === 'partial' ? 'bg-warning-bg text-warning-fg' : 'bg-red-100 text-error-fg'}`}>{s.status || 'Pending'}</span></td>
                       <td className="px-4 py-2 text-right"><button type="button" onClick={() => navigate(`/sales-ledger?invoiceId=${s.id}`)} className="text-primary-600 hover:underline text-sm">View</button></td>
@@ -920,7 +920,7 @@ const RouteDetailPage = () => {
                           <span className="font-medium">{e.categoryName || 'Uncategorized'}</span>
                           <span className="text-neutral-600 ml-2">{formatCurrency(e.amount || 0)}</span>
                           {e.note && <p className="text-sm text-neutral-500">{e.note}</p>}
-                          <p className="text-xs text-slate-500">{e.date ? new Date(e.date).toLocaleDateString() : '—'}</p>
+                          <p className="text-xs text-slate-500">{e.date ? new Date(e.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</p>
                         </div>
                         <span className="text-xs text-neutral-500">Branch Expense</span>
                       </li>

@@ -899,7 +899,7 @@ const BranchDetailPage = () => {
                 {branchExpenses.map((e) => (
                   <tr key={e.id}>
                     <td className="px-4 py-2 text-sm text-neutral-900">
-                      {e.date ? new Date(e.date).toLocaleDateString('en-GB') : '-'}
+                      {e.date ? new Date(e.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}
                     </td>
                     <td className="px-4 py-2 text-sm text-neutral-900">{e.categoryName || 'Uncategorized'}</td>
                     <td className="px-4 py-2 text-sm font-medium text-neutral-900">{formatCurrency(e.amount || 0)}</td>

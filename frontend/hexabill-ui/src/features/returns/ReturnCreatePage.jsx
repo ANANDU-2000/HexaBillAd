@@ -227,7 +227,7 @@ export default function ReturnCreatePage() {
           </div>
           <div>
             <label className="block text-sm font-medium text-neutral-700">Return Date</label>
-            <p className="mt-0.5 text-neutral-900 tabular-nums">{new Date().toLocaleDateString('en-GB')}</p>
+            <p className="mt-0.5 text-neutral-900 tabular-nums">{new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
           </div>
           <div>
             <label className="block text-sm font-medium text-neutral-700">Reason</label>

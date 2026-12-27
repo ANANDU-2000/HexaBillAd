@@ -154,7 +154,7 @@ const SupplierDetailPage = () => {
     }
   }
 
-  const formatDate = (d) => (d ? new Date(d).toLocaleDateString('en-GB') : '—')
+  const formatDate = (d) => (d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—')
   const payments = (transactions || []).filter(t => (t.type || '').toLowerCase() === 'payment')
   const outstandingBills = purchases.filter(p => (p.balanceAmount || 0) > 0 && (p.paymentStatus || '').toLowerCase() !== 'paid')
   const hasPayable = (balance?.netPayable || 0) > 0

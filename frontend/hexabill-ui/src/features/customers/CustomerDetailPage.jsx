@@ -234,7 +234,7 @@ const CustomerDetailPage = () => {
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="text-sm font-medium text-neutral-900">{entry.type}</p>
-                    <p className="text-xs text-neutral-500">{new Date(entry.date).toLocaleDateString()}</p>
+                    <p className="text-xs text-neutral-500">{new Date(entry.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                   </div>
                   <p className={`text-sm font-semibold tabular-nums ${entry.balance > 0 ? 'text-error' : entry.balance < 0 ? 'text-accent' : 'text-neutral-900'}`}>
                     {formatBalance(entry.balance)}
@@ -265,7 +265,7 @@ const CustomerDetailPage = () => {
                 {ledger.map((entry, index) => (
                   <tr key={index} className="hover:bg-neutral-50">
                     <td className="px-4 py-3 whitespace-nowrap text-sm text-neutral-900">
-                      {new Date(entry.date).toLocaleDateString()}
+                      {new Date(entry.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-sm text-neutral-900">{entry.type}</td>
                     <td className="px-4 py-3 whitespace-nowrap text-sm text-neutral-900">{entry.reference || '-'}</td>
@@ -346,7 +346,7 @@ const CustomerDetailPage = () => {
             <div className="mt-1 flex items-center gap-2">
               <Calendar className="h-4 w-4 text-slate-500" />
               <span className="text-sm text-neutral-900">
-                {customer.lastActivity ? new Date(customer.lastActivity).toLocaleDateString() : 'No activity'}
+                {customer.lastActivity ? new Date(customer.lastActivity).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'No activity'}
               </span>
             </div>
           </div>
@@ -355,7 +355,7 @@ const CustomerDetailPage = () => {
             <div className="mt-1 flex items-center gap-2">
               <Calendar className="h-4 w-4 text-slate-500" />
               <span className="text-sm text-neutral-900">
-                {customer.lastPaymentDate ? new Date(customer.lastPaymentDate).toLocaleDateString() : 'No payments'}
+                {customer.lastPaymentDate ? new Date(customer.lastPaymentDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'No payments'}
               </span>
             </div>
           </div>
@@ -440,7 +440,7 @@ const CustomerDetailPage = () => {
                 {legacyInvoices.map((inv) => (
                   <tr key={inv.id} className="hover:bg-neutral-50">
                     <td className="px-3 py-2 font-medium text-neutral-900">#{inv.legacyInvoiceNumber}</td>
-                    <td className="px-3 py-2 text-neutral-600">{new Date(inv.invoiceDate).toLocaleDateString()}</td>
+                    <td className="px-3 py-2 text-neutral-600">{new Date(inv.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
                     <td className="px-3 py-2 text-right font-medium text-neutral-900">{formatCurrency(inv.grandTotal)}</td>
                     <td className="px-3 py-2 text-right text-emerald-600 font-medium">{formatCurrency(inv.paidAmount)}</td>
                     <td className={`px-3 py-2 text-right font-bold ${inv.outstandingCalculated > 0.005 ? 'text-rose-600' : 'text-slate-500'}`}>

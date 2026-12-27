@@ -760,8 +760,8 @@ const PaymentsPage = () => {
     try {
       const date = new Date(dateString)
       return date.toLocaleDateString('en-GB', { 
-        day: '2-digit', 
-        month: '2-digit', 
+        day: 'numeric',
+        month: 'short',
         year: 'numeric', timeZone: 'UTC'
       })
     } catch (error) {
@@ -1334,7 +1334,7 @@ const PaymentsPage = () => {
                         <div>
                           <p className="font-medium text-sm">{inv.invoiceNo}</p>
                           <p className="text-xs text-neutral-600">
-                            {new Date(inv.invoiceDate).toLocaleDateString()} • 
+                            {new Date(inv.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} • 
                             {inv.daysOverdue > 0 ? (
                               <span className="text-error font-semibold"> {inv.daysOverdue} days overdue</span>
                             ) : (
@@ -1556,7 +1556,7 @@ const PaymentsPage = () => {
                   ...invoices.map(inv => ({
                     value: String(inv.id),
                     label: inv.invoiceNo,
-                    meta: `${inv.invoiceDate ? new Date(inv.invoiceDate).toLocaleDateString() : ''}${inv.daysOverdue > 0 ? ` · ${inv.daysOverdue}d overdue` : ''}${Number(inv.paidAmount) > 0 ? ` · part paid` : ''}`,
+                    meta: `${inv.invoiceDate ? new Date(inv.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}${inv.daysOverdue > 0 ? ` · ${inv.daysOverdue}d overdue` : ''}${Number(inv.paidAmount) > 0 ? ` · part paid` : ''}`,
                     hint: balance(inv.balanceAmount),
                     hintClassName: 'text-red-600',
                   })),

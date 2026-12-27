@@ -86,7 +86,7 @@ function daysSince (value) {
 function seenLabel (value) {
   const d = daysSince(value)
   if (d === null) return { text: 'No activity', title: '' }
-  const title = new Date(value).toLocaleDateString('en-GB')
+  const title = new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
   if (d <= 0) return { text: 'Today', title }
   if (d === 1) return { text: 'Yesterday', title }
   if (d <= 90) return { text: `${d} days ago`, title }
@@ -1521,7 +1521,7 @@ const CustomersPage = () => {
                   ledgerData.map((entry, idx) => (
                     <tr key={idx}>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-neutral-900">
-                        {new Date(entry.date).toLocaleDateString('en-GB')}
+                        {new Date(entry.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-neutral-900">
                         {entry.type}

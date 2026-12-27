@@ -799,7 +799,7 @@ const ProductsPage = () => {
     const days = Math.ceil((new Date(expiryDate) - new Date()) / 86400000)
     if (days < 0) return { text: 'Expired', danger: true }
     if (days <= 30) return { text: `${days}d left`, danger: false }
-    return { text: new Date(expiryDate).toLocaleDateString('en-GB'), danger: false }
+    return { text: new Date(expiryDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), danger: false }
   }
 
   const productColumns = [
@@ -903,7 +903,7 @@ const ProductsPage = () => {
 
   const movementType = (t) => ({ Sale: 'neutral', Purchase: 'success', Adjustment: 'info', Return: 'warning' }[t] || 'neutral')
   const movementColumns = [
-    { key: 'createdAt', label: 'Date', mobile: 'hidden', width: '10rem', render: (m) => <span className="whitespace-nowrap tabular-nums text-neutral-600">{new Date(m.createdAt).toLocaleDateString('en-GB')} {new Date(m.createdAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span> },
+    { key: 'createdAt', label: 'Date', mobile: 'hidden', width: '10rem', render: (m) => <span className="whitespace-nowrap tabular-nums text-neutral-600">{new Date(m.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} {new Date(m.createdAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</span> },
     {
       key: 'productName',
       label: 'Product',

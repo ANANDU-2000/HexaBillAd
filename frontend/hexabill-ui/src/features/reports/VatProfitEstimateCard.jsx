@@ -61,7 +61,7 @@ export default function VatProfitEstimateCard({ report }) {
               const net = Number(d.netProfit ?? d.NetProfit ?? 0)
               return (
                 <tr key={String(date)}>
-                  <td className="px-3 py-2 whitespace-nowrap">{date ? new Date(date).toLocaleDateString('en-GB') : '-'}</td>
+                  <td className="px-3 py-2 whitespace-nowrap">{date ? new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{formatCurrency(d.sales ?? d.Sales ?? 0)}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{formatCurrency(d.cogs ?? d.Cogs ?? 0)}</td>
                   <td className="px-3 py-2 text-right tabular-nums">{formatCurrency(d.grossProfit ?? d.GrossProfit ?? 0)}</td>

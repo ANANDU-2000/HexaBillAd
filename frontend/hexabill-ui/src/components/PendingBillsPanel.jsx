@@ -92,11 +92,11 @@ const PendingBillsPanel = ({ bills, searchTerm, onSearchChange, filter, onFilter
                 </div>
                 <div className="flex items-center text-xs text-neutral-500 mt-2">
                   <Calendar className="h-3 w-3 mr-1" />
-                  <span>{new Date(bill.invoiceDate).toLocaleDateString()}</span>
+                  <span>{new Date(bill.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                   {bill.dueDate && (
                     <>
                       <span className="mx-2">•</span>
-                      <span>Due: {new Date(bill.dueDate).toLocaleDateString()}</span>
+                      <span>Due: {new Date(bill.dueDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                     </>
                   )}
                 </div>

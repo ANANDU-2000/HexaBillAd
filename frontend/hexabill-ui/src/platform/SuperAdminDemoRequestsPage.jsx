@@ -131,7 +131,7 @@ const SuperAdminDemoRequestsPage = () => {
     { key: 'country', label: 'Country', render: (row) => <div className="flex items-center gap-1"><Globe className="w-4 h-4" />{row.country}</div> },
     { key: 'industry', label: 'Industry', render: (row) => row.industry },
     { key: 'status', label: 'Status', render: (row) => getStatusBadge(row.status) },
-    { key: 'createdAt', label: 'Date', render: (row) => new Date(row.createdAt).toLocaleDateString() },
+    { key: 'createdAt', label: 'Date', render: (row) => new Date(row.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) },
     {
       key: 'actions',
       label: 'Actions',

@@ -96,7 +96,7 @@ const SuperAdminGlobalSearchPage = () => {
                               <span className="text-neutral-500">·</span>
                               <span className="text-neutral-600">{inv.customerName || '—'}</span>
                               <span className="text-slate-500 text-sm">
-                                {new Date(inv.invoiceDate).toLocaleDateString()}
+                                {new Date(inv.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                               </span>
                             </div>
                             <div className="flex items-center gap-2">

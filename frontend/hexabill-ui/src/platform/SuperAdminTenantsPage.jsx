@@ -396,9 +396,9 @@ const SuperAdminTenantsPage = () => {
     status: getStatusBadge(tenant.status, tenant.subscription?.status),
     plan: tenant.planName ? <span className="text-neutral-700">{tenant.planName}</span> : <span className="text-slate-500">—</span>,
     lastActivity: tenant.lastActivity
-      ? new Date(tenant.lastActivity).toLocaleDateString(undefined, { dateStyle: 'short' })
+      ? new Date(tenant.lastActivity).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
       : <span className="text-slate-500">—</span>,
-    createdAt: new Date(tenant.createdAt).toLocaleDateString(),
+    createdAt: new Date(tenant.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
     actions: (
       <div className="flex items-center space-x-2">
         <button

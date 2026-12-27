@@ -228,7 +228,7 @@ const SuppliersPage = () => {
     }
   }
 
-  const formatDate = (d) => d ? new Date(d).toLocaleDateString('en-GB') : '-'
+  const formatDate = (d) => d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'
 
   const openEditModal = async (s) => {
     setEditingSupplier(s)

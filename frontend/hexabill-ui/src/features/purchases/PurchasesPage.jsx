@@ -145,7 +145,7 @@ const PurchasesPage = () => {
   }
 
   const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('en-GB')
+    return new Date(dateString).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
   }
 
   // Sync filter state to URL so filters survive navigation and browser back

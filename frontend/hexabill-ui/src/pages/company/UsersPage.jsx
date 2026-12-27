@@ -695,7 +695,7 @@ const UsersPage = () => {
         return (
           <div className="text-[13px]">
             <span title={app.exact || undefined} className={app.inAppNow ? 'font-medium text-text-primary' : 'text-neutral-600'}>{app.label}</span>
-            <span className="block text-neutral-500">Last login: {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleDateString() : '—'}</span>
+            <span className="block text-neutral-500">Last login: {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</span>
           </div>
         )
       }
@@ -715,7 +715,7 @@ const UsersPage = () => {
         )
       }
     },
-    { key: 'createdAt', label: 'Created', hideBelow: '2xl', mobile: 'hidden', render: (u) => <span className="text-neutral-600">{new Date(u.createdAt).toLocaleDateString()}</span> },
+    { key: 'createdAt', label: 'Created', hideBelow: '2xl', mobile: 'hidden', render: (u) => <span className="text-neutral-600">{new Date(u.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span> },
   ]
 
   return (

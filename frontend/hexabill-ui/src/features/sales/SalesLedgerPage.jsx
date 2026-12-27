@@ -1313,8 +1313,8 @@ const SalesLedgerPage = () => {
 
                       // Single date column - show date only (no time, no plan date)
                       const dateStr = new Date(entry.date).toLocaleDateString('en-GB', {
-                        day: '2-digit',
-                        month: '2-digit',
+                        day: 'numeric',
+                        month: 'short',
                         year: 'numeric'
                       })
 
@@ -1601,8 +1601,8 @@ const SalesLedgerPage = () => {
                   const isLastOfCustomer = isLastEntry || displayedLedger[idx + 1].customerName !== customerName
                   const customerGroup = customerGroups.find(g => g.customerName === customerName)
                 const dateStr = new Date(entry.date).toLocaleDateString('en-GB', {
-                  day: '2-digit',
-                  month: '2-digit',
+                  day: 'numeric',
+                  month: 'short',
                   year: 'numeric'
                 })
                 const normalizeStatusForDisplay = (status) => {

@@ -116,7 +116,7 @@ export default function LegacyPurchaseDetailModal({ purchaseId, isOpen, onClose 
                 <div>
                   <span className="text-neutral-500 block">Purchase Date</span>
                   <span className="font-semibold text-neutral-800">
-                    {purchase.purchaseDate ? new Date(purchase.purchaseDate).toLocaleDateString('en-GB') : '—'}
+                    {purchase.purchaseDate ? new Date(purchase.purchaseDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
                   </span>
                 </div>
                 <div>

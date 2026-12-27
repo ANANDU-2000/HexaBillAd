@@ -111,7 +111,7 @@ const SuperAdminSubscriptionsPage = () => {
                   t.name || '',
                   t.planName || '',
                   t.status || '',
-                  t.trialEndDate ? new Date(t.trialEndDate).toLocaleDateString() : '',
+                  t.trialEndDate ? new Date(t.trialEndDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '',
                   Number(t.mrr || 0).toFixed(2)
                 ])
                 const csv = [headers.join(','), ...rows.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(','))].join('\n')
@@ -197,7 +197,7 @@ const SuperAdminSubscriptionsPage = () => {
                         <td className="px-4 py-3 text-neutral-600">{t.planName || '—'}</td>
                         <td className="px-4 py-3">{getStatusBadge(t.status || t.subscription?.status, t.trialEndDate)}</td>
                         <td className="px-4 py-3 text-neutral-600">
-                          {t.trialEndDate ? new Date(t.trialEndDate).toLocaleDateString() : '—'}
+                          {t.trialEndDate ? new Date(t.trialEndDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
                         </td>
                         <td className="px-4 py-3 text-right font-medium">{formatCurrency(mrr)}</td>
                         <td className="px-4 py-3 text-right">

@@ -2340,7 +2340,7 @@ const CustomerLedgerPage = () => {
         `*Customer:* ${selectedCustomer.name}\n` +
         `*TRN:* ${selectedCustomer.trn || 'N/A'}\n` +
         `*Phone:* ${selectedCustomer.phone || 'N/A'}\n` +
-        `*Period:* ${new Date(dateRange.from).toLocaleDateString()} to ${new Date(dateRange.to).toLocaleDateString()}\n\n` +
+        `*Period:* ${new Date(dateRange.from).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} to ${new Date(dateRange.to).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}\n\n` +
         `*Summary:*\n` +
         `Total Sales: ${formatCurrency(totalDebit)}\n` +
         `Payments Received: ${formatCurrency(totalCredit)}\n` +
@@ -2429,7 +2429,7 @@ const CustomerLedgerPage = () => {
           <h2>Customer Ledger Statement</h2>
           <p><strong>Customer:</strong> ${selectedCustomer.name}</p>
           <p><strong>TRN:</strong> ${selectedCustomer.trn || 'N/A'}</p>
-          <p><strong>Period:</strong> ${new Date(dateRange.from).toLocaleDateString()} to ${new Date(dateRange.to).toLocaleDateString()}</p>
+          <p><strong>Period:</strong> ${new Date(dateRange.from).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} to ${new Date(dateRange.to).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
           
           <table>
             <thead>
@@ -3480,7 +3480,7 @@ const CustomerLedgerPage = () => {
                         setDangerModal({
                           isOpen: true,
                           title: 'Cancel payment',
-                          message: `Amount: ${formatCurrency(payment.amount)}\nMode: ${payment.method || payment.mode || 'N/A'}\nDate: ${new Date(payment.paymentDate).toLocaleDateString('en-GB')}\n\nThis reverses the payment effects on the invoice and customer balance. The payment stays in history and an Admin can restore it.\n\nCancel this payment?`,
+                          message: `Amount: ${formatCurrency(payment.amount)}\nMode: ${payment.method || payment.mode || 'N/A'}\nDate: ${new Date(payment.paymentDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}\n\nThis reverses the payment effects on the invoice and customer balance. The payment stays in history and an Admin can restore it.\n\nCancel this payment?`,
                           confirmLabel: 'Cancel payment',
                           onConfirm: async () => {
                             try {
@@ -3508,7 +3508,7 @@ const CustomerLedgerPage = () => {
                         setDangerModal({
                           isOpen: true,
                           title: 'Restore payment',
-                          message: `Amount: ${formatCurrency(payment.amount)}\nMode: ${payment.method || payment.mode || 'N/A'}\nDate: ${new Date(payment.paymentDate).toLocaleDateString('en-GB')}\n\nThis re-applies the full amount to its invoice and recalculates the customer balance. If the amount was entered wrong, choose Edit and correct it first. The action is recorded in the audit log.\n\nRestore this payment?`,
+                          message: `Amount: ${formatCurrency(payment.amount)}\nMode: ${payment.method || payment.mode || 'N/A'}\nDate: ${new Date(payment.paymentDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}\n\nThis re-applies the full amount to its invoice and recalculates the customer balance. If the amount was entered wrong, choose Edit and correct it first. The action is recorded in the audit log.\n\nRestore this payment?`,
                           confirmLabel: 'Restore payment',
                           onConfirm: async () => {
                             try {
@@ -4456,7 +4456,7 @@ const LedgerStatementTab = ({ ledgerEntries, customer, onExportExcel, onGenerate
       </div>
     ) },
     { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (entry) => [new Date(entry.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }), entry[STATUS_PROP] && entry[STATUS_PROP] !== '-' ? entry[STATUS_PROP] : null, entry.paymentMode].filter(Boolean).join(' · ') },
-    { key: 'date', label: 'Date', mobile: 'hidden', render: (entry) => <span className="whitespace-nowrap text-neutral-600" title={new Date(entry.date).toLocaleDateString('en-GB')}>{new Date(entry.date).toLocaleDateString('en-GB')}</span> },
+    { key: 'date', label: 'Date', mobile: 'hidden', render: (entry) => <span className="whitespace-nowrap text-neutral-600" title={new Date(entry.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}>{new Date(entry.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span> },
     { key: 'debit', label: 'Debit', align: 'right', mobile: 'hidden', render: (entry) => (Number(entry.debit) > 0 ? <span className="tabular-nums">{fmt2(entry.debit)}</span> : null) },
     { key: 'credit', label: 'Credit', align: 'right', mobile: 'hidden', render: (entry) => (Number(entry.credit) > 0 ? <span className="tabular-nums">{fmt2(entry.credit)}</span> : null) },
     { key: 'movement', label: 'Amount', mobile: 'trailing', desktop: false, render: (entry) => {
@@ -4616,7 +4616,7 @@ const InvoicesTab = ({ invoices, outstandingInvoices, dateRange, onShowAllDates,
     const no = invoice.invoiceNo || invoice.invoiceNumber || invoice.legacyInvoiceNumber || `#${invoice.id}`
     return { paidAmount, grandTotal, balance, invoiceStatus, no }
   }
-  const fmt = (d) => (d ? new Date(d).toLocaleDateString('en-GB') : '—')
+  const fmt = (d) => (d ? new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—')
   const menu = (invoice) => [
     { label: 'View invoice', icon: Eye, onClick: () => onViewInvoice(invoice.id, invoice) },
     { label: 'Print / PDF', icon: FileText, onClick: () => onViewPDF(invoice.id, invoice) },
@@ -4864,7 +4864,7 @@ const PendingPartialTab = ({ outstandingInvoices, onPayInvoice, onViewInvoice, o
   const fmtDate = (d) => {
     if (!d) return '–'
     const n = new Date(d)
-    return isNaN(n.getTime()) ? String(d).slice(0, 10) : n.toLocaleDateString('en-GB')
+    return isNaN(n.getTime()) ? String(d).slice(0, 10) : n.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
   }
   const daysDueOf = (inv) => {
     const explicit = Number(inv.daysOverdue)
@@ -5039,7 +5039,7 @@ const ReportsTab = ({ customer, summary, invoices, payments, outstandingInvoices
                       {inv.isLegacy ? <span className="ml-2 rounded-full bg-neutral-200 px-2 py-0.5 text-xs font-semibold text-neutral-700">Historical</span> : null}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-sm text-neutral-600">
-                      {new Date(inv.invoiceDate).toLocaleDateString('en-GB')}
+                      {new Date(inv.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-neutral-900">
                       {formatCurrency(Number(inv.grandTotal) || 0)}
@@ -5362,7 +5362,7 @@ const PaymentEntryModal = ({
                       </div>
                       <div>
                         <span className="font-medium text-neutral-600">Date:</span>
-                        <span className="ml-2">{new Date(selectedInv.invoiceDate).toLocaleDateString('en-GB')}</span>
+                        <span className="ml-2">{new Date(selectedInv.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                       </div>
                       <div>
                         <span className="font-medium text-neutral-600">Total Amount:</span>

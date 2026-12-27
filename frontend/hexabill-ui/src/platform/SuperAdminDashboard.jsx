@@ -237,7 +237,7 @@ const SuperAdminDashboard = () => {
                       {t.name}
                     </span>
                     <span className="text-sm text-warning-fg mr-2">
-                      {endDate.toLocaleDateString()} · {daysLeft} day{daysLeft !== 1 ? 's' : ''} left
+                      {endDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} · {daysLeft} day{daysLeft !== 1 ? 's' : ''} left
                     </span>
                     <button
                       type="button"

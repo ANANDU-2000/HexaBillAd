@@ -97,7 +97,7 @@ const RecurringInvoicesPage = () => {
                   <td className="px-4 py-3 text-sm text-neutral-900">{r.customerName || `Customer #${r.customerId}`}</td>
                   <td className="px-4 py-3 text-sm text-neutral-600">{FREQ_LABELS[r.frequency] ?? 'Unknown'}</td>
                   <td className="px-4 py-3 text-sm text-neutral-600">
-                    {r.nextRunDate ? new Date(r.nextRunDate).toLocaleDateString() : '-'}
+                    {r.nextRunDate ? new Date(r.nextRunDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '-'}
                   </td>
                   <td className="px-4 py-3">
                     <span className={`inline-flex px-2 py-0.5 rounded text-xs font-medium ${r.isActive ? 'bg-green-100 text-green-800' : 'bg-neutral-200 text-neutral-600'}`}>

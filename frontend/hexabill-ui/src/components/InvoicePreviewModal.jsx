@@ -117,7 +117,7 @@ const InvoicePreviewModal = ({ saleId, invoiceNo, customerPhone, onClose, onPrin
       const invoiceNo = invoice?.invoiceNo || `INV-${saleId}`
       const customerName = invoice?.customerName || 'Cash Customer'
       const grandTotal = invoice?.grandTotal || 0
-      const date = invoice ? new Date(invoice.invoiceDate).toLocaleDateString() : new Date().toLocaleDateString()
+      const date = invoice ? new Date(invoice.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
 
       const message = `*Invoice ${invoiceNo}*\n\n` +
         `Customer: ${customerName}\n` +
@@ -321,7 +321,7 @@ const InvoicePreviewModal = ({ saleId, invoiceNo, customerPhone, onClose, onPrin
               <div className="grid grid-cols-2 gap-4 mb-6">
                 <div>
                   <p className="text-sm text-neutral-600">Invoice Date:</p>
-                  <p className="font-medium">{new Date(invoice.invoiceDate).toLocaleDateString()}</p>
+                  <p className="font-medium">{new Date(invoice.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                 </div>
                 <div className="text-right">
                   <p className="text-sm text-neutral-600">Customer:</p>

@@ -1438,7 +1438,7 @@ const VatReturnPage = () => {
                       <tr key={`out-${idx}`} className="border-t">
                         <td className="px-3 py-2.5 text-neutral-700">Output</td>
                         <td className="px-3 py-2.5">{line.reference ?? line.Reference ?? ''}</td>
-                        <td className="px-3 py-2.5">{(line.date ?? line.Date) && new Date(line.date ?? line.Date).toLocaleDateString('en-GB')}</td>
+                        <td className="px-3 py-2.5">{(line.date ?? line.Date) && new Date(line.date ?? line.Date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
                         <td className="px-3 py-2.5 text-right">{formatCurrency(line.netAmount ?? line.NetAmount ?? 0)}</td>
                         <td className="px-3 py-2.5 text-right">{formatCurrency(line.vatAmount ?? line.VatAmount ?? 0)}</td>
                       </tr>
@@ -1447,7 +1447,7 @@ const VatReturnPage = () => {
                       <tr key={`in-${idx}`} className="border-t">
                         <td className="px-3 py-2.5 text-neutral-700">Input</td>
                         <td className="px-3 py-2.5">{line.reference ?? line.Reference ?? ''}</td>
-                        <td className="px-3 py-2.5">{(line.date ?? line.Date) && new Date(line.date ?? line.Date).toLocaleDateString('en-GB')}</td>
+                        <td className="px-3 py-2.5">{(line.date ?? line.Date) && new Date(line.date ?? line.Date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
                         <td className="px-3 py-2.5 text-right">{formatCurrency(line.netAmount ?? line.NetAmount ?? 0)}</td>
                         <td className="px-3 py-2.5 text-right">{formatCurrency(line.vatAmount ?? line.VatAmount ?? line.claimableVat ?? line.ClaimableVat ?? 0)}</td>
                       </tr>
@@ -1668,7 +1668,7 @@ const VatReturnPage = () => {
                       <tr key={idx} className="border-t">
                         <td className="px-3 py-2.5">{line.reference ?? line.Reference ?? ''}</td>
                         <td className="px-3 py-2.5">{line.side ?? line.Side ?? ''}</td>
-                        <td className="px-3 py-2.5">{(line.date ?? line.Date) && new Date(line.date ?? line.Date).toLocaleDateString('en-GB')}</td>
+                        <td className="px-3 py-2.5">{(line.date ?? line.Date) && new Date(line.date ?? line.Date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
                         <td className="px-3 py-2.5 text-right">{formatCurrency(line.netAmount ?? line.NetAmount ?? 0)}</td>
                         <td className="px-3 py-2.5 text-right">{formatCurrency(line.vatAmount ?? line.VatAmount ?? 0)}</td>
                       </tr>

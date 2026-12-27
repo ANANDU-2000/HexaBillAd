@@ -158,7 +158,7 @@ const SubscriptionPlansPage = () => {
               <p className="text-lg font-bold text-primary-900">{currentSubscription.plan.name}</p>
               <p className="text-sm text-primary-700">
                 {currentSubscription.status === 'Trial' && currentSubscription.trialEndDate && (
-                  <>Trial ends: {new Date(currentSubscription.trialEndDate).toLocaleDateString()}</>
+                  <>Trial ends: {new Date(currentSubscription.trialEndDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</>
                 )}
                 {currentSubscription.status === 'Active' && (
                   <>Active • {currentSubscription.billingCycle} billing</>

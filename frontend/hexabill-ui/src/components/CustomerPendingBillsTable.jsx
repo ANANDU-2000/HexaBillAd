@@ -182,8 +182,8 @@ const CustomerPendingBillsTable = ({ rows = [], loading = false, error = null, o
                                 </td>
                                 <td className="px-2 py-1">{bill.invoiceNo || '—'}</td>
                                 <td className="hidden px-2 py-1 md:table-cell">{bill.source === 'Historical' ? 'Historical (Starplus)' : 'Live'}</td>
-                                <td className="hidden whitespace-nowrap px-2 py-1 md:table-cell">{new Date(bill.invoiceDate).toLocaleDateString('en-GB')}</td>
-                                <td className="whitespace-nowrap px-2 py-1">{new Date(bill.dueDate).toLocaleDateString('en-GB')}</td>
+                                <td className="hidden whitespace-nowrap px-2 py-1 md:table-cell">{new Date(bill.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
+                                <td className="whitespace-nowrap px-2 py-1">{new Date(bill.dueDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
                                 <td className="hidden px-2 py-1 text-right tabular-nums sm:table-cell">{Number(bill.grandTotal).toFixed(2)}</td>
                                 <td className="hidden px-2 py-1 text-right tabular-nums sm:table-cell">{Number(bill.paidAmount).toFixed(2)}</td>
                                 <td className="px-2 py-1 text-right font-semibold tabular-nums">{Number(bill.balanceDue).toFixed(2)}</td>
