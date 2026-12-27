@@ -235,7 +235,7 @@ export default function SalesLedgerImportPage() {
                 type="button"
                 onClick={handleApply}
                 disabled={applying}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-success text-white rounded-lg hover:bg-green-700 disabled:opacity-50"
+                className="btn btn-primary disabled:opacity-50"
               >
                 {applying ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
                 {applying ? 'Importing…' : `Import ${parsed.rows?.length ?? 0} rows`}

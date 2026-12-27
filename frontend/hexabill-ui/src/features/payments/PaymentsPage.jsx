@@ -1299,10 +1299,10 @@ const PaymentsPage = () => {
                           <p><span className="font-medium">Invoice:</span> {selectedInv.invoiceNo}</p>
                           <p><span className="font-medium">Total:</span> {money(selectedInv.grandTotal)}</p>
                           <p><span className="font-medium">Paid:</span> {money(selectedInv.paidAmount)}</p>
-                          <p className="text-error font-semibold">
-                            <span className="font-medium">Balance Due:</span> {money(selectedInv.balanceAmount)}
+                          <p className="font-semibold text-text-primary">
+                            <span className="font-medium">Balance due:</span> {money(selectedInv.balanceAmount)}
                             {selectedInv.daysOverdue > 0 && (
-                              <span className="ml-2 text-slate-700">({selectedInv.daysOverdue} days overdue)</span>
+                              <span className="ml-2 text-error-fg">({selectedInv.daysOverdue} days overdue)</span>
                             )}
                           </p>
                           <button

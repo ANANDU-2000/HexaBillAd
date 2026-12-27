@@ -1545,7 +1545,7 @@ const ExpensesPage = () => {
                           toast.error(err?.response?.data?.message || 'Update failed')
                         }
                       }}
-                      className="px-3 py-1.5 bg-warning-fg text-white text-sm font-medium rounded-lg hover:bg-warning-fg"
+                      className="btn btn-primary min-h-[36px] px-3"
                     >
                       Apply 5% VAT to selected ({selectedNoVatCount})
                     </button>
@@ -1566,7 +1566,7 @@ const ExpensesPage = () => {
                       toast.error(err?.response?.data?.message || 'Update failed')
                     }
                   }}
-                  className="px-3 py-1.5 bg-success text-white text-sm font-medium rounded-lg hover:bg-green-700"
+                  className="btn btn-primary min-h-[36px] px-3"
                 >
                   Mark as VAT claimable
                 </button>
@@ -1876,7 +1876,7 @@ const ExpensesPage = () => {
             <LoadingButton
               type="submit"
               loading={uploadingAttachment}
-              className="px-4 py-2 bg-success text-white rounded-md text-sm font-medium hover:bg-green-700 flex items-center min-h-[44px]"
+              className="btn btn-primary"
             >
               <Save className="h-4 w-4 mr-2" />
               {uploadingAttachment ? 'Saving…' : 'Save expense'}
@@ -2138,7 +2138,7 @@ const ExpensesPage = () => {
             <LoadingButton
               type="submit"
               loading={uploadingAttachment}
-              className="px-4 py-2 bg-success text-white rounded-md text-sm font-medium hover:bg-green-700 flex items-center min-h-[44px]"
+              className="btn btn-primary"
             >
               <Save className="h-4 w-4 mr-2" />
               {uploadingAttachment ? 'Uploading...' : 'Update Expense'}

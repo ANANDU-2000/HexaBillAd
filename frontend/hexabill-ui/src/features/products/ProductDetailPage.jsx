@@ -389,7 +389,7 @@ const ProductDetailPage = () => {
                   {movements.map((m) => (
                     <tr key={m.id ?? `${m.createdAt}-${m.changeQty}`}>
                       <td className="px-3 py-2 whitespace-nowrap">
-                        {m.createdAt ? new Date(m.createdAt).toLocaleString('en-GB') : '—'}
+                        {m.createdAt ? new Date(m.createdAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'}
                       </td>
                       <td className="px-3 py-2">{m.transactionType || m.type || '—'}</td>
                       <td className="px-3 py-2 text-right font-mono">
@@ -411,7 +411,7 @@ const ProductDetailPage = () => {
                     </span>
                   </div>
                   <p className="text-xs text-neutral-500 mt-1">
-                    {m.createdAt ? new Date(m.createdAt).toLocaleString('en-GB') : ''}
+                    {m.createdAt ? new Date(m.createdAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}
                   </p>
                   {m.reason && <p className="text-xs text-neutral-600 mt-1">{m.reason}</p>}
                 </div>

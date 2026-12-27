@@ -60,7 +60,7 @@ function UploadModal({ documentId, documentTitle, onClose, onDone }) {
       <form onSubmit={submit} className="space-y-3" data-testid="upload-form">
         <div>
           <label htmlFor="doc-file" className="mb-1 block text-xs font-medium text-neutral-700">File (PDF, image, CSV or text, up to 20 MB)</label>
-          <input id="doc-file" type="file" accept={ACCEPTED_EXTENSIONS} className={inputClass} onChange={(e) => { setFile(e.target.files?.[0] || null); setError('') }} />
+          <input id="doc-file" type="file" accept={ACCEPTED_EXTENSIONS} className={`${inputClass} file:mr-3 file:rounded-full file:border-0 file:bg-primary-50 file:px-3 file:py-1.5 file:text-[14px] file:font-medium file:text-primary-700`} onChange={(e) => { setFile(e.target.files?.[0] || null); setError('') }} />
         </div>
         {!isVersion && (
           <>

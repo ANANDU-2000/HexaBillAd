@@ -2447,8 +2447,8 @@ const CustomerLedgerPage = () => {
             <tbody>
               ${filteredEntries.map(entry => {
       const dateStr = entry.type === 'Payment'
-        ? new Date(entry.date).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-        : new Date(entry.date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })
+        ? new Date(entry.date).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+        : new Date(entry.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
       const rowClass = entry.debit > 0 ? 'debit-row' : entry.credit > 0 ? 'credit-row' : ''
       return `<tr class="${rowClass}">
                   <td>${dateStr}</td>
@@ -2929,7 +2929,7 @@ const CustomerLedgerPage = () => {
                     ? `Waiting for confirmation of ${formatCurrency(unconfirmedPayment.request.amount)}.`
                     : `A payment of ${formatCurrency(unconfirmedPayment.request.amount)} needs confirmation. Retry it before recording another payment.`)}
                   {!paymentRecoveryError && (
-                    <button type="button" disabled={paymentLoading} className="ml-3 min-h-[44px] px-3 rounded bg-warning-fg text-white disabled:opacity-50"
+                    <button type="button" disabled={paymentLoading} className="btn btn-secondary ml-3 disabled:opacity-50"
                       onClick={() => { if (!paymentLoadingRef.current) executePaymentApi({ savedIntent: unconfirmedPayment }) }}>
                       Retry previous payment
                     </button>
@@ -3060,7 +3060,7 @@ const CustomerLedgerPage = () => {
                           handleShareWhatsApp()
                           setShowSendStatementModal(false)
                         }}
-                        className="flex items-center justify-center gap-2 px-4 py-2.5 bg-success text-white rounded-lg hover:bg-green-700 transition-colors"
+                        className="btn btn-primary"
                       >
                         <Send className="h-4 w-4" />
                         Share via WhatsApp
@@ -5375,8 +5375,8 @@ const PaymentEntryModal = ({
                     </div>
                     {selectedInv.balanceAmount > 0 ? (
                       <div className="pt-2 border-t border-primary-300">
-                        <p className="text-error font-bold text-base">
-                          Balance Due: {formatCurrency(selectedInv.balanceAmount)}
+                        <p className="text-text-primary font-bold text-base">
+                          Balance due: {formatCurrency(selectedInv.balanceAmount)}
                         </p>
                         <p className="text-xs text-neutral-600 mt-1">
                           Payment will be allocated to this invoice

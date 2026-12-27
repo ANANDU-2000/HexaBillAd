@@ -589,7 +589,7 @@ const DailyClosePage = () => {
                 value={reopenReason}
                 onChange={(e) => setReopenReason(e.target.value)}
               />
-              <LoadingButton type="button" loading={saving} onClick={handleReopen} className="min-h-[44px] px-4 bg-warning-fg text-white rounded-lg">
+              <LoadingButton type="button" loading={saving} onClick={handleReopen} className="btn btn-secondary">
                 Reopen day
               </LoadingButton>
             </>

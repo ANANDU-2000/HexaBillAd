@@ -1068,7 +1068,7 @@ const CustomersPage = () => {
                 <option value="Net 90">Net 90</option>
                 <option value="Custom">Custom</option>
               </select>
-              <p className="mt-1 text-xs text-warning">Required when Credit Limit &gt; 0</p>
+              <p className="mt-1 text-xs text-neutral-500">Needed when you set a credit limit.</p>
             </div>
 
             {/* Branch and Route (PRODUCTION_MASTER_TODO #10) */}

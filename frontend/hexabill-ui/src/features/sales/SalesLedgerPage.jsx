@@ -907,7 +907,7 @@ const SalesLedgerPage = () => {
         a.remove()
         window.URL.revokeObjectURL(url)
       }
-      const dateStr = new Date(entry.date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })
+      const dateStr = new Date(entry.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
       const message = `Invoice ${entry.invoiceNo || entry.saleId}\nCustomer: ${entry.customerName || 'N/A'}\nDate: ${dateStr}\nTotal: ${formatCurrency(entry.grandTotal || 0)}\n\nPlease find the invoice attached.`
       const whatsappUrl = getWhatsAppShareUrl(message, phone)
       window.open(whatsappUrl, '_blank')
