@@ -711,7 +711,7 @@ const Layout = () => {
         </header>
         )}
         {/* Page content — POS has no top header padding for full viewport */}
-        <main id="main-content" data-route={isPosRoute ? 'pos' : undefined} data-shell-title={shellOwnsTitle ? 'page' : undefined} data-comfort={!isPosRoute && location.pathname !== '/dashboard' && !location.pathname.startsWith('/billing-history') ? 'on' : undefined} className={`flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden bg-transparent ${routeShowsBottomNav ? 'pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:pb-6' : 'pb-[env(safe-area-inset-bottom,0px)] md:pb-6'} ${userIsSystemAdmin && selectedTenantId
+        <main id="main-content" data-route={isPosRoute ? 'pos' : location.pathname === '/dashboard' ? 'dashboard' : undefined} data-shell-title={shellOwnsTitle ? 'page' : undefined} data-comfort={!isPosRoute && location.pathname !== '/dashboard' && !location.pathname.startsWith('/billing-history') ? 'on' : undefined} className={`flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden bg-transparent ${routeShowsBottomNav ? 'pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:pb-6' : 'pb-[env(safe-area-inset-bottom,0px)] md:pb-6'} ${userIsSystemAdmin && selectedTenantId
  ? (isPosRoute ? 'pt-24 md:pt-10' : 'pt-24 md:pt-[6.5rem]')
  : (isPosRoute ? 'pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] md:pt-0' : 'pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] md:pt-16')
           }`}>

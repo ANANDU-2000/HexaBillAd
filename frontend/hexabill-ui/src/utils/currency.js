@@ -89,3 +89,17 @@ export const formatBalanceWithColor = (balance, currency = 'AED') => {
   const colorClass = balance < 0 ? 'text-green-600 font-medium' : balance > 0 ? 'text-red-600 font-medium' : 'text-gray-600'
   return { formatted, colorClass }
 }
+// POS and the Dashboard keep the formatting the owner approved on 27 Dec: no thousands separators.
+const plainNumber = (amount, decimals) => { const n = Number(amount); return (Number.isFinite(n) ? n : 0).toFixed(decimals) }
+export const formatCurrencyLegacy = (amount, currency = 'AED') => {
+  const config = CURRENCIES[currency] || CURRENCIES.AED
+  const s = plainNumber(amount, config.decimals)
+  return config.position === 'before' ? `${config.symbol} ${s}` : `${s} ${config.symbol}`
+}
+export const formatBalanceLegacy = (balance, currency = 'AED') => {
+  const legacy = formatBalance(balance, currency)
+  const config = CURRENCIES[currency] || CURRENCIES.AED
+  const abs = Math.abs(Number(balance) || 0)
+  return legacy.replace(abs.toLocaleString('en-US', { minimumFractionDigits: config.decimals, maximumFractionDigits: config.decimals }), abs.toFixed(config.decimals))
+}
+export const formatBalanceWithColorLegacy = (balance, currency = 'AED') => ({ ...formatBalanceWithColor(balance, currency), formatted: formatBalanceLegacy(balance, currency) })

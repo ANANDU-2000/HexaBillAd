@@ -742,3 +742,14 @@ button, a, select, input, textarea, [role="button"], [role="tab"] {
 @media (pointer: coarse), (max-width: 639px) {
   :is(#main-content:not([data-route='pos']), [role='dialog']) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), select, textarea):not(td *):not(.hb-seg *):not([data-keep-field]) { font-size: 16px; }
 }
+
+/* POS and the Dashboard keep the look the owner approved on 27 Dec (feature/native-apps):
+   the older blue and green, plain figure digits and the older currency-code size. */
+#main-content:is([data-route='pos'], [data-route='dashboard']) .hb-num { font-variant-numeric: tabular-nums; font-feature-settings: normal; }
+#main-content:is([data-route='pos'], [data-route='dashboard']) .hb-num > span:first-child { font-size: 0.56em; }
+#main-content:is([data-route='pos'], [data-route='dashboard']) .bg-primary-600 { background-color: #0071E3; }
+#main-content:is([data-route='pos'], [data-route='dashboard']) .text-primary-600 { color: #0071E3; }
+#main-content:is([data-route='pos'], [data-route='dashboard']) .border-primary-600 { border-color: #0071E3; }
+#main-content:is([data-route='pos'], [data-route='dashboard']) .bg-success { background-color: #28A745; }
+#main-content:is([data-route='pos'], [data-route='dashboard']) .text-success { color: #28A745; }
+#main-content:is([data-route='pos'], [data-route='dashboard']) .border-success { border-color: #28A745; }

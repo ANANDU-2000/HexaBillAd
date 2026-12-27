@@ -54,7 +54,7 @@ import {
   StickyNote
 } from 'lucide-react'
 import { productsAPI, salesAPI, customersAPI, settingsAPI } from '../../../services/index'
-import { formatCurrency, formatBalance, formatBalanceWithColor } from '../../../utils/currency'
+import { formatCurrencyLegacy as formatCurrency, formatBalanceLegacy as formatBalance, formatBalanceWithColorLegacy as formatBalanceWithColor } from '../../../utils/currency'
 import { useBranding } from '../../../tenant/TenantBrandingContext'
 import { useAuth } from '../../../hooks/useAuth'
 import { isAdminOrOwner } from '../../../utils/roles'

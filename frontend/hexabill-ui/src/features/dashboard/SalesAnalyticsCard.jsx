@@ -285,7 +285,7 @@ export default function SalesAnalyticsCard({ branchId = null, showProfit = false
               {showProfit && grossPct !== null && (
                 <div>
                   <dt className="text-[13px] text-neutral-600">Gross profit</dt>
-                  <dd className={`hb-num text-[22px] font-bold ${grossPct >= 0 ? 'text-text-primary' : 'text-error-fg'}`}>{grossPct.toFixed(1)}%</dd>
+                  <dd className={`hb-num text-[22px] font-bold ${grossPct >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>{grossPct.toFixed(1)}%</dd>
                 </div>
               )}
               <div>

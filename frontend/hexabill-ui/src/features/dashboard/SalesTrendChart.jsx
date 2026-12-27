@@ -1,5 +1,5 @@
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer, Tooltip, CartesianGrid } from 'recharts'
-import { formatCurrency } from '../../utils/currency'
+import { formatCurrencyLegacy as formatCurrency } from '../../utils/currency'
 
 /**
  * The dashboard chart is split out so the 500KB+ recharts bundle is not part of the
