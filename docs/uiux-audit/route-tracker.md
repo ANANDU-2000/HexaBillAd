@@ -20,12 +20,16 @@ Scores are my visual review of the before and after screenshots (desktop 1440, t
 | /agreements/new | `M G G M G M G M G M M M M M` | `G G G M G G G G G M M M G G` | Changed: Second party heading, first party folds. |
 | /products (add dialog) | `X G G G G X M G G M M M M M` | `G G G G G G G G G M M M G G` | Changed: optional fields fold under More details. |
 | List pages (customers, products, payments, purchases, expenses, sales ledger, suppliers, billing history, price list, delivery notes, stock adjustments, salary certificates) | `G M G M G M G G M M M X M G` | `G M G G G G G G M M M G M G` | Changed on phones only: filters fold behind one button. Desktop list composition kept (it fits list pages); tables not reworked. |
+| List pages, desktop (customers, products, payments, purchases, suppliers, billing history, price list, delivery notes, stock adjustments, salary certificates, quotations, branches) | `G X G X M M G M M M M G M M` | `G G G G G G G G M M M G G G` | Round 5: each list is one card with its view tabs (status or list type) as underline tabs with counts on top, then search and filters, then rows. Period choices stay segmented. Tables not yet tuned column by column. |
+| /profit-history | `X X M X M M M M M M M M M M` | `G G G G G G G G M M M M G G` | Round 5: period segmented, key figures, then a bills card with All bills / Margin issues tabs and search on the table. |
+| /expenses | `M X G M M M G M M M M G M M` | `M G G M G M G M M M M G G G` | Round 5: Ledger / By category is a view switch, now tabs on the table; period stays segmented. Toolbar still sits outside the list card. |
+| /vat-return detail tabs | | | Round 5: detail tables at 14px with roomier rows (were 12px, 4px padding, boxed borders). |
 | 404 page | `M G G G G G G G G M G G X G` | `G G G G G G G G G G G G G G` | Changed: Page Not Found instead of Server Error. |
 
-## Pages not yet reworked for composition (scored only by the automated checks)
+## Pages still to recompose (pass the automated checks; composition not yet reviewed against the 14 areas)
 
 These passed the layout checks at 9 sizes (no sideways scroll, no clipped or off-screen controls, no script errors) but have not had a composition review against the 14 areas yet:
-/dashboard (below the top cards), /billing-history, /customers/:id, /products/:id, /branches, /routes, /my-routes, /route-map, /pending-bills, /profit-history, /worksheet, /returns/create, /delivery-notes, /recurring-invoices, /stock-adjustments, /quotations, /agreements, /salary-certificates (+ new), /documents, /users, /profile, /backup, /audit, /more, /help, /feedback, /legacy/invoices, and the SuperAdmin dashboard, companies list, search, audit logs, error logs, health, AI, demo requests and SQL console pages.
+/dashboard (below the top cards), /customers/:id and /products/:id (the sample ids in the test company do not exist, so these need real ids to review), /my-routes, /route-map, /pending-bills, /worksheet, /returns/create, /recurring-invoices, /agreements and /documents lists, /salary-certificates/new, /users, /profile, /backup, /audit, /more, /help, /feedback, /legacy/invoices, and the SuperAdmin dashboard, companies list, search, audit logs, error logs, health, AI, demo requests and SQL console pages.
 
 POS and the Dashboard top cards are locked by the owner and not scored.
 
@@ -35,3 +39,6 @@ POS and the Dashboard top cards are locked by the owner and not scored.
 - Toolbars mixed every action at one weight (six export buttons in a row). Now: one primary action per page near the title, secondary actions quiet, exports grouped in one menu.
 - Key figures were inside tabs or repeated in coloured panels. Now: a key-figures row right after the controls that set them.
 - A global CSS rule forced every button onto one line and turned bordered buttons into pills; it caused the phone overlaps. Card buttons and tabs are now exempt.
+
+## Latest automated check (round 5)
+All 43 company pages at the 7 sizes the owner listed (1440×900, 1366×768, 1024×768, 768×1024, 430×932, 390×844, 375×812): 301 checks, no sideways scroll, no clipped, squeezed or off-screen controls. A script error on POS and Route map came from a second local test server sharing the build cache; after restarting the server both pages loaded clean.
