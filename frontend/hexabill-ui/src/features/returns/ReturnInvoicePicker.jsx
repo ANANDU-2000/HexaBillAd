@@ -87,7 +87,7 @@ export default function ReturnInvoicePicker ({ onBack }) {
           </button>
         ))}
       </div>
-      <button type="button" className="mt-3 min-h-11 text-sm text-neutral-700" onClick={onBack}>Back</button>
+      <button type="button" className="mt-3 inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-primary-600 hover:bg-primary-50" onClick={onBack}>Back</button>
     </div>
   )
 }

@@ -15,5 +15,9 @@ Found from the owner's screenshots (`problems-phone.png`, `NOTES.txt`) and check
 | 8 | P2 | Settings (phone) | Tabs plus a "Jump to section" picker plus long form | Desktop pattern compressed | Fixed: grouped rows first, section picker only inside a section |
 | 9 | P2 | List pages (phone) | Four rows of controls before the first item | Filter chips always shown | Fixed: chips fold behind a Filters button beside search |
 | 10 | P2 | Reports > Outstanding bills | Green "Apply Filter" link-style button | Mixed colour meaning | Fixed: blue tinted Apply button |
-| 11 | P3 | Many forms | Long single-column forms on desktop | Kept: changing form layout touches validation; next round |
-| 12 | P3 | Reports, VAT return, Daily close | Dense desktop panels | Next round |
+| 11 | P2 | Add product | 13 fields and long hints all at once | Every optional field shown | Fixed: optional fields fold under More details (open when used or in error) |
+| 12 | P2 | Add customer | Customer type select cut off ("Credit (Can have outstanding ba") | Long option labels | Fixed: Credit / Cash with one hint line |
+| 13 | P1 | All amounts | 27714.56 AED with no thousands separators | formatCurrency used toFixed | Fixed: 27,714.56 AED everywhere |
+| 14 | P2 | Reports | ISO dates in header and chart axes; expense list without scale | Raw data shown | Fixed: 27 Dec 2024 – 27 Dec 2026, short axis days, compact axis numbers, share bars |
+| 15 | P2 | New return | Back button narrower than a touch target | Text-only button | Fixed: padded blue text button |
+| 16 | P3 | Reports, VAT return, Daily close | Dense desktop panels | Open |

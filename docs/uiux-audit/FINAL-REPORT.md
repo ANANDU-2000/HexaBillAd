@@ -1,4 +1,4 @@
-# Product Experience 2.0: report (round 1)
+# Product Experience 2.0: report (rounds 1 and 2)
 
 Branch `feat/hexabill-product-experience-2`, started from `feature/native-apps`. Not merged, not deployed, no database or API changes.
 
@@ -9,6 +9,13 @@ Branch `feat/hexabill-product-experience-2`, started from `feature/native-apps`.
 4. List pages fold their filter chips behind one Filters button on phones.
 5. Removed the Settings "Export Settings" button, which had no action.
 6. Docs: `route-inventory.md`, `issues.md`, `../design-system.md` (with the Refero reference lock).
+7. Round 2: thousands separators on every amount; Reports dates, chart axes and expense share bars; Add product folds optional fields; Add customer type fits; New return Back button sized for touch.
+
+## Screen-size sweep (round 2)
+A Playwright script (`sweep.mjs`) loaded every page at the 9 sizes in the brief (1440×900, 1366×768, 1280×800, 1024×768, 820×1180, 768×1024, 430×932, 390×844, 375×812) and checked for sideways scroll, clipped or squeezed buttons, buttons past the screen edge, and script errors.
+- Company pages: 43 pages × 9 sizes = 387 checks. One fault found (New return Back button), fixed.
+- SuperAdmin pages: 11 pages × 9 sizes = 99 checks. No faults.
+- It checks first-load states only; dialogs, dropdowns and empty or error states were checked by hand on the pages above, not everywhere.
 
 POS and the Dashboard top cards were not touched.
 
@@ -21,5 +28,5 @@ POS and the Dashboard top cards were not touched.
 
 ## Not done yet
 - SuperAdmin `/api/settings` returns 500: backend, outside this round's no-API rule.
-- Long desktop forms, dense report panels, and the spec's full viewport sweep (9 sizes on all 64 pages).
+- Dense desktop panels on VAT return and Daily close; other long forms (quotations, agreements) not yet folded.
 - Mercury and Basedash references were not retrieved.
