@@ -373,6 +373,9 @@ export default function RouteMapPage() {
         header={
           <div className="space-y-2">
             {searchBox}
+            {sheet === 'peek' && search && stops.length > 0 && visible.length === 0 && (
+              <p className="text-xs text-neutral-600" role="status">No stops match. Clear the search to see all stops.</p>
+            )}
             <Totals totals={totals} />
           </div>
         }

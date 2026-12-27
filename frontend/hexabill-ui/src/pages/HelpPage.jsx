@@ -237,6 +237,13 @@ const HelpPage = () => {
         </div>
 
         {/* FAQ Categories */}
+        {searchQuery.trim() && filteredFAQs.length === 0 && (
+          <div className="rounded-2xl bg-white p-6 text-center" role="status">
+            <p className="font-semibold text-neutral-900">No answers for “{searchQuery.trim()}”</p>
+            <p className="mt-1 text-sm text-neutral-600">Try another word, or contact support below.</p>
+            <button type="button" onClick={() => setSearchQuery('')} className="mt-3 inline-flex min-h-[40px] items-center rounded-lg bg-neutral-100 px-4 text-sm font-medium text-neutral-900 hover:bg-neutral-200">Clear search</button>
+          </div>
+        )}
         {filteredFAQs.length > 0 && (
           <div id="faqs" className="space-y-6 scroll-mt-4">
             {filteredFAQs.map((category, idx) => (
