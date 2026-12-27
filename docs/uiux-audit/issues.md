@@ -38,7 +38,8 @@ IDs are stable. Status: Fixed (commit), Open, Won't fix (reason). Evidence paths
 | PG-011 | Pending bills | Bills button duplicated the row expand | Fixed round 13 |
 | PG-012 | Customer detail | four competing header buttons | Fixed round 13: two actions and a menu |
 | PG-013 | Platform companies | five small icon buttons per row | Fixed round 13: Open plus a menu |
-| PG-014 | Dashboard top cards | about 16 small text items below AA contrast | Open: cards kept as approved by the owner |
+| PG-014 | Dashboard top cards | about 16 small text items below AA contrast | Won't fix: owner asked on 27 Dec for the Dashboard to stay exactly as approved |
 | PG-015 | Expenses | filter chips wrapped at 1024 px | Fixed round 15 |
 | PG-016 | VAT, returns, staff activity | amounts not in shared figure style | Fixed round 15 |
 | PG-017 | Platform audit logs | two blue buttons in the filter row | Fixed round 15 |
+| PG-018 | Dashboard | status cards strip had been removed; global tokens changed POS and Dashboard figures | Fixed round 17: Dashboard restored from feature/native-apps; POS and Dashboard scoped to the old colours, digits and amount format; pixel-compared with no content difference |
