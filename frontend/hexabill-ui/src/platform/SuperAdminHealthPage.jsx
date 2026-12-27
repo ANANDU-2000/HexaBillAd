@@ -152,18 +152,21 @@ const SuperAdminHealthPage = () => {
                 <div className="flex items-start gap-2 text-warning-fg">
                   <AlertTriangle className="h-5 w-5 flex-shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-medium">Pending migrations</p>
-                    <ul className="text-sm mt-1 list-disc list-inside">
-                      {health.migrations.pending.map((m, i) => (
-                        <li key={i} className="font-mono">{m}</li>
-                      ))}
-                    </ul>
+                    <p className="font-medium">{health.migrations.pending.length} pending migration{health.migrations.pending.length === 1 ? '' : 's'}</p>
+                    <details className="mt-1 text-sm text-neutral-700">
+                      <summary className="cursor-pointer select-none font-medium text-primary-700">Show the list</summary>
+                      <ul className="mt-1 max-h-64 list-disc list-inside overflow-auto">
+                        {health.migrations.pending.map((m, i) => (
+                          <li key={i} className="font-mono text-[12px]">{m}</li>
+                        ))}
+                      </ul>
+                    </details>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowMigrateModal(true)}
-                  className="inline-flex items-center justify-center px-4 py-2 bg-warning-fg text-white text-sm font-semibold rounded-lg hover:bg-warning-fg transition-all"
+                  className="btn btn-secondary"
                 >
                   Run migrations
                 </button>

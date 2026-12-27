@@ -242,8 +242,8 @@ export default function ProfitHistoryPage() {
               {summary.returnsExclVat > 0 && <> · Returns: {money(summary.returnsExclVat)}</>}
             </SummaryCard>
             <SummaryCard title="Product cost (COGS)" amount={summary.totalCogsExclVat}>Verified Purchase Cost Basis</SummaryCard>
-            <SummaryCard title="Gross profit" amount={summary.grossProfit} valueClass={summary.grossProfit < 0 ? 'text-red-700' : 'text-emerald-700'}>
-              <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-bold ${summary.grossProfit < 0 ? 'bg-red-100 text-red-800' : 'bg-emerald-100 text-emerald-800'}`}>{summary.grossMarginPercent}% Margin</span>
+            <SummaryCard title="Gross profit" amount={summary.grossProfit} valueClass={summary.grossProfit < 0 ? 'text-red-700' : 'text-text-primary'}>
+              <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-bold ${summary.grossProfit < 0 ? 'bg-red-100 text-red-800' : 'bg-neutral-100 text-neutral-700'}`}>{summary.grossMarginPercent}% Margin</span>
             </SummaryCard>
             <SummaryCard title="Net profit (after expenses)" amount={summary.netProfit} valueClass={summary.netProfit < 0 ? 'text-red-700' : 'text-slate-900'}>
               Expenses: {summary.totalExpenses > 0 ? '-' : ''}{money(summary.totalExpenses)} · 5% Profit VAT: {money(summary.vatOnNetProfit5Percent)}

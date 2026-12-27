@@ -33,3 +33,11 @@ export function toYYYYMMDD(dateInput) {
   }
   return ''
 }
+
+/** "2026-12-25" (or a full ISO time) → "25 Dec 2026"; empty → ''. */
+export function formatDay(value) {
+  const iso = String(value || '').slice(0, 10)
+  if (!iso) return ''
+  const d = new Date(`${iso}T00:00:00`)
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+}

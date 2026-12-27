@@ -1683,7 +1683,7 @@ const ReportsPage = () => {
                   { label: 'Total sales', value: <CountUp value={reportData.summary.totalSales || 0} format={formatCurrency} /> },
                   { label: 'Total purchases', value: <CountUp value={reportData.summary.totalPurchases || 0} format={formatCurrency} /> },
                   { label: 'Total expenses', value: <CountUp value={reportData.summary.totalExpenses || 0} format={formatCurrency} /> },
-                  { label: 'Net profit', value: <span className={(reportData.summary.netProfit || 0) < 0 ? 'text-error' : 'text-success'}><CountUp value={reportData.summary.netProfit || 0} format={formatCurrency} /></span> },
+                  { label: 'Net profit', value: <span className={(reportData.summary.netProfit || 0) < 0 ? 'text-error' : 'text-text-primary'}><CountUp value={reportData.summary.netProfit || 0} format={formatCurrency} /></span> },
                 ]}
               />
 
@@ -2816,7 +2816,7 @@ const ReportsPage = () => {
                             <div className="flex justify-between"><span className="text-neutral-500">COGS</span><span className="text-error tabular-nums">{formatCurrency(row.costOfGoodsSold ?? 0)}</span></div>
                             <div className="flex justify-between"><span className="text-neutral-500">Gross profit</span><span className="font-medium text-primary-700 tabular-nums">{formatCurrency(row.grossProfit ?? 0)}</span></div>
                             <div className="flex justify-between"><span className="text-neutral-500">Expenses</span><span className="text-error tabular-nums">{formatCurrency(row.expenses ?? 0)}</span></div>
-                            <div className="flex justify-between"><span className="text-neutral-500">Net profit</span><span className={`font-bold tabular-nums ${netProfit >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>{formatCurrency(netProfit)}</span></div>
+                            <div className="flex justify-between"><span className="text-neutral-500">Net profit</span><span className={`font-bold tabular-nums ${netProfit >= 0 ? 'text-text-primary' : 'text-error-fg'}`}>{formatCurrency(netProfit)}</span></div>
                             <div className="flex justify-between"><span className="text-neutral-500">Net margin</span><span className="text-neutral-700 tabular-nums">{(row.netProfitMarginPercent ?? 0).toFixed(1)}%</span></div>
                           </div>
                         </div>

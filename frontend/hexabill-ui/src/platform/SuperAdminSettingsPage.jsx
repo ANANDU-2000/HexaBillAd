@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useConfirmDialog } from '../hooks/useConfirmDialog'
 import {
-  Shield,
   HelpCircle,
   MessageSquare,
   ExternalLink,
@@ -364,9 +363,8 @@ const SuperAdminSettingsPage = () => {
   return (
     <div className="w-full">
       <div className="max-w-4xl">
-        <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px] mb-6 flex items-center gap-2">
-          <Shield className="h-7 w-7 text-primary-600" aria-hidden="true" />
-          Platform Settings
+        <h1 data-keep-size className="mb-6 text-[22px] font-bold leading-7 tracking-[-0.02em] text-text-primary md:text-[28px] md:leading-[34px]">
+          Platform settings
         </h1>
         <div className="flex flex-col lg:flex-row gap-6">
           <nav

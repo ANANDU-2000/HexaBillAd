@@ -1,3 +1,4 @@
+import { formatDay } from '../../utils/dateFormat'
 import { DatePresetChips } from '../../components/ui/DateRangeFilter'
 import { useState, useEffect, useCallback } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -90,7 +91,7 @@ const StockAdjustmentsHistoryPage = () => {
             filters={(
               <FilterChip active aria-expanded={showDates} onClick={() => setShowDates((v) => !v)}>
                 <CalendarDays className="h-4 w-4" aria-hidden />
-                {`${fromDate || 'Any'} – ${toDate || 'Any'}`}
+                {`${formatDay(fromDate) || 'Any'} – ${formatDay(toDate) || 'Any'}`}
               </FilterChip>
             )}
             below={showDates ? (

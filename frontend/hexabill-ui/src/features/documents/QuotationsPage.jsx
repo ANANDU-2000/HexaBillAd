@@ -28,6 +28,7 @@ const BADGE = {
 }
 
 const day = (v) => (v ? String(v).slice(0, 10) : '')
+const showDay = (v) => { const iso = String(v || '').slice(0, 10); if (!iso) return ''; const d = new Date(`${iso}T00:00:00`); return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) }
 
 function StatusBadge({ status }) {
   return <span className={`inline-block rounded px-1.5 py-0.5 text-xs font-medium ${BADGE[status] || BADGE.Draft}`}>{status}</span>
@@ -187,12 +188,12 @@ export default function QuotationsPage() {
       render: (r) => (
         <div className="min-w-0">
           <div className="font-medium text-text-primary">{r.quoteNo}</div>
-          <div className="hidden md:block lg:hidden"><div className="text-[13px] text-neutral-500">{day(r.quoteDate)}</div></div>
+          <div className="hidden md:block lg:hidden"><div className="text-[13px] text-neutral-500">{showDay(r.quoteDate)}</div></div>
         </div>
       )
     },
-    { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (r) => [r.customerName || '—', day(r.quoteDate)].join(' · ') },
-    { key: 'quoteDate', label: 'Date', hideBelow: 'lg', mobile: 'hidden', render: (r) => <span className="whitespace-nowrap text-neutral-600">{day(r.quoteDate)}</span> },
+    { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (r) => [r.customerName || '—', showDay(r.quoteDate)].join(' · ') },
+    { key: 'quoteDate', label: 'Date', hideBelow: 'lg', mobile: 'hidden', render: (r) => <span className="whitespace-nowrap text-neutral-600">{showDay(r.quoteDate)}</span> },
     {
       key: 'customerName',
       label: 'Customer',
@@ -209,7 +210,7 @@ export default function QuotationsPage() {
       label: 'Valid until',
       hideBelow: 'xl',
       mobile: 'hidden',
-      render: (r) => <span className="whitespace-nowrap text-neutral-600">{r.validUntil ? day(r.validUntil) : '—'}{isLapsed(r) ? <span className="ms-1 text-[12px] font-medium text-warning-fg">lapsed</span> : null}</span>
+      render: (r) => <span className="whitespace-nowrap text-neutral-600">{r.validUntil ? showDay(r.validUntil) : '—'}{isLapsed(r) ? <span className="ms-1 text-[12px] font-medium text-warning-fg">lapsed</span> : null}</span>
     },
     { key: 'items', label: 'Items', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (r) => <span className="text-neutral-600">{(r.items || []).length}</span> },
     { key: 'grandTotal', label: 'Total', align: 'right', mobile: 'trailing', render: (r) => <span className="font-semibold"><Money value={r.grandTotal} currency={currency || 'AED'} /></span> },

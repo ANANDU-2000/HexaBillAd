@@ -5,6 +5,7 @@ import { agreementsAPI } from '../../services/documentsApi'
 import { getSetting } from '../../utils/settingsKeys'
 import { localDateString } from '../../utils/dateFormat'
 import { useAuthedImageSrc } from '../../utils/useAuthedImageSrc'
+import OverflowMenu from '../../components/ui/OverflowMenu'
 import BackLink from '../../components/ui/BackLink'
 import { useUnsavedChangesGuard } from '../../hooks/useUnsavedChangesGuard'
 
@@ -278,13 +279,13 @@ export default function AgreementEditorPage() {
   }
 
   return (
-    <div className="p-2 md:p-3 w-full max-w-full flex flex-col gap-2">
+    <div className="w-full max-w-full flex flex-col gap-3">
       {unsavedDialog}
       <BackLink to="/agreements" label="Back to agreements" />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-lg font-semibold text-text-primary">{isEdit ? 'Edit agreement' : 'New agreement'}</h1>
-          <p className="text-xs text-text-secondary">
+          <h1 data-keep-size className="text-[22px] font-bold leading-7 tracking-[-0.02em] text-text-primary md:text-[28px] md:leading-[34px] md:tracking-[-0.022em]">{isEdit ? 'Edit agreement' : 'New agreement'}</h1>
+          <p className="mt-0.5 text-[15px] text-neutral-500">
             {agreementNo || 'Will assign AGR-n on save'}
             {isDirty ? <span className="ml-2 text-warning-fg font-medium">· Unsaved changes</span> : null}
             {autoSaveStatus === 'saving' ? <span className="ml-2 text-text-secondary">· Auto-saving…</span> : null}
@@ -292,26 +293,20 @@ export default function AgreementEditorPage() {
             {autoSaveStatus === 'error' ? <span className="ml-2 text-error">· Auto-save failed</span> : null}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Link to="/agreements" className="inline-flex min-h-touch min-w-touch items-center justify-center px-3 text-sm border rounded-md">List</Link>
-          <button
-            type="button"
-            onClick={save}
-            disabled={saving || !isDirty}
-            className={`inline-flex items-center gap-1 px-3 py-1.5 min-h-[44px] text-sm rounded-md disabled:opacity-50 ${
- isDirty ? 'bg-primary-600 hover:bg-primary-700 text-white' : 'border text-text-secondary bg-slate-50'
- }`}
-          >
-            <Save className="w-4 h-4" /> {saving ? 'Saving…' : isDirty ? 'Save changes' : 'Saved'}
-          </button>
-          <button type="button" onClick={() => handlePdf('A4', 'download', 'full')} disabled={saving} className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[44px] text-sm border rounded-md disabled:opacity-50">
-            <Download className="w-4 h-4" /> Download PDF
-          </button>
-          <button type="button" onClick={() => handlePdf('A4', 'print', 'body')} disabled={saving} className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[44px] text-sm border rounded-md disabled:opacity-50" title="Body only — for pre-printed letterhead paper">
-            <Printer className="w-4 h-4" /> Print Letterhead
-          </button>
-          <button type="button" onClick={() => handlePdf('A4', 'print', 'full')} disabled={saving} className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[44px] text-sm border rounded-md disabled:opacity-50" title="Full document with header and footer">
-            <Printer className="w-4 h-4" /> Print Full
+        <div className="flex flex-wrap items-center gap-2">
+          <OverflowMenu
+            label="Print or download"
+            buttonText="Print or download"
+            showLabel
+            icon={Printer}
+            items={[
+              { label: 'Print on letterhead paper', icon: Printer, disabled: saving, onClick: () => handlePdf('A4', 'print', 'body') },
+              { label: 'Print full document', icon: Printer, disabled: saving, onClick: () => handlePdf('A4', 'print', 'full') },
+              { label: 'Download PDF', icon: Download, disabled: saving, separatorBefore: true, onClick: () => handlePdf('A4', 'download', 'full') },
+            ]}
+          />
+          <button type="button" onClick={save} disabled={saving || !isDirty} className="btn btn-primary disabled:opacity-50">
+            <Save className="w-4 h-4" aria-hidden /> {saving ? 'Saving…' : isDirty ? 'Save changes' : 'Saved'}
           </button>
         </div>
       </div>

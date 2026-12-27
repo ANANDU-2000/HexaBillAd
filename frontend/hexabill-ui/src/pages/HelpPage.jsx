@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { 
-  HelpCircle, 
   BookOpen, 
   Mail, 
   Phone, 
@@ -138,14 +137,11 @@ const HelpPage = () => {
         {/* Main content */}
         <div className="flex-1 min-w-0 space-y-6">
         {/* Header */}
-        <div className="bg-white rounded-lg shadow p-6">
+        <div className="rounded-2xl bg-white p-5 shadow-card sm:p-6">
           <div className="flex items-center space-x-3 mb-4">
-            <div className="p-2 bg-primary-100 rounded-lg">
-              <HelpCircle className="h-6 w-6 text-primary-600" />
-            </div>
             <div>
-              <h1 className="text-xl font-semibold text-neutral-900">Help & Support</h1>
-              <p className="text-neutral-600">Find answers and get help with {companyName}</p>
+              <h1 data-keep-size className="text-[22px] font-bold leading-7 tracking-[-0.02em] text-text-primary md:text-[28px] md:leading-[34px]">Help and support</h1>
+              <p className="mt-0.5 text-[15px] text-neutral-500">Find answers and get help with {companyName}</p>
             </div>
           </div>
 

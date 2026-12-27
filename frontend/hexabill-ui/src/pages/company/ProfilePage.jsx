@@ -182,11 +182,8 @@ const ProfilePage = () => {
     <div className="min-h-0">
       <div className="py-2 w-full">
         <div className="mb-6 sm:mb-8">
-          <h1 className="text-xl sm:text-xl font-semibold text-neutral-900 flex items-center gap-2">
-            <User className="h-6 w-6 text-primary-600" />
-            My Profile
-          </h1>
-          <p className="text-sm text-neutral-500 mt-1">Account details and security</p>
+          <h1 data-keep-size className="text-[22px] font-bold leading-7 tracking-[-0.02em] text-text-primary md:text-[28px] md:leading-[34px] md:tracking-[-0.022em]">My profile</h1>
+          <p className="mt-0.5 text-[15px] text-neutral-500">Account details and security</p>
         </div>
 
         <div className="bg-white rounded-2xl shadow-card overflow-hidden mb-6 lg:grid lg:grid-cols-[300px_minmax(0,1fr)]">

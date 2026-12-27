@@ -784,21 +784,21 @@ const SuperAdminTenantDetailPage = () => {
             <p className="text-sm text-neutral-600 mb-4">Account actions and limits. Use Limits tab for rate/storage caps.</p>
             <div className="flex flex-wrap gap-3">
               {tenant?.status?.toLowerCase() === 'suspended' ? (
-                <button type="button" onClick={handleActivate} className="flex items-center gap-2 bg-success text-white px-4 py-2 rounded-lg hover:bg-green-700 font-medium">
+                <button type="button" onClick={handleActivate} className="btn btn-primary">
                   <CheckCircle className="h-4 w-4" /> Activate account
                 </button>
               ) : (
-                <button type="button" onClick={() => setShowSuspendModal(true)} className="flex items-center gap-2 bg-warning-fg text-white px-4 py-2 rounded-lg hover:bg-warning-fg font-medium">
+                <button type="button" onClick={() => setShowSuspendModal(true)} className="btn btn-secondary">
                   <Ban className="h-4 w-4" /> Suspend access
                 </button>
               )}
-              <button type="button" onClick={() => setShowClearDataModal(true)} className="flex items-center gap-2 bg-error text-white px-4 py-2 rounded-lg hover:bg-red-700 font-medium">
+              <button type="button" onClick={() => setShowClearDataModal(true)} className="btn btn-secondary text-error-fg">
                 <Trash2 className="h-4 w-4" /> Clear data
               </button>
-              <button type="button" onClick={() => { setLockoutAction('unlock'); setLockoutEmail(tenant?.users?.[0]?.email || ''); setShowLockoutModal(true) }} className="flex items-center gap-2 bg-neutral-600 text-white px-4 py-2 rounded-lg hover:bg-neutral-700 font-medium">
+              <button type="button" onClick={() => { setLockoutAction('unlock'); setLockoutEmail(tenant?.users?.[0]?.email || ''); setShowLockoutModal(true) }} className="btn btn-secondary">
                 <Lock className="h-4 w-4" /> Login lockout
               </button>
-              <button type="button" onClick={() => setActiveTab('limits')} className="flex items-center gap-2 bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700 font-medium">
+              <button type="button" onClick={() => setActiveTab('limits')} className="btn btn-secondary">
                 <Sliders className="h-4 w-4" /> Limits & rate
               </button>
             </div>

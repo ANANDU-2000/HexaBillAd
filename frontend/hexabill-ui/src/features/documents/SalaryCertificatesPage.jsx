@@ -99,7 +99,7 @@ export default function SalaryCertificatesPage() {
     }
   }
 
-  const scDate = (r) => String(r.certificateDate || '').slice(0, 10)
+  const scDate = (r) => { const iso = String(r.certificateDate || '').slice(0, 10); if (!iso) return ''; const d = new Date(`${iso}T00:00:00`); return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) }
   const scMenu = (r) => [
     { label: 'Edit', icon: Pencil, disabled: busyId === r.id, onClick: () => navigate(`/salary-certificates/${r.id}`) },
     { label: 'Print full document', icon: Printer, disabled: busyId === r.id, onClick: () => handlePdf(r, 'A4', 'print', 'full') },
