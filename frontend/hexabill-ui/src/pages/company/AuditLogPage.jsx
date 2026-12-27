@@ -275,7 +275,7 @@ const AuditLogPage = () => {
 
   const auditColumns = [
     { key: 'createdAt', label: 'Date', mobile: 'hidden', width: '10rem', render: (log) => <span className="whitespace-nowrap tabular-nums text-neutral-600">{formatAuditDateTime(log.createdAt)}</span> },
-    { key: 'userName', label: 'User', mobile: 'hidden', render: (log) => <span className="font-medium text-text-primary">{log.userName || '—'}</span> },
+    { key: 'userName', label: 'User', mobile: 'hidden', render: (log) => <span className="block max-w-[9rem] truncate font-medium text-text-primary 2xl:max-w-[14rem]" title={log.userName || undefined}>{log.userName || '—'}</span> },
     { key: 'action', label: 'Action', mobile: 'hidden', render: (log) => <ActionBadge action={log.action} /> },
     {
       key: 'record',
@@ -285,14 +285,14 @@ const AuditLogPage = () => {
         const view = formatAuditDetails(log.action, log.details)
         return (
           <div className="min-w-0">
-            <div className="text-text-primary [overflow-wrap:anywhere] md:max-w-[16rem]">{view.record}</div>
+            <div className="truncate text-text-primary md:max-w-[9rem] 2xl:max-w-[16rem]" title={typeof view.record === 'string' ? view.record : undefined}>{view.record}</div>
           </div>
         )
       }
     },
     { key: 'phoneTitle', label: 'Record', mobile: 'title', desktop: false, render: (log) => { const v = formatAuditDetails(log.action, log.details); return v.record && v.record !== '—' ? v.record : (v.summary || '—') } },
     { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (log) => [getAuditActionBadge(log.action).label, log.userName, formatAuditDateTime(log.createdAt)].filter(Boolean).join(' · ') },
-    { key: 'summary', label: 'Summary', hideBelow: 'lg', mobile: 'hidden', render: (log) => <div className="max-w-md truncate text-neutral-600">{formatAuditDetails(log.action, log.details).summary}</div> },
+    { key: 'summary', label: 'Summary', hideBelow: 'xl', mobile: 'hidden', render: (log) => <div className="max-w-[12rem] truncate text-neutral-600 2xl:max-w-md" title={formatAuditDetails(log.action, log.details).summary || undefined}>{formatAuditDetails(log.action, log.details).summary}</div> },
   ]
 
   return (

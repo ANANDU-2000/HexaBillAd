@@ -15,7 +15,7 @@ import {
   Trash2,
   CalendarDays
 } from 'lucide-react'
-import { formatCurrency, formatBalance } from '../../utils/currency'
+import { formatCurrency, formatBalanceShort } from '../../utils/currency'
 import toast from 'react-hot-toast'
 import PaymentModal from '../../components/PaymentModal'
 import EditPaymentModal from '../../components/EditPaymentModal'
@@ -1301,7 +1301,7 @@ const SalesLedgerPage = () => {
                                   {prevCustomerGroup.subtotal.totalInvoices} invoices
                                 </td>
                                 <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-slate-700">
-                                  {formatBalance(prevCustomerGroup.subtotal.balance)}
+                                  {formatBalanceShort(prevCustomerGroup.subtotal.balance)}
                                 </td>
                                 <td className={stickyActionCell('bg-[#f7f7f9]')} />
                               </tr>
@@ -1354,7 +1354,7 @@ const SalesLedgerPage = () => {
                             {entry.invoiceNo}
                             <span className={`2xl:hidden ms-1.5 text-[12.5px] font-normal ${entry.type === 'Return' ? 'text-warning-fg' : 'text-neutral-500'}`}>{entry.type}</span>
                           </td>
-                          <td className="max-w-[16rem] truncate whitespace-nowrap px-2 2xl:px-3 py-1.5 lg:py-2 text-xs lg:text-sm text-neutral-900" title={[entry.customerName, entry.paymentMode && entry.paymentMode !== '-' ? entry.paymentMode : ''].filter(Boolean).join(' · ')}>
+                          <td className="max-w-[10rem] xl:max-w-[16rem] truncate whitespace-nowrap px-2 2xl:px-3 py-1.5 lg:py-2 text-xs lg:text-sm text-neutral-900" title={[entry.customerName, entry.paymentMode && entry.paymentMode !== '-' ? entry.paymentMode : ''].filter(Boolean).join(' · ')}>
                             {entry.customerName}
                           </td>
                           <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-neutral-600">
@@ -1483,7 +1483,7 @@ const SalesLedgerPage = () => {
                                 {lastCustomerGroup.subtotal.totalInvoices} invoices
                               </td>
                               <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-slate-700">
-                                {formatBalance(lastCustomerGroup.subtotal.balance)}
+                                {formatBalanceShort(lastCustomerGroup.subtotal.balance)}
                               </td>
                               <td className={stickyActionCell('bg-[#f7f7f9]')} />
                             </tr>
@@ -1615,7 +1615,7 @@ const SalesLedgerPage = () => {
                                 <div>
                                   <div className="text-neutral-600">Balance:</div>
                                   <div className={`font-bold ${prevCustomerGroup.subtotal.balance < 0 ? 'text-success' : prevCustomerGroup.subtotal.balance > 0 ? 'text-text-primary' : 'text-neutral-700'}`}>
-                                    {formatBalance(prevCustomerGroup.subtotal.balance)}
+                                    {formatBalanceShort(prevCustomerGroup.subtotal.balance)}
                                   </div>
                                 </div>
                               </div>
@@ -1714,7 +1714,7 @@ const SalesLedgerPage = () => {
    (entry.type === 'Sale' ? (entry.realPending ?? 0) : (entry.customerBalance ?? 0)) > 0 ? 'text-text-primary' :
    'text-neutral-900'
                             }`}>
-                            {formatBalance(entry.type === 'Sale' ? (entry.realPending ?? 0) : (entry.customerBalance ?? 0))}
+                            {formatBalanceShort(entry.type === 'Sale' ? (entry.realPending ?? 0) : (entry.customerBalance ?? 0))}
                           </div>
                         </div>
                       </div>
@@ -1784,7 +1784,7 @@ const SalesLedgerPage = () => {
                               <div>
                                 <div className="text-neutral-600">Balance:</div>
                                 <div className={`font-bold ${customerGroup.subtotal.balance < 0 ? 'text-success' : customerGroup.subtotal.balance > 0 ? 'text-text-primary' : 'text-neutral-700'}`}>
-                                  {formatBalance(customerGroup.subtotal.balance)}
+                                  {formatBalanceShort(customerGroup.subtotal.balance)}
                                 </div>
                               </div>
                             </div>

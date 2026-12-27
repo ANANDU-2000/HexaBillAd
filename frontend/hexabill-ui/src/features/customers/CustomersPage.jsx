@@ -25,7 +25,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { OverflowMenu, TableSkeleton, ModernTable, ErrorState, Badge, Money, RowMenu, ListPage, ListToolbar, SearchField, Segmented, FilterSelect, Alert } from '../../components/ui'
-import { formatCurrency, formatBalance, formatBalanceWithColor } from '../../utils/currency'
+import { formatCurrency, formatBalanceShort, formatBalanceWithColor } from '../../utils/currency'
 import { moneyTone, moneyWord } from '../../utils/moneyTone'
 import { isAdminOrOwner, canAccessPage } from '../../utils/roles'  // CRITICAL: Multi-tenant role checking
 import { validateEmail } from '../../utils/validation'
@@ -1441,7 +1441,7 @@ const CustomersPage = () => {
                 <p className="text-sm font-medium text-neutral-500">Current Balance</p>
                 <p className={`text-lg font-semibold ${selectedCustomer?.balance < 0 ? 'text-success' : selectedCustomer?.balance > 0 ? 'text-text-primary' : 'text-neutral-600'
  }`}>
-                  {formatBalance(selectedCustomer?.balance || 0)}
+                  {formatBalanceShort(selectedCustomer?.balance || 0)}
                 </p>
               </div>
               <div>
@@ -1537,7 +1537,7 @@ const CustomersPage = () => {
                       </td>
                       <td className={`px-6 py-4 whitespace-nowrap text-sm font-medium ${entry.balance < 0 ? 'text-success' : entry.balance > 0 ? 'text-text-primary' : 'text-neutral-900'
  }`}>
-                        {formatBalance(entry.balance)}
+                        {formatBalanceShort(entry.balance)}
                       </td>
                     </tr>
                   ))

@@ -65,6 +65,15 @@ export const formatBalance = (balance, currency = 'AED') => {
   }
 }
 
+// Balance without accounting shorthand: what they owe shows as a plain amount, money held for
+// them (a credit) says "credit". Used in place of Dr/Cr outside the POS.
+export const formatBalanceShort = (balance, currency = 'AED') => {
+  const safeBalance = Number(balance)
+  const val = Number.isFinite(safeBalance) ? safeBalance : 0
+  if (val < 0) return `${formatCurrency(Math.abs(val), currency)} credit`
+  return formatCurrency(val, currency)
+}
+
 // Plain-language balance for ledger/payment screens (no Dr/Cr accounting shorthand).
 export const formatBalancePlain = (balance, currency = 'AED') => {
   const safeBalance = Number(balance)

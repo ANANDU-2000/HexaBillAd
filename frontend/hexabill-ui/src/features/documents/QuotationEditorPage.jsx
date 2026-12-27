@@ -845,7 +845,7 @@ export default function QuotationEditorPage() {
               <Plus className="w-4 h-4" /> Add another item
             </button>
             <div className="hidden md:block overflow-x-auto border rounded">
-              <table className="min-w-[40rem] w-full text-xs">
+              <table className="min-w-[32rem] w-full text-xs">
                 <thead className="bg-slate-100">
                   <tr>
                     <th className="p-1 text-left w-[38%]">Description</th>

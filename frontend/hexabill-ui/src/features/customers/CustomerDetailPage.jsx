@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate, Link, useLocation } from 'react-router-dom'
 import { ArrowLeft, Edit, Mail, Phone, MapPin, DollarSign, Calendar, FileText, TrendingUp, TrendingDown, RefreshCw, CreditCard, ShieldAlert } from 'lucide-react'
 import { buildCustomerLedgerHref } from '../../utils/customerLedgerUrl'
-import { formatCurrency, formatBalance } from '../../utils/currency'
+import { formatCurrency, formatBalanceShort } from '../../utils/currency'
 import toast from 'react-hot-toast'
 import { customersAPI, legacyAPI } from '../../services/index'
 import { LoadingCard } from '../../components/Loading'
@@ -197,8 +197,8 @@ const CustomerDetailPage = () => {
       {/* Balance first: what the customer owes leads the page */}
       <StatStrip
         items={[
-          { label: 'Current balance', value: formatBalance(customer.balance || 0), tone: (customer.balance || 0) > 0 ? 'danger' : undefined },
-          { label: 'Pending', value: formatBalance(customer.pendingBalance || 0), tone: (customer.pendingBalance || 0) > 0 ? 'danger' : undefined },
+          { label: (customer.balance || 0) < 0 ? 'Credit held' : 'Owes you', value: formatBalanceShort(customer.balance || 0) },
+          { label: 'Unpaid bills', value: formatBalanceShort(customer.pendingBalance || 0) },
           { label: 'Total sales', value: formatCurrency(customer.totalSales || 0) },
           { label: 'Total payments', value: formatCurrency(customer.totalPayments || 0) },
         ]}
@@ -237,7 +237,7 @@ const CustomerDetailPage = () => {
                     <p className="text-xs text-neutral-500">{new Date(entry.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                   </div>
                   <p className={`text-sm font-semibold tabular-nums ${entry.balance > 0 ? 'text-text-primary' : entry.balance < 0 ? 'text-accent' : 'text-neutral-900'}`}>
-                    {formatBalance(entry.balance)}
+                    {formatBalanceShort(entry.balance)}
                   </p>
                 </div>
                 <p className="text-sm text-neutral-700 break-words">{entry.reference || entry.remarks || '—'}</p>
@@ -277,7 +277,7 @@ const CustomerDetailPage = () => {
                       {entry.credit > 0 ? formatCurrency(entry.credit) : '-'}
                     </td>
                     <td className={`px-4 py-3 whitespace-nowrap text-sm text-right font-medium ${entry.balance > 0 ? 'text-text-primary' : entry.balance < 0 ? 'text-success' : 'text-neutral-900'}`}>
-                      {formatBalance(entry.balance)}
+                      {formatBalanceShort(entry.balance)}
                     </td>
                   </tr>
                 ))}

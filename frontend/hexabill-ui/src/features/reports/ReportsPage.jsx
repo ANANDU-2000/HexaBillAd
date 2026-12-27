@@ -2910,8 +2910,8 @@ const ReportsPage = () => {
 
                 {reportData.outstandingBills && reportData.outstandingBills.length > 0 ? (
                   <>
-                  {/* UX-04: the 1000 px table is for 1024 px and wider; tablet portrait uses the cards so amounts stay visible. */}
-                  <div className="hidden lg:block overflow-x-auto w-full">
+                  {/* UX-04: the 900 px table needs 1280 px and wider with the sidebar open; smaller screens use the cards so amounts stay visible. */}
+                  <div className="hidden xl:block overflow-x-auto w-full">
                     <table className="min-w-[900px] w-full divide-y divide-neutral-200">
                       <thead className="bg-neutral-50 sticky top-0 z-10">
                         <tr>
@@ -3003,8 +3003,8 @@ const ReportsPage = () => {
                     </table>
                   </div>
 
-                  {/* Phone and tablet-portrait outstanding-bills cards (lg:hidden) */}
-                  <div className="lg:hidden divide-y divide-neutral-100">
+                  {/* Phone and tablet outstanding-bills cards (xl:hidden) */}
+                  <div className="xl:hidden divide-y divide-neutral-100">
                     {reportData.outstandingBills.map((bill) => {
                       const daysOverdue = bill.daysOverdue ?? 0
                       return (

@@ -404,8 +404,8 @@ const BillingHistoryPage = () => {
   }
 
   const renderInvoiceNumber = (inv) => (
-    <span className="inline-flex items-center gap-1">
-      <span>{inv.invoiceNumber}</span>
+    <span className="flex min-w-0 max-w-full items-center gap-1">
+      <span className="truncate">{inv.invoiceNumber}</span>
       {inv.isLegacy && (
         <Lock
           className="h-3 w-3 text-neutral-400"
@@ -441,19 +441,19 @@ const BillingHistoryPage = () => {
       label: 'Invoice',
       mobile: 'title',
       render: (inv) => (
-        <div className="min-w-0 max-w-[14rem]">
-          <span className={`font-medium [overflow-wrap:anywhere] ${inv.isDeleted ? 'text-neutral-500 line-through' : 'text-text-primary'}`}>{renderInvoiceNumber(inv)}</span>
-          <div className="hidden md:block lg:hidden"><div className="text-[13px] text-neutral-500">{formatDate(inv.invoiceDate)}</div></div>
+        <div className="min-w-0 max-w-[8rem] xl:max-w-[11rem]" title={inv.invoiceNumber}>
+          <span className={`block whitespace-nowrap font-medium ${inv.isDeleted ? 'text-neutral-500 line-through' : 'text-text-primary'}`}>{renderInvoiceNumber(inv)}</span>
+          <div className="hidden md:block xl:hidden"><div className="text-[13px] text-neutral-500">{formatDate(inv.invoiceDate)}</div></div>
         </div>
       )
     },
     { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (inv) => [inv.customerName || 'Cash customer', formatDate(inv.invoiceDate)].join(' · ') },
-    { key: 'invoiceDate', label: 'Date', mobile: 'hidden', hideBelow: 'lg', width: '8.5rem', render: (inv) => <span className="whitespace-nowrap text-neutral-600">{formatDate(inv.invoiceDate)}</span> },
-    { key: 'customerName', label: 'Customer', mobile: 'hidden', render: (inv) => <div className="min-w-[9rem] [overflow-wrap:break-word]">{inv.customerName || <span className="text-neutral-500">Cash customer</span>}</div> },
-    { key: 'subtotal', label: 'Subtotal', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (inv) => <span className="text-neutral-600">{money(inv.subtotal)}</span> },
-    { key: 'vatTotal', label: 'VAT', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (inv) => <span className="text-neutral-600">{money(inv.vatTotal)}</span> },
+    { key: 'invoiceDate', label: 'Date', mobile: 'hidden', hideBelow: 'xl', width: '8.5rem', render: (inv) => <span className="whitespace-nowrap text-neutral-600">{formatDate(inv.invoiceDate)}</span> },
+    { key: 'customerName', label: 'Customer', mobile: 'hidden', render: (inv) => <div className="max-w-[10rem] truncate whitespace-nowrap xl:max-w-[16rem]" title={inv.customerName || 'Cash customer'}>{inv.customerName || <span className="text-neutral-500">Cash customer</span>}</div> },
+    { key: 'subtotal', label: 'Subtotal', align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (inv) => <span className="text-neutral-600">{money(inv.subtotal)}</span> },
+    { key: 'vatTotal', label: 'VAT', align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (inv) => <span className="text-neutral-600">{money(inv.vatTotal)}</span> },
     { key: 'grandTotal', label: 'Total', align: 'right', mobile: 'trailing', render: (inv) => <span className="font-semibold">{money(inv.grandTotal)}</span> },
-    { key: 'paidAmount', label: 'Paid', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (inv) => <span className="text-neutral-600">{money(inv.paidAmount)}</span> },
+    { key: 'paidAmount', label: 'Paid', align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (inv) => <span className="text-neutral-600">{money(inv.paidAmount)}</span> },
     {
       key: 'outstandingBalance',
       label: 'Outstanding',
