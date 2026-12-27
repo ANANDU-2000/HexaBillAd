@@ -380,7 +380,7 @@ const AlertNotifications = () => {
                                     e.stopPropagation()
                                     handleMarkAsResolved(alert.id)
                                   }}
-                                  className="text-xs text-success hover:text-green-800"
+                                  className="text-xs text-success-fg hover:text-green-800"
                                 >
                                   Resolve
                                 </button>

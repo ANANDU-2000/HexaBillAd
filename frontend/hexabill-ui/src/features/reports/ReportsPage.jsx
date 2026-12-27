@@ -1681,7 +1681,7 @@ const ReportsPage = () => {
                   { label: 'Total sales', value: <CountUp value={reportData.summary.totalSales || 0} format={moneyFig} /> },
                   { label: 'Total purchases', value: <CountUp value={reportData.summary.totalPurchases || 0} format={moneyFig} /> },
                   { label: 'Total expenses', value: <CountUp value={reportData.summary.totalExpenses || 0} format={moneyFig} /> },
-                  { label: 'Net profit', value: <span className={(reportData.summary.netProfit || 0) < 0 ? 'text-error' : 'text-text-primary'}><CountUp value={reportData.summary.netProfit || 0} format={moneyFig} /></span> },
+                  { label: 'Net profit', value: <span className={(reportData.summary.netProfit || 0) < 0 ? 'text-error-fg' : 'text-text-primary'}><CountUp value={reportData.summary.netProfit || 0} format={moneyFig} /></span> },
                 ]}
               />
 
@@ -1820,7 +1820,7 @@ const ReportsPage = () => {
                                     {formatCurrency(sale.paidAmount || 0)}
                                   </td>
                                   <td className="px-4 py-3 whitespace-nowrap text-sm text-right font-medium">
-                                    <span className={sale.balance > 0.01 ? 'text-text-primary' : 'text-success'}>
+                                    <span className={sale.balance > 0.01 ? 'text-text-primary' : 'text-success-fg'}>
                                       {formatCurrency(sale.balance || 0)}
                                     </span>
                                   </td>
@@ -1875,7 +1875,7 @@ const ReportsPage = () => {
                       <div className="mt-4 pt-4 border-t border-neutral-200">
                         <div className="flex items-center justify-between">
                           <p className="font-semibold text-neutral-900">Total Sales</p>
-                          <p className="font-bold text-lg text-success">
+                          <p className="font-bold text-lg text-success-fg">
                             {formatCurrency(
                               reportData.products.reduce((sum, p) => sum + (p.sales || 0), 0)
                             )}
@@ -1950,7 +1950,7 @@ const ReportsPage = () => {
                         </div>
                         <div className="text-right">
                           <p className={`font-semibold text-lg ${customer.total > (customer.creditLimit * 0.8)
- ? 'text-error'
+ ? 'text-error-fg'
  : customer.total > (customer.creditLimit * 0.5)
  ? 'text-yellow-600'
  : 'text-neutral-900'
@@ -1969,7 +1969,7 @@ const ReportsPage = () => {
                     <div className="mt-4 pt-4 border-t border-neutral-200">
                       <div className="flex items-center justify-between">
                         <p className="font-semibold text-neutral-900">Total Outstanding</p>
-                        <p className="font-bold text-lg text-error">
+                        <p className="font-bold text-lg text-error-fg">
                           {formatCurrency(
                             reportData.customers.reduce((sum, c) => sum + (c.total || 0), 0)
                           )}
@@ -2095,12 +2095,12 @@ const ReportsPage = () => {
                 <div className="from-red-50 rounded-lg p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-medium text-error">Total Expenses for Selected Period</p>
+                      <p className="text-sm font-medium text-error-fg">Total Expenses for Selected Period</p>
                       <p className="text-3xl font-bold text-red-900 mt-2">
                         {formatCurrency(reportData.summary.totalExpenses || 0)}
                       </p>
                     </div>
-                    <TrendingDown className="h-12 w-12 text-error" />
+                    <TrendingDown className="h-12 w-12 text-error-fg" />
                   </div>
                 </div>
               )}
@@ -2154,16 +2154,16 @@ const ReportsPage = () => {
                         {topBranch.totalSales > 0 && (
                           <p className="text-sm text-neutral-600 mt-1">
                             Profit Margin: <span className={`font-semibold ${
- ((topBranch.profit || 0) / topBranch.totalSales * 100) >= 20 ? 'text-success' :
+ ((topBranch.profit || 0) / topBranch.totalSales * 100) >= 20 ? 'text-success-fg' :
  ((topBranch.profit || 0) / topBranch.totalSales * 100) >= 10 ? 'text-yellow-600' :
- 'text-error'
+ 'text-error-fg'
  }`}>
                               {((topBranch.profit || 0) / topBranch.totalSales * 100).toFixed(1)}%
                             </span>
                           </p>
                         )}
                         {topBranch.growthPercent != null && (
-                          <span className={`inline-flex items-center mt-2 text-sm font-medium ${(topBranch.growthPercent || 0) >= 0 ? 'text-success' : 'text-error'}`}>
+                          <span className={`inline-flex items-center mt-2 text-sm font-medium ${(topBranch.growthPercent || 0) >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>
                             {(topBranch.growthPercent || 0) >= 0 ? '↑' : '↓'} {Math.abs(topBranch.growthPercent || 0).toFixed(1)}% vs previous period
                           </span>
                         )}
@@ -2210,17 +2210,17 @@ const ReportsPage = () => {
                                   </td>
                                   <td className="px-4 py-3 text-sm text-right text-neutral-900">{formatCurrency(row.totalSales || 0)}</td>
                                   <td className="px-4 py-3 text-sm text-right text-warning-fg">{formatCurrency(row.costOfGoodsSold || 0)}</td>
-                                  <td className="px-4 py-3 text-sm text-right text-error">{formatCurrency(row.totalExpenses || 0)}</td>
-                                  <td className={`px-4 py-3 text-sm text-right font-medium ${(row.profit || 0) >= 0 ? 'text-success' : 'text-error'}`}>
+                                  <td className="px-4 py-3 text-sm text-right text-error-fg">{formatCurrency(row.totalExpenses || 0)}</td>
+                                  <td className={`px-4 py-3 text-sm text-right font-medium ${(row.profit || 0) >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>
                                     {formatCurrency(row.profit || 0)}
                                   </td>
                                   <td className="px-4 py-3 text-right text-sm">
                                     {/* FIX: Add profitability/margin metric instead of just sales volume */}
                                     {row.totalSales > 0 ? (
                                       <span className={`font-medium ${
- ((row.profit || 0) / row.totalSales * 100) >= 20 ? 'text-success' :
+ ((row.profit || 0) / row.totalSales * 100) >= 20 ? 'text-success-fg' :
  ((row.profit || 0) / row.totalSales * 100) >= 10 ? 'text-yellow-600' :
- 'text-error'
+ 'text-error-fg'
  }`}>
                                         {((row.profit || 0) / row.totalSales * 100).toFixed(1)}%
                                       </span>
@@ -2230,7 +2230,7 @@ const ReportsPage = () => {
                                   </td>
                                   <td className="px-4 py-3 text-right">
                                     {row.growthPercent != null ? (
-                                      <span className={row.growthPercent >= 0 ? 'text-success' : 'text-error'}>
+                                      <span className={row.growthPercent >= 0 ? 'text-success-fg' : 'text-error-fg'}>
                                         {row.growthPercent >= 0 ? '↑' : '↓'} {Math.abs(row.growthPercent).toFixed(1)}%
                                       </span>
                                     ) : (
@@ -2249,8 +2249,8 @@ const ReportsPage = () => {
                                     <td className="px-4 py-2 text-sm text-neutral-700 pl-8">↳ {rt.routeName || rt.name}</td>
                                     <td className="px-4 py-2 text-sm text-right text-neutral-700">{formatCurrency(rt.totalSales || 0)}</td>
                                     <td className="px-4 py-2 text-sm text-right text-warning-fg">{formatCurrency(rt.costOfGoodsSold || 0)}</td>
-                                    <td className="px-4 py-2 text-sm text-right text-error">{formatCurrency(rt.totalExpenses || 0)}</td>
-                                    <td className={`px-4 py-2 text-sm text-right font-medium ${(rt.profit || 0) >= 0 ? 'text-success' : 'text-error'}`}>
+                                    <td className="px-4 py-2 text-sm text-right text-error-fg">{formatCurrency(rt.totalExpenses || 0)}</td>
+                                    <td className={`px-4 py-2 text-sm text-right font-medium ${(rt.profit || 0) >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>
                                       {formatCurrency(rt.profit || 0)}
                                     </td>
                                     <td className="px-4 py-2" />
@@ -2336,8 +2336,8 @@ const ReportsPage = () => {
                                 <td className="px-4 py-3 text-sm font-medium text-primary-600">{rt.routeName || rt.name}</td>
                                 <td className="px-4 py-3 text-sm text-right text-neutral-900">{formatCurrency(rt.totalSales || 0)}</td>
                                 <td className="px-4 py-3 text-sm text-right text-warning-fg">{formatCurrency(rt.costOfGoodsSold ?? 0)}</td>
-                                <td className="px-4 py-3 text-sm text-right text-error">{formatCurrency(rt.totalExpenses || 0)}</td>
-                                <td className={`px-4 py-3 text-sm text-right font-medium ${(rt.profit ?? 0) >= 0 ? 'text-success' : 'text-error'}`}>
+                                <td className="px-4 py-3 text-sm text-right text-error-fg">{formatCurrency(rt.totalExpenses || 0)}</td>
+                                <td className={`px-4 py-3 text-sm text-right font-medium ${(rt.profit ?? 0) >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>
                                   {formatCurrency(rt.profit ?? 0)}
                                 </td>
                               </tr>
@@ -2423,7 +2423,7 @@ const ReportsPage = () => {
                     <div className="bg-white rounded-sm p-4 border border-neutral-200 ">
                       <p className="text-xs font-medium text-success-fg">0-30 Days</p>
                       <p className="text-lg font-bold text-green-900">{formatCurrency(reportData.agingReport.bucket0_30?.total || 0)}</p>
-                      <p className="text-xs text-success">{reportData.agingReport.bucket0_30?.count || 0} invoices</p>
+                      <p className="text-xs text-success-fg">{reportData.agingReport.bucket0_30?.count || 0} invoices</p>
                     </div>
                     <div className="bg-white rounded-sm p-4 border border-neutral-200 ">
                       <p className="text-xs font-medium text-yellow-700">31-60 Days</p>
@@ -2438,7 +2438,7 @@ const ReportsPage = () => {
                     <div className="bg-white rounded-sm p-4 border border-neutral-200 ">
                       <p className="text-xs font-medium text-error-fg">90+ Days</p>
                       <p className="text-lg font-bold text-red-900">{formatCurrency(reportData.agingReport.bucket90Plus?.total || 0)}</p>
-                      <p className="text-xs text-error">{reportData.agingReport.bucket90Plus?.count || 0} invoices</p>
+                      <p className="text-xs text-error-fg">{reportData.agingReport.bucket90Plus?.count || 0} invoices</p>
                     </div>
                     <div className="bg-neutral-100 rounded-lg p-4 border border-neutral-200">
                       <p className="text-xs font-medium text-neutral-600">Total Outstanding</p>
@@ -2465,7 +2465,7 @@ const ReportsPage = () => {
                               <td className="px-4 py-2 text-sm">{inv.customerName || inv.customer_name || '—'}</td>
                               <td className="px-4 py-2 text-sm">{inv.invoiceDate ? new Date(inv.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</td>
                               <td className="px-4 py-2 text-sm text-right font-medium">{formatCurrency(inv.balanceAmount ?? inv.balance_amount ?? 0)}</td>
-                              <td className={`px-4 py-2 text-sm text-right ${(inv.daysOverdue ?? inv.days_overdue ?? 0) > 90 ? 'text-error font-medium' : ''}`}>
+                              <td className={`px-4 py-2 text-sm text-right ${(inv.daysOverdue ?? inv.days_overdue ?? 0) > 90 ? 'text-error-fg font-medium' : ''}`}>
                                 {inv.daysOverdue ?? inv.days_overdue ?? 0}
                               </td>
                             </tr>
@@ -2523,7 +2523,7 @@ const ReportsPage = () => {
                     <div className="bg-white rounded-sm p-4 border border-neutral-200 ">
                       <p className="text-xs font-medium text-success-fg">0-30 Days</p>
                       <p className="text-lg font-bold text-green-900">{formatCurrency(reportData.apAgingReport.bucket0_30?.total || 0)}</p>
-                      <p className="text-xs text-success">{reportData.apAgingReport.bucket0_30?.count || 0} suppliers</p>
+                      <p className="text-xs text-success-fg">{reportData.apAgingReport.bucket0_30?.count || 0} suppliers</p>
                     </div>
                     <div className="bg-white rounded-sm p-4 border border-neutral-200 ">
                       <p className="text-xs font-medium text-yellow-700">31-60 Days</p>
@@ -2538,7 +2538,7 @@ const ReportsPage = () => {
                     <div className="bg-white rounded-sm p-4 border border-neutral-200 ">
                       <p className="text-xs font-medium text-error-fg">90+ Days</p>
                       <p className="text-lg font-bold text-red-900">{formatCurrency(reportData.apAgingReport.bucket90Plus?.total || 0)}</p>
-                      <p className="text-xs text-error">{reportData.apAgingReport.bucket90Plus?.count || 0} suppliers</p>
+                      <p className="text-xs text-error-fg">{reportData.apAgingReport.bucket90Plus?.count || 0} suppliers</p>
                     </div>
                     <div className="bg-neutral-100 rounded-lg p-4 border border-neutral-200">
                       <p className="text-xs font-medium text-neutral-600">Total Outstanding</p>
@@ -2562,7 +2562,7 @@ const ReportsPage = () => {
                             <tr key={item.supplierName + idx}>
                               <td className="px-4 py-2 text-sm font-medium">{item.supplierName}</td>
                               <td className="px-4 py-2 text-sm text-right font-medium">{formatCurrency(item.balance || 0)}</td>
-                              <td className={`px-4 py-2 text-sm text-right ${(item.daysOverdue ?? 0) > 90 ? 'text-error font-medium' : ''}`}>{item.daysOverdue ?? 0}</td>
+                              <td className={`px-4 py-2 text-sm text-right ${(item.daysOverdue ?? 0) > 90 ? 'text-error-fg font-medium' : ''}`}>{item.daysOverdue ?? 0}</td>
                               <td className="px-4 py-2 text-sm">{item.agingBucket || '—'}</td>
                             </tr>
                           ))}
@@ -2624,7 +2624,7 @@ const ReportsPage = () => {
                   )}
                   <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                     <div className="bg-success-bg rounded-lg p-6 border border-success-border">
-                      <p className="text-sm font-medium text-success">Total Sales</p>
+                      <p className="text-sm font-medium text-success-fg">Total Sales</p>
                       <p className="text-2xl font-bold text-green-900 mt-2">
                         {formatCurrency(reportData.profitLoss.totalSales || 0)}
                       </p>
@@ -2647,7 +2647,7 @@ const ReportsPage = () => {
                       </p>
                     </div>
                     <div className="bg-error-bg rounded-lg p-6 border border-error-border">
-                      <p className="text-sm font-medium text-error">Total Expenses</p>
+                      <p className="text-sm font-medium text-error-fg">Total Expenses</p>
                       <p className="text-2xl font-bold text-red-900 mt-2">
                         {formatCurrency(reportData.profitLoss.totalExpenses || 0)}
                       </p>
@@ -2669,8 +2669,8 @@ const ReportsPage = () => {
                         </p>
                       </div>
                       {(reportData.profitLoss.netProfit || 0) >= 0
-                        ? <TrendingUp className="h-16 w-16 text-success" />
-                        : <TrendingDown className="h-16 w-16 text-error" />}
+                        ? <TrendingUp className="h-16 w-16 text-success-fg" />
+                        : <TrendingDown className="h-16 w-16 text-error-fg" />}
                     </div>
                   </div>
 
@@ -2728,15 +2728,15 @@ const ReportsPage = () => {
                       </div>
                       <div className="flex justify-between items-center py-2 border-b">
                         <span className="text-neutral-700">Less: Cost of Goods Sold (COGS)</span>
-                        <span className="font-semibold text-error">-{formatCurrency(reportData.profitLoss.costOfGoodsSold || 0)}</span>
+                        <span className="font-semibold text-error-fg">-{formatCurrency(reportData.profitLoss.costOfGoodsSold || 0)}</span>
                       </div>
                       <div className="flex justify-between items-center py-2 border-b-2 border-neutral-300">
                         <span className="font-semibold text-neutral-900">Gross Profit</span>
-                        <span className="font-bold text-success">{formatCurrency(reportData.profitLoss.grossProfit || 0)}</span>
+                        <span className="font-bold text-success-fg">{formatCurrency(reportData.profitLoss.grossProfit || 0)}</span>
                       </div>
                       <div className="flex justify-between items-center py-2 border-b">
                         <span className="text-neutral-700">Less: Operating Expenses</span>
-                        <span className="font-semibold text-error">-{formatCurrency(reportData.profitLoss.totalExpenses || 0)}</span>
+                        <span className="font-semibold text-error-fg">-{formatCurrency(reportData.profitLoss.totalExpenses || 0)}</span>
                       </div>
                       <div className="flex justify-between items-center py-3 border-t-2 border-neutral-400 bg-neutral-50 rounded px-3">
                         <span className="font-bold text-lg text-neutral-900">Net Profit / Loss</span>
@@ -2784,9 +2784,9 @@ const ReportsPage = () => {
                             <td className="px-4 py-3 font-medium text-neutral-900">{row.branchName}</td>
                             <td className="px-4 py-3 text-right text-neutral-600">{row.invoiceCount ?? 0}</td>
                             <td className="px-4 py-3 text-right font-medium text-success-fg">{formatCurrency(row.sales ?? 0)}</td>
-                            <td className="px-4 py-3 text-right text-error">{formatCurrency(row.costOfGoodsSold ?? 0)}</td>
+                            <td className="px-4 py-3 text-right text-error-fg">{formatCurrency(row.costOfGoodsSold ?? 0)}</td>
                             <td className="px-4 py-3 text-right font-medium text-primary-700">{formatCurrency(row.grossProfit ?? 0)}</td>
-                            <td className="px-4 py-3 text-right text-error">{formatCurrency(row.expenses ?? 0)}</td>
+                            <td className="px-4 py-3 text-right text-error-fg">{formatCurrency(row.expenses ?? 0)}</td>
                             <td className={`px-4 py-3 text-right font-bold ${(row.netProfit ?? 0) >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>
                               {formatCurrency(row.netProfit ?? 0)}
                             </td>
@@ -2811,9 +2811,9 @@ const ReportsPage = () => {
                           </div>
                           <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
                             <div className="flex justify-between"><span className="text-neutral-500">Sales</span><span className="font-medium text-success-fg tabular-nums">{formatCurrency(row.sales ?? 0)}</span></div>
-                            <div className="flex justify-between"><span className="text-neutral-500">COGS</span><span className="text-error tabular-nums">{formatCurrency(row.costOfGoodsSold ?? 0)}</span></div>
+                            <div className="flex justify-between"><span className="text-neutral-500">COGS</span><span className="text-error-fg tabular-nums">{formatCurrency(row.costOfGoodsSold ?? 0)}</span></div>
                             <div className="flex justify-between"><span className="text-neutral-500">Gross profit</span><span className="font-medium text-primary-700 tabular-nums">{formatCurrency(row.grossProfit ?? 0)}</span></div>
-                            <div className="flex justify-between"><span className="text-neutral-500">Expenses</span><span className="text-error tabular-nums">{formatCurrency(row.expenses ?? 0)}</span></div>
+                            <div className="flex justify-between"><span className="text-neutral-500">Expenses</span><span className="text-error-fg tabular-nums">{formatCurrency(row.expenses ?? 0)}</span></div>
                             <div className="flex justify-between"><span className="text-neutral-500">Net profit</span><span className={`font-bold tabular-nums ${netProfit >= 0 ? 'text-text-primary' : 'text-error-fg'}`}>{formatCurrency(netProfit)}</span></div>
                             <div className="flex justify-between"><span className="text-neutral-500">Net margin</span><span className="text-neutral-700 tabular-nums">{(row.netProfitMarginPercent ?? 0).toFixed(1)}%</span></div>
                           </div>
@@ -2960,7 +2960,7 @@ const ReportsPage = () => {
                                   ? Math.max(0, Math.floor((Date.now() - dueDate.getTime()) / 86400000))
                                   : 0)
                                 return daysOverdue > 0 ? (
-                                  <span className={`font-medium ${daysOverdue > 90 ? 'text-error' :
+                                  <span className={`font-medium ${daysOverdue > 90 ? 'text-error-fg' :
  daysOverdue > 60 ? 'text-slate-700' :
  'text-yellow-600'
  }`}>
@@ -2989,10 +2989,10 @@ const ReportsPage = () => {
                           <td colSpan="4" className="px-4 py-3 text-right text-sm font-semibold text-neutral-900">
                             Total Outstanding:
                           </td>
-                          <td className="px-4 py-3 text-right text-sm font-semibold text-success">
+                          <td className="px-4 py-3 text-right text-sm font-semibold text-success-fg">
                             {formatCurrency(reportData.outstandingBills.reduce((sum, b) => sum + b.paidAmount, 0))}
                           </td>
-                          <td className="px-4 py-3 text-right text-sm font-bold text-error">
+                          <td className="px-4 py-3 text-right text-sm font-bold text-error-fg">
                             {formatCurrency(reportData.outstandingBills.reduce((sum, b) => sum + b.balanceAmount, 0))}
                           </td>
                           <td colSpan="3"></td>
@@ -3018,7 +3018,7 @@ const ReportsPage = () => {
                           </div>
                           <p className="text-xs text-neutral-500 mb-2">{new Date(bill.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                             {daysOverdue > 0 && (
-                              <span className={`ml-2 font-medium ${daysOverdue > 90 ? 'text-error' : daysOverdue > 60 ? 'text-slate-700' : 'text-yellow-600'}`}>
+                              <span className={`ml-2 font-medium ${daysOverdue > 90 ? 'text-error-fg' : daysOverdue > 60 ? 'text-slate-700' : 'text-yellow-600'}`}>
                                 {daysOverdue} days overdue
                               </span>
                             )}
@@ -3030,11 +3030,11 @@ const ReportsPage = () => {
                             </div>
                             <div>
                               <p className="text-xs text-neutral-500">Paid</p>
-                              <p className="text-success tabular-nums">{formatCurrency(bill.paidAmount)}</p>
+                              <p className="text-success-fg tabular-nums">{formatCurrency(bill.paidAmount)}</p>
                             </div>
                             <div>
                               <p className="text-xs text-neutral-500">Balance</p>
-                              <p className="font-semibold text-error tabular-nums">{formatCurrency(bill.balanceAmount)}</p>
+                              <p className="font-semibold text-error-fg tabular-nums">{formatCurrency(bill.balanceAmount)}</p>
                             </div>
                           </div>
                           {bill.customerId && (
@@ -3735,7 +3735,7 @@ const ReportsPage = () => {
                                         toast.error(error?.response?.data?.message || 'Failed to clear cheque')
                                       }
                                     }}
-                                    className="text-success hover:text-green-800 font-medium"
+                                    className="text-success-fg hover:text-green-800 font-medium"
                                   >
                                     Clear
                                   </button>
@@ -3754,7 +3754,7 @@ const ReportsPage = () => {
                                         toast.error(error?.response?.data?.message || 'Failed to bounce cheque')
                                       }
                                     }}
-                                    className="text-error hover:text-red-800 font-medium"
+                                    className="text-error-fg hover:text-red-800 font-medium"
                                   >
                                     Bounce
                                   </button>
@@ -3812,11 +3812,11 @@ const ReportsPage = () => {
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-neutral-900">
                             {formatCurrency(staff.totalBilled)}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-success">
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-success-fg">
                             {formatCurrency(staff.cashCollected)}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-right">
-                            <span className={staff.collectionRatePercent >= 80 ? 'text-success font-medium' : staff.collectionRatePercent >= 50 ? 'text-yellow-600' : 'text-error'}>
+                            <span className={staff.collectionRatePercent >= 80 ? 'text-success-fg font-medium' : staff.collectionRatePercent >= 50 ? 'text-yellow-600' : 'text-error-fg'}>
                               {staff.collectionRatePercent}%
                             </span>
                           </td>

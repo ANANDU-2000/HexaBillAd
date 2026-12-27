@@ -19,7 +19,7 @@ export default function ActionCard ({
     return (
       <div className="space-y-2 rounded-lg border border-neutral-200 bg-white p-3.5 text-neutral-900" data-testid={testId ? `${testId}-success` : undefined}>
         <div className="flex items-center gap-2 text-sm font-semibold text-success-fg">
-          <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />
+          <CheckCircle2 className="h-4 w-4 text-success-fg" aria-hidden="true" />
           <span>{success.title}</span>
         </div>
         {success.message && <p className="text-sm text-neutral-700">{success.message}</p>}

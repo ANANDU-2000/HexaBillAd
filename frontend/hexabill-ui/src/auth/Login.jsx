@@ -18,7 +18,7 @@ const AuthField = forwardRef(function AuthField({ id, label, error, icon: Icon, 
     <div className="space-y-1 text-start">
       <label htmlFor={id} className="block text-sm font-semibold leading-[1.4] text-neutral-800 dark:text-[#8B9BB4]">
         {label}
-        <span className="ms-1 text-error" aria-hidden="true">*</span>
+        <span className="ms-1 text-error-fg" aria-hidden="true">*</span>
       </label>
       <div className="relative">
         {Icon && (
@@ -35,7 +35,7 @@ const AuthField = forwardRef(function AuthField({ id, label, error, icon: Icon, 
         {end && <div className="absolute inset-y-0 end-0 flex items-center">{end}</div>}
       </div>
       {error && (
-        <p id={errorId} className="text-xs leading-[1.4] text-error dark:text-red-400">{error}</p>
+        <p id={errorId} className="text-xs leading-[1.4] text-error-fg dark:text-red-400">{error}</p>
       )}
     </div>
   )

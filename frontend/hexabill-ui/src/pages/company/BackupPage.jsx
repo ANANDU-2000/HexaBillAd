@@ -33,8 +33,8 @@ const formatBytes = (bytes) => {
 const zoneLabel = (id) => ZONES.find((zone) => zone.id === id)?.label || id || 'UTC'
 
 const StatusIcon = ({ status }) => {
-  if (status === 'Automatic backup active' || status === 'Connected') return <CheckCircle className="h-5 w-5 text-success" aria-hidden="true" />
-  if (status === 'Needs attention' || status === 'Configured, device offline' || status === 'Disconnected') return <AlertCircle className="h-5 w-5 text-warning" aria-hidden="true" />
+  if (status === 'Automatic backup active' || status === 'Connected') return <CheckCircle className="h-5 w-5 text-success-fg" aria-hidden="true" />
+  if (status === 'Needs attention' || status === 'Configured, device offline' || status === 'Disconnected') return <AlertCircle className="h-5 w-5 text-warning-fg" aria-hidden="true" />
   if (status === 'Running') return <RefreshCw className="h-5 w-5 text-primary-600 animate-spin motion-reduce:animate-none" aria-hidden="true" />
   return <ShieldCheck className="h-5 w-5 text-neutral-500" aria-hidden="true" />
 }

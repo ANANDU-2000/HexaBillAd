@@ -898,7 +898,7 @@ const VatReturnPage = () => {
           Q1–Q4 = Feb–Apr, May–Jul, Aug–Oct, Nov–Jan. Use a full quarter or full year range.
         </p>
         {loadError && (
-          <p className="mt-3 text-sm text-error">
+          <p className="mt-3 text-sm text-error-fg">
             VAT data could not be loaded. Check your connection and period.
           </p>
         )}
@@ -925,7 +925,7 @@ const VatReturnPage = () => {
             <p className="text-red-800 font-medium">Error loading VAT return</p>
             <p className="mt-2 text-sm text-error-fg">{loadError.message}</p>
             {loadError.status != null && (
-              <p className="mt-1 text-xs text-error font-mono">HTTP {loadError.status}</p>
+              <p className="mt-1 text-xs text-error-fg font-mono">HTTP {loadError.status}</p>
             )}
             {loadError.correlationId && (
               <div className="mt-2 flex flex-wrap items-center justify-center gap-2 text-xs text-error-fg">
@@ -947,10 +947,10 @@ const VatReturnPage = () => {
               </div>
             )}
             {loadError.url && (
-              <p className="mt-1 text-xs text-error font-mono break-all" title={loadError.url}>{loadError.url}</p>
+              <p className="mt-1 text-xs text-error-fg font-mono break-all" title={loadError.url}>{loadError.url}</p>
             )}
             {(loadError.errors && loadError.errors.length > 0) && (
-              <p className="mt-2 text-xs text-error font-mono">Details: {loadError.errors[0]}</p>
+              <p className="mt-2 text-xs text-error-fg font-mono">Details: {loadError.errors[0]}</p>
             )}
             <button
               type="button"
@@ -977,7 +977,7 @@ const VatReturnPage = () => {
           {/* Key figures first: what you collected, what you can reclaim, what you owe and by when */}
           <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr]" aria-label="VAT for this period">
             <div className="rounded-2xl bg-white p-4 sm:p-5">
-              <p className="text-[13px] font-medium text-[#248A3D]">Output VAT <span className="font-normal text-neutral-500">· on sales</span></p>
+              <p className="text-[13px] font-medium text-success-fg">Output VAT <span className="font-normal text-neutral-500">· on sales</span></p>
               <p className="mt-1 text-[22px] sm:text-[19px] lg:text-[22px] font-bold tabular-nums tracking-[-0.01em] text-neutral-900">{moneyText(formatCurrency(standardOutputVat))}</p>
             </div>
             <div className="rounded-2xl bg-white p-4 sm:p-5">
@@ -986,7 +986,7 @@ const VatReturnPage = () => {
             </div>
             <div className="order-first rounded-2xl bg-white p-4 sm:col-span-2 sm:p-5 lg:col-span-1 ring-1 ring-inset ring-black/[0.04]">
               <p className="text-[13px] font-medium text-neutral-500">Net VAT {netVatPayable >= 0 ? 'to pay' : 'to reclaim'}</p>
-              <p className={`mt-1 text-[30px] lg:text-[34px] font-bold tabular-nums tracking-[-0.02em] ${daysUntilDue != null && daysUntilDue <= 0 && netVatPayable > 0 ? 'text-[#D70015]' : netVatPayable < 0 ? 'text-[#248A3D]' : 'text-neutral-900'}`}>{formatCurrency(Math.abs(netVatPayable))}</p>
+              <p className={`mt-1 text-[30px] lg:text-[34px] font-bold tabular-nums tracking-[-0.02em] ${daysUntilDue != null && daysUntilDue <= 0 && netVatPayable > 0 ? 'text-[#D70015]' : netVatPayable < 0 ? 'text-success-fg' : 'text-neutral-900'}`}>{formatCurrency(Math.abs(netVatPayable))}</p>
               <p className="mt-0.5 text-xs text-neutral-500">
                 {v?.dueDate ? <>Due {new Date(v.dueDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</> : 'Due date not set'}
                 {daysUntilDue != null && daysUntilDue <= 0 && <span className="font-medium text-error-fg"> · overdue</span>}
@@ -997,7 +997,7 @@ const VatReturnPage = () => {
           {/* SYS001 calculation error banner */}
           {hasSys001 && (
             <div className="rounded-sm border border-neutral-200 bg-white p-4 flex items-start gap-2">
-              <AlertTriangle className="h-5 w-5 text-error flex-shrink-0 mt-0.5" />
+              <AlertTriangle className="h-5 w-5 text-error-fg flex-shrink-0 mt-0.5" />
               <div>
                 <p className="text-sm font-medium text-red-800">Calculation error — partial data shown.</p>
                 <p className="text-sm text-error-fg mt-1">{issues.find(i => i.ruleId === 'SYS001')?.message}</p>
@@ -1031,7 +1031,7 @@ const VatReturnPage = () => {
                       {backfilling ? 'Fixing…' : 'Fix missing VatScenario'}
                     </button>
                   )}
-                  <button type="button" onClick={() => setValidationExpanded(!validationExpanded)} className="text-error text-xs font-medium">
+                  <button type="button" onClick={() => setValidationExpanded(!validationExpanded)} className="text-error-fg text-xs font-medium">
                     {validationExpanded ? 'Hide details' : 'Show details'}
                   </button>
                 </div>
@@ -1057,14 +1057,14 @@ const VatReturnPage = () => {
                   <li key={idx}>{i.message}</li>
                 ))}
                 {issues.length > 5 && (
-                  <li className="text-warning">…and {issues.length - 5} more</li>
+                  <li className="text-warning-fg">…and {issues.length - 5} more</li>
                 )}
               </ul>
             </div>
           )}
           {false && issues.length === 0 && v && (
             <div className="rounded-xl bg-green-50 px-4 py-2.5 flex items-center gap-2">
-              <CheckCircle className="h-4 w-4 text-[#248A3D]" aria-hidden="true" />
+              <CheckCircle className="h-4 w-4 text-success-fg" aria-hidden="true" />
               <p className="text-sm text-green-800 font-medium">All validation checks passed</p>
             </div>
           )}
@@ -1397,7 +1397,7 @@ const VatReturnPage = () => {
                 <p className="text-lg font-semibold text-warning-fg mt-0.5">
                   {v?.dueDate ? new Date(v.dueDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
                 </p>
-                {daysUntilDue != null && daysUntilDue <= 0 && <p className="text-xs font-medium text-error">Overdue</p>}
+                {daysUntilDue != null && daysUntilDue <= 0 && <p className="text-xs font-medium text-error-fg">Overdue</p>}
                 {daysUntilDue != null && daysUntilDue > 0 && <p className="text-xs text-neutral-600">{daysUntilDue} days left</p>}
               </div>
             </div>
@@ -1580,7 +1580,7 @@ const VatReturnPage = () => {
                           <span className="w-6 h-6 rounded-full bg-red-100 text-error-fg flex items-center justify-center text-xs font-bold">{expensesExcludedReasons.TaxClaimableNo}</span>
                           <div>
                             <p className="text-xs font-medium text-red-800">Not Tax Claimable</p>
-                            <p className="text-micro text-error">Mark as ITC on Expenses page</p>
+                            <p className="text-micro text-error-fg">Mark as ITC on Expenses page</p>
                           </div>
                         </div>
                       )}
@@ -1589,7 +1589,7 @@ const VatReturnPage = () => {
                           <span className="w-6 h-6 rounded-full bg-warning-bg text-warning-fg flex items-center justify-center text-xs font-bold">{expensesExcludedReasons.ClaimableZero}</span>
                           <div>
                             <p className="text-xs font-medium text-warning-fg">Zero Claimable VAT</p>
-                            <p className="text-micro text-warning">Enable VAT on these expenses</p>
+                            <p className="text-micro text-warning-fg">Enable VAT on these expenses</p>
                           </div>
                         </div>
                       )}

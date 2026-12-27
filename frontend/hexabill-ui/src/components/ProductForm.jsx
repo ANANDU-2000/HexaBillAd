@@ -333,7 +333,7 @@ const ProductForm = ({ product, saving = false, onSave, onCancel, initialBarcode
     || SCAN_STATUS_LABEL[barcodeScanStatus]
     || (barcodeScanOn ? 'Starting camera…' : '')
 
-  const fieldError = (name) => fieldErrors[name] && <p id={`product-${name}-error`} className="mt-1 text-xs text-error">{fieldErrors[name]}</p>
+  const fieldError = (name) => fieldErrors[name] && <p id={`product-${name}-error`} className="mt-1 text-xs text-error-fg">{fieldErrors[name]}</p>
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-2 sm:p-4">
@@ -354,7 +354,7 @@ const ProductForm = ({ product, saving = false, onSave, onCancel, initialBarcode
         <form onSubmit={handleSubmit} noValidate className="flex flex-col flex-1 min-h-0">
           <div className="overflow-y-auto flex-1 px-4 py-3 space-y-3">
             {Object.values(fieldErrors).some(Boolean) && (
-              <div role="alert" className="rounded-md border border-error bg-error/5 p-3 text-sm text-error">
+              <div role="alert" className="rounded-md border border-error bg-error/5 p-3 text-sm text-error-fg">
                 Review the highlighted fields. Your other values have been kept.
               </div>
             )}

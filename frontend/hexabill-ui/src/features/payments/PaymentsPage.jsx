@@ -1339,14 +1339,14 @@ const PaymentsPage = () => {
                           <p className="text-xs text-neutral-600">
                             {new Date(inv.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} • 
                             {inv.daysOverdue > 0 ? (
-                              <span className="text-error font-semibold"> {inv.daysOverdue} days overdue</span>
+                              <span className="text-error-fg font-semibold"> {inv.daysOverdue} days overdue</span>
                             ) : (
-                              <span className="text-success"> Not due yet</span>
+                              <span className="text-success-fg"> Not due yet</span>
                             )}
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="text-sm font-semibold text-error">{money(inv.balanceAmount)}</p>
+                          <p className="text-sm font-semibold text-error-fg">{money(inv.balanceAmount)}</p>
                           <button
                             type="button"
                             onClick={() => {
@@ -1447,7 +1447,7 @@ const PaymentsPage = () => {
                   <DollarSign className="h-4 w-4 text-slate-500 mt-1 mr-2" />
                   <div>
                     <p className="text-xs text-neutral-500">Account Balance</p>
-                    <p className={`text-sm font-medium ${(selectedCustomerDetails.balance || 0) < 0 ? 'text-success' : (selectedCustomerDetails.balance || 0) > 0 ? 'text-text-primary' : 'text-neutral-600'}`}>
+                    <p className={`text-sm font-medium ${(selectedCustomerDetails.balance || 0) < 0 ? 'text-success-fg' : (selectedCustomerDetails.balance || 0) > 0 ? 'text-text-primary' : 'text-neutral-600'}`}>
                       {balance(selectedCustomerDetails.balance || 0)}
                     </p>
                   </div>
@@ -1603,7 +1603,7 @@ const PaymentsPage = () => {
                     onChange={(e) => onInvoice(e.target.value)}
                   />
                   {payment.customerId && !info?.loading && (
-                    <p className={`mt-0.5 text-xs ${overpay ? 'text-error' : 'text-neutral-500'}`}>
+                    <p className={`mt-0.5 text-xs ${overpay ? 'text-error-fg' : 'text-neutral-500'}`}>
                       {invoices.length ? `Owes ${balance(owed)} on ${invoices.length} invoice${invoices.length === 1 ? '' : 's'}` : 'No unpaid invoices'}
                       {capacity != null && typed > 0 && !overpay && typed < capacity - 0.01 ? ` · partial, ${balance(capacity - typed)} stays due` : ''}
                       {overpay ? ` · more than ${balance(capacity)} due` : ''}
@@ -1636,7 +1636,7 @@ const PaymentsPage = () => {
                   {!savedBatch && bulkPayments.length > 1 ? (
                     <button type="button" aria-label={`Remove payment ${index + 1}`} title="Remove"
                       onClick={() => setBulkPayments(bulkPayments.filter((_, i) => i !== index))}
-                      className="rounded p-1 text-slate-500 hover:bg-red-50 hover:text-error"><X className="h-4 w-4" /></button>
+                      className="rounded p-1 text-slate-500 hover:bg-red-50 hover:text-error-fg"><X className="h-4 w-4" /></button>
                   ) : savedBatch ? (
                     <span className="hidden text-xs text-neutral-500 md:inline" title={payment.confirmed ? 'Confirmed' : 'Awaiting confirmation'}>{payment.confirmed ? '✓' : '…'}</span>
                   ) : null}

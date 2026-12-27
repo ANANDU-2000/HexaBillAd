@@ -119,7 +119,7 @@ const MoreMenuSheet = ({ open, onClose }) => {
                 <span className="block text-sm font-medium text-text-primary">Ask the agent</span>
                 <span className="block text-xs text-text-secondary">Find a customer, check a balance, draft an entry</span>
               </span>
-              <ChevronRight className="h-4 w-4 text-neutral-400" aria-hidden />
+              <ChevronRight className="h-4 w-4 text-neutral-500" aria-hidden />
             </button>
           </div>
         )}
@@ -150,7 +150,7 @@ const MoreMenuSheet = ({ open, onClose }) => {
                           </span>
                           <span className="min-w-0 flex-1">
                             <span
-                              className={`block text-[15px] ${isSignOut ? 'font-medium text-error' : active ? 'font-semibold text-primary-700' : 'font-normal text-text-primary'}`}
+                              className={`block text-[15px] ${isSignOut ? 'font-medium text-error-fg' : active ? 'font-semibold text-primary-700' : 'font-normal text-text-primary'}`}
                             >
                               {item.label}
                             </span>

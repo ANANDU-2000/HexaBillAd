@@ -843,7 +843,7 @@ const ProductsPage = () => {
           <span className="hidden h-10 w-10 shrink-0 overflow-hidden rounded-[10px] bg-[rgba(118,118,128,0.10)] md:flex md:items-center md:justify-center">
             {p.imageUrl
               ? <ProductImage productId={p.id} src={imageSrc(p.imageUrl)} alt="" className="h-10 w-10 object-cover" onError={(e) => { e.target.style.visibility = 'hidden' }} />
-              : <Package className="h-4 w-4 text-neutral-400" aria-hidden />}
+              : <Package className="h-4 w-4 text-neutral-500" aria-hidden />}
           </span>
           <div className="min-w-0">
             <div className={`font-medium [overflow-wrap:anywhere] ${p.isActive === false ? 'text-neutral-500' : 'text-text-primary'}`} title={p.nameEn}>
@@ -897,7 +897,7 @@ const ProductsPage = () => {
       hideBelow: 'xl',
       mobile: 'hidden',
       width: '7.5rem',
-      render: (p) => { const e = expiryText(p.expiryDate); return e ? <span className={e.danger ? 'font-medium text-error-fg' : 'text-neutral-600'}>{e.text}</span> : <span className="text-neutral-400">—</span> }
+      render: (p) => { const e = expiryText(p.expiryDate); return e ? <span className={e.danger ? 'font-medium text-error-fg' : 'text-neutral-600'}>{e.text}</span> : <span className="text-neutral-500">—</span> }
     },
   ]
 
@@ -1291,8 +1291,8 @@ const ProductsPage = () => {
                           <div className="text-xl font-semibold text-neutral-900">{importResult.totalRows}</div>
                         </div>
                         <div className="bg-white p-2 rounded">
-                          <div className="text-success">New Products Created</div>
-                          <div className="text-xl font-bold text-success">{importResult.imported}</div>
+                          <div className="text-success-fg">New Products Created</div>
+                          <div className="text-xl font-bold text-success-fg">{importResult.imported}</div>
                         </div>
                         <div className="bg-white p-2 rounded">
                           <div className="text-primary-600">Existing Products Updated</div>
@@ -1304,8 +1304,8 @@ const ProductsPage = () => {
                         </div>
                         {importResult.errors > 0 && (
                           <div className="bg-white p-2 rounded col-span-2 border-2 border-red-300">
-                            <div className="text-error font-semibold">Errors Found</div>
-                            <div className="text-xl font-bold text-error">{importResult.errors}</div>
+                            <div className="text-error-fg font-semibold">Errors Found</div>
+                            <div className="text-xl font-bold text-error-fg">{importResult.errors}</div>
                           </div>
                         )}
                       </div>
@@ -1512,7 +1512,7 @@ const ProductsPage = () => {
                         </button>
                         <button
                           onClick={() => setCategoryToDelete(cat)}
-                          className="px-3 py-1 text-sm bg-error-bg text-error rounded hover:bg-red-100 transition-colors"
+                          className="px-3 py-1 text-sm bg-error-bg text-error-fg rounded hover:bg-red-100 transition-colors"
                         >
                           Delete
                         </button>

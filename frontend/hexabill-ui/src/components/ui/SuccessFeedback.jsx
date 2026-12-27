@@ -10,7 +10,7 @@ export default function SuccessFeedback({
 }) {
   return (
     <div
-      className={`flex items-center gap-2 text-success ${className}`}
+      className={`flex items-center gap-2 text-success-fg ${className}`}
       role="status"
       aria-live="polite"
     >

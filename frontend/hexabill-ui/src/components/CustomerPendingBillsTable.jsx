@@ -37,7 +37,7 @@ const CustomerPendingBillsTable = ({ rows = [], loading = false, error = null, o
         {trailing && <div className="flex items-center gap-2">{trailing}</div>}
       </div>
       <div className="relative w-full sm:max-w-md">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" aria-hidden />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" aria-hidden />
         <input
           type="search"
           value={query}
@@ -111,7 +111,7 @@ const CustomerPendingBillsTable = ({ rows = [], loading = false, error = null, o
                           <span className="block truncate">{row.customerName}</span>
                           {/* Contact and overdue move under the name where their columns are hidden (tablet portrait, phone). */}
                           <span className="block truncate text-xs font-normal text-neutral-500 xl:hidden">
-                            <span className="lg:hidden"><span className={overdue ? 'text-error' : ''}>{overdueLabel(row.overdueDays)}</span>{contact ? ' · ' : ''}</span>{contact}
+                            <span className="lg:hidden"><span className={overdue ? 'text-error-fg' : ''}>{overdueLabel(row.overdueDays)}</span>{contact ? ' · ' : ''}</span>{contact}
                           </span>
                         </span>
                       </button>
@@ -119,7 +119,7 @@ const CustomerPendingBillsTable = ({ rows = [], loading = false, error = null, o
                     <td className="hidden px-3 py-2 text-neutral-600 xl:table-cell">{contact || '—'}</td>
                     <td className="hidden px-2 py-2 text-right tabular-nums sm:table-cell">{row.pendingBillCount}</td>
                     <td className="whitespace-nowrap px-2 py-2.5 text-right font-medium tabular-nums sm:px-3">{formatCurrency(row.totalOutstanding)}</td>
-                    <td className={`hidden whitespace-nowrap px-3 py-2 lg:table-cell ${overdue ? 'text-error' : 'text-neutral-600'}`}>{overdueLabel(row.overdueDays)}</td>
+                    <td className={`hidden whitespace-nowrap px-3 py-2 lg:table-cell ${overdue ? 'text-error-fg' : 'text-neutral-600'}`}>{overdueLabel(row.overdueDays)}</td>
                     <td className="px-2 py-2 sm:px-3">
                       <div className="flex items-center justify-end gap-2">
                         <button type="button" onClick={() => setOpenId(open ? null : row.customerId)} aria-expanded={open}

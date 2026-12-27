@@ -70,7 +70,7 @@ const SuperAdminGlobalSearchPage = () => {
         </div>
 
         {showHint && (
-          <p className="text-sm text-warning mb-4">Enter at least 2 characters to search.</p>
+          <p className="text-sm text-warning-fg mb-4">Enter at least 2 characters to search.</p>
         )}
 
         {!loading && debouncedQuery.length < 2 && !showHint && (

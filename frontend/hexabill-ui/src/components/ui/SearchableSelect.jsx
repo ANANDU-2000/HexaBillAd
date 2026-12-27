@@ -152,7 +152,7 @@ const SearchableSelect = forwardRef(({
       {label && (
         <label htmlFor={selectId} className="block text-sm font-medium text-neutral-700">
           {label}
-          {required && <span className="text-error ml-0.5" aria-hidden>*</span>}
+          {required && <span className="text-error-fg ml-0.5" aria-hidden>*</span>}
         </label>
       )}
       <div className="relative group">
@@ -188,7 +188,7 @@ const SearchableSelect = forwardRef(({
             </span>
           )}
           {error
-            ? <AlertCircle className="h-4 w-4 shrink-0 text-error" aria-hidden />
+            ? <AlertCircle className="h-4 w-4 shrink-0 text-error-fg" aria-hidden />
             : <ChevronDown className="h-4 w-4 shrink-0 text-neutral-500" aria-hidden />}
         </button>
       </div>

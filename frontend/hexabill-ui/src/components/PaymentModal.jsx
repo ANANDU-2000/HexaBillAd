@@ -385,7 +385,7 @@ const PaymentModal = ({ isOpen, onClose, invoiceId, customerId, onPaymentSuccess
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b">
           <div className="flex items-center gap-2">
-            <Wallet className="w-5 h-5 text-success" />
+            <Wallet className="w-5 h-5 text-success-fg" />
             <h2 className="text-xl font-semibold">
               {invoiceId ? 'Make Payment' : 'Add Balance Adjustment'}
             </h2>
@@ -425,7 +425,7 @@ const PaymentModal = ({ isOpen, onClose, invoiceId, customerId, onPaymentSuccess
               </div>
               <div className="flex justify-between items-center pt-2 border-t">
                 <span className="text-sm font-semibold text-neutral-700">Outstanding:</span>
-                <span className="font-bold text-error">{money(invoice.outstandingAmount)}</span>
+                <span className="font-bold text-error-fg">{money(invoice.outstandingAmount)}</span>
               </div>
             </div>
           </div>
@@ -455,7 +455,7 @@ const PaymentModal = ({ isOpen, onClose, invoiceId, customerId, onPaymentSuccess
               <p className="mt-1 text-xs text-neutral-500">
                 Outstanding: {money(invoice.outstandingAmount)}
                 {formData.amount > (Number(invoice.outstandingAmount) || 0) + 0.01 && !settlementShortfall && (
-                  <span className="block mt-1 text-warning font-medium">
+                  <span className="block mt-1 text-warning-fg font-medium">
                     Excess will be added as customer credit
                   </span>
                 )}

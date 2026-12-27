@@ -29,7 +29,7 @@ const DeleteConfirmModal = ({ isOpen, onClose, onConfirm, title, message, itemNa
       <div className="bg-white rounded-lg shadow-sm max-w-md w-full max-h-[90vh] flex flex-col">
         <div className="flex items-center justify-between pl-6 pr-2 py-4 border-b border-neutral-200 bg-error-bg">
           <div className="flex items-center min-w-0">
-            <AlertTriangle className="h-6 w-6 text-error mr-3 flex-shrink-0" />
+            <AlertTriangle className="h-6 w-6 text-error-fg mr-3 flex-shrink-0" />
             <div className="min-w-0">
               <h2 className="text-xl font-bold text-neutral-900 truncate">{title || 'Confirm Deletion'}</h2>
               {itemName && <p className="text-sm text-neutral-600 mt-1 truncate">Item: {itemName}</p>}
@@ -49,7 +49,7 @@ const DeleteConfirmModal = ({ isOpen, onClose, onConfirm, title, message, itemNa
           
           <div className="mb-4">
             <label className="block text-sm font-medium text-neutral-700 mb-2">
-              Type <span className="font-bold text-error">DELETE</span> to confirm:
+              Type <span className="font-bold text-error-fg">DELETE</span> to confirm:
             </label>
             <input aria-label="Type DELETE here"
               type="text"
@@ -68,7 +68,7 @@ const DeleteConfirmModal = ({ isOpen, onClose, onConfirm, title, message, itemNa
               }}
             />
             {error && (
-              <p className="mt-2 text-sm text-error">{error}</p>
+              <p className="mt-2 text-sm text-error-fg">{error}</p>
             )}
           </div>
 

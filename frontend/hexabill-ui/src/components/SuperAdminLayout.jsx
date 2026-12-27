@@ -188,7 +188,7 @@ const SuperAdminLayout = () => {
                     to={item.href}
                     onClick={() => setSidebarOpen(false)}
                     className={`flex items-center px-3 py-3 text-[17px] font-medium rounded-[12px] touch-manipulation transition-all duration-200 ${isActive(item.href)
- ? 'bg-[#007AFF] font-semibold text-white'
+ ? 'bg-primary-600 font-semibold text-white'
  : 'text-neutral-900 hover:bg-black/[0.05] active:bg-black/[0.08]'
                       }`}
                   >
@@ -257,7 +257,7 @@ const SuperAdminLayout = () => {
                   title={sidebarCollapsed ? item.name : undefined}
                   className={`group flex items-center rounded-[10px] transition-all duration-200 ${sidebarCollapsed ? 'px-3 py-2 justify-center' : 'px-3 py-2'
  } ${isActive(item.href)
- ? 'bg-[#007AFF] font-semibold text-white'
+ ? 'bg-primary-600 font-semibold text-white'
                       : 'text-neutral-900 hover:bg-black/[0.05]'
                     }`}
                 >
@@ -382,7 +382,7 @@ const SuperAdminLayout = () => {
                         logout()
                         setShowProfileDropdown(false)
                       }}
-                      className="w-full px-4 py-3 text-left text-sm text-error hover:bg-error-bg flex items-center transition-colors"
+                      className="w-full px-4 py-3 text-left text-sm text-error-fg hover:bg-error-bg flex items-center transition-colors"
                     >
                       <LogOut className="h-4 w-4 mr-3" />
                       Sign Out

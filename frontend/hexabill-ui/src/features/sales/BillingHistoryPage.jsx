@@ -408,7 +408,7 @@ const BillingHistoryPage = () => {
       <span className="truncate">{inv.invoiceNumber}</span>
       {inv.isLegacy && (
         <Lock
-          className="h-3 w-3 text-neutral-400"
+          className="h-3 w-3 text-neutral-500"
           aria-label="Original invoice, read-only"
           title={`Original invoice${inv.legacyIssuer ? ` issued by ${inv.legacyIssuer}` : ''}. Read-only.`}
         />
@@ -463,7 +463,7 @@ const BillingHistoryPage = () => {
       mobile: 'hidden',
       render: (inv) => {
         const outstanding = inv.isDeleted ? 0 : (Number(inv.outstandingBalance) || 0)
-        return <span className={outstanding > 0 ? 'font-medium text-text-primary' : 'text-neutral-400'}>{money(outstanding)}</span>
+        return <span className={outstanding > 0 ? 'font-medium text-text-primary' : 'text-neutral-500'}>{money(outstanding)}</span>
       }
     },
     {

@@ -93,7 +93,7 @@ function UploadModal({ documentId, documentTitle, onClose, onDone }) {
             <div className="h-full bg-primary-600 transition-all" style={{ width: `${progress}%` }} />
           </div>
         )}
-        {error && <p role="alert" className="text-sm text-error" data-testid="upload-error">{error}</p>}
+        {error && <p role="alert" className="text-sm text-error-fg" data-testid="upload-error">{error}</p>}
         <p className="text-xs text-neutral-600">The file is checked for type and size. This is not a virus scan. A new document waits for approval before anyone can use it.</p>
         <div className="flex justify-end gap-2">
           <button type="button" className="min-h-11 rounded-md border border-neutral-300 px-3 text-sm" disabled={progress != null} onClick={onClose}>Cancel</button>

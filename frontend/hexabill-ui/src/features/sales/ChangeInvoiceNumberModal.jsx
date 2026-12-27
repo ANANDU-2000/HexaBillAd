@@ -104,7 +104,7 @@ export default function ChangeInvoiceNumberModal ({ isOpen, sale, onClose, onCha
               : <p className="text-xs text-neutral-500">Digits only, at least 4.</p>}
           </div>
           <div className="space-y-1">
-            <label htmlFor={reasonId} className="block text-sm font-medium text-neutral-700">Reason <span className="text-error" aria-hidden>*</span></label>
+            <label htmlFor={reasonId} className="block text-sm font-medium text-neutral-700">Reason <span className="text-error-fg" aria-hidden>*</span></label>
             <textarea
               id={reasonId}
               rows={2}

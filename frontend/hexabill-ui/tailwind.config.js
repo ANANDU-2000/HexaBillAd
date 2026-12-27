@@ -61,7 +61,7 @@ module.exports = {
           300: '#86B8F6',
           400: '#4B98EF',
           500: '#1A82EA',
-          600: '#0071E3',
+          600: '#0066CC', // was #0071E3: 4.2:1 on grey fills; this passes AA (5:1) on white and grey
           700: '#0062C4',
           800: '#00539F',
           900: '#003F7A',
@@ -109,7 +109,7 @@ module.exports = {
         },
         // Status: DEFAULT is the solid colour; fg/bg/border are the tinted trio
         // (mirrors --{status}-fg/-bg/-border). Always pair colour with text or an icon.
-        success: { DEFAULT: '#28A745', fg: '#1E7D36', bg: 'rgba(52,199,89,0.14)', border: 'rgba(52,199,89,0.28)' }, // Dec 26 (owner): green carries meaning again (paid, received, settled)
+        success: { DEFAULT: '#1E7D36', fg: '#1E7D36', bg: 'rgba(52,199,89,0.14)', border: 'rgba(52,199,89,0.28)' }, // Dec 26 (owner): green carries meaning again (paid, received, settled)
         warning: { DEFAULT: '#FF9500', fg: '#B25000', bg: 'rgba(255,149,0,0.14)', border: 'rgba(255,149,0,0.30)' },
         error: { DEFAULT: '#FF3B30', fg: '#C4161C', bg: 'rgba(255,59,48,0.12)', border: 'rgba(255,59,48,0.28)' },
         info: { DEFAULT: '#0A84FF', fg: '#0066CC', bg: 'rgba(10,132,255,0.12)', border: 'rgba(10,132,255,0.28)' },

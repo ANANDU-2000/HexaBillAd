@@ -390,7 +390,7 @@ export default function SalaryCertificateEditorPage() {
             {isDirty ? <span className="ml-2 text-warning-fg font-medium">· Unsaved changes</span> : null}
             {autoSaveStatus === 'saving' ? <span className="ml-2 text-text-secondary">· Auto-saving…</span> : null}
             {autoSaveStatus === 'saved' ? <span className="ml-2 text-success-fg">· Auto-saved</span> : null}
-            {autoSaveStatus === 'error' ? <span className="ml-2 text-error">· Auto-save failed</span> : null}
+            {autoSaveStatus === 'error' ? <span className="ml-2 text-error-fg">· Auto-save failed</span> : null}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

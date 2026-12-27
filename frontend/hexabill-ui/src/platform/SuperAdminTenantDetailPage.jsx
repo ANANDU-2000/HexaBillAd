@@ -743,7 +743,7 @@ const SuperAdminTenantDetailPage = () => {
                   Health score
                 </h2>
                 <span
-                  className="inline-flex cursor-help text-neutral-400 hover:text-neutral-600"
+                  className="inline-flex cursor-help text-neutral-500 hover:text-neutral-600"
                   title={tenantHealth.scoreDescription || 'Starts at 100. Deductions: trial expiring soon (−15 to −30), high outstanding vs revenue (−10 to −25), high storage (−20), no activity 30+ days (−10). Green ≥70, Yellow ≥40, Red <40.'}
                   aria-label="How health score is calculated"
                 >
@@ -751,9 +751,9 @@ const SuperAdminTenantDetailPage = () => {
                 </span>
               </div>
               <div className="mt-3 flex items-baseline gap-3">
-                <span className={`text-4xl font-bold tabular-nums ${tenantHealth.level === 'Green' ? 'text-[#248A3D]' : tenantHealth.level === 'Yellow' ? 'text-[#C93400]' : 'text-[#D70015]'}`}>
+                <span className={`text-4xl font-bold tabular-nums ${tenantHealth.level === 'Green' ? 'text-success-fg' : tenantHealth.level === 'Yellow' ? 'text-[#C93400]' : 'text-[#D70015]'}`}>
                   {tenantHealth.score}
-                  <span className="text-xl font-semibold text-neutral-400">/100</span>
+                  <span className="text-xl font-semibold text-neutral-500">/100</span>
                 </span>
                 <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${tenantHealth.level === 'Green' ? 'bg-green-50 text-green-700' : tenantHealth.level === 'Yellow' ? 'bg-amber-50 text-amber-800' : 'bg-red-50 text-red-700'}`}>
                   {tenantHealth.level}
@@ -815,7 +815,7 @@ const SuperAdminTenantDetailPage = () => {
                 <p className="text-neutral-500 mb-1">API requests (last 60 min)</p>
                 <p className="font-semibold text-neutral-900 flex items-center gap-2">
                   {tenantRequestUsage != null ? tenantRequestUsage.requestCountLast60Min ?? 0 : '—'}
-                  {tenantRequestUsage?.isHighVolume && <span className="text-xs font-medium text-warning bg-warning-bg px-1.5 py-0.5 rounded">High volume</span>}
+                  {tenantRequestUsage?.isHighVolume && <span className="text-xs font-medium text-warning-fg bg-warning-bg px-1.5 py-0.5 rounded">High volume</span>}
                 </p>
               </div>
               <div>
@@ -838,7 +838,7 @@ const SuperAdminTenantDetailPage = () => {
               if (daysLeft <= 14 && daysLeft >= 0) {
                 return (
                   <div className="flex items-start gap-2 p-3 bg-white border border-neutral-200 rounded-sm">
-                    <AlertTriangle className="h-5 w-5 text-warning flex-shrink-0 mt-0.5" />
+                    <AlertTriangle className="h-5 w-5 text-warning-fg flex-shrink-0 mt-0.5" />
                     <div>
                       <p className="font-medium text-warning-fg">Trial ends in {daysLeft} day{daysLeft !== 1 ? 's' : ''}</p>
                       <p className="text-sm text-warning-fg">Remind this client to upgrade before {endDate.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })} to avoid service interruption.</p>
@@ -849,7 +849,7 @@ const SuperAdminTenantDetailPage = () => {
               if (daysLeft < 0) {
                 return (
                   <div className="flex items-start gap-2 p-3 bg-white border border-neutral-200 rounded-sm">
-                    <AlertTriangle className="h-5 w-5 text-error flex-shrink-0 mt-0.5" />
+                    <AlertTriangle className="h-5 w-5 text-error-fg flex-shrink-0 mt-0.5" />
                     <div>
                       <p className="font-medium text-red-800">Trial ended</p>
                       <p className="text-sm text-error-fg">Consider activating or upgrading this client.</p>
@@ -963,7 +963,7 @@ const SuperAdminTenantDetailPage = () => {
               </div>
               <button
                 onClick={() => setShowClearDataModal(true)}
-                className="bg-white text-error border border-error-border px-6 py-2.5 rounded-lg font-bold hover:bg-error hover:text-white transition-all shadow-sm flex items-center gap-2"
+                className="bg-white text-error-fg border border-error-border px-6 py-2.5 rounded-lg font-bold hover:bg-error hover:text-white transition-all shadow-sm flex items-center gap-2"
               >
                 <Trash2 className="h-5 w-5" />
                 Clear All Data
@@ -1227,15 +1227,15 @@ const SuperAdminTenantDetailPage = () => {
                   <label className="text-xs font-bold text-neutral-500 ">Features Included</label>
                   <ul className="mt-3 space-y-2">
                     <li className="text-xs font-bold flex items-center gap-2">
-                      <CheckCircle2 className="h-3 w-3 text-success" />
+                      <CheckCircle2 className="h-3 w-3 text-success-fg" />
                       {tenant.subscription.plan.maxUsers === -1 ? 'Unlimited' : tenant.subscription.plan.maxUsers} Users
                     </li>
                     <li className="text-xs font-bold flex items-center gap-2">
-                      <CheckCircle2 className="h-3 w-3 text-success" />
+                      <CheckCircle2 className="h-3 w-3 text-success-fg" />
                       {tenant.subscription.plan.maxInvoicesPerMonth === -1 ? 'Unlimited' : tenant.subscription.plan.maxInvoicesPerMonth} Invoices / Mo
                     </li>
                     <li className="text-xs font-bold flex items-center gap-2">
-                      <CheckCircle2 className="h-3 w-3 text-success" />
+                      <CheckCircle2 className="h-3 w-3 text-success-fg" />
                       {tenant.subscription.plan.maxStorageMB} MB Storage
                     </li>
                   </ul>
@@ -1253,25 +1253,25 @@ const SuperAdminTenantDetailPage = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="bg-white rounded-2xl shadow-card p-6">
               <h3 className="text-lg font-bold text-neutral-900 mb-4 flex items-center gap-2">
-                <Shield className="h-5 w-5 text-success" />
+                <Shield className="h-5 w-5 text-success-fg" />
                 Plan Entitlements
               </h3>
               <div className="space-y-4">
                 <div className="flex justify-between items-center py-2 border-b border-neutral-50">
                   <span className="text-sm font-bold text-neutral-600">Advanced Reports</span>
-                  {tenant.subscription?.plan.hasAdvancedReports ? <CheckCircle2 className="h-5 w-5 text-success" /> : <Ban className="h-5 w-5 text-slate-500" />}
+                  {tenant.subscription?.plan.hasAdvancedReports ? <CheckCircle2 className="h-5 w-5 text-success-fg" /> : <Ban className="h-5 w-5 text-slate-500" />}
                 </div>
                 <div className="flex justify-between items-center py-2 border-b border-neutral-50">
                   <span className="text-sm font-bold text-neutral-600">White Labeling</span>
-                  {tenant.subscription?.plan.hasWhiteLabel ? <CheckCircle2 className="h-5 w-5 text-success" /> : <Ban className="h-5 w-5 text-slate-500" />}
+                  {tenant.subscription?.plan.hasWhiteLabel ? <CheckCircle2 className="h-5 w-5 text-success-fg" /> : <Ban className="h-5 w-5 text-slate-500" />}
                 </div>
                 <div className="flex justify-between items-center py-2 border-b border-neutral-50">
                   <span className="text-sm font-bold text-neutral-600">Custom Branding</span>
-                  {tenant.subscription?.plan.hasCustomBranding ? <CheckCircle2 className="h-5 w-5 text-success" /> : <Ban className="h-5 w-5 text-slate-500" />}
+                  {tenant.subscription?.plan.hasCustomBranding ? <CheckCircle2 className="h-5 w-5 text-success-fg" /> : <Ban className="h-5 w-5 text-slate-500" />}
                 </div>
                 <div className="flex justify-between items-center py-2">
                   <span className="text-sm font-bold text-neutral-600">Priority Support</span>
-                  {tenant.subscription?.plan.hasPrioritySupport ? <CheckCircle2 className="h-5 w-5 text-success" /> : <Ban className="h-5 w-5 text-slate-500" />}
+                  {tenant.subscription?.plan.hasPrioritySupport ? <CheckCircle2 className="h-5 w-5 text-success-fg" /> : <Ban className="h-5 w-5 text-slate-500" />}
                 </div>
               </div>
             </div>
@@ -1293,7 +1293,7 @@ const SuperAdminTenantDetailPage = () => {
                 {tenant.subscription?.trialEndDate && (
                   <div className="flex justify-between items-center">
                     <span className="text-neutral-500">Trial Period Ends</span>
-                    <span className="text-error">{new Date(tenant.subscription.trialEndDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                    <span className="text-error-fg">{new Date(tenant.subscription.trialEndDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
                   </div>
                 )}
                 <div className="flex justify-between items-center">
@@ -1456,7 +1456,7 @@ const SuperAdminTenantDetailPage = () => {
             <span className="text-sm text-neutral-600">Requests (last 60 min):</span>
             <span className="font-semibold text-neutral-900">{tenantRequestUsage != null ? (tenantRequestUsage.requestCountLast60Min ?? 0) : '—'}</span>
             {tenantRequestUsage?.isHighVolume && (
-              <span className="text-xs font-medium text-warning bg-warning-bg px-2 py-1 rounded">High volume</span>
+              <span className="text-xs font-medium text-warning-fg bg-warning-bg px-2 py-1 rounded">High volume</span>
             )}
             {tenantRequestUsage?.lastActiveAt && (
               <span className="text-xs text-neutral-500">Last active: {new Date(tenantRequestUsage.lastActiveAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
@@ -2378,7 +2378,7 @@ const TenantFeaturesTab = ({ tenantId }) => {
     <div className="space-y-6">
       {/* Warning banner */}
       <div className="bg-white border border-neutral-200 rounded-sm p-4 flex items-start gap-3">
-        <AlertTriangle className="h-5 w-5 text-warning flex-shrink-0 mt-0.5" />
+        <AlertTriangle className="h-5 w-5 text-warning-fg flex-shrink-0 mt-0.5" />
         <div className="text-sm text-warning-fg">
           <strong>Super Admin Only:</strong> These toggles are Super Admin only. Company admin cannot override these settings.
         </div>
@@ -2386,7 +2386,7 @@ const TenantFeaturesTab = ({ tenantId }) => {
 
       <div className="bg-white rounded-2xl shadow-card p-6">
         <h2 className="text-xl font-semibold text-neutral-900 mb-2 flex items-center gap-2">
-          <Receipt className="h-6 w-6 text-warning" />
+          <Receipt className="h-6 w-6 text-warning-fg" />
           VAT profit-form basis
         </h2>
         <p className="text-sm text-neutral-600 mb-4">

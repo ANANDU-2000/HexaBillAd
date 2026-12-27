@@ -60,7 +60,7 @@ const DataImportPage = () => {
     return (
       <div className="p-4 w-full">
         <div className="bg-white border border-neutral-200 rounded-sm p-4 flex items-start gap-3">
-          <HelpCircle className="h-6 w-6 text-warning flex-shrink-0 mt-0.5" />
+          <HelpCircle className="h-6 w-6 text-warning-fg flex-shrink-0 mt-0.5" />
           <div>
             <h2 className="font-semibold text-warning-fg">Access required</h2>
             <p className="text-sm text-warning-fg mt-1">Data import and backup restore are available to Admins and Owners. Ask your admin or go to Settings for user roles.</p>

@@ -98,7 +98,7 @@ const StockAdjustmentModal = ({ product, onSave, onCancel }) => {
           </div>
 
           {validationError && (
-            <p role="alert" className="text-sm text-error bg-error/10 border border-error/30 rounded-lg px-3 py-2">
+            <p role="alert" className="text-sm text-error-fg bg-error/10 border border-error/30 rounded-lg px-3 py-2">
               {validationError}
             </p>
           )}

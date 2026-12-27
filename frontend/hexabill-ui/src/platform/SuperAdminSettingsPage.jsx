@@ -390,7 +390,7 @@ const SuperAdminSettingsPage = () => {
                         <span className={`block truncate text-[15px] font-medium ${on ? 'lg:text-primary-700' : ''} text-neutral-900`}>{tab.name}</span>
                         <span className="block truncate text-xs text-neutral-500 lg:hidden">{tab.hint}</span>
                       </span>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400 lg:hidden" aria-hidden="true" />
+                      <ChevronRight className="h-4 w-4 shrink-0 text-neutral-500 lg:hidden" aria-hidden="true" />
                     </button>
                   </li>
                 )

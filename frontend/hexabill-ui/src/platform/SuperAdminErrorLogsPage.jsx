@@ -92,7 +92,7 @@ const SuperAdminErrorLogsPage = () => {
 
       {error && (
         <div className="mb-6 p-4 bg-white border border-neutral-200 rounded-sm flex items-start gap-3">
-          <AlertCircle className="h-6 w-6 text-error flex-shrink-0 mt-0.5" />
+          <AlertCircle className="h-6 w-6 text-error-fg flex-shrink-0 mt-0.5" />
           <div>
             <p className="font-semibold text-red-800">Error</p>
             <p className="text-error-fg text-sm">{error}</p>

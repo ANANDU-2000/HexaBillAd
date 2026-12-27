@@ -176,7 +176,7 @@ const ModernTable = ({
                           <div className="mt-0.5 flex min-w-0 items-center gap-1.5 overflow-hidden whitespace-nowrap text-[13px] leading-[18px] text-neutral-500">
                             {meta.map((m, i) => (
                               <span key={m.key} className="flex min-w-0 items-center gap-1.5 overflow-hidden">
-                                {i > 0 && <span aria-hidden className="text-neutral-400">·</span>}
+                                {i > 0 && <span aria-hidden className="text-neutral-500">·</span>}
                                 <span className="overflow-hidden text-ellipsis whitespace-nowrap">{m.node}</span>
                               </span>
                             ))}

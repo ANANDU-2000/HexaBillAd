@@ -190,7 +190,7 @@ const ProfilePage = () => {
           <div className="px-5 py-6 sm:px-6 sm:py-7 border-b border-black/[0.06] lg:border-b-0 lg:border-r lg:flex lg:flex-col lg:items-center lg:justify-center lg:py-10 lg:text-center">
             <div className="flex items-center gap-4 lg:flex-col">
               <div className="relative flex-shrink-0">
-                <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-full bg-neutral-100 text-neutral-400 flex items-center justify-center overflow-hidden border-2 border-white shadow-sm lg:h-24 lg:w-24">
+                <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-full bg-neutral-100 text-neutral-500 flex items-center justify-center overflow-hidden border-2 border-white shadow-sm lg:h-24 lg:w-24">
                   {photoUrl ? (
                     <img src={photoUrl} alt="" className="h-full w-full object-cover" />
                   ) : (
@@ -238,7 +238,7 @@ const ProfilePage = () => {
                 readOnly
                 className="w-full px-3 py-2.5 text-sm border border-neutral-200 rounded-lg bg-neutral-50 text-neutral-600 cursor-not-allowed"
               />
-              <p className="text-xs text-warning mt-1">
+              <p className="text-xs text-warning-fg mt-1">
                 Email cannot be changed here. If you need a new email, ask your admin to update or recreate your account.
               </p>
             </div>
@@ -307,7 +307,7 @@ const ProfilePage = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           <div className="bg-white rounded-lg border border-neutral-200 shadow-sm p-4 flex items-center gap-3">
             <div className="h-10 w-10 rounded-lg bg-emerald-100 flex items-center justify-center flex-shrink-0">
-              <CheckCircle className="h-5 w-5 text-success" />
+              <CheckCircle className="h-5 w-5 text-success-fg" />
             </div>
             <div>
               <p className="text-xs font-medium text-neutral-500 ">Status</p>

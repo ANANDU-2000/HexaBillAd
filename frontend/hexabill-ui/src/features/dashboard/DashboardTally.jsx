@@ -88,7 +88,7 @@ const MetricCard = ({
                 {Icon && <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={2.2} style={{ color: tintFor(label) }} aria-hidden />}
                 <p className="min-w-0 flex-1 truncate text-[13px] font-semibold leading-tight sm:text-[15px]" style={{ color: tintFor(label) }}>{label}</p>
                 {tooltip && (
-                    <span className="cursor-help text-neutral-400 hover:text-neutral-600 shrink-0" title={tooltip} aria-label={tooltip}>
+                    <span className="cursor-help text-neutral-500 hover:text-neutral-600 shrink-0" title={tooltip} aria-label={tooltip}>
                         <Info className="h-3.5 w-3.5" aria-hidden />
                     </span>
                 )}
@@ -708,11 +708,11 @@ const DashboardTally = () => {
                         <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 sm:gap-x-6 lg:gap-x-8">
                             {canShow('netSalesToday') && <TodayRings rings={rings} />}
                             <div className="min-w-0">
-                                <p className="flex items-center gap-1.5 text-[15px] font-semibold text-[#248A3D]"><ShoppingCart className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden />{dateRange === 'today' ? 'Sold today' : 'Sold this period'}</p>
+                                <p className="flex items-center gap-1.5 text-[15px] font-semibold text-success-fg"><ShoppingCart className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden />{dateRange === 'today' ? 'Sold today' : 'Sold this period'}</p>
                                 <p className="mt-1 text-[28px] font-bold leading-none tracking-[-0.03em] text-neutral-900 sm:text-[44px]"><Money value={sold} /></p>
                             </div>
                                 <dl className="col-span-2 grid grid-cols-3 gap-x-4 lg:col-span-1 lg:col-start-2 lg:flex lg:gap-x-8">
-                                    <div><dt className="text-[13px] font-semibold text-[#007AFF]">Collected</dt><dd className="text-[20px] font-bold tabular-nums leading-tight sm:text-[24px]">{pctText(collectedPct)}</dd><dd className="text-[12px] text-neutral-500">of sales</dd></div>
+                                    <div><dt className="text-[13px] font-semibold text-primary-600">Collected</dt><dd className="text-[20px] font-bold tabular-nums leading-tight sm:text-[24px]">{pctText(collectedPct)}</dd><dd className="text-[12px] text-neutral-500">of sales</dd></div>
                                     {marginPct != null && <div><dt className="text-[13px] font-semibold text-[#5856D6]">Margin</dt><dd className={`text-[20px] font-bold tabular-nums leading-tight sm:text-[24px] ${marginPct < 0 ? 'text-error-fg' : ''}`}>{pctText(marginPct)}</dd><dd className="text-[12px] text-neutral-500">profit on sales</dd></div>}
                                     {canShow('pendingAmount') !== false && <div><dt className="text-[13px] font-semibold text-[#C93400]">Unpaid</dt><dd className="text-[20px] font-bold tabular-nums leading-tight sm:text-[24px]">{stats.pendingBills}</dd><dd className="text-[12px] text-neutral-500">{stats.pendingBills === 1 ? 'bill' : 'bills'}</dd></div>}
                                 </dl>

@@ -304,7 +304,7 @@ const InvoicePreviewModal = ({ saleId, invoiceNo, customerPhone, onClose, onPrin
           <h2 className="min-w-0 truncate text-lg sm:text-xl font-bold text-neutral-900">Invoice Preview - {invoice?.invoiceNo || invoiceNo || `#${saleId}`}</h2>
           <button
             onClick={onClose}
-            className="flex h-11 w-11 shrink-0 items-center justify-center text-neutral-400 hover:text-neutral-600"
+            className="flex h-11 w-11 shrink-0 items-center justify-center text-neutral-500 hover:text-neutral-600"
             aria-label="Close"
           >
             <X className="h-6 w-6" />

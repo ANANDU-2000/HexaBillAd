@@ -321,7 +321,7 @@ const SuperAdminDashboard = () => {
                     <span className="text-neutral-500 font-mono text-sm w-6">#{idx + 1}</span>
                     <span className="font-medium text-neutral-900 truncate">{t.tenantName}</span>
                     {t.isHighVolume && (
-                      <span className="text-xs font-medium text-error bg-red-100 px-1.5 py-0.5 rounded flex-shrink-0">
+                      <span className="text-xs font-medium text-error-fg bg-red-100 px-1.5 py-0.5 rounded flex-shrink-0">
                         High volume
                       </span>
                     )}
@@ -389,7 +389,7 @@ const SuperAdminDashboard = () => {
               </div>
               <div>
                 <p className="text-neutral-500 mb-1">Database</p>
-                <span className={`flex items-center gap-1.5 ${platformHealth.database?.connected ? 'text-success' : 'text-error'}`}>
+                <span className={`flex items-center gap-1.5 ${platformHealth.database?.connected ? 'text-success-fg' : 'text-error-fg'}`}>
                   {platformHealth.database?.connected ? <CheckCircle className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
                   {platformHealth.database?.connected ? 'Connected' : (platformHealth.database?.error || 'Disconnected')}
                 </span>
@@ -413,7 +413,7 @@ const SuperAdminDashboard = () => {
                   {platformHealth.resourceUsage.memoryLimitAvailable && platformHealth.resourceUsage.memoryUsagePercent != null ? (
                     <>
                       <p className="font-semibold">{platformHealth.resourceUsage.workingSetMb} MB / {platformHealth.resourceUsage.memoryLimitMb} MB</p>
-                      <p className={`text-xs ${platformHealth.resourceUsage.limitsHint === 'critical' ? 'text-error' : platformHealth.resourceUsage.limitsHint === 'warning' ? 'text-warning' : 'text-neutral-500'}`}>
+                      <p className={`text-xs ${platformHealth.resourceUsage.limitsHint === 'critical' ? 'text-error-fg' : platformHealth.resourceUsage.limitsHint === 'warning' ? 'text-warning-fg' : 'text-neutral-500'}`}>
                         {platformHealth.resourceUsage.memoryUsagePercent}% of the container limit
                       </p>
                     </>
@@ -427,7 +427,7 @@ const SuperAdminDashboard = () => {
                 <div>
                   <p className="text-neutral-500">DB connections</p>
                   <p className="font-semibold">{platformHealth.resourceUsage.activeConnections} / {platformHealth.resourceUsage.maxConnections}</p>
-                  <p className={`text-xs ${platformHealth.resourceUsage.connectionPoolUsagePercent > 90 ? 'text-error' : platformHealth.resourceUsage.connectionPoolUsagePercent > 75 ? 'text-warning' : 'text-neutral-500'}`}>
+                  <p className={`text-xs ${platformHealth.resourceUsage.connectionPoolUsagePercent > 90 ? 'text-error-fg' : platformHealth.resourceUsage.connectionPoolUsagePercent > 75 ? 'text-warning-fg' : 'text-neutral-500'}`}>
                     {platformHealth.resourceUsage.connectionPoolUsagePercent}% pool
                   </p>
                 </div>
@@ -451,7 +451,7 @@ const SuperAdminDashboard = () => {
         {revenueReport && (
           <div className="mt-8 p-4 sm:p-6 bg-white border border-neutral-200 rounded-lg">
             <h3 className="font-semibold text-neutral-800 flex items-center gap-2 mb-4">
-              <TrendingUp className="h-5 w-5 text-success" />
+              <TrendingUp className="h-5 w-5 text-success-fg" />
               Platform revenue report
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
@@ -465,7 +465,7 @@ const SuperAdminDashboard = () => {
               </div>
               <div className="p-3 bg-neutral-50 rounded-lg">
                 <p className="text-xs text-neutral-500">Churned (30 days)</p>
-                <p className="text-lg font-bold text-error">{revenueReport.churnedLast30Days ?? 0}</p>
+                <p className="text-lg font-bold text-error-fg">{revenueReport.churnedLast30Days ?? 0}</p>
               </div>
               <div className="p-3 bg-neutral-50 rounded-lg">
                 <p className="text-xs text-neutral-500">Churn rate</p>
@@ -559,22 +559,22 @@ const SuperAdminDashboard = () => {
                         <td className="py-2 font-medium text-neutral-900">{row.tenantName}</td>
                         <td className="py-2 text-neutral-600">{row.status ?? '—'}</td>
                         <td className="py-2 text-center">
-                          {row.step1CompanyInfo ? <CheckCircle className="h-4 w-4 text-success inline" /> : <XCircle className="h-4 w-4 text-slate-500 inline" />}
+                          {row.step1CompanyInfo ? <CheckCircle className="h-4 w-4 text-success-fg inline" /> : <XCircle className="h-4 w-4 text-slate-500 inline" />}
                         </td>
                         <td className="py-2 text-center">
-                          {row.step2VatSetup ? <CheckCircle className="h-4 w-4 text-success inline" /> : <XCircle className="h-4 w-4 text-slate-500 inline" />}
+                          {row.step2VatSetup ? <CheckCircle className="h-4 w-4 text-success-fg inline" /> : <XCircle className="h-4 w-4 text-slate-500 inline" />}
                         </td>
                         <td className="py-2 text-center">
-                          {row.step3HasProduct ? <CheckCircle className="h-4 w-4 text-success inline" /> : <XCircle className="h-4 w-4 text-slate-500 inline" />}
+                          {row.step3HasProduct ? <CheckCircle className="h-4 w-4 text-success-fg inline" /> : <XCircle className="h-4 w-4 text-slate-500 inline" />}
                         </td>
                         <td className="py-2 text-center">
-                          {row.step4HasCustomer ? <CheckCircle className="h-4 w-4 text-success inline" /> : <XCircle className="h-4 w-4 text-slate-500 inline" />}
+                          {row.step4HasCustomer ? <CheckCircle className="h-4 w-4 text-success-fg inline" /> : <XCircle className="h-4 w-4 text-slate-500 inline" />}
                         </td>
                         <td className="py-2 text-center">
-                          {row.step5HasInvoice ? <CheckCircle className="h-4 w-4 text-success inline" /> : <XCircle className="h-4 w-4 text-slate-500 inline" />}
+                          {row.step5HasInvoice ? <CheckCircle className="h-4 w-4 text-success-fg inline" /> : <XCircle className="h-4 w-4 text-slate-500 inline" />}
                         </td>
                         <td className="py-2 text-right font-medium">
-                          {row.completedSteps}/5 {row.isComplete && <span className="text-success">Done</span>}
+                          {row.completedSteps}/5 {row.isComplete && <span className="text-success-fg">Done</span>}
                         </td>
                       </tr>
                     ))}

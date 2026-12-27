@@ -2501,9 +2501,9 @@ const CustomerLedgerPage = () => {
 
   const getStatusIcon = (status) => {
     switch (status?.toLowerCase()) {
-      case 'paid': return <CheckCircle className="h-4 w-4 text-success" />
+      case 'paid': return <CheckCircle className="h-4 w-4 text-success-fg" />
       case 'partial': return <Clock className="h-4 w-4 text-yellow-600" />
-      case 'pending': return <XCircle className="h-4 w-4 text-error" />
+      case 'pending': return <XCircle className="h-4 w-4 text-error-fg" />
       default: return <Clock className="h-4 w-4 text-neutral-600" />
     }
   }
@@ -3714,7 +3714,7 @@ const CustomerLedgerPage = () => {
                 {...customerRegister('name', { required: 'Customer name is required' })}
               />
               {customerErrors.name && (
-                <p className="mt-1 text-sm text-error">{customerErrors.name.message}</p>
+                <p className="mt-1 text-sm text-error-fg">{customerErrors.name.message}</p>
               )}
             </div>
 
@@ -3734,7 +3734,7 @@ const CustomerLedgerPage = () => {
                 })}
               />
               {customerErrors.phone && (
-                <p className="mt-1 text-sm text-error">{customerErrors.phone.message}</p>
+                <p className="mt-1 text-sm text-error-fg">{customerErrors.phone.message}</p>
               )}
             </div>
 
@@ -3764,7 +3764,7 @@ const CustomerLedgerPage = () => {
                 })}
               />
               {customerErrors.trn && (
-                <p className="mt-1 text-sm text-error">{customerErrors.trn.message}</p>
+                <p className="mt-1 text-sm text-error-fg">{customerErrors.trn.message}</p>
               )}
             </div>
 
@@ -3813,7 +3813,7 @@ const CustomerLedgerPage = () => {
                     ))}
                   </select>
                   {customerErrors.branchId && (
-                    <p className="mt-1 text-sm text-error">{customerErrors.branchId.message}</p>
+                    <p className="mt-1 text-sm text-error-fg">{customerErrors.branchId.message}</p>
                   )}
                 </div>
                 <div>
@@ -3836,7 +3836,7 @@ const CustomerLedgerPage = () => {
                     ))}
                   </select>
                   {customerErrors.routeId && (
-                    <p className="mt-1 text-sm text-error">{customerErrors.routeId.message}</p>
+                    <p className="mt-1 text-sm text-error-fg">{customerErrors.routeId.message}</p>
                   )}
                 </div>
               </>
@@ -3857,7 +3857,7 @@ const CustomerLedgerPage = () => {
                 })}
               />
               {customerErrors.creditLimit && (
-                <p className="mt-1 text-sm text-error">{customerErrors.creditLimit.message}</p>
+                <p className="mt-1 text-sm text-error-fg">{customerErrors.creditLimit.message}</p>
               )}
             </div>
             <div>
@@ -3884,7 +3884,7 @@ const CustomerLedgerPage = () => {
                 <option value="Custom">Custom</option>
               </select>
               {customerErrors.paymentTerms && (
-                <p className="mt-1 text-sm text-error">{customerErrors.paymentTerms.message}</p>
+                <p className="mt-1 text-sm text-error-fg">{customerErrors.paymentTerms.message}</p>
               )}
             </div>
           </div>
@@ -3960,7 +3960,7 @@ const CustomerLedgerPage = () => {
                 {...customerRegister('name', { required: 'Customer name is required' })}
               />
               {customerErrors.name && (
-                <p className="mt-1 text-sm text-error">{customerErrors.name.message}</p>
+                <p className="mt-1 text-sm text-error-fg">{customerErrors.name.message}</p>
               )}
             </div>
 
@@ -3980,7 +3980,7 @@ const CustomerLedgerPage = () => {
                 })}
               />
               {customerErrors.phone && (
-                <p className="mt-1 text-sm text-error">{customerErrors.phone.message}</p>
+                <p className="mt-1 text-sm text-error-fg">{customerErrors.phone.message}</p>
               )}
             </div>
 
@@ -4010,7 +4010,7 @@ const CustomerLedgerPage = () => {
                 })}
               />
               {customerErrors.trn && (
-                <p className="mt-1 text-sm text-error">{customerErrors.trn.message}</p>
+                <p className="mt-1 text-sm text-error-fg">{customerErrors.trn.message}</p>
               )}
             </div>
 
@@ -4093,7 +4093,7 @@ const CustomerLedgerPage = () => {
                 })}
               />
               {customerErrors.creditLimit && (
-                <p className="mt-1 text-sm text-error">{customerErrors.creditLimit.message}</p>
+                <p className="mt-1 text-sm text-error-fg">{customerErrors.creditLimit.message}</p>
               )}
             </div>
             <div>
@@ -4120,7 +4120,7 @@ const CustomerLedgerPage = () => {
                 <option value="Custom">Custom</option>
               </select>
               {customerErrors.paymentTerms && (
-                <p className="mt-1 text-sm text-error">{customerErrors.paymentTerms.message}</p>
+                <p className="mt-1 text-sm text-error-fg">{customerErrors.paymentTerms.message}</p>
               )}
             </div>
           </div>
@@ -4568,9 +4568,9 @@ const InvoicesTab = ({ invoices, outstandingInvoices, dateRange, onShowAllDates,
 
   const getStatusIcon = (status) => {
     switch (status?.toLowerCase()) {
-      case 'paid': return <CheckCircle className="h-3.5 w-3.5 text-success inline-block mr-1" aria-hidden />
+      case 'paid': return <CheckCircle className="h-3.5 w-3.5 text-success-fg inline-block mr-1" aria-hidden />
       case 'partial': return <Clock className="h-3.5 w-3.5 text-yellow-600 inline-block mr-1" aria-hidden />
-      case 'pending': return <XCircle className="h-3.5 w-3.5 text-error inline-block mr-1" aria-hidden />
+      case 'pending': return <XCircle className="h-3.5 w-3.5 text-error-fg inline-block mr-1" aria-hidden />
       default: return <Clock className="h-3.5 w-3.5 text-neutral-500 inline-block mr-1" aria-hidden />
     }
   }
@@ -4800,7 +4800,7 @@ const PaymentsTab = ({ payments, user, onViewReceipt, onViewLegacyReceipt, onEdi
     { key: 'mode', label: 'Mode', mobile: 'trailingSub', render: (payment) => (isVoided(payment)
       ? <Badge plain variant="neutral">Cancelled</Badge>
       : <span className="text-[13px] text-neutral-600 md:text-[14px]">{String(payment.method || payment.mode || '—').replace(/_/g, ' ')}</span>) },
-    { key: 'amount', label: 'Amount', align: 'right', mobile: 'trailing', render: (payment) => <Money value={Number(payment.amount || 0)} className={`font-semibold ${isVoided(payment) ? 'text-neutral-400 line-through' : ''}`} /> },
+    { key: 'amount', label: 'Amount', align: 'right', mobile: 'trailing', render: (payment) => <Money value={Number(payment.amount || 0)} className={`font-semibold ${isVoided(payment) ? 'text-neutral-500 line-through' : ''}`} /> },
   ]
 
   return (
@@ -4990,11 +4990,11 @@ const ReportsTab = ({ customer, summary, invoices, payments, outstandingInvoices
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs sm:text-sm font-medium text-neutral-600">Payments Received</p>
-              <p className="text-lg sm:text-2xl font-bold text-success mt-2">
+              <p className="text-lg sm:text-2xl font-bold text-success-fg mt-2">
                 {formatCurrency(summary?.totalPayments || 0)}
               </p>
             </div>
-            <CreditCard className="h-6 w-6 sm:h-8 sm:w-8 text-success" />
+            <CreditCard className="h-6 w-6 sm:h-8 sm:w-8 text-success-fg" />
           </div>
         </div>
 
@@ -5002,11 +5002,11 @@ const ReportsTab = ({ customer, summary, invoices, payments, outstandingInvoices
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs sm:text-sm font-medium text-neutral-600">Overdue Invoices</p>
-              <p className="text-lg sm:text-2xl font-bold text-error mt-2">
+              <p className="text-lg sm:text-2xl font-bold text-error-fg mt-2">
                 {outstandingInvoices.filter(inv => inv.daysOverdue > 0).length}
               </p>
             </div>
-            <Clock className="h-6 w-6 sm:h-8 sm:w-8 text-error" />
+            <Clock className="h-6 w-6 sm:h-8 sm:w-8 text-error-fg" />
           </div>
         </div>
       </div>
@@ -5050,7 +5050,7 @@ const ReportsTab = ({ customer, summary, invoices, payments, outstandingInvoices
                     <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-emerald-700">
                       {formatCurrency(Number(inv.paidAmount) || 0)}
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-sm text-right font-medium text-error">
+                    <td className="px-4 py-3 whitespace-nowrap text-sm text-right font-medium text-error-fg">
                       {formatCurrency(Number(inv.balanceAmount) || 0)}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-center">
@@ -5373,7 +5373,7 @@ const PaymentEntryModal = ({
                       </div>
                       <div>
                         <span className="font-medium text-neutral-600">Paid:</span>
-                        <span className="ml-2 font-semibold text-success">{formatCurrency(selectedInv.paidAmount)}</span>
+                        <span className="ml-2 font-semibold text-success-fg">{formatCurrency(selectedInv.paidAmount)}</span>
                       </div>
                     </div>
                     {selectedInv.balanceAmount > 0 ? (
@@ -5387,7 +5387,7 @@ const PaymentEntryModal = ({
                       </div>
                     ) : (
                       <div className="pt-2 border-t border-neutral-300">
-                        <p className="text-success font-semibold">
+                        <p className="text-success-fg font-semibold">
                           Invoice is fully paid
                         </p>
                         <p className="text-xs text-neutral-600 mt-1">

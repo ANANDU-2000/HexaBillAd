@@ -99,7 +99,7 @@ const SuperAdminHealthPage = () => {
 
       {error && (
         <div className="mb-6 p-4 bg-white border border-neutral-200 rounded-sm flex items-start gap-3">
-          <XCircle className="h-6 w-6 text-error flex-shrink-0 mt-0.5" />
+          <XCircle className="h-6 w-6 text-error-fg flex-shrink-0 mt-0.5" />
           <div>
             <p className="font-semibold text-red-800">Error</p>
             <p className="text-error-fg text-sm">{error}</p>
@@ -128,7 +128,7 @@ const SuperAdminHealthPage = () => {
                 <div>
                   <p className="font-medium">Not connected</p>
                   {health.database?.error && (
-                    <p className="text-sm mt-1 text-error">{health.database.error}</p>
+                    <p className="text-sm mt-1 text-error-fg">{health.database.error}</p>
                   )}
                 </div>
               </div>
@@ -183,7 +183,7 @@ const SuperAdminHealthPage = () => {
           <div className="bg-white rounded-2xl shadow-card p-6">
             <div className="flex items-center gap-3 mb-4">
               <div className="p-2.5 rounded-lg bg-green-100">
-                <Building2 className="h-6 w-6 text-success" />
+                <Building2 className="h-6 w-6 text-success-fg" />
               </div>
               <h2 className="text-lg font-semibold text-neutral-900">Companies</h2>
             </div>

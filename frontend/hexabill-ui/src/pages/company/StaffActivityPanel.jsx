@@ -61,7 +61,7 @@ export default function StaffActivityPanel () {
       </div>
 
       <div className="px-4 pb-4 pt-3">
-        {state.status === 'error' && <p role="alert" className="text-sm text-error">{state.message}</p>}
+        {state.status === 'error' && <p role="alert" className="text-sm text-error-fg">{state.message}</p>}
         {state.status === 'loading' && !state.data && <p className="text-sm text-neutral-500">Loading staff activity…</p>}
         {state.status !== 'error' && state.data && rows.length === 0 && <p className="text-sm text-neutral-500">No users yet.</p>}
         {rows.length > 0 && (

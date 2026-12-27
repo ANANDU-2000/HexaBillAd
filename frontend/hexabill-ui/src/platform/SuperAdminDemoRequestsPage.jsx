@@ -162,7 +162,7 @@ const SuperAdminDemoRequestsPage = () => {
             </button>
           )}
           {row.createdTenantId && (
-            <span className="text-sm text-success">Company #{row.createdTenantId}</span>
+            <span className="text-sm text-success-fg">Company #{row.createdTenantId}</span>
           )}
         </div>
       )

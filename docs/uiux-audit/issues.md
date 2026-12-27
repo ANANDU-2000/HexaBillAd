@@ -17,6 +17,8 @@ IDs are stable. Status: Fixed (commit), Open, Won't fix (reason). Evidence paths
 | SYS-010 | Platform pages had a tall title bar repeating the page title | 11 platform pages | SuperAdminLayout header | Fixed 07b7bd6 |
 | SYS-012 | Filter chips and tab strips scroll sideways on tablets | Expenses, Settings and other list pages at 768–1024 px | ListPage filter row never wrapped; tab padding fixed at 12 px | Fixed round 12: filter row wraps from 768 px; tabs 10 px padding below 1280 px |
 | SYS-013 | Tables scroll slightly at 768 px portrait | Billing history, Payments, Customer detail, Activity log | select and low-priority columns shown at every tablet width | Fixed round 12: select column, Remarks and Record show from 1024 px. Trade-off: bulk select is not offered in tablet portrait |
+| SYS-014 | Text below AA contrast (74 places on 29 pages): white on #007AFF sidebar item, bright green, red and orange status text on white, grey #AEAEB2 used for text | most pages | status DEFAULT colours used as text; primary #0071E3 on grey fills; neutral-400 used for text | Fixed round 12: primary 600 is #0066CC, status text uses the -fg shades, neutral-500 for muted text, success solid #1E7D36. About 16 nodes remain, mostly on the locked Dashboard top cards |
+| SYS-015 | POS search and one select have no accessible name | POS | POS is locked visually | Open: needs an invisible label only; waiting because POS is locked |
 | SYS-011 | Long tab strips overflow on phones | Reports, Dashboard, VAT, Profit | segmented controls had no phone form | Fixed 484416d (PhonePicker) |
 
 ## Page-specific

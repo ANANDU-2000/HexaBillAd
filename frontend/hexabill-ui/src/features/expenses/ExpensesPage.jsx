@@ -1209,8 +1209,8 @@ const ExpensesPage = () => {
       }
     },
     ...(showVatCols ? [
-      { key: 'vatAmount', label: 'VAT', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (e) => (e.vatAmount != null && e.vatAmount !== 0 ? <span className="text-neutral-600"><Money value={e.vatAmount} /></span> : <span className="text-neutral-400">—</span>) },
-      { key: 'claimableVat', label: 'Claimable', align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (e) => (e.claimableVat != null || e.ClaimableVat != null ? <span className="text-neutral-600"><Money value={e.claimableVat ?? e.ClaimableVat} />{e.isEntertainment && <span className="ms-1 text-[12px] text-warning-fg" title="50% cap">50%</span>}</span> : <span className="text-neutral-400">—</span>) },
+      { key: 'vatAmount', label: 'VAT', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (e) => (e.vatAmount != null && e.vatAmount !== 0 ? <span className="text-neutral-600"><Money value={e.vatAmount} /></span> : <span className="text-neutral-500">—</span>) },
+      { key: 'claimableVat', label: 'Claimable', align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (e) => (e.claimableVat != null || e.ClaimableVat != null ? <span className="text-neutral-600"><Money value={e.claimableVat ?? e.ClaimableVat} />{e.isEntertainment && <span className="ms-1 text-[12px] text-warning-fg" title="50% cap">50%</span>}</span> : <span className="text-neutral-500">—</span>) },
     ] : []),
     { key: 'totalAmount', label: 'Total', align: 'right', mobile: 'trailing', render: (e) => <span className="font-semibold"><Money value={expenseTotal(e)} /></span> },
     { key: 'date', label: 'Date', mobile: 'hidden', render: (e) => <span className="whitespace-nowrap text-neutral-600">{e.date ? new Date(e.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</span> },
@@ -1467,7 +1467,7 @@ const ExpensesPage = () => {
                       <p className="text-sm font-semibold text-neutral-900">{agg.period}</p>
                       <p className="text-xs text-neutral-500 mt-0.5">{agg.count || 0} expense{agg.count !== 1 ? 's' : ''}</p>
                     </div>
-                    <p className="text-base font-bold text-error">{formatCurrency(agg.totalAmount || 0)}</p>
+                    <p className="text-base font-bold text-error-fg">{formatCurrency(agg.totalAmount || 0)}</p>
                   </div>
                   <div className="mt-3 pt-3 border-t border-neutral-200">
                     <p className="text-xs font-medium text-neutral-700 mb-2">By Category:</p>
@@ -1851,7 +1851,7 @@ const ExpensesPage = () => {
                     {attachmentFile?.type?.startsWith('image/') ? (
                       <img src={attachmentPreview} alt="" className="h-8 w-8 object-cover rounded" />
                     ) : <FileText className="h-5 w-5 text-primary-600" />}
-                    <button type="button" onClick={() => { setAttachmentFile(null); setAttachmentPreview(null) }} className="text-error p-0.5"><X className="h-4 w-4" /></button>
+                    <button type="button" onClick={() => { setAttachmentFile(null); setAttachmentPreview(null) }} className="text-error-fg p-0.5"><X className="h-4 w-4" /></button>
                   </span>
                 )}
                 <span className="text-xs text-neutral-500">JPG, PNG, PDF (10MB)</span>
@@ -2100,7 +2100,7 @@ const ExpensesPage = () => {
                         setAttachmentFile(null)
                         setAttachmentPreview(null)
                       }}
-                      className="text-error hover:text-red-800"
+                      className="text-error-fg hover:text-red-800"
                     >
                       <X className="h-4 w-4" />
                     </button>

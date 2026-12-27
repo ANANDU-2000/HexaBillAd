@@ -554,7 +554,7 @@ const Layout = () => {
  ? 'items-center min-h-11 lg:min-h-9 px-2.5'
                             : `flex-col items-center justify-center gap-0.5 px-1 ${railLabels ? 'min-h-[56px] py-1' : 'min-h-[44px]'}`
                         } ${
-                          active ? 'bg-[#007AFF] font-semibold text-white' : 'font-medium text-text-primary hover:bg-black/[0.04]'
+                          active ? 'bg-primary-600 font-semibold text-white' : 'font-medium text-text-primary hover:bg-black/[0.04]'
                         }`}
                         aria-label={item.label}
                         title={item.label}
@@ -582,7 +582,7 @@ const Layout = () => {
  ? 'items-center min-h-11 lg:min-h-9 px-2.5'
                   : `flex-col items-center justify-center gap-0.5 px-1 ${railLabels ? 'min-h-[56px] py-1' : 'min-h-[44px]'}`
               } ${
-                location.pathname === '/more' ? 'bg-[#007AFF] font-semibold text-white' : 'font-medium text-text-primary hover:bg-black/[0.04]'
+                location.pathname === '/more' ? 'bg-primary-600 font-semibold text-white' : 'font-medium text-text-primary hover:bg-black/[0.04]'
               }`}
               aria-label="More"
               title="More tools"
@@ -698,7 +698,7 @@ const Layout = () => {
                       type="button"
                       role="menuitem"
                       onClick={() => { setShowProfileDropdown(false); logout() }}
-                      className="flex min-h-11 lg:min-h-[40px] w-full items-center gap-2.5 px-4 text-left text-sm text-error hover:bg-error-bg"
+                      className="flex min-h-11 lg:min-h-[40px] w-full items-center gap-2.5 px-4 text-left text-sm text-error-fg hover:bg-error-bg"
                     >
                       <LogOut className="h-4 w-4" strokeWidth={1.75} aria-hidden />
                       Log out

@@ -65,7 +65,7 @@ export function DriverRoutesPage() {
                   <span className="block font-medium text-text-primary">{r.name}</span>
                   {r.branchName && <span className="block text-sm text-neutral-600">{r.branchName}</span>}
                 </span>
-                <ChevronRight className="h-5 w-5 text-neutral-400" aria-hidden="true" />
+                <ChevronRight className="h-5 w-5 text-neutral-500" aria-hidden="true" />
               </Link>
             </li>
           ))}

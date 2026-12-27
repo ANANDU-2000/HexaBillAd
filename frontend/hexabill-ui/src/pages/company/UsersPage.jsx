@@ -81,15 +81,15 @@ function JobTitleField ({ register }) {
 }
 
 const DASHBOARD_ITEMS = [
-  { id: 'salesToday', label: 'Sales Today Card', icon: DollarSign, color: 'text-success', bg: 'bg-success-bg' },
-  { id: 'expensesToday', label: 'Expenses Today Card', icon: TrendingDown, color: 'text-error', bg: 'bg-error-bg' },
+  { id: 'salesToday', label: 'Sales Today Card', icon: DollarSign, color: 'text-success-fg', bg: 'bg-success-bg' },
+  { id: 'expensesToday', label: 'Expenses Today Card', icon: TrendingDown, color: 'text-error-fg', bg: 'bg-error-bg' },
   { id: 'purchasesToday', label: 'Purchases Today Card', icon: ShoppingCart, color: 'text-slate-700', bg: 'bg-slate-50' },
   { id: 'salesLedger', label: 'Sales Ledger Link', icon: BookOpen, color: 'text-slate-700', bg: 'bg-slate-50' },
   { id: 'expenses', label: 'Expenses Link', icon: Wallet, color: 'text-slate-700', bg: 'bg-slate-50' },
-  { id: 'salesTrend', label: 'Sales Trend Chart', icon: BarChart3, color: 'text-success', bg: 'bg-success-bg' },
+  { id: 'salesTrend', label: 'Sales Trend Chart', icon: BarChart3, color: 'text-success-fg', bg: 'bg-success-bg' },
   { id: 'quickStats', label: 'Quick Stats Summary', icon: Activity, color: 'text-cyan-600', bg: 'bg-cyan-50' },
   { id: 'lowStockAlert', label: 'Low Stock Alerts', icon: Package, color: 'text-yellow-600', bg: 'bg-yellow-50' },
-  { id: 'quickActions', label: 'Quick Actions', icon: Zap, color: 'text-warning', bg: 'bg-warning-bg' },
+  { id: 'quickActions', label: 'Quick Actions', icon: Zap, color: 'text-warning-fg', bg: 'bg-warning-bg' },
   { id: 'pendingBills', label: 'Pending Bills Table', icon: FileText, color: 'text-neutral-900', bg: 'bg-rose-50' }
 ]
 
@@ -97,10 +97,10 @@ const DASHBOARD_ITEMS = [
 const PAGE_ACCESS_ITEMS = [
   { id: 'pos', label: 'POS / Billing', icon: ShoppingCart, color: 'text-primary-600', bg: 'bg-primary-50' },
   { id: 'invoices', label: 'Invoices', icon: FileText, color: 'text-slate-700', bg: 'bg-slate-50' },
-  { id: 'products', label: 'Products', icon: Package, color: 'text-success', bg: 'bg-success-bg' },
+  { id: 'products', label: 'Products', icon: Package, color: 'text-success-fg', bg: 'bg-success-bg' },
   { id: 'customers', label: 'Customers', icon: Users, color: 'text-slate-700', bg: 'bg-slate-50' },
-  { id: 'expenses', label: 'Expenses', icon: Wallet, color: 'text-error', bg: 'bg-error-bg' },
-  { id: 'reports', label: 'Reports', icon: BarChart3, color: 'text-success', bg: 'bg-success-bg' }
+  { id: 'expenses', label: 'Expenses', icon: Wallet, color: 'text-error-fg', bg: 'bg-error-bg' },
+  { id: 'reports', label: 'Reports', icon: BarChart3, color: 'text-success-fg', bg: 'bg-success-bg' }
 ]
 
 const DashboardAccessControl = ({ selectedPermissions, onToggle, onSelectAll, onClearAll }) => (
@@ -117,7 +117,7 @@ const DashboardAccessControl = ({ selectedPermissions, onToggle, onSelectAll, on
       </div>
     </div>
     <div className="mb-3 p-3 bg-warning-bg border border-warning-border rounded-lg flex items-start text-xs text-warning-fg">
-      <ShieldAlert className="h-4 w-4 text-warning mr-2 flex-shrink-0 mt-0.5" />
+      <ShieldAlert className="h-4 w-4 text-warning-fg mr-2 flex-shrink-0 mt-0.5" />
       <div>
         <strong>Restricted Metrics:</strong> "Profit Today" card is locked — visible to Admin & Owner only.
         Staff members can never see profit data, even if assigned all other permissions.
@@ -706,11 +706,11 @@ const UsersPage = () => {
       hideBelow: 'xl',
       mobile: 'hidden',
       render: (u) => {
-        if (roleKey(u) !== 'staff' && roleKey(u) !== 'admin') return <span className="text-neutral-400">—</span>
+        if (roleKey(u) !== 'staff' && roleKey(u) !== 'admin') return <span className="text-neutral-500">—</span>
         const { branchNames, routeNames } = assignedNames(u)
         return (
           <div className="max-w-[260px] text-[13px] text-neutral-600">
-            <AssignedSummary branchNames={branchNames} routeNames={routeNames} emptyLabel={roleKey(u) === 'staff' ? <span className="text-warning-fg">Not assigned</span> : <span className="text-neutral-400">—</span>} />
+            <AssignedSummary branchNames={branchNames} routeNames={routeNames} emptyLabel={roleKey(u) === 'staff' ? <span className="text-warning-fg">Not assigned</span> : <span className="text-neutral-500">—</span>} />
           </div>
         )
       }
@@ -806,7 +806,7 @@ const UsersPage = () => {
           {activityLoading ? (
             <div className="flex items-center justify-center py-8"><LoadingCard /></div>
           ) : activityError ? (
-            <p role="alert" className="text-sm text-error py-4">{activityError}</p>
+            <p role="alert" className="text-sm text-error-fg py-4">{activityError}</p>
           ) : activityLogs.length === 0 ? (
             <p className="text-sm text-neutral-500 py-4">No activity recorded for this user.</p>
           ) : (
@@ -843,7 +843,7 @@ const UsersPage = () => {
           {sessionsLoading ? (
             <div className="flex items-center justify-center py-8"><LoadingCard /></div>
           ) : sessionsError ? (
-            <p role="alert" className="text-sm text-error py-4">{sessionsError}</p>
+            <p role="alert" className="text-sm text-error-fg py-4">{sessionsError}</p>
           ) : sessions.length === 0 ? (
             <p className="text-sm text-neutral-500 py-4">No sessions found.</p>
           ) : (
@@ -966,7 +966,7 @@ const UsersPage = () => {
                           />
                         ))}
                       </div>
-                      <span className={`text-xs font-medium ${passwordStrength.score <= 1 ? 'text-error' : passwordStrength.score <= 3 ? 'text-warning' : 'text-success'}`}>
+                      <span className={`text-xs font-medium ${passwordStrength.score <= 1 ? 'text-error-fg' : passwordStrength.score <= 3 ? 'text-warning-fg' : 'text-success-fg'}`}>
                         {passwordStrength.label}
                       </span>
                     </div>
@@ -987,7 +987,7 @@ const UsersPage = () => {
                   {errorsAdd.role && <p className="text-red-500 text-xs mt-0.5">{errorsAdd.role.message}</p>}
                   {addFormRole === 'Owner' && (
                     <div className="mt-2 p-3 rounded-sm bg-white border border-neutral-200 flex items-start gap-2">
-                      <AlertCircle className="h-5 w-5 text-warning shrink-0 mt-0.5" />
+                      <AlertCircle className="h-5 w-5 text-warning-fg shrink-0 mt-0.5" />
                       <div className="text-xs text-warning-fg">
                         <strong>Co-owner:</strong> This user will have full access, including the ability to manage or delete other users and all company data. Only create another Owner if you intend a co-owner.
                       </div>

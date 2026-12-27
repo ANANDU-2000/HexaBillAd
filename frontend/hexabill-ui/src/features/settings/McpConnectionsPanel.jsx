@@ -187,7 +187,7 @@ export default function McpConnectionsPanel() {
       <div className="rounded-lg border border-neutral-200 bg-white shadow-sm">
         <div className="border-b border-neutral-200 px-4 py-3 sm:px-6"><h3 className="text-base font-semibold text-neutral-900">Your connections</h3></div>
         {loading ? <p className="p-4 text-sm text-neutral-500">Loading…</p>
-          : error ? <p className="p-4 text-sm text-error">{error} <button type="button" onClick={load} className="underline">Retry</button></p>
+          : error ? <p className="p-4 text-sm text-error-fg">{error} <button type="button" onClick={load} className="underline">Retry</button></p>
           : rows.length === 0 ? <p className="p-4 text-sm text-neutral-500">No connections yet.</p>
           : (
             <table className="w-full text-sm">

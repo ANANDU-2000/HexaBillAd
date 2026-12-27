@@ -197,7 +197,7 @@ const SubscriptionPlansPage = () => {
             }`}
           >
             Yearly
-            <span className="ml-1 text-xs text-success">Save 20%</span>
+            <span className="ml-1 text-xs text-success-fg">Save 20%</span>
           </button>
         </div>
       </div>
@@ -278,19 +278,19 @@ const SubscriptionPlansPage = () => {
                 </div>
                 {plan.hasAdvancedReports && (
                   <div className="flex items-center text-sm">
-                    <Check className="h-4 w-4 text-success" />
+                    <Check className="h-4 w-4 text-success-fg" />
                     <span className="ml-2 text-neutral-700">Advanced Reports</span>
                   </div>
                 )}
                 {plan.hasApiAccess && (
                   <div className="flex items-center text-sm">
-                    <Check className="h-4 w-4 text-success" />
+                    <Check className="h-4 w-4 text-success-fg" />
                     <span className="ml-2 text-neutral-700">API Access</span>
                   </div>
                 )}
                 {plan.hasPrioritySupport && (
                   <div className="flex items-center text-sm">
-                    <Check className="h-4 w-4 text-success" />
+                    <Check className="h-4 w-4 text-success-fg" />
                     <span className="ml-2 text-neutral-700">Priority Support</span>
                   </div>
                 )}

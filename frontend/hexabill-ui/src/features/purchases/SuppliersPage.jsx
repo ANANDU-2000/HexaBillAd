@@ -418,7 +418,7 @@ const SuppliersPage = () => {
   const supplierFields = (form, setForm, idPrefix) => (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <div className="sm:col-span-2 sm:max-w-md">
-        <label className="block text-sm font-medium text-neutral-800 mb-1" htmlFor={`${idPrefix}-name`}>Name <span className="text-error">*</span></label>
+        <label className="block text-sm font-medium text-neutral-800 mb-1" htmlFor={`${idPrefix}-name`}>Name <span className="text-error-fg">*</span></label>
         <input id={`${idPrefix}-name`} type="text" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="e.g. Gulf Frozen Foods" className={fieldClass} />
       </div>
       <div className="sm:max-w-xs">
@@ -467,7 +467,7 @@ const SuppliersPage = () => {
     { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (s) => [`${s.invoiceCount ?? 0} invoice${s.invoiceCount === 1 ? '' : 's'}`, s.lastPurchaseDate ? `last ${formatDate(s.lastPurchaseDate)}` : ''].filter(Boolean).join(' · ') },
     { key: 'totalPurchases', label: 'Purchases', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (s) => <span className="text-neutral-600"><Money value={s.totalPurchases} /></span> },
     { key: 'totalPaid', label: 'Paid', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (s) => <span className="text-neutral-600"><Money value={s.totalPaid} /></span> },
-    { key: 'netPayable', label: 'Outstanding', align: 'right', mobile: 'trailing', render: (s) => <span className={Number(s.netPayable) ? 'font-semibold' : 'text-neutral-400'}><Money value={s.netPayable} /></span> },
+    { key: 'netPayable', label: 'Outstanding', align: 'right', mobile: 'trailing', render: (s) => <span className={Number(s.netPayable) ? 'font-semibold' : 'text-neutral-500'}><Money value={s.netPayable} /></span> },
     {
       key: 'overdue',
       label: 'Overdue',
@@ -478,7 +478,7 @@ const SuppliersPage = () => {
         return (
           <>
             <span className="md:hidden">{od > 0 ? <Badge variant="error" plain>Overdue</Badge> : (Number(s.netPayable) > 0 ? <Badge variant="neutral" plain>Due</Badge> : <Badge variant="neutral" plain>Settled</Badge>)}</span>
-            <span className={`hidden md:inline ${od > 0 ? 'font-medium text-error-fg' : 'text-neutral-400'}`}><Money value={od} /></span>
+            <span className={`hidden md:inline ${od > 0 ? 'font-medium text-error-fg' : 'text-neutral-500'}`}><Money value={od} /></span>
           </>
         )
       }

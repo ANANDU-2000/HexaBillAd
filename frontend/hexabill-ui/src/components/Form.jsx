@@ -23,7 +23,7 @@ const Input = forwardRef(({
       {label && (
         <label htmlFor={inputId} className="block text-sm font-medium text-neutral-700">
           {label}
-          {required && <span className="text-error ml-0.5" aria-hidden>*</span>}
+          {required && <span className="text-error-fg ml-0.5" aria-hidden>*</span>}
         </label>
       )}
       <div className="relative group">
@@ -46,7 +46,7 @@ const Input = forwardRef(({
         />
         {error && (
           <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-            <AlertCircle className="h-4 w-4 text-error" />
+            <AlertCircle className="h-4 w-4 text-error-fg" />
           </div>
         )}
       </div>
@@ -94,7 +94,7 @@ const Select = forwardRef(({
       {label && (
         <label htmlFor={selectId} className="block text-sm font-medium text-neutral-700">
           {label}
-          {required && <span className="text-error ml-0.5" aria-hidden>*</span>}
+          {required && <span className="text-error-fg ml-0.5" aria-hidden>*</span>}
         </label>
       )}
       <div className="relative group">
@@ -126,7 +126,7 @@ const Select = forwardRef(({
         </select>
         {error && (
           <div className="absolute inset-y-0 right-0 pr-10 flex items-center pointer-events-none">
-            <AlertCircle className="h-4 w-4 text-error" />
+            <AlertCircle className="h-4 w-4 text-error-fg" />
           </div>
         )}
       </div>
@@ -160,7 +160,7 @@ const TextArea = forwardRef(({
       {label && (
         <label htmlFor={textareaId} className="block text-sm font-medium text-neutral-700">
           {label}
-          {required && <span className="text-error ml-0.5" aria-hidden>*</span>}
+          {required && <span className="text-error-fg ml-0.5" aria-hidden>*</span>}
         </label>
       )}
       <div className="relative group">
@@ -179,7 +179,7 @@ const TextArea = forwardRef(({
         />
         {error && (
           <div className="absolute top-2.5 right-2.5 pointer-events-none">
-            <AlertCircle className="h-4 w-4 text-error" />
+            <AlertCircle className="h-4 w-4 text-error-fg" />
           </div>
         )}
       </div>

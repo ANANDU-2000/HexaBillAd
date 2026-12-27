@@ -46,7 +46,7 @@ const ErrorPage = () => {
           <div className={`mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl ${is404 ? 'bg-neutral-100 text-neutral-500' : errorStatus === 403 ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-[#D70015]'}`}>
             <Icon className="h-8 w-8" aria-hidden="true" />
           </div>
-          {is404 && <p className="mb-1 text-sm font-semibold tabular-nums text-neutral-400">404</p>}
+          {is404 && <p className="mb-1 text-sm font-semibold tabular-nums text-neutral-500">404</p>}
           <h1 className="text-xl font-semibold text-neutral-900 mb-2">{getErrorTitle()}</h1>
           <p className="text-neutral-600 mb-4">{getErrorDescription()}</p>
           {!is404 && (

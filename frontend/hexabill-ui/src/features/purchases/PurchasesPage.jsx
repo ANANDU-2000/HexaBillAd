@@ -965,13 +965,13 @@ const PurchasesPage = () => {
     { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (p) => [p.supplierName, formatDate(p.purchaseDate)].filter(Boolean).join(' · ') },
     { key: 'supplierName', label: 'Supplier', mobile: 'hidden', render: (p) => <div className="min-w-[9rem]">{p.supplierName}</div> },
     { key: 'purchaseDate', label: 'Date', hideBelow: 'lg', mobile: 'hidden', render: (p) => <span className="whitespace-nowrap text-neutral-600">{formatDate(p.purchaseDate)}</span> },
-    { key: 'subtotal', label: 'Subtotal', align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (p) => (p.subtotal ? <span className="text-neutral-600"><Money value={p.subtotal} /></span> : <span className="text-neutral-400">—</span>) },
-    { key: 'vatTotal', label: `VAT ${vatPercent}%`, align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (p) => (p.vatTotal ? <span className="text-neutral-600"><Money value={p.vatTotal} /></span> : <span className="text-neutral-400">—</span>) },
+    { key: 'subtotal', label: 'Subtotal', align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (p) => (p.subtotal ? <span className="text-neutral-600"><Money value={p.subtotal} /></span> : <span className="text-neutral-500">—</span>) },
+    { key: 'vatTotal', label: `VAT ${vatPercent}%`, align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (p) => (p.vatTotal ? <span className="text-neutral-600"><Money value={p.vatTotal} /></span> : <span className="text-neutral-500">—</span>) },
     { key: 'itc', label: 'ITC', hideBelow: 'xl', mobile: 'hidden', render: (p) => <span className="text-neutral-600" title="VAT Return: Input Tax Credit claimable">{(p.isTaxClaimable ?? p.IsTaxClaimable) !== false ? 'Yes' : 'No'}</span> },
     { key: 'totalAmount', label: 'Total', align: 'right', mobile: 'trailing', render: (p) => <span className="font-semibold"><Money value={p.totalAmount} /></span> },
-    { key: 'vendorDiscountAmount', label: 'Discount', align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (p) => ((p.vendorDiscountAmount ?? 0) > 0 ? <span className="text-neutral-600"><Money value={p.vendorDiscountAmount} /></span> : <span className="text-neutral-400">—</span>) },
+    { key: 'vendorDiscountAmount', label: 'Discount', align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (p) => ((p.vendorDiscountAmount ?? 0) > 0 ? <span className="text-neutral-600"><Money value={p.vendorDiscountAmount} /></span> : <span className="text-neutral-500">—</span>) },
     { key: 'paidAmount', label: 'Paid', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (p) => <span className="text-neutral-600"><Money value={p.paidAmount ?? 0} /></span> },
-    { key: 'balanceAmount', label: 'Balance', align: 'right', hideBelow: 'lg', mobile: 'hidden', render: (p) => { const b = p.balanceAmount ?? p.totalAmount ?? 0; return <span className={b > 0 ? 'font-medium' : 'text-neutral-400'}><Money value={b} /></span> } },
+    { key: 'balanceAmount', label: 'Balance', align: 'right', hideBelow: 'lg', mobile: 'hidden', render: (p) => { const b = p.balanceAmount ?? p.totalAmount ?? 0; return <span className={b > 0 ? 'font-medium' : 'text-neutral-500'}><Money value={b} /></span> } },
     {
       key: 'paymentStatus',
       label: 'Status',
@@ -1235,7 +1235,7 @@ const PurchasesPage = () => {
                       type="checkbox"
                       checked={formData.isTaxClaimable !== false}
                       onChange={(e) => setFormData({ ...formData, isTaxClaimable: e.target.checked })}
-                      className="rounded border-neutral-200 text-success focus:ring-green-500"
+                      className="rounded border-neutral-200 text-success-fg focus:ring-green-500"
                     />
                     <span className="text-sm font-medium text-primary-700">Tax claimable (ITC)</span>
                     <span className="text-xs text-primary-500" title="Include input VAT in VAT Return Box 9b">Include in VAT Return</span>
@@ -1299,7 +1299,7 @@ const PurchasesPage = () => {
                               <p className="font-bold text-primary-900 text-[15px] leading-snug break-words"><span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-neutral-200 text-xs font-bold align-middle">{index + 1}</span>{item.productName}</p>
                               <p className="text-xs text-primary-500">{item.sku}</p>
                             </div>
-                            <button type="button" onClick={() => removeItem(index)} className="shrink-0 text-error p-1" aria-label="Remove">
+                            <button type="button" onClick={() => removeItem(index)} className="shrink-0 text-error-fg p-1" aria-label="Remove">
                               <Trash2 className="h-4 w-4" />
                             </button>
                           </div>
@@ -1353,7 +1353,7 @@ const PurchasesPage = () => {
                           type="checkbox"
                           checked={formData.isTaxClaimable !== false}
                           onChange={(e) => setFormData({ ...formData, isTaxClaimable: e.target.checked })}
-                          className="rounded border-neutral-200 text-success"
+                          className="rounded border-neutral-200 text-success-fg"
                         />
                         <span>Tax claimable (ITC) – include in VAT Return Box 9b</span>
                       </label>
@@ -1465,7 +1465,7 @@ const PurchasesPage = () => {
                               <button
                                 type="button"
                                 onClick={() => removeItem(index)}
-                                className="text-error hover:text-red-800"
+                                className="text-error-fg hover:text-red-800"
                               >
                                 <Trash2 className="h-4 w-4" />
                               </button>

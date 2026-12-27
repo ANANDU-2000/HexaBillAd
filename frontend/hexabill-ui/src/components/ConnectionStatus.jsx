@@ -35,7 +35,7 @@ function ConnectionStatus() {
       {isConnected ? (
         <div className="flex items-center gap-3">
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-100">
-            <Wifi className="h-5 w-5 text-success" strokeWidth={2} />
+            <Wifi className="h-5 w-5 text-success-fg" strokeWidth={2} />
           </div>
           <div>
             <p className="text-sm font-semibold">Connection restored</p>
@@ -45,7 +45,7 @@ function ConnectionStatus() {
       ) : (
         <>
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-error-bg">
-            <WifiOff className="h-5 w-5 text-error" strokeWidth={2} />
+            <WifiOff className="h-5 w-5 text-error-fg" strokeWidth={2} />
           </div>
           <div>
             <p className="text-sm font-semibold">Service temporarily unavailable</p>
@@ -54,7 +54,7 @@ function ConnectionStatus() {
           <button
             type="button"
             onClick={() => setDismissed(true)}
-            className="ml-1 p-2 rounded-lg hover:bg-error-bg text-error hover:text-error-fg transition-colors"
+            className="ml-1 p-2 rounded-lg hover:bg-error-bg text-error-fg hover:text-error-fg transition-colors"
             aria-label="Dismiss"
           >
             <X className="h-4 w-4" />

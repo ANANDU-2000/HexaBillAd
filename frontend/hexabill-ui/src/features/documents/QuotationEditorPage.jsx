@@ -669,7 +669,7 @@ export default function QuotationEditorPage() {
             {isDirty ? <span className="ml-2 text-warning-fg font-medium">· Unsaved changes</span> : null}
             {autoSaveStatus === 'saving' ? <span className="ml-2 text-text-secondary">· Auto-saving…</span> : null}
             {autoSaveStatus === 'saved' ? <span className="ml-2 text-success-fg">· Auto-saved</span> : null}
-            {autoSaveStatus === 'error' ? <span className="ml-2 text-error">· Auto-save failed</span> : null}
+            {autoSaveStatus === 'error' ? <span className="ml-2 text-error-fg">· Auto-save failed</span> : null}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -786,7 +786,7 @@ export default function QuotationEditorPage() {
             </div>
             <datalist id="quote-units">{UNITS.map((u) => <option key={u} value={u} />)}</datalist>
             {items.some((i) => lineIssue(i)) && (
-              <p className="text-xs text-error" role="alert">
+              <p className="text-xs text-error-fg" role="alert">
                 {items.map((i, n) => (lineIssue(i) ? `Item ${n + 1}: ${lineIssue(i)}` : null)).filter(Boolean).join(' · ')} — not saved until fixed.
               </p>
             )}
@@ -799,7 +799,7 @@ export default function QuotationEditorPage() {
                   <li key={row.tempId ?? idx} className="border rounded-lg p-2 bg-slate-50 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-text-secondary">Item {idx + 1}</span>
-                      <button type="button" onClick={() => removeItem(idx)} disabled={items.length <= 1} className="min-h-11 min-w-11 inline-flex items-center justify-center text-error disabled:opacity-40" aria-label={`Remove item ${idx + 1}`}>
+                      <button type="button" onClick={() => removeItem(idx)} disabled={items.length <= 1} className="min-h-11 min-w-11 inline-flex items-center justify-center text-error-fg disabled:opacity-40" aria-label={`Remove item ${idx + 1}`}>
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
@@ -936,7 +936,7 @@ export default function QuotationEditorPage() {
                         </td>
                         <td className="p-1 text-right">{calc.lineTotal.toFixed(2)}</td>
                         <td className="p-1">
-                          <button type="button" onClick={() => removeItem(idx)} className="text-error" aria-label="Remove">
+                          <button type="button" onClick={() => removeItem(idx)} className="text-error-fg" aria-label="Remove">
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </td>

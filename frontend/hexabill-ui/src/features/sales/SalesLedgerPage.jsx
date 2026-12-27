@@ -1619,7 +1619,7 @@ const SalesLedgerPage = () => {
                                 </div>
                                 <div>
                                   <div className="text-neutral-600">Balance:</div>
-                                  <div className={`font-bold ${prevCustomerGroup.subtotal.balance < 0 ? 'text-success' : prevCustomerGroup.subtotal.balance > 0 ? 'text-text-primary' : 'text-neutral-700'}`}>
+                                  <div className={`font-bold ${prevCustomerGroup.subtotal.balance < 0 ? 'text-success-fg' : prevCustomerGroup.subtotal.balance > 0 ? 'text-text-primary' : 'text-neutral-700'}`}>
                                     {fbx(prevCustomerGroup.subtotal.balance)}
                                   </div>
                                 </div>
@@ -1692,7 +1692,7 @@ const SalesLedgerPage = () => {
                               <button
                                 type="button"
                                 onClick={() => handleDeleteLedgerPayment(entry)}
-                                className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-full text-neutral-400 hover:bg-error-bg hover:text-error"
+                                className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-full text-neutral-500 hover:bg-error-bg hover:text-error-fg"
                                 title="Delete payment"
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -1715,7 +1715,7 @@ const SalesLedgerPage = () => {
                         </div>
                         <div className="text-right">
                           <div className="text-[12.5px] text-neutral-500">Balance</div>
-                          <div className={`text-[17px] font-semibold tabular-nums ${(entry.type === 'Sale' ? (entry.realPending ?? 0) : (entry.customerBalance ?? 0)) < 0 ? 'text-success' :
+                          <div className={`text-[17px] font-semibold tabular-nums ${(entry.type === 'Sale' ? (entry.realPending ?? 0) : (entry.customerBalance ?? 0)) < 0 ? 'text-success-fg' :
    (entry.type === 'Sale' ? (entry.realPending ?? 0) : (entry.customerBalance ?? 0)) > 0 ? 'text-text-primary' :
    'text-neutral-900'
                             }`}>
@@ -1788,7 +1788,7 @@ const SalesLedgerPage = () => {
                               </div>
                               <div>
                                 <div className="text-neutral-600">Balance:</div>
-                                <div className={`font-bold ${customerGroup.subtotal.balance < 0 ? 'text-success' : customerGroup.subtotal.balance > 0 ? 'text-text-primary' : 'text-neutral-700'}`}>
+                                <div className={`font-bold ${customerGroup.subtotal.balance < 0 ? 'text-success-fg' : customerGroup.subtotal.balance > 0 ? 'text-text-primary' : 'text-neutral-700'}`}>
                                   {fbx(customerGroup.subtotal.balance)}
                                 </div>
                               </div>

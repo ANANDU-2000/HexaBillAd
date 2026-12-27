@@ -78,7 +78,7 @@ export default function StopDetail({ stop, onClose, showCreditLimit, canManage =
       )}
       {!pinned && (
         <p className="mx-3 mb-2 flex items-center gap-1.5 border border-neutral-200 bg-white px-2.5 py-1.5 text-xs text-neutral-700">
-          <MapPinOff className="h-3.5 w-3.5 shrink-0 text-warning" aria-hidden /> This customer has no saved shop location yet.
+          <MapPinOff className="h-3.5 w-3.5 shrink-0 text-warning-fg" aria-hidden /> This customer has no saved shop location yet.
         </p>
       )}
       <div className="flex flex-wrap gap-2 border-t border-neutral-200 px-3 py-2.5">

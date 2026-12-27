@@ -85,7 +85,7 @@ const PendingBillsPanel = ({ bills, searchTerm, onSearchChange, filter, onFilter
                         </span>
                       )}
                       {bill.daysOverdue > 0 && (
-                        <p className="text-xs text-error">{bill.daysOverdue} days overdue</p>
+                        <p className="text-xs text-error-fg">{bill.daysOverdue} days overdue</p>
                       )}
                     </div>
                   </div>

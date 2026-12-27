@@ -165,7 +165,7 @@ export default function SalesLedgerImportPage() {
             </button>
           </div>
           {parsed?.error && (
-            <p className="mt-2 text-sm text-error flex items-center gap-1">
+            <p className="mt-2 text-sm text-error-fg flex items-center gap-1">
               <AlertCircle className="h-4 w-4" />
               {parsed.error}
             </p>
@@ -248,7 +248,7 @@ export default function SalesLedgerImportPage() {
         {result && (
           <section className="bg-white rounded-lg border border-success-border p-4 sm:p-6">
             <h2 className="text-lg font-semibold text-neutral-900 mb-2 flex items-center gap-2">
-              <CheckCircle2 className="h-5 w-5 text-success" />
+              <CheckCircle2 className="h-5 w-5 text-success-fg" />
               Import result
             </h2>
             <ul className="text-sm text-neutral-700 space-y-1">
@@ -258,7 +258,7 @@ export default function SalesLedgerImportPage() {
               <li>Skipped (duplicates): <strong>{result.skipped}</strong></li>
             </ul>
             {result.errors?.length > 0 && (
-              <div className="mt-3 text-sm text-error">
+              <div className="mt-3 text-sm text-error-fg">
                 <span className="font-medium">Errors ({result.errors.length}):</span>
                 <ul className="list-disc pl-5 mt-1">
                   {result.errors.slice(0, 10).map((err, i) => (

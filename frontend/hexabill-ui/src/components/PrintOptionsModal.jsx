@@ -170,7 +170,7 @@ const PrintOptionsModal = ({ saleId, invoiceNo, onClose, onPrint }) => {
           <h2 className="text-xl font-bold text-neutral-900">Print Options</h2>
           <button
             onClick={onClose}
-            className="text-neutral-400 hover:text-neutral-600 min-h-[44px] min-w-[44px] -mr-2 -my-2 flex items-center justify-center"
+            className="text-neutral-500 hover:text-neutral-600 min-h-[44px] min-w-[44px] -mr-2 -my-2 flex items-center justify-center"
             aria-label="Close"
           >
             <X className="h-6 w-6" />
@@ -218,7 +218,7 @@ const PrintOptionsModal = ({ saleId, invoiceNo, onClose, onPrint }) => {
                     : 'border-neutral-200 hover:border-neutral-300'
                 }`}
               >
-                <Printer className="h-8 w-8 mx-auto mb-2 text-success" />
+                <Printer className="h-8 w-8 mx-auto mb-2 text-success-fg" />
                 <span className="font-medium">80mm Receipt</span>
               </button>
               <button

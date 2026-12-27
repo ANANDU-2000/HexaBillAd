@@ -955,7 +955,7 @@ const SettingsPage = () => {
         <div className={`${hasUnsavedChanges ? 'mt-4' : ''} sm:mt-0 flex space-x-3`}>
           {hasUnsavedChanges && (
             <div className="flex items-center gap-2">
-              <span className="text-sm text-warning font-medium">● Unsaved changes</span>
+              <span className="text-sm text-warning-fg font-medium">● Unsaved changes</span>
               {/* Outside the <form> element: the form attribute submits the settings form (it used to do nothing). */}
               <button
                 type="submit"
@@ -991,7 +991,7 @@ const SettingsPage = () => {
                       <span className="block truncate text-[15px] font-medium text-neutral-900">{t.label}</span>
                       <span className="block truncate text-xs text-neutral-500">{t.hint}</span>
                     </span>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />
+                    <ChevronRight className="h-4 w-4 shrink-0 text-neutral-500" aria-hidden="true" />
                   </button>
                 </li>
               )
@@ -1225,7 +1225,7 @@ const SettingsPage = () => {
                     )}
 
                     {logoLoadFailed && (
-                      <p className="text-sm text-warning">
+                      <p className="text-sm text-warning-fg">
                         Logo not found. Please re-upload.
                       </p>
                     )}
@@ -1444,7 +1444,7 @@ const SettingsPage = () => {
                     error={errors.defaultCurrency?.message}
                     {...register('defaultCurrency', { required: 'Default currency is required' })}
                   />
-                  <p className="text-xs text-warning mt-1">
+                  <p className="text-xs text-warning-fg mt-1">
                     ⚠️ Changing currency only updates the label. Historical invoices will still show original amounts. Currency conversion is not supported.
                   </p>
                 </div>
@@ -1526,14 +1526,14 @@ const SettingsPage = () => {
                     type="checkbox"
                     {...register('allowNegativeStock')}
                     disabled={!!settings.stockLocked}
-                    className="rounded border-warning-border text-warning focus:ring-warning-border h-4 w-4"
+                    className="rounded border-warning-border text-warning-fg focus:ring-warning-border h-4 w-4"
                   />
                   <div>
                     <span className="text-sm font-medium text-warning-fg">Allow selling when stock is zero or insufficient</span>
                     {settings.stockLocked ? (
                       <p className="text-xs text-neutral-600 mt-0.5">Locked by HexaBill admin: invoices cannot be created for more than the stock on hand. Add stock through Purchases or a stock adjustment.</p>
                     ) : (
-                      <p className="text-xs text-warning mt-0.5">Enable emergency billing — invoices can be created even if product stock is 0 or negative. Stock will go into negative values.</p>
+                      <p className="text-xs text-warning-fg mt-0.5">Enable emergency billing — invoices can be created even if product stock is 0 or negative. Stock will go into negative values.</p>
                     )}
                   </div>
                 </label>
@@ -1850,7 +1850,7 @@ const SettingsPage = () => {
                           <button
                             type="button"
                             onClick={() => handleRestoreBackup(fileName)}
-                            className="p-2 text-success hover:text-success-fg hover:bg-success-bg rounded"
+                            className="p-2 text-success-fg hover:text-success-fg hover:bg-success-bg rounded"
                             title="Restore"
                           >
                             <RefreshCw className="h-4 w-4" />
@@ -1858,7 +1858,7 @@ const SettingsPage = () => {
                           <button
                             type="button"
                             onClick={() => handleDeleteBackup(fileName)}
-                            className="p-2 text-error hover:text-error-fg hover:bg-error-bg rounded"
+                            className="p-2 text-error-fg hover:text-error-fg hover:bg-error-bg rounded"
                             title="Delete"
                           >
                             <Trash className="h-4 w-4" />
@@ -1887,7 +1887,7 @@ const SettingsPage = () => {
                     setClearDataCheckbox(false); setClearDataReason(''); setClearDataPassword('')
                     setShowClearDataModal(true)
                   }}
-                  className="bg-white text-error border-2 border-red-300 px-6 py-2.5 rounded-lg font-bold hover:bg-error hover:text-white transition-all shadow-sm flex items-center gap-2 flex-shrink-0"
+                  className="bg-white text-error-fg border-2 border-red-300 px-6 py-2.5 rounded-lg font-bold hover:bg-error hover:text-white transition-all shadow-sm flex items-center gap-2 flex-shrink-0"
                 >
                   <Trash2 className="h-5 w-5" />
                   Clear all data

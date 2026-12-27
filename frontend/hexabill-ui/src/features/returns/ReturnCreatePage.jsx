@@ -310,7 +310,7 @@ export default function ReturnCreatePage() {
                         className="w-24 min-h-[44px] rounded-md border border-neutral-300 px-2 text-sm text-right tabular-nums"
                       />
                       {line.alreadyReturned > 0 && (
-                        <span className="ml-1 text-xs text-warning">(max {line.maxReturnable})</span>
+                        <span className="ml-1 text-xs text-warning-fg">(max {line.maxReturnable})</span>
                       )}
                     </td>
                     <td className="px-4 py-2">

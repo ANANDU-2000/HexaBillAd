@@ -79,7 +79,7 @@ const SuperAdminSqlConsolePage = () => {
 
         {error && (
           <div className="mb-6 p-4 bg-white border border-neutral-200 rounded-sm flex items-start gap-2">
-            <AlertCircle className="h-5 w-5 text-error shrink-0 mt-0.5" />
+            <AlertCircle className="h-5 w-5 text-error-fg shrink-0 mt-0.5" />
             <p className="text-sm text-red-800 font-mono break-all">{error}</p>
           </div>
         )}

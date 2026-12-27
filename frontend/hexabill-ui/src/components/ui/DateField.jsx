@@ -15,7 +15,7 @@ const DateField = forwardRef(({ label, value, onChange, error, disabled = false,
       <div className="flex items-center justify-between gap-2">
         {label && (
           <label htmlFor={inputId} className="block text-sm font-medium text-neutral-700">
-            {label}{required && <span className="text-error ml-0.5" aria-hidden>*</span>}
+            {label}{required && <span className="text-error-fg ml-0.5" aria-hidden>*</span>}
           </label>
         )}
         {shortcuts && (

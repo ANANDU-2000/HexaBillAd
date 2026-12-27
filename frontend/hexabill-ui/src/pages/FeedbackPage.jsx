@@ -180,7 +180,7 @@ const FeedbackPage = () => {
               })}
             />
             {errors.message && (
-              <p className="mt-1 text-sm text-error">{errors.message.message}</p>
+              <p className="mt-1 text-sm text-error-fg">{errors.message.message}</p>
             )}
           </div>
 

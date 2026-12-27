@@ -252,7 +252,7 @@ const BranchesPage = () => {
     ) },
     { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (b) => b.address || '' },
     { key: 'routeCount', label: 'Routes', align: 'right', mobile: 'trailingSub', render: (b) => { const n = b.routeCount || 0; return <span className="text-[13px] text-neutral-600 md:text-[14px]">{n}<span className="md:hidden"> route{n === 1 ? '' : 's'}</span></span> } },
-    { key: 'go', label: '', mobile: 'hidden', render: () => <ChevronRight className="ms-auto h-4 w-4 text-neutral-400" aria-hidden /> },
+    { key: 'go', label: '', mobile: 'hidden', render: () => <ChevronRight className="ms-auto h-4 w-4 text-neutral-500" aria-hidden /> },
   ]
   const routeMenu = (r) => [
     { label: 'Open route', icon: MapPin, onClick: () => navigate(`/routes/${r.id}`) },

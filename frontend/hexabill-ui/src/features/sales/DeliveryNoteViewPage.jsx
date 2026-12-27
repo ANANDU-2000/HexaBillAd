@@ -77,7 +77,7 @@ export default function DeliveryNoteViewPage() {
   if (!sale) {
     return (
       <div className="p-4">
-        <p className="text-sm text-error mb-3">{error || 'Not found'}</p>
+        <p className="text-sm text-error-fg mb-3">{error || 'Not found'}</p>
         <Link to="/delivery-notes" className="text-sm text-primary-600 hover:underline">
           Back to list
         </Link>

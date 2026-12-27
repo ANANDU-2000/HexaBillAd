@@ -23,7 +23,7 @@ const Input = forwardRef(({
           className={`block text-xs font-medium text-neutral-700 ${labelClassName}`}
         >
           {label}
-          {required && <span className="text-error ml-1">*</span>}
+          {required && <span className="text-error-fg ml-1">*</span>}
         </label>
       )}
       <div className="relative">
@@ -45,17 +45,17 @@ const Input = forwardRef(({
         />
         {error && (
           <span className="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none" aria-hidden>
-            <AlertCircle className="h-4 w-4 text-error" />
+            <AlertCircle className="h-4 w-4 text-error-fg" />
           </span>
         )}
         {success && !error && (
           <span className="absolute inset-y-0 right-0 pr-2.5 flex items-center pointer-events-none" aria-hidden>
-            <CheckCircle2 className="h-4 w-4 text-success" />
+            <CheckCircle2 className="h-4 w-4 text-success-fg" />
           </span>
         )}
       </div>
       {error && (
-        <p id={inputId && `${inputId}-error`} className="text-xs text-error">{error}</p>
+        <p id={inputId && `${inputId}-error`} className="text-xs text-error-fg">{error}</p>
       )}
       {helperText && !error && (
         <p id={inputId && `${inputId}-helper`} className="text-xs text-neutral-500">{helperText}</p>

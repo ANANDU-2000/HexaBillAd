@@ -1078,7 +1078,7 @@ const CustomersPage = () => {
                   {/* Same rule as the edit form. Both forms share one useForm, so the edit form's
                       rule already applied here; the add form just never said so or showed the error. */}
                   <label htmlFor="add-customer-branch" className="block text-sm font-medium text-neutral-700 mb-1">
-                    Branch {branches.length > 0 && <span className="text-error" aria-hidden>*</span>}
+                    Branch {branches.length > 0 && <span className="text-error-fg" aria-hidden>*</span>}
                   </label>
                   <select
                     id="add-customer-branch"
@@ -1104,7 +1104,7 @@ const CustomersPage = () => {
                 </div>
                 <div>
                   <label htmlFor="add-customer-route" className="block text-sm font-medium text-neutral-700 mb-1">
-                    Route {selectedBranchId && <span className="text-error" aria-hidden>*</span>}
+                    Route {selectedBranchId && <span className="text-error-fg" aria-hidden>*</span>}
                   </label>
                   <select
                     id="add-customer-route"
@@ -1354,7 +1354,7 @@ const CustomersPage = () => {
                     ))}
                   </select>
                   {errors.branchId && (
-                    <p className="mt-1 text-sm text-error">{errors.branchId.message}</p>
+                    <p className="mt-1 text-sm text-error-fg">{errors.branchId.message}</p>
                   )}
                 </div>
                 <div>
@@ -1377,7 +1377,7 @@ const CustomersPage = () => {
                     ))}
                   </select>
                   {errors.routeId && (
-                    <p className="mt-1 text-sm text-error">{errors.routeId.message}</p>
+                    <p className="mt-1 text-sm text-error-fg">{errors.routeId.message}</p>
                   )}
                 </div>
               </>
@@ -1439,7 +1439,7 @@ const CustomersPage = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <p className="text-sm font-medium text-neutral-500">Current Balance</p>
-                <p className={`text-lg font-semibold ${selectedCustomer?.balance < 0 ? 'text-success' : selectedCustomer?.balance > 0 ? 'text-text-primary' : 'text-neutral-600'
+                <p className={`text-lg font-semibold ${selectedCustomer?.balance < 0 ? 'text-success-fg' : selectedCustomer?.balance > 0 ? 'text-text-primary' : 'text-neutral-600'
  }`}>
                   {formatBalanceShort(selectedCustomer?.balance || 0)}
                 </p>
@@ -1535,7 +1535,7 @@ const CustomersPage = () => {
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-neutral-900">
                         {entry.credit > 0 ? formatCurrency(entry.credit) : '-'}
                       </td>
-                      <td className={`px-6 py-4 whitespace-nowrap text-sm font-medium ${entry.balance < 0 ? 'text-success' : entry.balance > 0 ? 'text-text-primary' : 'text-neutral-900'
+                      <td className={`px-6 py-4 whitespace-nowrap text-sm font-medium ${entry.balance < 0 ? 'text-success-fg' : entry.balance > 0 ? 'text-text-primary' : 'text-neutral-900'
  }`}>
                         {formatBalanceShort(entry.balance)}
                       </td>

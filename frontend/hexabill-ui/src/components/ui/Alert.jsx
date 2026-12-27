@@ -4,9 +4,9 @@ import { CheckCircle2, AlertTriangle, XCircle, Info, X } from 'lucide-react'
 // Colour is carried only by the bar and the icon so long messages stay readable.
 export const NOTICE_TONES = {
   info: { bar: '', icon: 'text-info', Icon: Info },
-  success: { bar: '', icon: 'text-success', Icon: CheckCircle2 },
-  warning: { bar: '', icon: 'text-warning', Icon: AlertTriangle },
-  error: { bar: '', icon: 'text-error', Icon: XCircle },
+  success: { bar: '', icon: 'text-success-fg', Icon: CheckCircle2 },
+  warning: { bar: '', icon: 'text-warning-fg', Icon: AlertTriangle },
+  error: { bar: '', icon: 'text-error-fg', Icon: XCircle },
 }
 
 /**

@@ -40,7 +40,7 @@ const UpdatesPage = () => {
         {/* What's New */}
         <section className="bg-white rounded-lg border border-neutral-200 shadow-sm p-4 sm:p-6 mb-6">
           <h2 className="text-[17px] font-semibold text-neutral-900 mb-3 flex items-center gap-2">
-            <CheckCircle2 className="h-5 w-5 text-success" aria-hidden />
+            <CheckCircle2 className="h-5 w-5 text-success-fg" aria-hidden />
             What&apos;s New
           </h2>
           <ul className="space-y-4">

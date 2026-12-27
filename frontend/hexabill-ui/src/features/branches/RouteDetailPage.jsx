@@ -708,11 +708,11 @@ const RouteDetailPage = () => {
               </div>
               <div className="bg-white rounded-2xl shadow-card px-4 py-3">
                 <p className="text-sm text-neutral-500">Paid</p>
-                <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-success">{moneyText(formatCurrency(summary.totalPayments ?? 0))}</p>
+                <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-success-fg">{moneyText(formatCurrency(summary.totalPayments ?? 0))}</p>
               </div>
               <div className="bg-white rounded-2xl shadow-card px-4 py-3">
                 <p className="text-sm text-neutral-500">Unpaid / Pending</p>
-                <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-warning">{moneyText(formatCurrency(summary.unpaidAmount ?? 0))}</p>
+                <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-warning-fg">{moneyText(formatCurrency(summary.unpaidAmount ?? 0))}</p>
               </div>
               <div className="bg-white rounded-2xl shadow-card px-4 py-3">
                 <p className="text-sm text-neutral-500">Total Expenses</p>
@@ -720,7 +720,7 @@ const RouteDetailPage = () => {
               </div>
               <div className="bg-white rounded-2xl shadow-card px-4 py-3">
                 <p className="text-sm text-neutral-500">Profit</p>
-                <p className={`mt-0.5 text-[19px] font-semibold tracking-tight ${summary.profit >= 0 ? 'text-success' : 'text-error'}`}>{formatCurrency(summary.profit)}</p>
+                <p className={`mt-0.5 text-[19px] font-semibold tracking-tight ${summary.profit >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>{formatCurrency(summary.profit)}</p>
               </div>
             </div>
           )}
@@ -884,7 +884,7 @@ const RouteDetailPage = () => {
                         <button
                           type="button"
                           onClick={() => handleDeleteExpense(e.id)}
-                          className="p-1.5 text-error hover:bg-error-bg rounded"
+                          className="p-1.5 text-error-fg hover:bg-error-bg rounded"
                           aria-label="Delete expense"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -1002,7 +1002,7 @@ const RouteDetailPage = () => {
                               type="button"
                               onClick={() => handleRemoveRouteStaff(s)}
                               disabled={routeStaffRemovingId === s.userId}
-                              className="text-error hover:bg-error-bg rounded px-2 py-1 text-sm font-medium disabled:opacity-50"
+                              className="text-error-fg hover:bg-error-bg rounded px-2 py-1 text-sm font-medium disabled:opacity-50"
                             >
                               {routeStaffRemovingId === s.userId ? 'Removing…' : 'Remove'}
                             </button>
@@ -1083,14 +1083,14 @@ const RouteDetailPage = () => {
                     <BarChart3 className="h-4 w-4 text-primary-600" />
                     <p className="text-sm text-neutral-500">Net Profit</p>
                   </div>
-                  <p className={`text-xl font-semibold ${summary.profit >= 0 ? 'text-success' : 'text-error'}`}>{formatCurrency(summary.profit)}</p>
+                  <p className={`text-xl font-semibold ${summary.profit >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>{formatCurrency(summary.profit)}</p>
                 </div>
                 <div className="bg-white rounded-lg border border-neutral-200 p-4">
                   <div className="flex items-center gap-2 mb-1">
                     <Receipt className="h-4 w-4 text-primary-600" />
                     <p className="text-sm text-neutral-500">Profit Margin</p>
                   </div>
-                  <p className={`text-xl font-semibold ${summary.totalSales > 0 && (summary.profit / summary.totalSales * 100) >= 0 ? 'text-success' : 'text-error'}`}>
+                  <p className={`text-xl font-semibold ${summary.totalSales > 0 && (summary.profit / summary.totalSales * 100) >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>
                     {summary.totalSales > 0 ? `${(summary.profit / summary.totalSales * 100).toFixed(1)}%` : '—'}
                   </p>
                 </div>
@@ -1102,13 +1102,13 @@ const RouteDetailPage = () => {
                 </div>
                 <div className="bg-white rounded-lg border border-neutral-200 p-4">
                   <p className="text-sm text-neutral-500">Gross Profit</p>
-                  <p className={`mt-0.5 text-[19px] font-semibold tracking-tight ${(summary.totalSales - (summary.costOfGoodsSold || 0)) >= 0 ? 'text-success' : 'text-error'}`}>
+                  <p className={`mt-0.5 text-[19px] font-semibold tracking-tight ${(summary.totalSales - (summary.costOfGoodsSold || 0)) >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>
                     {formatCurrency(summary.totalSales - (summary.costOfGoodsSold || 0))}
                   </p>
                 </div>
                 <div className="bg-white rounded-lg border border-neutral-200 p-4">
                   <p className="text-sm text-neutral-500">Gross Margin</p>
-                  <p className={`mt-0.5 text-[19px] font-semibold tracking-tight ${summary.totalSales > 0 && ((summary.totalSales - (summary.costOfGoodsSold || 0)) / summary.totalSales * 100) >= 0 ? 'text-success' : 'text-error'}`}>
+                  <p className={`mt-0.5 text-[19px] font-semibold tracking-tight ${summary.totalSales > 0 && ((summary.totalSales - (summary.costOfGoodsSold || 0)) / summary.totalSales * 100) >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>
                     {summary.totalSales > 0 ? `${((summary.totalSales - (summary.costOfGoodsSold || 0)) / summary.totalSales * 100).toFixed(1)}%` : '—'}
                   </p>
                 </div>

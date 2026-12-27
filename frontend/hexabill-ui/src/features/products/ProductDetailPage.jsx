@@ -325,7 +325,7 @@ const ProductDetailPage = () => {
           <p className="mt-1 text-[22px] font-bold tracking-[-0.02em] text-neutral-900">{moneyText(formatCurrency(product.costPrice ?? 0))}</p>
         </div>
         <div className="rounded-2xl bg-white p-4">
-          <p className="text-[13px] font-semibold text-[#248A3D]">Sell price</p>
+          <p className="text-[13px] font-semibold text-success-fg">Sell price</p>
           <p className="mt-1 text-[22px] font-bold tracking-[-0.02em] text-neutral-900">{moneyText(formatCurrency(product.sellPrice ?? 0))}</p>
         </div>
         <div className="rounded-2xl bg-white p-4">
@@ -340,7 +340,7 @@ const ProductDetailPage = () => {
         <div className={`rounded-2xl bg-white p-4 ${isLowStock ? 'ring-1 ring-[#FF3B30]/40' : ''}`}>
           <p className="flex items-center gap-1 text-[13px] font-semibold text-[#A05A00]">
             Stock
-            {isLowStock && <AlertTriangle className="h-3.5 w-3.5 text-error" aria-hidden />}
+            {isLowStock && <AlertTriangle className="h-3.5 w-3.5 text-error-fg" aria-hidden />}
           </p>
           <p className={`mt-1 text-[22px] font-bold tracking-[-0.02em] ${isLowStock ? 'text-error-fg' : 'text-neutral-900'}`}>
             {product.stockQty ?? 0}

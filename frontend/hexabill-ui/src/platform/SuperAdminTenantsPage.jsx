@@ -424,7 +424,7 @@ const SuperAdminTenantsPage = () => {
         {tenant.status?.toLowerCase() === 'suspended' ? (
           <button
             onClick={() => handleActivate(tenant.id)}
-            className="p-1 text-success hover:bg-success-bg rounded"
+            className="p-1 text-success-fg hover:bg-success-bg rounded"
             title="Activate"
           >
             <CheckCircle className="h-4 w-4" />
@@ -451,7 +451,7 @@ const SuperAdminTenantsPage = () => {
             setSelectedTenant(tenant)
             setShowDeleteModal(true)
           }}
-          className="p-1 text-error hover:bg-error-bg rounded"
+          className="p-1 text-error-fg hover:bg-error-bg rounded"
           title="Delete"
         >
           <Trash2 className="h-4 w-4" />
@@ -592,7 +592,7 @@ const SuperAdminTenantsPage = () => {
                 type="button"
                 onClick={() => navigate(`/superadmin/tenants/${row.id}`)}
                 aria-label={`Open ${row.name?.props ? 'company' : row.name || 'company'}`}
-                className="flex h-10 w-10 items-center justify-center rounded-full text-neutral-400 hover:bg-black/[0.05]"
+                className="flex h-10 w-10 items-center justify-center rounded-full text-neutral-500 hover:bg-black/[0.05]"
               >
                 <ChevronRight className="h-5 w-5" aria-hidden />
               </button>

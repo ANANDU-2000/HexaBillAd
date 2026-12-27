@@ -208,7 +208,7 @@ const SupplierLedgerModal = ({ isOpen, onClose, supplierName, onPaymentRecorded,
                   </div>
                 </form>
                 {(balance?.netPayable > 0 && parseFloat(paymentForm.amount) > balance.netPayable) && (
-                  <p className="text-warning text-xs mt-2">Amount exceeds outstanding ({money(balance.netPayable)}). You may be overpaying.</p>
+                  <p className="text-warning-fg text-xs mt-2">Amount exceeds outstanding ({money(balance.netPayable)}). You may be overpaying.</p>
                 )}
               </div>
             )}
