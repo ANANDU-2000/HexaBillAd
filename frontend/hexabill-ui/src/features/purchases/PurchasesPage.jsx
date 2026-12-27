@@ -1577,12 +1577,30 @@ const PurchasesPage = () => {
           ) : (
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <div>
-                <p className="mb-2 text-xs font-medium text-neutral-500">Daily trend</p>
-                <div className="flex h-28 items-end gap-1.5">
-                  {(analytics.dailyStats || []).map((d, i) => (
-                    <div key={i} className="mx-auto w-full max-w-[22px] flex-1 rounded-t-[6px] rounded-b-[3px] bg-[#30B0C7]" style={{ height: `${Math.max(8, ((d.totalAmount || 0) / Math.max(...(analytics.dailyStats || []).map((x) => x.totalAmount || 0), 1)) * 100)}%` }} title={formatCurrency(d.totalAmount || 0)} />
-                  ))}
-                </div>
+                <p className="mb-2 text-xs font-medium text-neutral-500">Purchases by day</p>
+                {/* Few days: a short list says more than a few bars in a wide panel. Many days: bars with their dates. */}
+                {(analytics.dailyStats || []).length <= 6 ? (
+                  <ul className="space-y-2">
+                    {(analytics.dailyStats || []).map((d, i) => {
+                      const max = Math.max(...(analytics.dailyStats || []).map((x) => x.totalAmount || 0), 1)
+                      return (
+                        <li key={i} className="text-sm">
+                          <div className="flex items-baseline justify-between gap-3">
+                            <span className="text-neutral-700">{d.date ? new Date(d.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '—'} <span className="text-neutral-500">· {d.count} {d.count === 1 ? 'bill' : 'bills'}</span></span>
+                            <Money value={d.totalAmount || 0} />
+                          </div>
+                          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-neutral-100" aria-hidden="true"><div className="h-full rounded-full bg-[#30B0C7]" style={{ width: `${Math.max(4, ((d.totalAmount || 0) / max) * 100)}%` }} /></div>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                ) : (
+                  <div className="flex h-28 items-end gap-1.5">
+                    {(analytics.dailyStats || []).map((d, i) => (
+                      <div key={i} className="mx-auto w-full max-w-[22px] flex-1 rounded-t-[6px] rounded-b-[3px] bg-[#30B0C7]" style={{ height: `${Math.max(8, ((d.totalAmount || 0) / Math.max(...(analytics.dailyStats || []).map((x) => x.totalAmount || 0), 1)) * 100)}%` }} title={`${d.date ? new Date(d.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''}: ${formatCurrency(d.totalAmount || 0)}`} />
+                    ))}
+                  </div>
+                )}
               </div>
               <div>
                 <p className="mb-2 text-xs font-medium text-neutral-500">Top suppliers</p>

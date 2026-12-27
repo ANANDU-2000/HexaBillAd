@@ -366,9 +366,10 @@ const SuperAdminDashboard = () => {
         </div>
 
         {/* Platform & connection – Backend URL + DB status (from platform-health) */}
-        <div className="mb-6 rounded-2xl bg-white p-4 shadow-card">
-          <h3 className="font-semibold text-neutral-800 flex items-center gap-2 mb-3">
-            <Server className="h-5 w-5 text-slate-700" />
+        <details className="group mb-6 rounded-2xl bg-white p-4 shadow-card [&_summary::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2"><span className="flex items-center gap-2 font-semibold text-neutral-800"><Server className="h-5 w-5 text-slate-700" aria-hidden />Platform, connection and resource use</span><span className="text-[13px] text-neutral-500 group-open:hidden">Show</span><span className="hidden text-[13px] text-neutral-500 group-open:inline">Hide</span></summary>
+        <div className="mt-3">
+          <h3 className="sr-only">
             Platform & connection
           </h3>
           {platformHealth == null ? (
@@ -446,6 +447,7 @@ const SuperAdminDashboard = () => {
             </div>
           )}
         </div>
+        </details>
 
         {/* Platform revenue report: MRR trend, churn, new signups (#45) */}
         {revenueReport && (

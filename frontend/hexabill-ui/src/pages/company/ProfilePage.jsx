@@ -186,11 +186,11 @@ const ProfilePage = () => {
           <p className="mt-0.5 text-[15px] text-neutral-500">Account details and security</p>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-card overflow-hidden mb-6 lg:grid lg:grid-cols-[300px_minmax(0,1fr)]">
+        <div className="bg-white rounded-2xl shadow-card overflow-hidden mb-6 lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
           <div className="px-5 py-6 sm:px-6 sm:py-7 border-b border-black/[0.06] lg:border-b-0 lg:border-r lg:flex lg:flex-col lg:items-center lg:justify-center lg:py-10 lg:text-center">
             <div className="flex items-center gap-4 lg:flex-col">
               <div className="relative flex-shrink-0">
-                <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-full bg-neutral-100 text-neutral-500 flex items-center justify-center overflow-hidden border-2 border-white shadow-sm lg:h-24 lg:w-24">
+                <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-full bg-neutral-100 text-neutral-500 flex items-center justify-center overflow-hidden border-2 border-white shadow-sm">
                   {photoUrl ? (
                     <img src={photoUrl} alt="" className="h-full w-full object-cover" />
                   ) : (
@@ -215,9 +215,9 @@ const ProfilePage = () => {
                   <Camera className="h-4 w-4" />
                 </button>
               </div>
-              <div className="min-w-0 flex-1">
-                <h2 title={profile?.name || currentUser?.name} className="text-lg sm:text-xl font-semibold tracking-tight text-neutral-900 truncate">{profile?.name || currentUser?.name}</h2>
-                <p className="text-neutral-600 text-sm truncate mt-0.5">{profile?.email || currentUser?.email}</p>
+              <div className="min-w-0 flex-1 lg:w-full">
+                <h2 title={profile?.name || currentUser?.name} className="text-lg sm:text-xl font-semibold tracking-tight text-neutral-900 truncate lg:whitespace-normal lg:break-words lg:text-[17px]">{profile?.name || currentUser?.name}</h2>
+                <p className="text-neutral-600 text-sm truncate mt-0.5 lg:whitespace-normal lg:break-all">{profile?.email || currentUser?.email}</p>
                 <span className={`inline-flex items-center gap-1 mt-2 px-2.5 py-1 rounded-full text-xs font-medium ${roleChipClass}`}>
                   <Shield className="h-3.5 w-3.5" />
                   {role || 'User'}

@@ -104,7 +104,7 @@ const FeedbackPage = () => {
                         : 'text-slate-500 hover:text-slate-500'
                     }`}
                   >
-                    <Star className="h-8 w-8 fill-current" />
+                    <Star className="h-6 w-6 fill-current" />
                   </button>
                 ))}
                 {rating > 0 && (
