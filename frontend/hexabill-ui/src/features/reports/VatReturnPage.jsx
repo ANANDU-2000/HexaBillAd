@@ -1403,39 +1403,39 @@ const VatReturnPage = () => {
           {/* Transactions-related tabs – simple tables, no dashboards */}
           {activeTab === 'transactions' && (
             <div className="!mt-0 bg-white rounded-b-2xl p-4 space-y-4">
-              <h2 className="text-sm font-semibold text-neutral-900">All VAT Transactions</h2>
+              <h2 className="text-[15px] font-semibold text-neutral-900">All VAT Transactions</h2>
               <p className="text-xs text-neutral-500 mb-2">Combined view of sales outputs and purchase/expense inputs used in this VAT period.</p>
               {!outputLines.length && !inputLines.length && (
                 <p className="text-neutral-600 py-4 rounded-lg bg-neutral-50 border border-neutral-200 px-4">No data for this period.</p>
               )}
               <div className="overflow-x-auto">
-                <table className="min-w-full text-xs border border-neutral-200 rounded-lg">
+                <table className="min-w-full text-sm tabular-nums">
                   <thead>
-                    <tr className="bg-neutral-50">
-                      <th className="px-2 py-1 text-left border-b">Type</th>
-                      <th className="px-2 py-1 text-left border-b">Reference</th>
-                      <th className="px-2 py-1 text-left border-b">Date</th>
-                      <th className="px-2 py-1 text-right border-b">Net</th>
-                      <th className="px-2 py-1 text-right border-b">VAT</th>
+                    <tr>
+                      <th className="px-3 py-2.5 text-left">Type</th>
+                      <th className="px-3 py-2.5 text-left">Reference</th>
+                      <th className="px-3 py-2.5 text-left">Date</th>
+                      <th className="px-3 py-2.5 text-right">Net</th>
+                      <th className="px-3 py-2.5 text-right">VAT</th>
                     </tr>
                   </thead>
                   <tbody>
                     {outputLines.map((line, idx) => (
                       <tr key={`out-${idx}`} className="border-t">
-                        <td className="px-2 py-1 text-neutral-700">Output</td>
-                        <td className="px-2 py-1">{line.reference ?? line.Reference ?? ''}</td>
-                        <td className="px-2 py-1">{(line.date ?? line.Date) && new Date(line.date ?? line.Date).toLocaleDateString('en-GB')}</td>
-                        <td className="px-2 py-1 text-right">{formatCurrency(line.netAmount ?? line.NetAmount ?? 0)}</td>
-                        <td className="px-2 py-1 text-right">{formatCurrency(line.vatAmount ?? line.VatAmount ?? 0)}</td>
+                        <td className="px-3 py-2.5 text-neutral-700">Output</td>
+                        <td className="px-3 py-2.5">{line.reference ?? line.Reference ?? ''}</td>
+                        <td className="px-3 py-2.5">{(line.date ?? line.Date) && new Date(line.date ?? line.Date).toLocaleDateString('en-GB')}</td>
+                        <td className="px-3 py-2.5 text-right">{formatCurrency(line.netAmount ?? line.NetAmount ?? 0)}</td>
+                        <td className="px-3 py-2.5 text-right">{formatCurrency(line.vatAmount ?? line.VatAmount ?? 0)}</td>
                       </tr>
                     ))}
                     {inputLines.map((line, idx) => (
                       <tr key={`in-${idx}`} className="border-t">
-                        <td className="px-2 py-1 text-neutral-700">Input</td>
-                        <td className="px-2 py-1">{line.reference ?? line.Reference ?? ''}</td>
-                        <td className="px-2 py-1">{(line.date ?? line.Date) && new Date(line.date ?? line.Date).toLocaleDateString('en-GB')}</td>
-                        <td className="px-2 py-1 text-right">{formatCurrency(line.netAmount ?? line.NetAmount ?? 0)}</td>
-                        <td className="px-2 py-1 text-right">{formatCurrency(line.vatAmount ?? line.VatAmount ?? line.claimableVat ?? line.ClaimableVat ?? 0)}</td>
+                        <td className="px-3 py-2.5 text-neutral-700">Input</td>
+                        <td className="px-3 py-2.5">{line.reference ?? line.Reference ?? ''}</td>
+                        <td className="px-3 py-2.5">{(line.date ?? line.Date) && new Date(line.date ?? line.Date).toLocaleDateString('en-GB')}</td>
+                        <td className="px-3 py-2.5 text-right">{formatCurrency(line.netAmount ?? line.NetAmount ?? 0)}</td>
+                        <td className="px-3 py-2.5 text-right">{formatCurrency(line.vatAmount ?? line.VatAmount ?? line.claimableVat ?? line.ClaimableVat ?? 0)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -1446,19 +1446,19 @@ const VatReturnPage = () => {
 
           {activeTab === 'sales' && (
             <div className="!mt-0 bg-white rounded-b-2xl p-4">
-              <h2 className="text-sm font-semibold text-neutral-900">Sales Invoices (Output VAT)</h2>
+              <h2 className="text-[15px] font-semibold text-neutral-900">Sales Invoices (Output VAT)</h2>
               {salesLinesForTotal.length === 0 && (
                 <p className="mt-2 text-neutral-600 py-4 rounded-lg bg-neutral-50 border border-neutral-200 px-4">No data for this period.</p>
               )}
               <div className="overflow-x-auto mt-2">
-                <table className="min-w-full text-xs border border-neutral-200 rounded-lg">
+                <table className="min-w-full text-sm tabular-nums">
                   <thead>
-                    <tr className="bg-neutral-50">
-                      <th className="px-2 py-1 text-left border-b">Invoice</th>
-                      <th className="px-2 py-1 text-left border-b">Customer</th>
-                      <th className="px-2 py-1 text-left border-b">Scenario</th>
-                      <th className="px-2 py-1 text-right border-b">Net</th>
-                      <th className="px-2 py-1 text-right border-b">VAT</th>
+                    <tr>
+                      <th className="px-3 py-2.5 text-left">Invoice</th>
+                      <th className="px-3 py-2.5 text-left">Customer</th>
+                      <th className="px-3 py-2.5 text-left">Scenario</th>
+                      <th className="px-3 py-2.5 text-right">Net</th>
+                      <th className="px-3 py-2.5 text-right">VAT</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1466,11 +1466,11 @@ const VatReturnPage = () => {
                       .filter(line => ((line.vatScenario ?? line.VatScenario) || '').toLowerCase() !== 'exempt')
                       .map((line, idx) => (
                         <tr key={idx} className="border-t">
-                          <td className="px-2 py-1">{line.reference ?? line.Reference ?? ''}</td>
-                          <td className="px-2 py-1">{line.customerName ?? line.CustomerName ?? ''}</td>
-                          <td className="px-2 py-1">{line.vatScenario ?? line.VatScenario ?? ''}</td>
-                          <td className="px-2 py-1 text-right">{formatCurrency(line.netAmount ?? line.NetAmount ?? 0)}</td>
-                          <td className="px-2 py-1 text-right">{formatCurrency(line.vatAmount ?? line.VatAmount ?? 0)}</td>
+                          <td className="px-3 py-2.5">{line.reference ?? line.Reference ?? ''}</td>
+                          <td className="px-3 py-2.5">{line.customerName ?? line.CustomerName ?? ''}</td>
+                          <td className="px-3 py-2.5">{line.vatScenario ?? line.VatScenario ?? ''}</td>
+                          <td className="px-3 py-2.5 text-right">{formatCurrency(line.netAmount ?? line.NetAmount ?? 0)}</td>
+                          <td className="px-3 py-2.5 text-right">{formatCurrency(line.vatAmount ?? line.VatAmount ?? 0)}</td>
                         </tr>
                       ))}
                   </tbody>
@@ -1488,7 +1488,7 @@ const VatReturnPage = () => {
 
           {activeTab === 'purchases' && (
             <div className="!mt-0 bg-white rounded-b-2xl p-4">
-              <h2 className="text-sm font-semibold text-neutral-900">Purchases (Input VAT)</h2>
+              <h2 className="text-[15px] font-semibold text-neutral-900">Purchases (Input VAT)</h2>
               {purchaseLines.length === 0 && (
                 <>
                   <p className="mt-2 text-neutral-600 py-4 rounded-lg bg-neutral-50 border border-neutral-200 px-4">No data for this period.</p>
@@ -1504,24 +1504,24 @@ const VatReturnPage = () => {
                 </>
               )}
               <div className="overflow-x-auto mt-2">
-                <table className="min-w-full text-xs border border-neutral-200 rounded-lg">
+                <table className="min-w-full text-sm tabular-nums">
                   <thead>
-                    <tr className="bg-neutral-50">
-                      <th className="px-2 py-1 text-left border-b">Bill</th>
-                      <th className="px-2 py-1 text-left border-b">Supplier</th>
-                      <th className="px-2 py-1 text-left border-b">Tax Type</th>
-                      <th className="px-2 py-1 text-right border-b">Net</th>
-                      <th className="px-2 py-1 text-right border-b">Claimable VAT</th>
+                    <tr>
+                      <th className="px-3 py-2.5 text-left">Bill</th>
+                      <th className="px-3 py-2.5 text-left">Supplier</th>
+                      <th className="px-3 py-2.5 text-left">Tax Type</th>
+                      <th className="px-3 py-2.5 text-right">Net</th>
+                      <th className="px-3 py-2.5 text-right">Claimable VAT</th>
                     </tr>
                   </thead>
                   <tbody>
                     {purchaseLines.map((line, idx) => (
                         <tr key={idx} className="border-t">
-                          <td className="px-2 py-1">{line.reference ?? line.Reference ?? ''}</td>
-                          <td className="px-2 py-1">{line.supplierName ?? line.SupplierName ?? ''}</td>
-                          <td className="px-2 py-1">{line.taxType ?? line.TaxType ?? ''}</td>
-                          <td className="px-2 py-1 text-right">{formatCurrency(line.netAmount ?? line.NetAmount ?? 0)}</td>
-                          <td className="px-2 py-1 text-right">{formatCurrency(line.claimableVat ?? line.ClaimableVat ?? 0)}</td>
+                          <td className="px-3 py-2.5">{line.reference ?? line.Reference ?? ''}</td>
+                          <td className="px-3 py-2.5">{line.supplierName ?? line.SupplierName ?? ''}</td>
+                          <td className="px-3 py-2.5">{line.taxType ?? line.TaxType ?? ''}</td>
+                          <td className="px-3 py-2.5 text-right">{formatCurrency(line.netAmount ?? line.NetAmount ?? 0)}</td>
+                          <td className="px-3 py-2.5 text-right">{formatCurrency(line.claimableVat ?? line.ClaimableVat ?? 0)}</td>
                         </tr>
                       ))}
                   </tbody>
@@ -1539,7 +1539,7 @@ const VatReturnPage = () => {
 
           {activeTab === 'expenses' && (
             <div className="!mt-0 bg-white rounded-b-2xl p-4">
-              <h2 className="text-sm font-semibold text-neutral-900">Expenses (Input VAT)</h2>
+              <h2 className="text-[15px] font-semibold text-neutral-900">Expenses (Input VAT)</h2>
               {expenseLines.length === 0 && (
                 <>
                   <p className="mt-2 text-neutral-600 py-4 rounded-lg bg-neutral-50 border border-neutral-200 px-4">No claimable expenses found for this period.</p>
@@ -1597,14 +1597,14 @@ const VatReturnPage = () => {
                 </div>
               )}
               <div className="overflow-x-auto mt-2">
-                <table className="min-w-full text-xs border border-neutral-200 rounded-lg">
+                <table className="min-w-full text-sm tabular-nums">
                   <thead>
-                    <tr className="bg-neutral-50">
-                      <th className="px-2 py-1 text-left border-b">Expense</th>
-                      <th className="px-2 py-1 text-left border-b">Category</th>
-                      <th className="px-2 py-1 text-left border-b">Tax Type</th>
-                      <th className="px-2 py-1 text-right border-b">Net</th>
-                      <th className="px-2 py-1 text-right border-b">Claimable VAT</th>
+                    <tr>
+                      <th className="px-3 py-2.5 text-left">Expense</th>
+                      <th className="px-3 py-2.5 text-left">Category</th>
+                      <th className="px-3 py-2.5 text-left">Tax Type</th>
+                      <th className="px-3 py-2.5 text-right">Net</th>
+                      <th className="px-3 py-2.5 text-right">Claimable VAT</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1612,11 +1612,11 @@ const VatReturnPage = () => {
                       .filter(line => (line.type ?? line.Type) === 'Expense')
                       .map((line, idx) => (
                         <tr key={idx} className="border-t">
-                          <td className="px-2 py-1">{line.reference ?? line.Reference ?? ''}</td>
-                          <td className="px-2 py-1">{line.categoryName ?? line.CategoryName ?? ''}</td>
-                          <td className="px-2 py-1">{line.taxType ?? line.TaxType ?? ''}</td>
-                          <td className="px-2 py-1 text-right">{formatCurrency(line.netAmount ?? line.NetAmount ?? 0)}</td>
-                          <td className="px-2 py-1 text-right">{formatCurrency(line.claimableVat ?? line.ClaimableVat ?? 0)}</td>
+                          <td className="px-3 py-2.5">{line.reference ?? line.Reference ?? ''}</td>
+                          <td className="px-3 py-2.5">{line.categoryName ?? line.CategoryName ?? ''}</td>
+                          <td className="px-3 py-2.5">{line.taxType ?? line.TaxType ?? ''}</td>
+                          <td className="px-3 py-2.5 text-right">{formatCurrency(line.netAmount ?? line.NetAmount ?? 0)}</td>
+                          <td className="px-3 py-2.5 text-right">{formatCurrency(line.claimableVat ?? line.ClaimableVat ?? 0)}</td>
                         </tr>
                       ))}
                   </tbody>
@@ -1634,29 +1634,29 @@ const VatReturnPage = () => {
 
           {activeTab === 'creditNotes' && (
             <div className="!mt-0 bg-white rounded-b-2xl p-4">
-              <h2 className="text-sm font-semibold text-neutral-900">Credit Notes (Sales & Purchases)</h2>
+              <h2 className="text-[15px] font-semibold text-neutral-900">Credit Notes (Sales & Purchases)</h2>
               {creditNoteLines.length === 0 && (
                 <p className="mt-2 text-neutral-600 py-4 rounded-lg bg-neutral-50 border border-neutral-200 px-4">No data for this period.</p>
               )}
               <div className="overflow-x-auto mt-2">
-                <table className="min-w-full text-xs border border-neutral-200 rounded-lg">
+                <table className="min-w-full text-sm tabular-nums">
                   <thead>
-                    <tr className="bg-neutral-50">
-                      <th className="px-2 py-1 text-left border-b">Reference</th>
-                      <th className="px-2 py-1 text-left border-b">Side</th>
-                      <th className="px-2 py-1 text-left border-b">Date</th>
-                      <th className="px-2 py-1 text-right border-b">Net</th>
-                      <th className="px-2 py-1 text-right border-b">VAT</th>
+                    <tr>
+                      <th className="px-3 py-2.5 text-left">Reference</th>
+                      <th className="px-3 py-2.5 text-left">Side</th>
+                      <th className="px-3 py-2.5 text-left">Date</th>
+                      <th className="px-3 py-2.5 text-right">Net</th>
+                      <th className="px-3 py-2.5 text-right">VAT</th>
                     </tr>
                   </thead>
                   <tbody>
                     {creditNoteLines.map((line, idx) => (
                       <tr key={idx} className="border-t">
-                        <td className="px-2 py-1">{line.reference ?? line.Reference ?? ''}</td>
-                        <td className="px-2 py-1">{line.side ?? line.Side ?? ''}</td>
-                        <td className="px-2 py-1">{(line.date ?? line.Date) && new Date(line.date ?? line.Date).toLocaleDateString('en-GB')}</td>
-                        <td className="px-2 py-1 text-right">{formatCurrency(line.netAmount ?? line.NetAmount ?? 0)}</td>
-                        <td className="px-2 py-1 text-right">{formatCurrency(line.vatAmount ?? line.VatAmount ?? 0)}</td>
+                        <td className="px-3 py-2.5">{line.reference ?? line.Reference ?? ''}</td>
+                        <td className="px-3 py-2.5">{line.side ?? line.Side ?? ''}</td>
+                        <td className="px-3 py-2.5">{(line.date ?? line.Date) && new Date(line.date ?? line.Date).toLocaleDateString('en-GB')}</td>
+                        <td className="px-3 py-2.5 text-right">{formatCurrency(line.netAmount ?? line.NetAmount ?? 0)}</td>
+                        <td className="px-3 py-2.5 text-right">{formatCurrency(line.vatAmount ?? line.VatAmount ?? 0)}</td>
                       </tr>
                     ))}
                   </tbody>
