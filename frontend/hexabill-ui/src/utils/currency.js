@@ -51,7 +51,7 @@ export const formatBalance = (balance, currency = 'AED') => {
   const safeBalance = Number(balance)
   const val = Number.isFinite(safeBalance) ? safeBalance : 0
   const absBalance = Math.abs(val)
-  const formattedAmount = absBalance.toFixed(config.decimals)
+  const formattedAmount = absBalance.toLocaleString('en-US', { minimumFractionDigits: config.decimals, maximumFractionDigits: config.decimals })
   
   if (balance < 0) {
     // Negative balance = Credit (customer has overpaid or we owe them)

@@ -157,7 +157,7 @@ const CustomerDetailPage = () => {
           </button>
           <div>
             <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px]">{customer.name}</h1>
-            <p className="text-sm text-neutral-500">Customer Details</p>
+            <p className="text-sm text-neutral-500">{[customer.phone, customer.trn ? `TRN ${customer.trn}` : null, customer.customerType].filter(Boolean).join(' · ') || 'Customer'}</p>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
@@ -204,8 +204,10 @@ const CustomerDetailPage = () => {
         ]}
       />
 
+      {/* Account activity on the left, who the customer is on the right (stacked on smaller screens) */}
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
       {/* Transaction History */}
-      <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-6">
+      <div className="min-w-0 bg-white rounded-2xl p-4 sm:p-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold text-neutral-900">Transaction History</h2>
           <button
@@ -287,9 +289,9 @@ const CustomerDetailPage = () => {
       </div>
 
       {/* Customer Info Card */}
-      <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-6">
-        <h2 className="text-lg font-semibold text-neutral-900 mb-4">Customer Information</h2>
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-4 sm:gap-6">
+      <aside className="bg-white rounded-2xl p-5 xl:sticky xl:top-4">
+        <h2 className="text-lg font-semibold text-neutral-900 mb-4">Customer details</h2>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-4 xl:grid-cols-1">
           <div>
             <label className="text-sm font-medium text-neutral-500">Phone</label>
             <div className="mt-1 flex items-center gap-2">
@@ -358,8 +360,9 @@ const CustomerDetailPage = () => {
             </div>
           </div>
         </div>
-      </div>
+      </aside>
 
+      </div>
       {/* Statement PDF — date range + loading / error handled via toast + disabled state */}
       <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4 md:p-6">
         <h2 className="text-lg font-semibold text-neutral-900 mb-3">Account statement (PDF)</h2>
