@@ -1,3 +1,4 @@
+import { moneyText } from './ui/Money'
 import React, { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AlertCircle, ChevronDown, ChevronRight, RefreshCw, Search } from 'lucide-react'
@@ -118,12 +119,10 @@ const CustomerPendingBillsTable = ({ rows = [], loading = false, error = null, o
                     </td>
                     <td className="hidden px-3 py-2 text-neutral-600 xl:table-cell">{contact || '—'}</td>
                     <td className="hidden px-2 py-2 text-right tabular-nums sm:table-cell">{row.pendingBillCount}</td>
-                    <td className="whitespace-nowrap px-2 py-2.5 text-right font-medium tabular-nums sm:px-3">{formatCurrency(row.totalOutstanding)}</td>
+                    <td className="whitespace-nowrap px-2 py-2.5 text-right font-medium tabular-nums sm:px-3">{moneyText(formatCurrency(row.totalOutstanding))}</td>
                     <td className={`hidden whitespace-nowrap px-3 py-2 lg:table-cell ${overdue ? 'text-error-fg' : 'text-neutral-600'}`}>{overdueLabel(row.overdueDays)}</td>
                     <td className="px-2 py-2 sm:px-3">
                       <div className="flex items-center justify-end gap-2">
-                        <button type="button" onClick={() => setOpenId(open ? null : row.customerId)} aria-expanded={open}
-                          className="hidden min-h-[36px] whitespace-nowrap rounded-full bg-[rgba(118,118,128,0.12)] px-3.5 text-sm font-medium text-neutral-800 hover:bg-[rgba(118,118,128,0.2)] sm:inline-flex sm:items-center">{open ? 'Hide bills' : 'Bills'}</button>
                         <Link to={receivePaymentPath(row.customerId)} aria-label={`Receive payment from ${row.customerName}`}
                           className="inline-flex min-h-[36px] items-center whitespace-nowrap rounded-full bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700">Pay</Link>
                       </div>

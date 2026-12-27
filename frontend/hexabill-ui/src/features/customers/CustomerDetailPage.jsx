@@ -9,6 +9,7 @@ import { customersAPI, legacyAPI } from '../../services/index'
 import { LoadingCard } from '../../components/Loading'
 import TableSkeleton from '../../components/ui/TableSkeleton'
 import StatStrip from '../../components/ui/StatStrip'
+import OverflowMenu from '../../components/ui/OverflowMenu'
 import { localDateString } from '../../utils/dateFormat'
 import { navigationUrl } from '../../utils/shopLocation'
 import LegacyInvoiceDetailModal from '../../components/LegacyInvoiceDetailModal'
@@ -164,7 +165,7 @@ const CustomerDetailPage = () => {
             <p className="text-sm text-neutral-500">{[customer.phone, customer.trn ? `TRN ${customer.trn}` : null, customer.customerType].filter(Boolean).join(' · ') || 'Customer'}</p>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <div className="flex flex-wrap items-center gap-2">
           <Link
             to={buildCustomerLedgerHref({ customerId: customer.id, tab: 'payments', openPayment: true })}
             state={{ returnTo }}
@@ -181,20 +182,13 @@ const CustomerDetailPage = () => {
             <CreditCard className="h-4 w-4 mr-2 shrink-0" aria-hidden />
             Open ledger
           </Link>
-          <button
-            type="button"
-            onClick={() => navigate(`/customers?edit=${customer.id}`)}
-            className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-full border-0 bg-[rgba(118,118,128,0.12)] px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-[rgba(118,118,128,0.2)]"
-          >
-            <Edit className="h-4 w-4 mr-2 shrink-0" aria-hidden />
-            Edit
-          </button>
-          <Link
-            to="/reports?tab=overdue"
-            className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-full bg-[rgba(118,118,128,0.12)] px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-[rgba(118,118,128,0.2)]"
-          >
-            Overdue report
-          </Link>
+          <OverflowMenu
+            label={`More actions for ${customer.name}`}
+            items={[
+              { label: 'Edit customer', icon: Edit, onClick: () => navigate(`/customers?edit=${customer.id}`) },
+              { label: 'Overdue report', icon: FileText, onClick: () => navigate('/reports?tab=overdue') },
+            ]}
+          />
         </div>
       </div>
 

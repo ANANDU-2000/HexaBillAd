@@ -115,6 +115,7 @@ const SplitDonut = ({ title, subtitle, slices, centerLabel, centerValue, emptyTe
             role="img"
             aria-label={`${title}: ${slices.map((s) => `${s.name} ${formatCurrency(s.value)}`).join(', ')}`}
           >
+            <div aria-hidden="true" className="h-full">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -141,6 +142,7 @@ const SplitDonut = ({ title, subtitle, slices, centerLabel, centerValue, emptyTe
                 <Tooltip formatter={(value) => formatCurrency(value)} />
               </PieChart>
             </ResponsiveContainer>
+            </div>
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
               <span className="text-xs text-neutral-500">{centerLabel}</span>
               <span className="text-lg font-semibold text-neutral-900">{moneyText(centerValue)}</span>

@@ -23,10 +23,10 @@ const FeedbackPage = () => {
   } = useForm()
 
   const feedbackTypes = [
-    { id: 'general', label: 'General Feedback', icon: <MessageSquare className="h-5 w-5" /> },
-    { id: 'bug', label: 'Report a Bug', icon: <Bug className="h-5 w-5" /> },
-    { id: 'feature', label: 'Feature Request', icon: <Lightbulb className="h-5 w-5" /> },
-    { id: 'praise', label: 'Praise & Appreciation', icon: <Heart className="h-5 w-5" /> }
+    { id: 'general', label: 'General', icon: <MessageSquare className="h-5 w-5" /> },
+    { id: 'bug', label: 'Something is broken', icon: <Bug className="h-5 w-5" /> },
+    { id: 'feature', label: 'An idea', icon: <Lightbulb className="h-5 w-5" /> },
+    { id: 'praise', label: 'Praise', icon: <Heart className="h-5 w-5" /> }
   ]
 
   const onSubmit = async (data) => {
@@ -55,45 +55,30 @@ const FeedbackPage = () => {
   }
 
   return (
-    <div className="bg-neutral-50 pb-8">
-      <div className="w-full space-y-6">
-        {/* Header */}
-        <div className="bg-white rounded-2xl shadow-card p-6">
-          <h1 className="text-xl font-semibold text-neutral-900 mb-2">Share Your Feedback</h1>
-          <p className="text-neutral-600">
-            Your feedback helps us improve {companyName}. We value your input and suggestions.
-          </p>
-        </div>
+    <div className="pb-8">
+      <div className="w-full max-w-3xl space-y-4">
+        <header>
+          <h1 className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary">Send feedback</h1>
+          <p className="mt-0.5 text-[15px] text-neutral-500">Tell us what works, what is broken or what you would like next.</p>
+        </header>
 
         {/* Feedback Form */}
-        <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-2xl shadow-card p-6 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:[&>*]:col-span-2">
+        <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 gap-5 rounded-2xl bg-white p-5 shadow-card sm:grid-cols-2 sm:p-6 sm:[&>*]:col-span-2">
           {/* Feedback Type */}
           <div>
-            <label className="block text-sm font-medium text-neutral-700 mb-3">
-              What type of feedback is this?
-            </label>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <p id="fb-type" className="mb-2 block text-sm font-medium text-neutral-700">What is it about?</p>
+            <div role="radiogroup" aria-labelledby="fb-type" className="flex flex-wrap gap-2">
               {feedbackTypes.map((type) => (
                 <button
                   key={type.id}
                   type="button"
+                  role="radio"
+                  aria-checked={feedbackType === type.id}
                   onClick={() => setFeedbackType(type.id)}
-                  className={`p-4 border-2 rounded-lg transition ${
- feedbackType === type.id
- ? 'border-primary-600 bg-primary-50'
-                      : 'border-neutral-200 hover:border-neutral-300'
-                  }`}
+                  className={`inline-flex min-h-[40px] items-center gap-2 rounded-full px-4 text-[14px] font-medium transition-colors duration-150 [&_svg]:h-4 [&_svg]:w-4 ${feedbackType === type.id ? 'bg-neutral-900 text-white' : 'bg-[rgba(118,118,128,0.12)] text-neutral-800 hover:bg-[rgba(118,118,128,0.2)]'}`}
                 >
-                  <div className="flex flex-col items-center space-y-2">
-                    <div className={`${feedbackType === type.id ? 'text-primary-600' : 'text-slate-500'}`}>
-                      {type.icon}
-                    </div>
-                    <span className={`text-sm font-medium ${
- feedbackType === type.id ? 'text-primary-600' : 'text-neutral-700'
- }`}>
-                      {type.label}
-                    </span>
-                  </div>
+                  {type.icon}
+                  {type.label}
                 </button>
               ))}
             </div>
@@ -132,7 +117,7 @@ const FeedbackPage = () => {
           )}
 
           {/* Subject */}
-          <div className="lg:!col-span-1">
+          <div className="sm:!col-span-1">
             <Input
               label="Subject"
               placeholder="Brief summary of your feedback"
@@ -146,7 +131,7 @@ const FeedbackPage = () => {
           </div>
 
           {/* Contact Info (optional) */}
-          <div className="lg:!col-span-1">
+          <div className="sm:!col-span-1">
             <Input
               label="Email (optional)"
               type="email"
@@ -168,11 +153,11 @@ const FeedbackPage = () => {
           {/* Message */}
           <div>
             <label className="block text-sm font-medium text-neutral-700 mb-2">
-              Details <span className="text-red-500">*</span>
+              Details <span className="text-error-fg">*</span>
             </label>
             <textarea
               rows={6}
-              className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+              className="w-full rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3 py-2 text-[16px] focus:outline-none focus:ring-2 focus:ring-primary-500/40"
               placeholder="Please provide detailed feedback..."
               {...register('message', {
                 required: 'Message is required',
@@ -198,8 +183,8 @@ const FeedbackPage = () => {
         </form>
 
         {/* Thank You Message */}
-        <div className="bg-primary-50 border border-primary-200 rounded-lg p-4">
-          <p className="text-sm text-primary-800">
+        <div className="rounded-2xl bg-white p-4 shadow-card">
+          <p className="text-sm text-neutral-600">
             <strong>Thank you for taking the time to share your feedback!</strong> We read every 
             submission and use it to improve {companyName}. Your input makes a difference.
           </p>

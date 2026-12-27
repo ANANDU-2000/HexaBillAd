@@ -97,7 +97,7 @@ const MetricCard = ({
             {loading ? (
                 <div className="mt-3 h-8 w-full max-w-40 animate-pulse rounded-lg bg-neutral-100" aria-hidden />
             ) : (
-                <p className={`mt-2.5 font-bold leading-tight tracking-[-0.025em] tabular-nums ${emphasis ? 'text-[24px] sm:text-[30px]' : 'text-[22px] sm:text-[26px] xl:text-[30px]'} ${valueClass || 'text-neutral-900'}`}><Money value={value} /></p>
+                <p className={`mt-2.5 font-bold leading-tight tracking-[-0.025em] tabular-nums ${emphasis ? 'text-[24px] sm:text-[30px]' : 'text-[22px] sm:text-[26px] xl:text-[30px]'} ${Number(value) === 0 ? 'text-neutral-500' : (valueClass || 'text-neutral-900')}`}><Money value={value} /></p>
             )}
             {helper ? <p className="mt-1 line-clamp-2 text-[12.5px] leading-snug text-neutral-500 sm:truncate sm:text-[13px]" title={helper}>{helper}</p> : null}
         </>

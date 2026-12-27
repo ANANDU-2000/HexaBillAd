@@ -3511,7 +3511,7 @@ const PosEnterprisePage = () => {
                     </button>
                     <div className="relative">
                       <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-micro font-bold text-neutral-400">{currency}</span>
-                      <input
+                      <input aria-label="Round off amount"
                         type="number"
                         step="0.01"
                         min="-1"
@@ -3631,7 +3631,7 @@ const PosEnterprisePage = () => {
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-neutral-700">Method</label>
                   <div className="relative">
-                    <select
+                    <select aria-label="Payment method"
                       disabled={isFormDisabled}
                       className="h-11 w-full appearance-none rounded-xl border border-neutral-300 bg-neutral-50/70 pl-3 pr-9 text-sm font-semibold text-neutral-900 transition-colors focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary-500/10 disabled:opacity-50"
                       value={paymentMethod}
@@ -3984,7 +3984,7 @@ const PosEnterprisePage = () => {
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-neutral-700">Method</label>
                   <div className="relative">
-                    <select
+                    <select aria-label="Payment method"
                       className="h-12 w-full appearance-none rounded-xl border border-neutral-300 bg-neutral-50/70 pl-3 pr-9 text-sm font-semibold text-neutral-900 transition-colors focus:border-primary-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-primary-500/10"
                       value={paymentMethod}
                       onChange={(e) => setPaymentMethod(e.target.value)}

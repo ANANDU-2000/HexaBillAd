@@ -57,6 +57,7 @@ const SettingsPage = () => {
   const [showLogoModal, setShowLogoModal] = useState(false)
   const [backups, setBackups] = useState([])
   const [loadingBackups, setLoadingBackups] = useState(false)
+  const [companySection, setCompanySection] = useState('set-company')
   const [activeTab, setActiveTab] = useState(['backup', 'ai'].includes(location.state?.tab) ? location.state.tab : 'company')
   // Phones: grouped rows first, then one section at a time (tablets and desktop keep the tabs).
   const [mobileView, setMobileView] = useState(['backup', 'ai'].includes(location.state?.tab) ? 'detail' : 'list')
@@ -1016,19 +1017,26 @@ const SettingsPage = () => {
         <div className="mt-3 lg:hidden"><PageSectionJump key={activeTab} /></div>
       </div>
 
-      <form id="settings-form" onSubmit={handleSubmit(onSubmit)} className={`space-y-8 ${mobileView === 'list' ? 'max-md:hidden' : ''}`}>
+      <form id="settings-form" onSubmit={handleSubmit(onSubmit, (errs) => {
+        // A field that fails may sit in a section that is not showing: open that section so the message is seen.
+        const first = Object.keys(errs || {})[0]
+        const panel = first && document.querySelector(`[name="${first}"]`)?.closest('[role="tabpanel"]')
+        if (panel?.id) { setActiveTab('company'); setCompanySection(panel.id) }
+      })} className={`space-y-8 ${mobileView === 'list' ? 'max-md:hidden' : ''}`}>
         {/* Company Tab */}
         {activeTab === 'company' && (
           <>
-            <nav aria-label="Company settings sections" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+            {/* Company settings, one section at a time. Every field stays in the form, so Save keeps all sections. */}
+            <div role="tablist" aria-label="Company settings sections" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
               {[['set-company', 'Company'], ['set-print', 'Invoice print'], ['set-logo', 'Logo'], ['set-letterhead', 'Letterhead and stamp'], ['set-returns', 'Return note']].map(([id, label]) => (
-                <button key={id} type="button" onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="shrink-0 rounded-full bg-[rgba(118,118,128,0.12)] px-3.5 py-1.5 text-[13px] font-medium text-neutral-800 hover:bg-[rgba(118,118,128,0.2)]">
+                <button key={id} type="button" role="tab" aria-selected={companySection === id} aria-controls={id} onClick={() => setCompanySection(id)} className={`shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-150 ${companySection === id ? 'bg-neutral-900 text-white' : 'bg-[rgba(118,118,128,0.12)] text-neutral-800 hover:bg-[rgba(118,118,128,0.2)]'}`}>
                   {label}
                 </button>
               ))}
-            </nav>
+            </div>
+            {isDirty && <p role="status" className="text-[13px] text-warning-fg">You have unsaved changes. Save settings keeps every section.</p>}
             {/* Company Information */}
-            <div id="set-company" className="rounded-2xl bg-white p-5 shadow-card scroll-mt-24 sm:p-6">
+            <div id="set-company" role="tabpanel" className={`rounded-2xl bg-white p-5 shadow-card sm:p-6 ${companySection === 'set-company' ? '' : 'hidden'}`}>
               <div className="flex items-center mb-6">
                 <Building2 className="h-5 w-5 text-neutral-500 mr-2.5" aria-hidden />
                 <h2 className="text-[17px] font-semibold text-neutral-900">Company Information</h2>
@@ -1124,7 +1132,7 @@ const SettingsPage = () => {
               </div>
             </div>
 
-            <div id="set-print" className="rounded-2xl bg-white p-5 shadow-card scroll-mt-24 sm:p-6">
+            <div id="set-print" role="tabpanel" className={`rounded-2xl bg-white p-5 shadow-card sm:p-6 ${companySection === 'set-print' ? '' : 'hidden'}`}>
               <h2 className="text-[17px] font-semibold text-neutral-900 mb-2">Invoice print details</h2>
               <p className="text-sm text-neutral-600 mb-4">Bank details appear on full A4 and A5 invoices when all three fields are filled. Verify them against the bank document before saving. The account number is never printed.</p>
               {!bankReadiness.ready && (
@@ -1147,7 +1155,7 @@ const SettingsPage = () => {
             </div>
 
             {/* Logo Upload */}
-            <div id="set-logo" className="rounded-2xl bg-white p-5 shadow-card scroll-mt-24 sm:p-6">
+            <div id="set-logo" role="tabpanel" className={`rounded-2xl bg-white p-5 shadow-card sm:p-6 ${companySection === 'set-logo' ? '' : 'hidden'}`}>
               <div className="flex items-center mb-6">
                 <Image className="h-5 w-5 text-neutral-500 mr-2.5" aria-hidden />
                 <h2 className="text-[17px] font-semibold text-neutral-900">Company Logo</h2>
@@ -1249,7 +1257,7 @@ const SettingsPage = () => {
             </div>
 
             {/* Letterhead + stamp/signature (Zayoga / Feature_DocumentStampSignature) */}
-            <div id="set-letterhead" className="rounded-2xl bg-white p-5 shadow-card scroll-mt-24 sm:p-6">
+            <div id="set-letterhead" role="tabpanel" className={`rounded-2xl bg-white p-5 shadow-card sm:p-6 ${companySection === 'set-letterhead' ? '' : 'hidden'}`}>
               <div className="flex items-center mb-2">
                 <Printer className="h-5 w-5 text-neutral-500 mr-2.5" aria-hidden />
                 <h2 className="text-[17px] font-semibold text-neutral-900">Print / Letterhead</h2>
@@ -1386,7 +1394,7 @@ const SettingsPage = () => {
             </div>
 
             {/* Return Template (Print template for return bill) */}
-            <div id="set-returns" className="rounded-2xl bg-white p-5 shadow-card scroll-mt-24 sm:p-6">
+            <div id="set-returns" role="tabpanel" className={`rounded-2xl bg-white p-5 shadow-card sm:p-6 ${companySection === 'set-returns' ? '' : 'hidden'}`}>
               <div className="flex items-center mb-6">
                 <RotateCcw className="h-5 w-5 text-neutral-500 mr-2.5" aria-hidden />
                 <h2 className="text-[17px] font-semibold text-neutral-900">Return Template</h2>

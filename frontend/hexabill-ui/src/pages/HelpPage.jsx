@@ -159,10 +159,10 @@ const HelpPage = () => {
         </div>
 
         {/* Getting started — mirrors OWNER_WORKFLOW.md */}
-        <div id="getting-started" className="bg-white rounded-lg shadow p-6 scroll-mt-4">
+        <div id="getting-started" className="rounded-2xl bg-white p-5 shadow-card sm:p-6 scroll-mt-4">
           <div className="flex items-center space-x-2 mb-4">
             <BookOpen className="h-5 w-5 text-primary-600" />
-            <h2 className="text-xl font-semibold text-neutral-900">Getting started (recommended order)</h2>
+            <h2 className="text-[17px] font-semibold text-neutral-900">Getting started (recommended order)</h2>
           </div>
           <p className="text-neutral-600 text-sm mb-4">
             Set up your company in this order: company & VAT first, then branches and routes, then staff, products, customers, and your first invoice.
@@ -243,10 +243,10 @@ const HelpPage = () => {
         {filteredFAQs.length > 0 && (
           <div id="faqs" className="space-y-6 scroll-mt-4">
             {filteredFAQs.map((category, idx) => (
-              <div key={idx} className="bg-white rounded-lg shadow p-6">
+              <div key={idx} className="rounded-2xl bg-white p-5 shadow-card sm:p-6">
                 <div className="flex items-center space-x-2 mb-4">
                   <div className="text-primary-600">{category.icon}</div>
-                  <h2 className="text-xl font-semibold text-neutral-900">{category.title}</h2>
+                  <h2 className="text-[17px] font-semibold text-neutral-900">{category.title}</h2>
                 </div>
                 <div className="space-y-4">
                   {category.questions.map((faq, qIdx) => (
@@ -262,8 +262,8 @@ const HelpPage = () => {
         )}
 
         {/* Quick tips — daily-work tips */}
-        <div className="bg-white rounded-lg shadow p-6 border-primary-500">
-          <h2 className="text-xl font-semibold text-neutral-900 mb-2">Tips for everyday work</h2>
+        <div className="rounded-2xl bg-white p-5 shadow-card sm:p-6">
+          <h2 className="text-[17px] font-semibold text-neutral-900 mb-2">Tips for everyday work</h2>
           <ul className="text-neutral-600 text-sm space-y-1.5 list-disc list-inside">
             <li>Complete company & VAT in Settings first, then add branches and routes.</li>
             <li>Use the <strong>Get started</strong> checklist on the Dashboard to track setup progress.</li>
@@ -273,8 +273,8 @@ const HelpPage = () => {
         </div>
 
         {/* Contact Support */}
-        <div id="contact-support" className="bg-white rounded-lg shadow p-6 scroll-mt-4">
-          <h2 className="text-xl font-semibold text-neutral-900 mb-2">Contact Support</h2>
+        <div id="contact-support" className="rounded-2xl bg-white p-5 shadow-card sm:p-6 scroll-mt-4">
+          <h2 className="text-[17px] font-semibold text-neutral-900 mb-2">Contact support</h2>
           <p className="text-neutral-600 mb-5">
             Can't find what you're looking for? Our support team is here to help.
           </p>
@@ -283,7 +283,7 @@ const HelpPage = () => {
               <a
                 key={idx}
                 href={method.action}
-                className="p-5 border border-neutral-200 rounded-lg hover:border-primary-500 hover:bg-primary-50/50 transition shadow-sm"
+                className="rounded-xl bg-neutral-50 p-4 transition-colors duration-150 hover:bg-neutral-100"
               >
                 <div className="flex items-center space-x-3 mb-2">
                   <div className="text-primary-600">{method.icon}</div>
@@ -296,15 +296,15 @@ const HelpPage = () => {
         </div>
 
         {/* Quick Links */}
-        <div id="quick-links" className="bg-primary-900 border border-primary-800 rounded-lg shadow p-6 text-white scroll-mt-4">
-          <h2 className="text-xl font-semibold mb-4">Quick Links</h2>
+        <div id="quick-links" className="rounded-2xl bg-white p-5 shadow-card sm:p-6 scroll-mt-4">
+          <h2 className="mb-3 text-[17px] font-semibold text-neutral-900">Quick links</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <a href="/feedback" className="flex items-center justify-between p-3 bg-white/10 rounded-lg hover:bg-white/20 transition">
-              <span>Send Feedback</span>
+            <a href="/feedback" className="flex min-h-[44px] items-center justify-between rounded-xl bg-neutral-50 px-3 text-neutral-800 transition-colors duration-150 hover:bg-neutral-100">
+              <span>Send feedback</span>
               <ArrowRight className="h-5 w-5" />
             </a>
-            <a href="/settings" className="flex items-center justify-between p-3 bg-white/10 rounded-lg hover:bg-white/20 transition">
-              <span>Account Settings</span>
+            <a href="/settings" className="flex min-h-[44px] items-center justify-between rounded-xl bg-neutral-50 px-3 text-neutral-800 transition-colors duration-150 hover:bg-neutral-100">
+              <span>Settings</span>
               <ArrowRight className="h-5 w-5" />
             </a>
           </div>

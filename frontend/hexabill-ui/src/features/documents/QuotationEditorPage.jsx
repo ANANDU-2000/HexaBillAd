@@ -692,7 +692,7 @@ export default function QuotationEditorPage() {
       </div>
       {error && <div className="text-sm text-neutral-800 bg-white border border-neutral-200 rounded px-3 py-2">{error}</div>}
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 items-start">
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
         <div className="border rounded-lg bg-white p-2.5 space-y-2">
           <fieldset className="rounded-xl bg-neutral-50 p-3 space-y-2 [&>legend+*]:clear-both">
             <legend className="float-left mb-1 w-full text-[15px] font-semibold text-neutral-900"><span className="me-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-neutral-900 align-[1px] text-[11px] font-semibold text-white" aria-hidden>1</span>Quotation details</legend>

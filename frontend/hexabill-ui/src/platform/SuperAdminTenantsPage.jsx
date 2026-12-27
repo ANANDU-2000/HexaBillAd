@@ -1,3 +1,4 @@
+import RowMenu from '../components/ui/RowMenu'
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
@@ -400,62 +401,19 @@ const SuperAdminTenantsPage = () => {
       : <span className="text-slate-500">—</span>,
     createdAt: new Date(tenant.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
     actions: (
-      <div className="flex items-center space-x-2">
-        <button
-          onClick={() => {
-            if (!tenant.loginUrl) {
-              toast.error('This tenant has no login URL yet.')
-              return
-            }
-            window.open(tenant.loginUrl, '_blank', 'noopener,noreferrer')
-          }}
-          className="p-1 text-slate-700 hover:bg-slate-100 rounded"
-          title="Enter Workspace"
-        >
-          <LogIn className="h-4 w-4" />
-        </button>
-        <button
-          onClick={() => navigate(`/superadmin/tenants/${tenant.id}`)}
-          className="p-1 text-primary-600 hover:bg-primary-50 rounded"
-          title="View Details"
-        >
-          <Eye className="h-4 w-4" />
-        </button>
-        {tenant.status?.toLowerCase() === 'suspended' ? (
-          <button
-            onClick={() => handleActivate(tenant.id)}
-            className="p-1 text-success-fg hover:bg-success-bg rounded"
-            title="Activate"
-          >
-            <CheckCircle className="h-4 w-4" />
-          </button>
-        ) : (
-          <button
-            onClick={() => {
-              setSelectedTenant(tenant)
-              setShowSuspendModal(true)
-            }}
-            className="p-1 text-yellow-600 hover:bg-yellow-50 rounded"
-            title="Suspend"
-          >
-            <Ban className="h-4 w-4" />
-          </button>
-        )}
-        <button type="button" disabled={ownerSetupLoading} onClick={() => openOwnerSetup(tenant)}
-          className="inline-flex min-h-11 items-center rounded px-2 text-xs font-medium text-primary-700 hover:bg-primary-50 disabled:opacity-50"
-          title="Create a separate owner workspace using this company’s verified legal details">
-          New owner
-        </button>
-        <button
-          onClick={() => {
-            setSelectedTenant(tenant)
-            setShowDeleteModal(true)
-          }}
-          className="p-1 text-error-fg hover:bg-error-bg rounded"
-          title="Delete"
-        >
-          <Trash2 className="h-4 w-4" />
-        </button>
+      <div className="flex items-center justify-end gap-1">
+        <button type="button" onClick={() => navigate(`/superadmin/tenants/${tenant.id}`)} className="btn btn-secondary min-h-[32px] px-3 text-[13px] max-xl:min-h-[40px]">Open</button>
+        <RowMenu
+          label={`More actions for ${tenant.name || 'company'}`}
+          items={[
+            { label: 'Enter workspace', icon: LogIn, onClick: () => { if (!tenant.loginUrl) { toast.error('This company has no login address yet.'); return } window.open(tenant.loginUrl, '_blank', 'noopener,noreferrer') } },
+            tenant.status?.toLowerCase() === 'suspended'
+              ? { label: 'Activate', icon: CheckCircle, onClick: () => handleActivate(tenant.id) }
+              : { label: 'Suspend', icon: Ban, onClick: () => { setSelectedTenant(tenant); setShowSuspendModal(true) } },
+            { label: 'New owner workspace', icon: Plus, disabled: ownerSetupLoading, onClick: () => openOwnerSetup(tenant) },
+            { label: 'Delete company', icon: Trash2, danger: true, separatorBefore: true, onClick: () => { setSelectedTenant(tenant); setShowDeleteModal(true) } },
+          ]}
+        />
       </div>
     )
   }))
