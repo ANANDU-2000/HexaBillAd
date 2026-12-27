@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from 'react-router-dom'
-import { AlertTriangle, Home, RefreshCw } from 'lucide-react'
+import { AlertTriangle, Home, RefreshCw, SearchX, Lock } from 'lucide-react'
 import { LoadingButton } from '../components/Loading'
 
 const ErrorPage = () => {
@@ -8,7 +8,10 @@ const ErrorPage = () => {
   // Use location.state when navigated with error info; works with BrowserRouter (no data router)
   const error = location.state?.error || null
   const errorMessage = error?.statusText || location.state?.message || 'An unexpected error occurred'
-  const errorStatus = error?.status || location.state?.status || 500
+  // This page is also the catch-all route: with no error handed to it, the address simply doesn't exist (404).
+  const errorStatus = error?.status || location.state?.status || 404
+  const is404 = errorStatus === 404
+  const Icon = is404 ? SearchX : errorStatus === 403 ? Lock : AlertTriangle
 
   const getErrorTitle = () => {
     switch (errorStatus) {
@@ -37,15 +40,16 @@ const ErrorPage = () => {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-100 flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-white rounded-lg shadow-sm p-8 text-center">
+    <div className="min-h-screen bg-[#F2F2F7] flex items-center justify-center p-4">
+      <div className="max-w-md w-full bg-white rounded-2xl p-8 text-center">
         <div className="mb-6">
-          <div className="mx-auto w-20 h-20 bg-red-100 rounded-full flex items-center justify-center mb-4">
-            <AlertTriangle className="h-10 w-10 text-error" />
+          <div className={`mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl ${is404 ? 'bg-neutral-100 text-neutral-500' : errorStatus === 403 ? 'bg-amber-50 text-amber-700' : 'bg-red-50 text-[#D70015]'}`}>
+            <Icon className="h-8 w-8" aria-hidden="true" />
           </div>
+          {is404 && <p className="mb-1 text-sm font-semibold tabular-nums text-neutral-400">404</p>}
           <h1 className="text-xl font-semibold text-neutral-900 mb-2">{getErrorTitle()}</h1>
           <p className="text-neutral-600 mb-4">{getErrorDescription()}</p>
-          {errorStatus !== 404 && (
+          {!is404 && (
             <div className="bg-neutral-50 rounded-lg p-4 text-left">
               <p className="text-sm text-neutral-500 font-mono break-all">{errorMessage}</p>
             </div>
@@ -60,14 +64,24 @@ const ErrorPage = () => {
             <Home className="h-4 w-4 mr-2" />
             Go to Dashboard
           </LoadingButton>
-          <LoadingButton
-            onClick={() => window.location.reload()}
-            variant="outline"
-            className="flex-1"
-          >
-            <RefreshCw className="h-4 w-4 mr-2" />
-            Reload Page
-          </LoadingButton>
+          {is404 ? (
+            <button
+              type="button"
+              onClick={() => navigate(-1)}
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg bg-neutral-100 px-4 text-sm font-semibold text-neutral-900 hover:bg-neutral-200"
+            >
+              Go back
+            </button>
+          ) : (
+            <LoadingButton
+              onClick={() => window.location.reload()}
+              variant="outline"
+              className="flex-1"
+            >
+              <RefreshCw className="h-4 w-4 mr-2" />
+              Reload Page
+            </LoadingButton>
+          )}
         </div>
 
         <div className="mt-6 pt-6 border-t border-neutral-200">

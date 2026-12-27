@@ -638,7 +638,9 @@ button, a, select, input, textarea, [role="button"], [role="tab"] {
    1. (Removed Dec 26 at the owner's request: green carries meaning again.)
    2. Short buttons never break their label onto two lines.
    3. Every form field shares one rounded, hairline style with a blue focus ring (POS and table cells keep theirs). */
-#main-content :is(button, a[class*="rounded"][class*="inline-flex"]):not(:has(p, div, h2, h3, h4, dl, ul, table)) { white-space: nowrap; }
+#main-content :is(button, a[class*="rounded"][class*="inline-flex"]):not(:has(p, div, h2, h3, h4, dl, ul, table, br)):not(.flex-col, .text-left, .whitespace-normal, [role='tab']) { white-space: nowrap; }
+/* Card-like buttons (stacked title + hint) and tabs keep normal wrapping so their text never runs over the next card. */
+#main-content :is(button, a).flex-col { white-space: normal; }
 /* Apple fields (Dec 26, owner picked the Apple style): grey filled, no outline, white with a blue ring when typing.
    Same in pages and in dialogs. Fields with an error keep a red edge. */
 :is(#main-content:not([data-route='pos']), [role='dialog']) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), select, textarea):not(td *):not(.hb-seg *):not([data-keep-field]) {
@@ -708,7 +710,7 @@ button, a, select, input, textarea, [role="button"], [role="tab"] {
     font-weight: 600;
     box-shadow: none;
   }
-  #main-content:not([data-route='pos']) :is(button, a):not(.btn).border:is(.border-neutral-200, .border-neutral-300, .border-slate-200, .border-slate-300, .border-gray-300, .border-green-200, .border-green-300, .border-green-600, .border-emerald-200, .border-emerald-300, .border-primary-200, .border-primary-300):is(.rounded, .rounded-md, .rounded-lg):not(:has(p, div, h2, h3, table, ul, img)):not([aria-pressed='true']):not([aria-selected='true']) {
+  #main-content:not([data-route='pos']) :is(button, a):not(.btn).border:is(.border-neutral-200, .border-neutral-300, .border-slate-200, .border-slate-300, .border-gray-300, .border-green-200, .border-green-300, .border-green-600, .border-emerald-200, .border-emerald-300, .border-primary-200, .border-primary-300):is(.rounded, .rounded-md, .rounded-lg):not(:has(p, div, h2, h3, table, ul, img)):not(.flex-col, .text-left, [role='tab']):not([aria-pressed='true']):not([aria-selected='true']) {
     border-color: transparent;
     background-color: rgb(118 118 128 / 0.12);
     border-radius: 9999px;

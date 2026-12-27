@@ -635,63 +635,64 @@ const SuperAdminTenantDetailPage = () => {
   }
 
   return (
-    <div className="p-6">
-      {/* Header */}
+    <div className="sm:p-6">
+      {/* Header: name and status first, then the ID, then actions that wrap on phones. */}
       <div className="mb-6">
         <button
           onClick={() => navigate('/superadmin/tenants')}
-          className="flex items-center space-x-2 text-neutral-600 hover:text-neutral-900 mb-4"
+          className="mb-4 -ml-1 inline-flex items-center gap-1 text-[15px] font-medium text-primary-600 hover:text-primary-700"
         >
-          <ArrowLeft className="h-5 w-5" />
-          <span>Back to Companies</span>
+          <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+          <span>Companies</span>
         </button>
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="flex items-center gap-3 flex-wrap">
-              <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px]">{tenant.name}</h1>
-              <div className="flex items-center gap-1.5 bg-neutral-100 rounded-lg px-3 py-1.5">
-                <span className="text-xs font-medium text-neutral-500">Database Client ID</span>
-                <code className="text-sm font-mono font-semibold">{tenant.id}</code>
-                <button
-                  type="button"
-                  onClick={() => {
-                    copyText(String(tenant.id))
-                    toast.success('Client ID copied')
-                  }}
-                  className="p-1 hover:bg-neutral-200 rounded"
-                  title="Copy Client ID"
-                >
-                  <Copy className="h-3.5 w-3.5 text-neutral-500" />
-                </button>
-              </div>
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <h1 data-keep-size className="min-w-0 break-words text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px]">{tenant.name}</h1>
+              {getStatusBadge(tenant.status, tenant.subscription?.status)}
             </div>
-            <p className="text-neutral-600 mt-1">{tenant.companyNameEn || tenant.companyNameAr || 'No company name'}</p>
+            <p className="mt-1 text-neutral-600">{tenant.companyNameEn || tenant.companyNameAr || 'No company name'}</p>
+            <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-neutral-100 px-3 py-1.5">
+              <span className="text-xs font-medium text-neutral-500">Client ID</span>
+              <code className="text-sm font-mono font-semibold">{tenant.id}</code>
+              <button
+                type="button"
+                onClick={() => {
+                  copyText(String(tenant.id))
+                  toast.success('Client ID copied')
+                }}
+                className="rounded p-1 hover:bg-neutral-200"
+                title="Copy Client ID"
+                aria-label="Copy Client ID"
+              >
+                <Copy className="h-3.5 w-3.5 text-neutral-500" />
+              </button>
+            </div>
           </div>
-          <div className="flex items-center space-x-3">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={handleEnterWorkspace}
-              className="flex items-center space-x-2 bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700 shadow-sm"
+              className="inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700"
               title="Enter Workspace"
             >
-              <LogIn className="h-5 w-5" />
-              <span>Enter Workspace</span>
+              <LogIn className="h-4 w-4" aria-hidden="true" />
+              <span>Enter workspace</span>
             </button>
-            {getStatusBadge(tenant.status, tenant.subscription?.status)}
             {tenant.status?.toLowerCase() === 'suspended' ? (
               <button
                 onClick={handleActivate}
-                className="flex items-center space-x-2 bg-success text-white px-4 py-2 rounded-lg hover:bg-green-700 font-bold shadow-sm"
+                className="inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-green-50 px-4 text-sm font-semibold text-green-700 hover:bg-green-100"
               >
-                <CheckCircle className="h-5 w-5" />
-                <span>Activate Account</span>
+                <CheckCircle className="h-4 w-4" aria-hidden="true" />
+                <span>Activate</span>
               </button>
             ) : (
               <button
                 onClick={() => setShowSuspendModal(true)}
-                className="flex items-center space-x-2 bg-yellow-600 text-white px-4 py-2 rounded-lg hover:bg-yellow-700 font-bold shadow-sm"
+                className="inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-amber-50 px-4 text-sm font-semibold text-amber-800 hover:bg-amber-100"
               >
-                <Ban className="h-5 w-5" />
-                <span>Suspend Access</span>
+                <Ban className="h-4 w-4" aria-hidden="true" />
+                <span>Suspend</span>
               </button>
             )}
             <button
@@ -711,10 +712,10 @@ const SuperAdminTenantDetailPage = () => {
                 })
                 setShowEditModal(true)
               }}
-              className="flex items-center space-x-2 bg-white text-neutral-700 border border-neutral-300 px-4 py-2 rounded-lg hover:bg-neutral-50 font-bold shadow-sm"
+              className="inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-neutral-100 px-4 text-sm font-semibold text-neutral-900 hover:bg-neutral-200"
             >
-              <Edit className="h-5 w-5" />
-              <span>Edit Company</span>
+              <Edit className="h-4 w-4" aria-hidden="true" />
+              <span>Edit</span>
             </button>
           </div>
         </div>
@@ -735,47 +736,42 @@ const SuperAdminTenantDetailPage = () => {
         <div className="space-y-6">
           {/* Health Score Card */}
           {tenantHealth != null && (
-            <div className={`rounded-lg border shadow-sm p-6 ${tenantHealth.level === 'Green' ? 'bg-success-bg border-success-border' :
- tenantHealth.level === 'Yellow' ? 'bg-warning-bg border-warning-border' :
- 'bg-error-bg border-error-border'
-              }`}>
-              <h2 className="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
-                <Shield className="h-5 w-5" />
-                Tenant Health Score
+            <div className="rounded-2xl bg-white p-4 sm:p-6">
+              <div className="flex items-start justify-between gap-3">
+                <h2 className="flex items-center gap-2 text-lg font-semibold text-neutral-900">
+                  <Shield className="h-5 w-5 text-neutral-500" aria-hidden="true" />
+                  Health score
+                </h2>
                 <span
-                  className="inline-flex text-neutral-500 hover:text-neutral-700 cursor-help"
+                  className="inline-flex cursor-help text-neutral-400 hover:text-neutral-600"
                   title={tenantHealth.scoreDescription || 'Starts at 100. Deductions: trial expiring soon (−15 to −30), high outstanding vs revenue (−10 to −25), high storage (−20), no activity 30+ days (−10). Green ≥70, Yellow ≥40, Red <40.'}
                   aria-label="How health score is calculated"
                 >
                   <Info className="h-5 w-5" />
                 </span>
-              </h2>
-              {tenantHealth.scoreDescription && (
-                <p className="text-sm text-neutral-600 mb-4 max-w-2xl">{tenantHealth.scoreDescription}</p>
-              )}
-              <div className="flex flex-wrap items-center gap-6">
-                <div className={`text-4xl font-bold ${tenantHealth.level === 'Green' ? 'text-success-fg' :
- tenantHealth.level === 'Yellow' ? 'text-warning-fg' : 'text-error-fg'
- }`}>
-                  {tenantHealth.score}/100
-                </div>
-                <span className={`px-3 py-1 rounded-full text-sm font-semibold ${tenantHealth.level === 'Green' ? 'bg-green-200 text-green-800' :
- tenantHealth.level === 'Yellow' ? 'bg-warning-bg text-warning-fg' :
- 'bg-red-200 text-red-800'
-                  }`}>
+              </div>
+              <div className="mt-3 flex items-baseline gap-3">
+                <span className={`text-4xl font-bold tabular-nums ${tenantHealth.level === 'Green' ? 'text-[#248A3D]' : tenantHealth.level === 'Yellow' ? 'text-[#C93400]' : 'text-[#D70015]'}`}>
+                  {tenantHealth.score}
+                  <span className="text-xl font-semibold text-neutral-400">/100</span>
+                </span>
+                <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${tenantHealth.level === 'Green' ? 'bg-green-50 text-green-700' : tenantHealth.level === 'Yellow' ? 'bg-amber-50 text-amber-800' : 'bg-red-50 text-red-700'}`}>
                   {tenantHealth.level}
                 </span>
-                {(tenantHealth.riskFactors || []).length > 0 && (
-                  <div className="flex-1">
-                    <p className="text-sm font-medium text-neutral-600 mb-1">Risk factors:</p>
-                    <ul className="text-sm text-neutral-700 list-disc list-inside">
-                      {(tenantHealth.riskFactors || []).map((r, i) => (
-                        <li key={i}>{r}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
               </div>
+              {(tenantHealth.riskFactors || []).length > 0 && (
+                <div className="mt-4 border-t border-black/[0.06] pt-3">
+                  <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-neutral-500">Risk factors</p>
+                  <ul className="space-y-1 text-sm text-neutral-800">
+                    {(tenantHealth.riskFactors || []).map((r, i) => (
+                      <li key={i} className="flex gap-2"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#FF9500]" aria-hidden="true" />{r}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {tenantHealth.scoreDescription && (
+                <p className="mt-4 text-xs leading-relaxed text-neutral-500">{tenantHealth.scoreDescription}</p>
+              )}
             </div>
           )}
 

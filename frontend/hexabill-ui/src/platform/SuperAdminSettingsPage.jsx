@@ -13,7 +13,9 @@ import {
   Lock,
   Plug,
   Save,
-  Construction
+  Construction,
+  ChevronRight,
+  ChevronLeft
 } from 'lucide-react'
 import { superAdminAPI } from '../services/index'
 import { Input, Select } from '../components/Form'
@@ -21,12 +23,12 @@ import { LoadingCard, LoadingButton } from '../components/Loading'
 import toast from 'react-hot-toast'
 
 const TABS = [
-  { id: 'defaults', name: 'Platform Defaults', icon: Settings },
-  { id: 'features', name: 'Feature Flags', icon: Flag },
-  { id: 'communication', name: 'Communication', icon: Mail },
-  { id: 'announcement', name: 'Announcement Banner', icon: Megaphone },
-  { id: 'security', name: 'Security', icon: Lock },
-  { id: 'links', name: 'Help & Support', icon: HelpCircle }
+  { id: 'defaults', name: 'Platform Defaults', hint: 'Trial days, currency, invoice prefix', icon: Settings, color: '#8E8E93' },
+  { id: 'features', name: 'Feature Flags', hint: 'Turn features on or off', icon: Flag, color: '#5856D6' },
+  { id: 'communication', name: 'Communication', hint: 'Email and notices', icon: Mail, color: '#007AFF' },
+  { id: 'announcement', name: 'Announcement Banner', hint: 'Message shown to every company', icon: Megaphone, color: '#FF9500' },
+  { id: 'security', name: 'Security', hint: 'Sign-in and session rules', icon: Lock, color: '#FF3B30' },
+  { id: 'links', name: 'Help & Support', hint: 'Support links and contact', icon: HelpCircle, color: '#30B0C7' }
 ]
 
 const CURRENCIES = [
@@ -42,6 +44,8 @@ const SuperAdminSettingsPage = () => {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [activeTab, setActiveTab] = useState('defaults')
+  // Phones show the grouped list first and open one section at a time; wide screens show both side by side.
+  const [mobileView, setMobileView] = useState('list')
   const [form, setForm] = useState({
     defaultTrialDays: 14,
     defaultCurrency: 'AED',
@@ -361,30 +365,50 @@ const SuperAdminSettingsPage = () => {
     <div className="w-full">
       <div className="max-w-4xl">
         <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px] mb-6 flex items-center gap-2">
-          <Shield className="h-7 w-7 text-primary-600" />
+          <Shield className="h-7 w-7 text-primary-600" aria-hidden="true" />
           Platform Settings
         </h1>
         <div className="flex flex-col lg:flex-row gap-6">
-          <nav className="lg:w-56 flex-shrink-0 flex flex-row lg:flex-col gap-1 overflow-x-auto pb-2 lg:pb-0">
-            {TABS.map((tab) => {
-              const Icon = tab.icon
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 px-4 py-3 rounded-lg text-left whitespace-nowrap transition ${
- activeTab === tab.id
- ? 'bg-primary-600 text-white'
-                      : 'bg-white border border-neutral-200 hover:bg-neutral-50'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  {tab.name}
-                </button>
-              )
-            })}
+          <nav
+            aria-label="Settings sections"
+            className={`${mobileView === 'detail' ? 'hidden lg:block' : 'block'} lg:w-72 flex-shrink-0 self-start w-full overflow-hidden rounded-2xl bg-white`}
+          >
+            <ul className="divide-y divide-black/[0.06]">
+              {TABS.map((tab) => {
+                const Icon = tab.icon
+                const on = activeTab === tab.id
+                return (
+                  <li key={tab.id}>
+                    <button
+                      type="button"
+                      onClick={() => { setActiveTab(tab.id); setMobileView('detail') }}
+                      aria-current={on ? 'page' : undefined}
+                      className={`flex w-full min-h-[56px] items-center gap-3 px-4 py-2.5 text-left transition-colors ${on ? 'lg:bg-primary-50' : 'hover:bg-neutral-50'}`}
+                    >
+                      <span className="hb-navtile h-8 w-8 shrink-0 rounded-lg" style={{ '--c': tab.color }}>
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className={`block truncate text-[15px] font-medium ${on ? 'lg:text-primary-700' : ''} text-neutral-900`}>{tab.name}</span>
+                        <span className="block truncate text-xs text-neutral-500 lg:hidden">{tab.hint}</span>
+                      </span>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400 lg:hidden" aria-hidden="true" />
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
           </nav>
-          <div className="flex-1 bg-white rounded-2xl shadow-card p-6">
+          <div className={`${mobileView === 'list' ? 'hidden lg:block' : 'block'} flex-1 min-w-0 bg-white rounded-2xl shadow-card p-4 sm:p-6`}>
+            <button
+              type="button"
+              onClick={() => setMobileView('list')}
+              className="mb-4 -ml-1 inline-flex items-center gap-1 text-[15px] font-medium text-primary-600 lg:hidden"
+            >
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+              Settings
+            </button>
+            <h2 className="mb-4 text-lg font-semibold text-neutral-900 lg:hidden">{TABS.find((t) => t.id === activeTab)?.name}</h2>
             <TabContent />
             {activeTab !== 'links' && (
               <div className="mt-6 pt-6 border-t flex justify-end">

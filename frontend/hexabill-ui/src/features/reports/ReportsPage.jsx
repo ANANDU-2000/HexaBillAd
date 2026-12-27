@@ -2808,8 +2808,8 @@ const ReportsPage = () => {
             <div className="space-y-6">
               {/* FIX: Add days overdue filter */}
               <div className="bg-white border border-neutral-200 rounded-lg p-4">
-                <div className="flex items-center gap-4 flex-wrap">
-                  <label className="text-sm font-medium text-neutral-700">Filter by Days Overdue:</label>
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+                  <label className="text-sm font-medium text-neutral-700">Days overdue</label>
                   <Select
                     options={[
                       { value: '', label: 'All Outstanding Bills' },
@@ -2822,24 +2822,24 @@ const ReportsPage = () => {
                       setOutstandingDaysFilter(e.target.value)
                       tabDataCacheRef.current = {} // Clear cache to force reload
                     }}
-                    className="max-w-xs"
+                    className="w-full sm:max-w-xs"
                   />
                   <button
                     onClick={() => fetchReportData(true)}
-                    className="px-3 py-1 text-xs bg-success-bg text-success-fg rounded hover:bg-green-100 flex items-center gap-1"
+                    className="inline-flex min-h-[40px] items-center justify-center gap-1.5 self-start rounded-lg bg-primary-50 px-4 text-sm font-semibold text-primary-700 hover:bg-primary-100 sm:self-auto"
                   >
-                    <RefreshCw className="h-3 w-3" />
-                    Apply Filter
+                    <RefreshCw className="h-4 w-4" />
+                    Apply
                   </button>
                 </div>
                 <p className="text-xs text-neutral-500 mt-2">
-                  Filter bills by days overdue to prioritize collection calls
+                  Sort your collection calls by how late each bill is.
                 </p>
               </div>
               <div className="bg-white border border-neutral-200 rounded-lg overflow-hidden">
-                <div className="from-red-50 px-6 py-4 border-b border-neutral-200 flex items-center justify-between">
-                  <div>
-                    <h3 className="text-lg font-semibold text-neutral-900">Pending Bills & Outstanding Invoices</h3>
+                <div className="px-4 py-4 sm:px-6 border-b border-neutral-200 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="min-w-0">
+                    <h3 className="text-lg font-semibold text-neutral-900">Outstanding bills</h3>
                     <p className="text-sm text-neutral-600 mt-1">
                       {outstandingDaysFilter
                         ? `Invoices with ${outstandingDaysFilter}+ days overdue`
@@ -2871,7 +2871,7 @@ const ReportsPage = () => {
                         if (!error?._handledByInterceptor) toast.error('Failed to export PDF')
                       }
                     }}
-                    className="px-4 py-2 bg-error text-white rounded-lg hover:bg-red-700 flex items-center gap-2 transition-colors"
+                    className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 self-start rounded-lg bg-neutral-100 px-4 text-sm font-semibold text-neutral-900 transition-colors hover:bg-neutral-200 disabled:opacity-50 sm:self-auto"
                     disabled={!reportData.outstandingBills || reportData.outstandingBills.length === 0}
                   >
                     <Download className="h-4 w-4" />

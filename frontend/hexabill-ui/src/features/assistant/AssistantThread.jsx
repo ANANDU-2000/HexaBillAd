@@ -47,11 +47,13 @@ function EmptyState ({ name, onSend }) {
               key={s.id}
               type="button"
               onClick={() => onSend(s.prompt)}
-              className="flex min-h-[88px] flex-col items-start gap-1 rounded-lg border border-neutral-200 bg-white p-3 text-left hover:border-neutral-300 hover:bg-neutral-50"
+              className="flex min-h-[96px] min-w-0 flex-col items-start gap-1.5 rounded-2xl bg-neutral-100/80 p-3 text-left transition-colors hover:bg-neutral-200/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
             >
-              <Icon className="h-4 w-4 text-neutral-600" aria-hidden="true" />
-              <span className="text-sm font-medium text-neutral-900">{s.title}</span>
-              <span className="text-xs text-neutral-700">{s.hint}</span>
+              <span className="mb-0.5 inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white text-neutral-700 shadow-[0_1px_2px_rgb(0_0_0/0.06)]">
+                <Icon className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="w-full text-sm font-semibold leading-snug text-neutral-900">{s.title}</span>
+              <span className="w-full text-xs leading-snug text-neutral-600">{s.hint}</span>
             </button>
           )
         })}
