@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { Save, Download, Printer } from 'lucide-react'
+import { Save, Download, Printer, ChevronDown } from 'lucide-react'
 import { agreementsAPI } from '../../services/documentsApi'
 import { getSetting } from '../../utils/settingsKeys'
 import { localDateString } from '../../utils/dateFormat'
@@ -318,8 +318,9 @@ export default function AgreementEditorPage() {
       {error && <div className="text-sm text-neutral-800 bg-white border border-neutral-200 rounded px-3 py-2">{error}</div>}
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 items-start">
-        <div className="border rounded-lg bg-white p-2.5 space-y-2">
-          <p className="text-xs text-text-secondary">Second Party fields start blank. First Party uses this company&apos;s letter template.</p>
+        <div className="rounded-2xl bg-white p-4 space-y-3">
+          <h2 className="text-[15px] font-semibold text-neutral-900">Second party</h2>
+          <p className="text-xs text-text-secondary">These fields start blank. The first party comes from your company&apos;s letter template.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <label className="text-xs space-y-1">
               <span className="text-text-secondary">Date</span>
@@ -373,13 +374,19 @@ export default function AgreementEditorPage() {
               onChange={(e) => setSecondPartyMobile(e.target.value)}
             />
           </label>
-          <div className="rounded border bg-slate-50 p-2 text-xs space-y-1">
-            <div className="font-semibold">First Party (fixed template)</div>
-            <div>{first.firstPartyName || '—'}</div>
-            <div>License: {first.firstPartyLicense}</div>
-            <div>{first.firstPartyAddress}</div>
-            <div>{first.firstPartyMobile}</div>
-          </div>
+          {/* The first party is fixed by the company template, so it folds away. */}
+          <details className="group rounded-xl bg-neutral-50 px-3 py-1 text-xs [&_summary::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-[40px] cursor-pointer list-none items-center justify-between gap-2 text-[13px] font-semibold text-neutral-800">
+              <span>First party <span className="font-normal text-neutral-500">· {first.firstPartyName || 'from your template'}</span></span>
+              <ChevronDown className="h-4 w-4 shrink-0 text-neutral-500 transition-transform group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <div className="space-y-1 pb-2">
+              <div>{first.firstPartyName || '—'}</div>
+              <div>License: {first.firstPartyLicense}</div>
+              <div>{first.firstPartyAddress}</div>
+              <div>{first.firstPartyMobile}</div>
+            </div>
+          </details>
         </div>
 
         <div className="border rounded-lg bg-white p-5 md:p-6 max-w-[210mm] mx-auto xl:mx-0 shadow-sm">

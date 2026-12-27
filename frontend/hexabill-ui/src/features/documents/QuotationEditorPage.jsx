@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Plus, Trash2, Save, Download, Printer, Search } from 'lucide-react'
+import { Plus, Trash2, Save, Download, Printer, Search, ChevronDown } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { quotationsAPI } from '../../services/documentsApi'
 import { productsAPI, settingsAPI, customersAPI, adminAPI } from '../../services/index'
@@ -701,8 +701,8 @@ export default function QuotationEditorPage() {
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 items-start">
         <div className="border rounded-lg bg-white p-2.5 space-y-2">
-          <fieldset className="border rounded-lg p-2 space-y-2">
-            <legend className="px-1 text-xs font-semibold text-text-secondary">Quotation details</legend>
+          <fieldset className="rounded-xl bg-neutral-50 p-3 space-y-2 [&>legend+*]:clear-both">
+            <legend className="float-left mb-1 w-full text-[13px] font-semibold text-neutral-800">Quotation details</legend>
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
               <label className="text-xs space-y-1">
                 <span className="text-text-secondary">Date</span>
@@ -725,8 +725,8 @@ export default function QuotationEditorPage() {
             </label>
           </fieldset>
 
-          <fieldset className="border rounded-lg p-2 space-y-2">
-            <legend className="px-1 text-xs font-semibold text-text-secondary">Customer</legend>
+          <fieldset className="rounded-xl bg-neutral-50 p-3 space-y-2 [&>legend+*]:clear-both">
+            <legend className="float-left mb-1 w-full text-[13px] font-semibold text-neutral-800">Customer</legend>
             <div className="relative">
               <label className="text-xs space-y-1 block">
                 <span className="text-text-secondary">Client name {customerId ? <span className="text-success-fg">· linked customer</span> : <span>· type to search saved customers</span>}</span>
@@ -761,8 +761,14 @@ export default function QuotationEditorPage() {
             </label>
           </fieldset>
 
-          <fieldset className="border rounded-lg p-2 space-y-2">
-            <legend className="px-1 text-xs font-semibold text-text-secondary">Letter text</legend>
+          {/* Letter text has sensible defaults, so it folds away and the line items come next. */}
+          <details className="group rounded-xl bg-neutral-50 px-3 py-1 [&_summary::-webkit-details-marker]:hidden">
+            <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-2 text-[13px] font-semibold text-neutral-800">
+              <span>Letter text <span className="font-normal text-neutral-500">· salutation, intro, closing</span></span>
+              <ChevronDown className="h-4 w-4 shrink-0 text-neutral-500 transition-transform group-open:rotate-180" aria-hidden="true" />
+            </summary>
+          <fieldset className="space-y-2 pb-2">
+            <legend className="sr-only">Letter text</legend>
             <label className="text-xs space-y-1 block">
               <span className="text-text-secondary">Salutation</span>
               <input className="w-full min-h-11 md:min-h-0 border rounded px-2 py-1.5 text-sm" value={salutation} onChange={(e) => setSalutation(e.target.value)} />
@@ -776,6 +782,7 @@ export default function QuotationEditorPage() {
               <textarea className="w-full border rounded px-2 py-1.5 text-sm" rows={2} value={closingLine} onChange={(e) => setClosingLine(e.target.value)} />
             </label>
           </fieldset>
+          </details>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
