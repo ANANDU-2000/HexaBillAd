@@ -39,11 +39,25 @@ export default function ReturnInvoicePicker ({ onBack }) {
   const open = (sale) => navigate(returnHrefForSale(sale.id), { replace: true, state: location.state })
   const searching = search.trim().length >= 2
 
+  const fmtDate = (iso) => { const d = iso ? new Date(String(iso).slice(0, 10) + 'T00:00:00') : null; return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '' }
+
   return (
-    <div className="py-2">
-      <h1 className="text-lg font-semibold text-neutral-900">New return</h1>
-      <p className="mt-1 text-sm text-neutral-600">Choose the invoice the goods came from.</p>
-      <label className="mt-3 block">
+    <div className="max-w-3xl space-y-4 py-2">
+      {/* A return is a three-step job; the steps show where you are. */}
+      <div>
+        <button type="button" className="-ml-1 mb-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-1 text-[15px] font-medium text-primary-600 hover:text-primary-700" onClick={onBack}>‹ Back</button>
+        <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px]">New return</h1>
+        <ol className="mt-3 flex flex-wrap items-center gap-2 text-sm" aria-label="Return steps">
+          <li className="inline-flex items-center gap-2 font-semibold text-primary-700"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary-600 text-xs text-white">1</span>Choose the invoice</li>
+          <li aria-hidden="true" className="text-neutral-300">—</li>
+          <li className="inline-flex items-center gap-2 text-neutral-500"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-neutral-200 text-xs text-neutral-600">2</span>Pick items</li>
+          <li aria-hidden="true" className="text-neutral-300">—</li>
+          <li className="inline-flex items-center gap-2 text-neutral-500"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-neutral-200 text-xs text-neutral-600">3</span>Confirm</li>
+        </ol>
+      </div>
+      <section className="rounded-2xl bg-white" aria-label="Invoices">
+      <div className="px-4 pb-2 pt-4">
+      <label className="block">
         <span className="sr-only">Search by invoice number or customer</span>
         <input
           type="search"
@@ -57,8 +71,8 @@ export default function ReturnInvoicePicker ({ onBack }) {
       <p className="mt-2 text-xs text-neutral-500">
         {searching ? 'Searching all invoices.' : `Showing invoices from the last ${RECENT_DAYS} days. Type to search older ones.`}
       </p>
-
-      <div className="mt-2 divide-y divide-neutral-100 rounded-md border border-neutral-200 bg-white" aria-busy={loading}>
+      </div>
+      <div className="divide-y divide-black/[0.06] border-t border-black/[0.06]" aria-busy={loading}>
         {loading && <p className="p-4 text-sm text-neutral-500">Loading invoices…</p>}
         {!loading && error && (
           <div className="p-4">
@@ -74,20 +88,20 @@ export default function ReturnInvoicePicker ({ onBack }) {
             key={sale.id}
             type="button"
             onClick={() => open(sale)}
-            className="flex w-full min-h-11 items-center justify-between gap-3 px-3 py-2 text-left hover:bg-neutral-50"
+            className="flex w-full min-h-[56px] items-center justify-between gap-3 px-4 py-2.5 text-left hover:bg-neutral-50"
             aria-label={`Return from ${sale.invoiceNo}`}
           >
             <span className="min-w-0">
-              <span className="block text-sm font-medium text-neutral-900">{sale.invoiceNo}</span>
+              <span className="block truncate text-[15px] font-semibold text-neutral-900">{sale.invoiceNo}</span>
               <span className="block truncate text-xs text-neutral-500">
-                {sale.customerName || 'Cash customer'} · {String(sale.invoiceDate || '').slice(0, 10)}
+                {sale.customerName || 'Cash customer'} · {fmtDate(sale.invoiceDate)}
               </span>
             </span>
-            <span className="shrink-0 text-sm tabular-nums text-neutral-900">{formatCurrency(sale.grandTotal)}</span>
+            <span className="flex shrink-0 items-center gap-2 text-[15px] font-semibold tabular-nums text-neutral-900">{formatCurrency(sale.grandTotal)}<span aria-hidden="true" className="text-neutral-300">›</span></span>
           </button>
         ))}
       </div>
-      <button type="button" className="mt-3 inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-primary-600 hover:bg-primary-50" onClick={onBack}>Back</button>
+      </section>
     </div>
   )
 }
