@@ -1,4 +1,3 @@
-import { PhonePicker } from '../../components/ui/Segmented'
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { Link, useSearchParams, useNavigate, useLocation } from 'react-router-dom'
 import { buildCustomerLedgerCollectHref, buildCustomerLedgerHref } from '../../utils/customerLedgerUrl'
@@ -6,6 +5,16 @@ import { useDebounce } from '../../hooks/useDebounce'
 import { useRequestControl } from '../../hooks/useRequestControl'
 import LoadStatusNotice from '../../components/LoadStatusNotice'
 import ReportSwitcher from '../../components/ui/ReportSwitcher'
+import FilterSelect from '../../components/ui/FilterSelect'
+import { moneyText } from '../../components/ui/Money'
+
+// Chart height follows how much there is to show, so two entries never sit in a 400 px panel.
+const moneyFig = (v) => moneyText(formatCurrency(v))
+
+const chartHeight = (n) => (n <= 3 ? 180 : n <= 8 ? 240 : 300)
+
+const shortRangeLabel = (iso, withYear = false) => { if (!iso) return ''; const d = new Date(`${iso}T00:00:00`); return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-GB', withYear ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' }) }
+const rangeLabel = (from, to) => { const y = (from || '').slice(0, 4) !== (to || '').slice(0, 4); return `${shortRangeLabel(from, y)} – ${shortRangeLabel(to, y)}` }
 import StatStrip from '../../components/ui/StatStrip'
 import {
   Download,
@@ -67,10 +76,6 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 const shortDay = (iso) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''))
   return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]}` : String(iso ?? '')
-}
-const longDay = (iso) => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''))
-  return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : String(iso ?? '')
 }
 const compactNumber = (v) => {
   const n = Number(v) || 0
@@ -1363,7 +1368,8 @@ const ReportsPage = () => {
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 md:items-end" data-page-header>
         <div className="min-w-0">
           <h1 data-keep-size className="sr-only md:not-sr-only md:text-[28px] md:font-bold md:leading-[34px] md:tracking-[-0.022em] md:text-text-primary">Reports</h1>
-          <p className="text-[14px] tabular-nums text-neutral-500 md:mt-0.5 md:text-[15px]">{dateRange.from === dateRange.to ? longDay(dateRange.from) : `${longDay(dateRange.from)} – ${longDay(dateRange.to)}`}</p>
+          {/* Which report this is; the period shows in the picker below, so it is not repeated here. */}
+          {(() => { const g = tabGroups.find((x) => x.tabs.some((t) => t.id === activeTab)); const t = g?.tabs.find((x) => x.id === activeTab); return t ? <p className="hidden text-[15px] text-neutral-500 md:mt-0.5 md:block">{g.label} · {t.name}</p> : null })()}
         </div>
         {reportSource === 'operating' && (
           <div className="flex items-center gap-2">
@@ -1550,34 +1556,26 @@ const ReportsPage = () => {
 
       {reportSource === 'operating' && (
         <>
-      {/* Report toolbar card: which report (areas, then reports), then the period and filters for it. */}
-      <section className="shrink-0 space-y-3 rounded-2xl bg-white px-3 pb-3 pt-1 sm:px-4" aria-label="Choose report and period">
+      {/* Report navigation: areas as underline tabs, then the reports of that area with the period and filters on the same row. No card around it. */}
+      <section className="shrink-0" aria-label="Choose report and period">
           <ReportSwitcher
         groups={tabGroups}
         activeId={activeTab}
         onChange={handleTabChange}
-      />
-
-      {/* Period as a segmented control (scrolls sideways on phones) + one Filters button. Everything applies as soon as it changes. */}
-      <div className="flex shrink-0 items-center gap-2 border-t border-neutral-100 pt-3">
-        <div className="flex min-w-0 flex-1">{(() => {
-          const opts = [['today', 'Today'], ['yesterday', 'Yesterday'], ['last7', '7 days'], ['month', 'This month'], ['lastMonth', 'Last month'], ['year', 'This year']]
-          const cur = opts.find(([id]) => { const r = periodPresets.find((x) => x.id === id)?.range(); return r && r.from === dateRange.from && r.to === dateRange.to })?.[0] ?? ''
-          return <PhonePicker label="Period" value={cur} onChange={(id) => { const r = periodPresets.find((x) => x.id === id)?.range(); if (r) setDateRange(r) }} options={[...(cur ? [] : [{ value: '', label: 'Custom dates' }]), ...opts.map(([value, label]) => ({ value, label }))]} />
-        })()}<div role="group" aria-label="Period" className="scrollbar-hide inline-flex min-w-0 max-w-full gap-0.5 overflow-x-auto rounded-[10px] bg-[rgba(118,118,128,0.12)] p-0.5 max-sm:hidden">
-          {[['today', 'Today'], ['yesterday', 'Yesterday'], ['last7', '7 days'], ['month', 'This month'], ['lastMonth', 'Last month'], ['year', 'This year']].map(([id, label]) => {
-            const r = periodPresets.find((x) => x.id === id)?.range()
-            const active = !!r && r.from === dateRange.from && r.to === dateRange.to
-            return (
-              <button key={id} type="button" aria-pressed={active}
-                onClick={() => r && setDateRange(r)}
-                className={`h-8 shrink-0 whitespace-nowrap rounded-lg px-3 text-[13px] font-medium transition-colors ${active ? 'hb-seg-on text-text-primary' : 'text-neutral-600 hover:text-text-primary'}`}>
-                {label}
-              </button>
-            )
-          })}
-        </div></div>
-
+        right={<div className="flex items-center gap-2">
+        {(() => {
+          const opts = [['today', 'Today'], ['yesterday', 'Yesterday'], ['last7', 'Last 7 days'], ['month', 'This month'], ['lastMonth', 'Last month'], ['year', 'This year']]
+          const cur = opts.find(([id]) => { const r = periodPresets.find((x) => x.id === id)?.range(); return r && r.from === dateRange.from && r.to === dateRange.to })?.[0] ?? 'custom'
+          return (
+            <FilterSelect
+              label="Period"
+              value={cur}
+              idleValue={cur}
+              onChange={(id) => { if (id === 'custom') { setFiltersExpanded(true); return } const r = periodPresets.find((x) => x.id === id)?.range(); if (r) setDateRange(r) }}
+              options={[...opts.map(([value, label]) => ({ value, label })), { value: 'custom', label: cur === 'custom' ? rangeLabel(dateRange.from, dateRange.to) : 'Custom dates…' }]}
+            />
+          )
+        })()}
         <div className="relative shrink-0">
           <button type="button" aria-expanded={filtersExpanded}
             onClick={() => setFiltersExpanded((v) => !v)}
@@ -1664,7 +1662,7 @@ const ReportsPage = () => {
             </>
           )}
         </div>
-      </div>
+        </div>} />
       </section>
 
       {/* Report body fills the remaining height and scrolls on its own */}
@@ -1677,21 +1675,21 @@ const ReportsPage = () => {
           <>
           {/* Summary Tab */}
           {activeTab === 'summary' && reportData.summary && (
-            <div className="space-y-6">
+            <div className="space-y-4">
               <StatStrip
                 items={[
-                  { label: 'Total sales', value: <CountUp value={reportData.summary.totalSales || 0} format={formatCurrency} /> },
-                  { label: 'Total purchases', value: <CountUp value={reportData.summary.totalPurchases || 0} format={formatCurrency} /> },
-                  { label: 'Total expenses', value: <CountUp value={reportData.summary.totalExpenses || 0} format={formatCurrency} /> },
-                  { label: 'Net profit', value: <span className={(reportData.summary.netProfit || 0) < 0 ? 'text-error' : 'text-text-primary'}><CountUp value={reportData.summary.netProfit || 0} format={formatCurrency} /></span> },
+                  { label: 'Total sales', value: <CountUp value={reportData.summary.totalSales || 0} format={moneyFig} /> },
+                  { label: 'Total purchases', value: <CountUp value={reportData.summary.totalPurchases || 0} format={moneyFig} /> },
+                  { label: 'Total expenses', value: <CountUp value={reportData.summary.totalExpenses || 0} format={moneyFig} /> },
+                  { label: 'Net profit', value: <span className={(reportData.summary.netProfit || 0) < 0 ? 'text-error' : 'text-text-primary'}><CountUp value={reportData.summary.netProfit || 0} format={moneyFig} /></span> },
                 ]}
               />
 
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="bg-white border border-neutral-200 rounded-lg p-6">
-                  <h3 className="text-lg font-semibold text-neutral-900 mb-4">Sales Trend</h3>
+              <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+                <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
+                  <h3 className="mb-3 text-[17px] font-semibold text-neutral-900">Sales trend</h3>
                   {reportData.sales.length > 0 ? (
-                    <ResponsiveContainer width="100%" height={400}>
+                    <ResponsiveContainer width="100%" height={chartHeight(reportData.sales.length)}>
                       <LineChart data={reportData.sales}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#ECECF0" />
                         <XAxis dataKey="date" axisLine={false} tickLine={false} tickFormatter={shortDay} minTickGap={24} tick={{ fontSize: 12, fill: '#6e6e73' }} />
@@ -1707,8 +1705,8 @@ const ReportsPage = () => {
                   )}
                 </div>
 
-                <div className="bg-white border border-neutral-200 rounded-lg p-6">
-                  <h3 className="text-lg font-semibold text-neutral-900 mb-4">Expense breakdown</h3>
+                <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
+                  <h3 className="mb-3 text-[17px] font-semibold text-neutral-900">Expense breakdown</h3>
                   {reportData.expenses?.length > 0 ? (
                     <ul className="space-y-4">
                       {(() => {
@@ -1721,12 +1719,12 @@ const ReportsPage = () => {
                               <div className="flex items-baseline justify-between gap-3">
                                 <span className="truncate font-medium text-neutral-800">{row.categoryName}</span>
                                 <span className="shrink-0 tabular-nums">
-                                  <span className="font-semibold text-neutral-900">{formatCurrency(row.totalAmount)}</span>
+                                  <span className="font-semibold text-neutral-900">{moneyText(formatCurrency(row.totalAmount))}</span>
                                   <span className="ml-2 text-xs text-neutral-500">{pct}%</span>
                                 </span>
                               </div>
                               <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-neutral-100" aria-hidden="true">
-                                <div className="h-full rounded-full bg-[#FF2D55]" style={{ width: `${pct}%` }} />
+                                <div className="h-full rounded-full bg-[#AF52DE]" style={{ width: `${pct}%` }} />
                               </div>
                             </li>
                           )
@@ -1750,10 +1748,10 @@ const ReportsPage = () => {
                 <LoadingCard message="Loading sales data..." />
               ) : (
                 <>
-                  <div className="bg-white border border-neutral-200 rounded-lg p-6">
-                    <h3 className="text-lg font-semibold text-neutral-900 mb-4">Sales Performance</h3>
+                  <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
+                    <h3 className="mb-3 text-[17px] font-semibold text-neutral-900">Sales Performance</h3>
                     {reportData.sales.length > 0 ? (
-                      <ResponsiveContainer width="100%" height={400}>
+                      <ResponsiveContainer width="100%" height={chartHeight(reportData.sales.length)}>
                         <BarChart data={reportData.sales}>
                           <CartesianGrid strokeDasharray="3 3" stroke="#ECECF0" />
                           <XAxis dataKey="date" axisLine={false} tickLine={false} tickFormatter={shortDay} minTickGap={24} tick={{ fontSize: 12, fill: '#6e6e73' }} />
@@ -1849,8 +1847,8 @@ const ReportsPage = () => {
           {activeTab === 'products' && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="bg-white border border-neutral-200 rounded-lg p-6">
-                  <h3 className="text-lg font-semibold text-neutral-900 mb-4">Top Products by Sales</h3>
+                <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
+                  <h3 className="mb-3 text-[17px] font-semibold text-neutral-900">Top Products by Sales</h3>
                   {reportData.products && reportData.products.length > 0 ? (
                     <div className="space-y-4">
                       {reportData.products.map((product, index) => (
@@ -1894,10 +1892,10 @@ const ReportsPage = () => {
                   )}
                 </div>
 
-                <div className="bg-white border border-neutral-200 rounded-lg p-6">
-                  <h3 className="text-lg font-semibold text-neutral-900 mb-4">Product Sales Distribution</h3>
+                <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
+                  <h3 className="mb-3 text-[17px] font-semibold text-neutral-900">Product Sales Distribution</h3>
                   {reportData.products && reportData.products.length > 0 ? (
-                    <ResponsiveContainer width="100%" height={400}>
+                    <ResponsiveContainer width="100%" height={chartHeight(Math.min(10, reportData.products.length))}>
                       <BarChart data={reportData.products.slice(0, 10)}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#ECECF0" />
                         <XAxis
@@ -1927,8 +1925,8 @@ const ReportsPage = () => {
           {/* Customers / Overdue tabs */}
           {(activeTab === 'customers' || activeTab === 'overdue') && (
             <div className="space-y-6">
-              <div className="bg-white border border-neutral-200 rounded-lg p-6">
-                <h3 className="text-lg font-semibold text-neutral-900 mb-4">
+              <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
+                <h3 className="mb-3 text-[17px] font-semibold text-neutral-900">
                   {activeTab === 'overdue'
                     ? 'Overdue accounts (invoice date 30+ days ago, unpaid)'
                     : 'Outstanding customers (unpaid invoice at least 1 day old)'}
@@ -2001,8 +1999,8 @@ const ReportsPage = () => {
           {activeTab === 'expenses' && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="bg-white border border-neutral-200 rounded-lg p-6">
-                  <h3 className="text-lg font-semibold text-neutral-900 mb-4">Expense Breakdown by Category</h3>
+                <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
+                  <h3 className="mb-3 text-[17px] font-semibold text-neutral-900">Expense Breakdown by Category</h3>
                   {reportData.expenses && reportData.expenses.length > 0 ? (
                     <div className="space-y-4">
                       {reportData.expenses.map((expense, index) => (
@@ -2051,10 +2049,10 @@ const ReportsPage = () => {
                   )}
                 </div>
 
-                <div className="bg-white border border-neutral-200 rounded-lg p-6">
-                  <h3 className="text-lg font-semibold text-neutral-900 mb-4">Expense Distribution</h3>
+                <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
+                  <h3 className="mb-3 text-[17px] font-semibold text-neutral-900">Expense Distribution</h3>
                   {reportData.expenses && reportData.expenses.length > 0 ? (
-                    <ResponsiveContainer width="100%" height={400}>
+                    <ResponsiveContainer width="100%" height={reportData.expenses.length <= 3 ? 220 : 300}>
                       <RechartsPieChart>
                         <Pie
                           data={reportData.expenses.map(e => ({
@@ -2265,9 +2263,9 @@ const ReportsPage = () => {
                       </table>
                     </div>
                   </div>
-                  <div className="bg-white border border-neutral-200 rounded-lg p-6">
-                    <h3 className="text-lg font-semibold text-neutral-900 mb-4">Branch Comparison Chart</h3>
-                    <ResponsiveContainer width="100%" height={300}>
+                  <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
+                    <h3 className="mb-3 text-[17px] font-semibold text-neutral-900">Branch Comparison Chart</h3>
+                    <ResponsiveContainer width="100%" height={chartHeight(reportData.branchComparison.length)}>
                       <BarChart data={reportData.branchComparison.map(b => ({ name: b.branchName, sales: Number(b.totalSales || 0), expenses: Number(b.totalExpenses || 0), profit: Number(b.profit || 0) }))} margin={{ top: 20, right: 30, left: 20, bottom: 80 }}>
                         <CartesianGrid strokeDasharray="3 3" />
                         <XAxis dataKey="name" angle={-45} textAnchor="end" height={80} />
@@ -2677,9 +2675,9 @@ const ReportsPage = () => {
                   </div>
 
                   {reportData.profitLoss.dailyProfit && reportData.profitLoss.dailyProfit.length > 0 ? (
-                    <div className="bg-white border border-neutral-200 rounded-lg p-6">
-                      <h3 className="text-lg font-semibold text-neutral-900 mb-4">Daily Profit Trend</h3>
-                      <ResponsiveContainer width="100%" height={400}>
+                    <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
+                      <h3 className="mb-3 text-[17px] font-semibold text-neutral-900">Daily Profit Trend</h3>
+                      <ResponsiveContainer width="100%" height={chartHeight(reportData.profitLoss.dailyProfit.length)}>
                         <LineChart data={reportData.profitLoss.dailyProfit}>
                           <CartesianGrid strokeDasharray="3 3" stroke="#ECECF0" />
                           <XAxis
@@ -2713,16 +2711,16 @@ const ReportsPage = () => {
                       </ResponsiveContainer>
                     </div>
                   ) : (
-                    <div className="bg-white border border-neutral-200 rounded-lg p-6">
-                      <h3 className="text-lg font-semibold text-neutral-900 mb-4">Daily Profit Trend</h3>
+                    <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
+                      <h3 className="mb-3 text-[17px] font-semibold text-neutral-900">Daily Profit Trend</h3>
                       <div className="flex items-center justify-center h-64 text-neutral-500">
                         <p>No daily profit data available for the selected period</p>
                       </div>
                     </div>
                   )}
 
-                  <div className="bg-white border border-neutral-200 rounded-lg p-6">
-                    <h3 className="text-lg font-semibold text-neutral-900 mb-4">Profit & Loss Summary</h3>
+                  <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
+                    <h3 className="mb-3 text-[17px] font-semibold text-neutral-900">Profit & Loss Summary</h3>
                     <div className="space-y-3">
                       <div className="flex justify-between items-center py-2 border-b">
                         <span className="text-neutral-700">Total Sales Revenue</span>
@@ -3850,7 +3848,7 @@ const ReportsPage = () => {
           {/* AI Insights Tab */}
           {activeTab === 'ai' && (
             <div className="space-y-6">
-              <div className="bg-white border border-neutral-200 rounded-lg p-6">
+              <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
                 <div className="flex items-center mb-4">
                   <Eye className="h-6 w-6 text-primary-600 mr-2" />
                   <h3 className="text-lg font-semibold text-neutral-900">Business insights</h3>

@@ -33,7 +33,7 @@ export default function Money({ value, currency = 'AED', decimals = 2, className
   const negative = safe < 0
   return (
     <span className={`hb-num whitespace-nowrap ${className}`}>
-      <span className={`me-[0.25em] align-baseline text-[0.56em] font-semibold tracking-normal text-neutral-500 ${codeClassName}`}>{currency}</span>
+      <span className={`me-[0.25em] align-baseline text-[max(0.56em,10px)] font-semibold tracking-normal text-neutral-500 ${codeClassName}`}>{currency}</span>
       {negative ? '\u2212' : signed && safe > 0 ? '+' : ''}
       {formatMoneyNumber(Math.abs(safe), decimals)}
     </span>
