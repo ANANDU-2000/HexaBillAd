@@ -293,14 +293,10 @@ const SuperAdminLayout = () => {
         )}
         {/* Top Header Bar - Premium Design */}
         <div className={`hidden lg:block fixed top-0 right-0 hb-frost hb-hairline-b z-30 transition-all duration-150 ${sidebarCollapsed ? 'left-20' : 'left-60'}`}>
-          <div className="flex items-center justify-between px-6 py-4">
-            <div className="flex items-center space-x-4 flex-1 min-w-0">
-              <div className="min-w-0 flex-1">
-                <h1 data-keep-size className="text-[20px] font-semibold tracking-tight text-neutral-900">Platform Administration</h1>
-                <p className="text-sm text-neutral-500">Manage tenants, subscriptions, and platform metrics</p>
-              </div>
-            </div>
-            <div className="flex items-center space-x-3 flex-shrink-0">
+          {/* Same quiet top bar as the company app: the page's own h1 names the page, so the bar holds only controls. */}
+          <div className="flex h-14 items-center justify-between px-4 lg:px-6">
+            <p className="min-w-0 flex-1 truncate text-[13px] font-medium text-neutral-500">Platform administration</p>
+            <div className="flex items-center gap-2 flex-shrink-0">
               {/* Error alert bell #49 */}
               <div className="relative" ref={alertDropdownRef}>
                 <button
@@ -346,21 +342,18 @@ const SuperAdminLayout = () => {
                 )}
               </div>
 
-              <div className="flex items-center space-x-2 px-3 py-1.5 bg-primary-600/10 text-primary-700 rounded-full">
-                <Shield className="h-4 w-4" />
-                <span className="text-sm font-semibold">System Admin</span>
+              <div className="flex items-center gap-1.5 rounded-full bg-black/[0.05] px-2.5 py-1 text-neutral-700">
+                <Shield className="h-3.5 w-3.5" aria-hidden />
+                <span className="text-[12.5px] font-medium">System admin</span>
               </div>
 
               {/* Profile Dropdown */}
               <div className="relative" ref={profileDropdownRef}>
                 <button
                   onClick={() => setShowProfileDropdown(!showProfileDropdown)}
-                  className="flex items-center space-x-3 px-3 py-1.5 hover:bg-black/[0.05] rounded-full transition-all duration-200"
+                  className="flex items-center gap-1.5 rounded-full p-1 transition-colors duration-150 hover:bg-black/[0.05]"
                 >
-                  <div className="hidden md:block text-right">
-                    <p className="text-sm font-semibold text-neutral-900">{user?.name || 'Admin'}</p>
-                    <p className="text-xs text-neutral-500">Super Admin</p>
-                  </div>
+                  <span className="sr-only">{user?.name || 'Admin'}, account menu</span>
                   <div className="h-8 w-8 rounded-full bg-gradient-to-b from-neutral-400 to-neutral-500 flex items-center justify-center">
                     <User className="h-5 w-5 text-white" />
                   </div>
@@ -401,8 +394,8 @@ const SuperAdminLayout = () => {
           </div>
         </div>
         {/* Page content - use full available width */}
-        <main id="main-content" className="flex-1 pb-6 pt-[72px] lg:pt-24 min-w-0">
-          <div className="py-1 sm:py-2 lg:py-6">
+        <main id="main-content" className="flex-1 pb-6 pt-[72px] lg:pt-14 min-w-0">
+          <div className="py-1 sm:py-2 lg:py-5">
             <div className="w-full px-4 sm:px-6 lg:px-8">
           {maintenanceOn && (
             <p role="status" className="mb-4 p-3 text-sm font-medium text-warning-fg bg-warning-bg border border-warning-border rounded-lg">
