@@ -131,7 +131,6 @@ export default function DeliveryNotesPage() {
             onRowClick={(r) => navigate(`/delivery-notes/${r.id}`)}
             actions={(r) => (
               <div className="flex items-center justify-end gap-1">
-                <button type="button" disabled={busyId === r.id} onClick={() => handlePdf(r, 'A4', 'print')} className="btn btn-secondary min-h-[32px] px-3 text-[13px] max-xl:min-h-[40px]" aria-label={`Print DN-${r.invoiceNo}`}>Print</button>
                 <RowMenu label={`More actions for DN-${r.invoiceNo}`} items={dnMenu(r)} />
               </div>
             )}

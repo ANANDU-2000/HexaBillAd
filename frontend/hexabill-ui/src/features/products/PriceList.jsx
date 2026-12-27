@@ -134,13 +134,9 @@ const PriceList = () => {
       </button>
     </div>
   ) : (
-    compact ? (
-      <button type="button" onClick={() => handleEdit(p)} className="flex h-10 w-10 items-center justify-center rounded-full text-primary-600 hover:bg-black/[0.05]" aria-label={`Edit price for ${p.nameEn}`}>
-        <Pencil className="h-[18px] w-[18px]" aria-hidden />
-      </button>
-    ) : (
-      <button type="button" onClick={() => handleEdit(p)} className="btn btn-secondary min-h-[40px] px-3 text-[13px] xl:min-h-[32px]" aria-label={`Edit price for ${p.nameEn}`}>Edit price</button>
-    )
+    <button type="button" onClick={(e) => { e.stopPropagation(); handleEdit(p) }} className={`flex items-center justify-center rounded-full text-neutral-500 hover:bg-black/[0.05] hover:text-primary-600 ${compact ? 'h-10 w-10' : 'h-10 w-10 xl:h-8 xl:w-8'}`} aria-label={`Edit price for ${p.nameEn}`} title="Edit price">
+      <Pencil className="h-[18px] w-[18px]" aria-hidden />
+    </button>
   ))
   const columns = [
     { key: 'nameEn', label: 'Product', mobile: 'title', render: (p) => (
@@ -174,6 +170,7 @@ const PriceList = () => {
           caption="Price list"
           data={filteredProducts}
           columns={columns}
+          onRowClick={(p) => { if (!editing(p)) handleEdit(p) }}
           actions={(p) => rowSteps(p)}
           mobileActions={(p) => rowSteps(p, true)}
           emptyTitle={searchTerm ? 'No products match your search' : 'No products yet'}

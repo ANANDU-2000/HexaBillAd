@@ -102,6 +102,7 @@ export default function SalaryCertificatesPage() {
   const scDate = (r) => { const iso = String(r.certificateDate || '').slice(0, 10); if (!iso) return ''; const d = new Date(`${iso}T00:00:00`); return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) }
   const scMenu = (r) => [
     { label: 'Edit', icon: Pencil, disabled: busyId === r.id, onClick: () => navigate(`/salary-certificates/${r.id}`) },
+    { label: 'Print on letterhead', icon: Printer, disabled: busyId === r.id, onClick: () => handlePdf(r, 'A4', 'print', 'body') },
     { label: 'Print full document', icon: Printer, disabled: busyId === r.id, onClick: () => handlePdf(r, 'A4', 'print', 'full') },
     { label: 'Download PDF', icon: Download, disabled: busyId === r.id, onClick: () => handlePdf(r, 'A4', 'download', 'full') },
     { label: 'Delete', icon: Trash2, danger: true, disabled: busyId === r.id, onClick: () => handleDelete(r) },
@@ -154,7 +155,6 @@ export default function SalaryCertificatesPage() {
             onRowClick={(r) => navigate(`/salary-certificates/${r.id}`)}
             actions={(r) => (
               <div className="flex items-center justify-end gap-1">
-                <button type="button" disabled={busyId === r.id} onClick={() => handlePdf(r, 'A4', 'print', 'body')} title="Print on letterhead paper (body only)" className="btn btn-secondary min-h-[32px] px-3 text-[13px] max-xl:min-h-[40px]" aria-label={`Print ${r.certificateNo}`}>Print</button>
                 <RowMenu label={`More actions for ${r.certificateNo}`} items={scMenu(r)} />
               </div>
             )}
