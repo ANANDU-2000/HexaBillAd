@@ -39,3 +39,6 @@ IDs are stable. Status: Fixed (commit), Open, Won't fix (reason). Evidence paths
 | PG-012 | Customer detail | four competing header buttons | Fixed round 13: two actions and a menu |
 | PG-013 | Platform companies | five small icon buttons per row | Fixed round 13: Open plus a menu |
 | PG-014 | Dashboard top cards | about 16 small text items below AA contrast | Open: cards kept as approved by the owner |
+| PG-015 | Expenses | filter chips wrapped at 1024 px | Fixed round 15 |
+| PG-016 | VAT, returns, staff activity | amounts not in shared figure style | Fixed round 15 |
+| PG-017 | Platform audit logs | two blue buttons in the filter row | Fixed round 15 |

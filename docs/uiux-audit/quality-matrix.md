@@ -1,4 +1,4 @@
-# Quality matrix — round 13 (27 Dec 2026)
+# Quality matrix — round 15 (27 Dec 2026)
 
 Visual score out of 10 from captures at identical sizes (1440×900, 1366×768, 1024×768, 768×1024, 430×932, 390×844, 375×812; evidence in build-clarity/pe2/r12/all, 301 images). Functional quality is separate:
 - `npm test` 511 pass, 0 fail; `vite build` passes; eslint 0 errors.
@@ -6,7 +6,7 @@ Visual score out of 10 from captures at identical sizes (1440×900, 1366×768, 1
 - Browser check (`scripts/e2efeel.mjs`): sound setting, alert bell, loaders on 6 pages, hover, reduced motion all pass.
 - Accessibility (`scripts/a11y.mjs`, axe-core WCAG 2 A/AA, serious and critical): contrast failures cut from 74 to about 16 (mostly on the locked Dashboard top cards); 2 POS fields lack labels (POS locked); chart shapes on Worksheet have no text alternative beyond the chart's label.
 
-Average 8.3 across 52 scored screens. At 9: 15. At 8: 37. At 7: 0. Not scored: POS (owner approved as is), Recurring invoices (no page).
+Average 8.5 across 52 scored screens. At 9: 28. At 8: 24. At 7: 0. Not scored: POS (owner approved as is), Recurring invoices (no page).
 
 | Route | Score | What changed | Still left | Desktop | Tablet | Mobile | Approval |
 |---|---|---|---|---|---|---|---|
@@ -16,12 +16,12 @@ Average 8.3 across 52 scored screens. At 9: 15. At 8: 37. At 7: 0. Not scored: P
 | /sales-ledger | 9 | Figures first, 8 columns, one-line names and totals, labelled Collect button, Overdue filter, export in one menu; amounts in the shared figure style (small grey AED, tabular digits) | Type, VAT and Returns columns only show from 1536 px | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /ledger | 8 | Plain balances, owes-you wording, neutral colour; amounts in the shared figure style (small grey AED, tabular digits) | Card list could group by overdue first | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /payments | 9 | Tabs, filters in one row, one menu per row, amounts in the shared figure style | Bulk payment button sits beside the main one | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
-| /purchases | 8 | Figures strip, clear status, chart below | Chart is small for its space | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
-| /expenses | 8 | One compact period select, filters wrap on tablets; View tabs in the list header, average per day, one primary button | Period chips scroll slightly at 1024 px | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
-| /customers | 8 | Owes-you balances, Collect button, neutral colour; amounts in the shared figure style (small grey AED, tabular digits) | Credit limit column is mostly empty for most shops | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
+| /purchases | 9 | With a few days, purchases by day show as a list with dates, bill counts and amounts; Figures strip, clear status, chart below | Bars return when a period has many days | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
+| /expenses | 9 | Filters fit one row at 1024 px; the VAT missing filter sits in the note above the table there; One compact period select, filters wrap on tablets; View tabs in the list header, average per day, one primary button | None found in this round | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
+| /customers | 9 | Credit limit column hides itself when no customer has a limit; Owes-you balances, Collect button, neutral colour; amounts in the shared figure style (small grey AED, tabular digits) | None found in this round | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /customers/:id | 9 | Two main actions (Record payment, Open ledger) and a menu for Edit and Overdue report; empty details say Not added; "Dr" replaced by Owes you and Unpaid bills, no red, one primary action; amounts in the shared figure style (small grey AED, tabular digits) | Transaction history has no date filter | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
-| /products | 8 | Stock state chips, tabs, one-line rows | Negative stock shows in red by design | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
-| /products/:id | 8 | Figures strip, stock movements list, readable dates | Before image is the old not-found page (test id changed) | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
+| /products | 9 | Stock state chips, tabs, one-line rows | Negative stock stays red because it needs action | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
+| /products/:id | 9 | Figures strip, stock movements list, readable dates | Before picture shows the old not-found page because the test product id changed | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /suppliers | 8 | Figures first, filters as chips | Sparse with only 3 suppliers | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /branches | 8 | Tabs for branches and routes, one add button | Sparse page | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /pricelist | 9 | Click a row or the pencil to edit the price in place; no repeated Edit price buttons | Negative stock shows in red by design | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
@@ -29,11 +29,11 @@ Average 8.3 across 52 scored screens. At 9: 15. At 8: 37. At 7: 0. Not scored: P
 | /daily-close | 8 | Three numbered steps: set the day, check expected cash, count and close; owner money and cash details sit beside them | The date box uses the browser format; long form on phones | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /reports | 9 | Two-row picker: areas as tabs, then the reports of that area with period and filters on the same row; no card or extra separators; charts sized to their data; header names the report | Many reports in some areas; the row scrolls when it is long | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /reports/outstanding | 8 | Same two-row picker; Filter in the list header, red only for overdue, cards below 1280 px | Table needs 1280 px with the sidebar open | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
-| /vat-return | 8 | Net payable first, period control fits 375 px, S# hidden on phones | Management report text is long | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
+| /vat-return | 9 | Net VAT and the management table use the shared figure style; Net payable first, period control fits 375 px, S# hidden on phones | Management report text is long | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /profit-history | 8 | Phone picker, neutral gross profit | Test data has no costs, so most figures read 0.00 | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /worksheet | 9 | Period in the header, net strip with plain explanation, money in and money out panels, cash flow bars; amounts in the shared figure style (small grey AED, tabular digits) | Custom dates open a second row | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /pending-bills | 9 | Duplicate Bills button removed (the row expands); amounts in the shared figure style; One Pay button per customer, neutral overdue wording | Customers without a phone show a dash | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
-| /returns/create | 8 | Three clear steps, one back control, totals at the foot | Invoice list is long without grouping by customer | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
+| /returns/create | 9 | Invoices grouped under day headings; amounts in the shared figure style; Three clear steps, one back control, totals at the foot | None found in this round | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /delivery-notes | 9 | Row opens the note; print and download live in one row menu instead of a Print button on every row | Only a search filter; no date filter | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /recurring-invoices | — | No page: the route opens the dashboard | Not built in this app | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /stock-adjustments | 8 | Readable range chip, one-line rows | Reason text is the only free text column | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
@@ -42,32 +42,32 @@ Average 8.3 across 52 scored screens. At 9: 15. At 8: 37. At 7: 0. Not scored: P
 | /agreements | 9 | Tabs, search, readable dates; print moved into the row menu | Few agreements in test data | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /salary-certificates | 9 | Search, readable dates, status badges; print moved into the row menu | Few certificates in test data | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /documents | 8 | Empty state explains the three steps, styled upload button | Only an empty state in test data | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
-| /users | 8 | Row menu, staff activity table | Staff activity table is wide | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
+| /users | 9 | Staff activity amounts in the shared figure style; Row menu, staff activity table | Footnote on activity sits outside the card | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /settings | 9 | Company settings show one section at a time; a note shows when changes are unsaved; a failed field opens its section; Section links at the top of Company settings, calmer cards, real Notifications tab with sound and volume | Billing and Email tabs are still single long forms | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
-| /profile | 8 | Standard title, account card, status cards | Large empty avatar area | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
+| /profile | 9 | Narrower identity panel with a smaller avatar; long names wrap; Standard title, account card, status cards | Phone and photo empty in test data | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /backup | 8 | Status card, history and restore side by side | No backups in test data | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /audit | 8 | Activity log fits 1024 to 1440 px, user and record trimmed with full text on hover | Summary column only shows from 1280 px | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /more | 9 | Now All tools: every part of HexaBill in one searchable index grouped like the sidebar; Only items not in the sidebar | None found in this round | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /help | 8 | Shared card style, calmer quick links; Section list hidden on phones, calmer cards | Long text page | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
-| /feedback | 8 | Restyled: standard title, choice pills, filled fields; Clear feedback types and rating | Star rating uses large icons in a row | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
+| /feedback | 8 | Smaller rating stars; Restyled: standard title, choice pills, filled fields; Clear feedback types and rating | Star rating still sits in a row of five | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /legacy/invoices | 8 | Clear empty state with one button | Only an empty state in test data | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /assistant | 8 | Suggestions as cards, one input | Wide empty space on desktop | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | /route-map | 8 | List and map side by side, stop status | Map tiles are plain in test | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
-| Platform dashboard | 8 | Same quiet top bar as the company app, four-column figures | Long infrastructure section | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
+| Platform dashboard | 9 | Platform, connection and resource use folded into one Show/Hide section; Same quiet top bar as the company app, four-column figures | Revenue report table is long | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | Platform companies | 9 | Each row has one Open button and a menu (enter workspace, suspend, new owner workspace, delete); Same quiet top bar as the company app. Correct Active count, status chips, one add button | Long company names are cut with an ellipsis | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
-| Platform company detail | 8 | Same quiet top bar as the company app. Tabs, neutral usage figures, users row menu | Client controls use several coloured buttons | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
+| Platform company detail | 9 | Suspend and Activate are neutral buttons; one blue action per screen; Same quiet top bar as the company app. Tabs, neutral usage figures, users row menu | Clear data stays red as a destructive action | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | Platform search | 8 | Same quiet top bar; explains what it finds before you type; filled search box | Results list not seen in test data | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
-| Platform audit logs | 8 | Same quiet top bar as the company app. Stacked list on phones, readable times | Filter row is dense | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
+| Platform audit logs | 9 | One blue Apply button; the other filters are quiet; helper text removed; Same quiet top bar as the company app. Stacked list on phones, readable times | Old to new column is empty for most events | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | Platform error logs | 8 | Same quiet top bar as the company app. Stacked list on phones, secondary refresh | Single row in test | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | Platform health | 8 | Same top bar; pending migrations folded behind Show the list | 57 pending migrations in this test database | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | Platform AI control | 8 | Same top bar, settings grouped | Dense settings text | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
-| Platform settings | 8 | Same quiet top bar as the company app. Settings grouped with a side menu | Icon in the title | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
+| Platform settings | 9 | Wider settings panel; Same quiet top bar as the company app. Settings grouped with a side menu | None found in this round | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | Platform demo requests | 8 | Same quiet top bar as the company app. Empty state, cards on phones | Only an empty state in test data | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 | Platform SQL console | 8 | Same top bar, full width, standard title | Plain text box by nature | 1440, 1366: pass | 1024, 768: pass | 430, 390, 375: pass | Not approved |
 
-## Why 37 screens stay at 8
-- 12 show empty or sparse test data (Documents, Backup, Legacy invoices, Branches, Routes, Suppliers, Profit history, platform demo requests, error logs, search results), so their full state cannot be judged.
-- Others have one small page-specific item listed in Still left.
+## Why 24 screens stay at 8
+- 12 show empty or sparse test data; the owner chose not to add sample data yet (27 Dec).
+- 12 have a small page-specific item listed in Still left.
 
 ## Risks
 - Payment sounds are wired to the save handlers but were not played by a real payment in this check; only the Settings test buttons were exercised, to avoid adding payments to the test company.
