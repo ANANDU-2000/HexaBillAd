@@ -953,7 +953,7 @@ const CustomersPage = () => {
           busy={loading}
           caption="Customers"
           data={customers}
-          columns={columns}
+          columns={customers.some((c) => Number(c.creditLimit) > 0) ? columns : columns.filter((col) => col.key !== 'creditLimit')}
           onRowClick={openDetails}
           actions={renderActions}
           mobileActions={renderMobileActions}

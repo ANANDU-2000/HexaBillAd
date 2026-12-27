@@ -1312,10 +1312,10 @@ const ExpensesPage = () => {
         </div>
 
         <ListToolbar
-          tabs={<FilterSelect label="Expense period" value={activePeriod || 'custom'} idleValue={activePeriod || 'custom'} onChange={(v) => { if (v !== 'custom') applyRange(rangeForPeriod(v)) }} options={[...periodOptions, ...(activePeriod ? [] : [{ value: 'custom', label: 'Custom dates' }])]} />}
           search={<SearchField label="Search this page" placeholder="Search this page" value={searchDraft} onChange={setSearchDraft} />}
           filters={(
             <>
+              <FilterSelect label="Expense period" value={activePeriod || 'custom'} idleValue={activePeriod || 'custom'} onChange={(v) => { if (v !== 'custom') applyRange(rangeForPeriod(v)) }} options={[...periodOptions, ...(activePeriod ? [] : [{ value: 'custom', label: 'Custom dates' }])]} />
               <FilterChip active={!activePeriod} aria-expanded={showExpenseDates} onClick={() => setShowExpenseDates((v) => !v)}>
                 <CalendarDays className="h-4 w-4" aria-hidden />
                 {activePeriod ? 'Dates' : `${shortDay(pendingDateRange.from)} – ${shortDay(pendingDateRange.to)}`}
@@ -1335,7 +1335,10 @@ const ExpensesPage = () => {
                 options={[{ value: '', label: 'No grouping' }, { value: 'weekly', label: 'Weekly' }, { value: 'monthly', label: 'Monthly' }, { value: 'yearly', label: 'Yearly' }]}
               />
               {isAdminOrOwner(user) && (
-                <FilterChip active={filterNoVatOnly} aria-pressed={filterNoVatOnly} onClick={() => setFilterNoVatOnly((prev) => !prev)}>VAT missing</FilterChip>
+                // Below 1280 px the "need VAT" note above the table offers the same filter, so the chip only shows once it is on.
+                <span className={filterNoVatOnly ? 'contents' : 'hidden xl:contents'}>
+                  <FilterChip active={filterNoVatOnly} aria-pressed={filterNoVatOnly} onClick={() => setFilterNoVatOnly((prev) => !prev)}>VAT missing</FilterChip>
+                </span>
               )}
             </>
           )}

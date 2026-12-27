@@ -681,7 +681,7 @@ const SuperAdminTenantDetailPage = () => {
             {tenant.status?.toLowerCase() === 'suspended' ? (
               <button
                 onClick={handleActivate}
-                className="inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-green-50 px-4 text-sm font-semibold text-green-700 hover:bg-green-100"
+                className="inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[rgba(118,118,128,0.12)] px-4 text-sm font-semibold text-neutral-900 hover:bg-[rgba(118,118,128,0.2)]"
               >
                 <CheckCircle className="h-4 w-4" aria-hidden="true" />
                 <span>Activate</span>
@@ -689,7 +689,7 @@ const SuperAdminTenantDetailPage = () => {
             ) : (
               <button
                 onClick={() => setShowSuspendModal(true)}
-                className="inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-amber-50 px-4 text-sm font-semibold text-amber-800 hover:bg-amber-100"
+                className="inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[rgba(118,118,128,0.12)] px-4 text-sm font-semibold text-neutral-900 hover:bg-[rgba(118,118,128,0.2)]"
               >
                 <Ban className="h-4 w-4" aria-hidden="true" />
                 <span>Suspend</span>
@@ -777,7 +777,7 @@ const SuperAdminTenantDetailPage = () => {
 
           {/* Client controls – single block: Suspend, Activate, Clear data, Lockout, Limits */}
           <div className="bg-white rounded-2xl shadow-card p-6">
-            <h2 className="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
+            <h2 className="text-[17px] font-semibold tracking-tight text-neutral-900 mb-3 flex items-center gap-2">
               <Shield className="h-5 w-5 text-slate-700" />
               Client controls
             </h2>
@@ -806,7 +806,7 @@ const SuperAdminTenantDetailPage = () => {
 
           {/* Usage, storage, and upgrade reminder */}
           <div className="bg-white rounded-2xl shadow-card p-6">
-            <h2 className="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
+            <h2 className="text-[17px] font-semibold tracking-tight text-neutral-900 mb-3 flex items-center gap-2">
               <TrendingUp className="h-5 w-5 text-slate-700" />
               Usage & storage
             </h2>
@@ -907,7 +907,7 @@ const SuperAdminTenantDetailPage = () => {
 
           {/* Data export (offboarding/compliance) #52 */}
           <div className="bg-neutral-50 rounded-lg border border-neutral-200 shadow-sm p-6 mt-6">
-            <h2 className="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
+            <h2 className="text-[17px] font-semibold tracking-tight text-neutral-900 mb-3 flex items-center gap-2">
               <Download className="h-5 w-5" />
               Export data
             </h2>
@@ -982,7 +982,7 @@ const SuperAdminTenantDetailPage = () => {
 
       {activeTab === 'invoices' && (
         <div className="bg-white rounded-2xl shadow-card p-6">
-          <h2 className="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
+          <h2 className="text-[17px] font-semibold tracking-tight text-neutral-900 mb-3 flex items-center gap-2">
             <Receipt className="h-5 w-5" />
             Invoices (read-only)
           </h2>
@@ -1054,7 +1054,7 @@ const SuperAdminTenantDetailPage = () => {
 
       {activeTab === 'payments' && (
         <div className="bg-white rounded-2xl shadow-card p-6">
-          <h2 className="text-xl font-semibold text-neutral-900 mb-4 flex items-center gap-2">
+          <h2 className="text-[17px] font-semibold tracking-tight text-neutral-900 mb-3 flex items-center gap-2">
             <CreditCard className="h-5 w-5" />
             Payment history
           </h2>

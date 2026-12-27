@@ -7,7 +7,7 @@ import { useState, useEffect } from 'react'
 import { useSearchParams, useNavigate, useLocation } from 'react-router-dom'
 import { ArrowLeft, Save, FileText } from 'lucide-react'
 import { salesAPI, returnsAPI } from '../../services/index'
-import { formatCurrency } from '../../utils/currency'
+import Money from '../../components/ui/Money'
 import toast from 'react-hot-toast'
 import ReturnInvoicePicker from './ReturnInvoicePicker'
 
@@ -260,9 +260,9 @@ export default function ReturnCreatePage() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-[15px] font-medium text-text-primary">{line.productName}</p>
-                    <p className="text-[13px] text-neutral-500">Sold {line.soldQty} {line.unitType} · {formatCurrency(line.unitPrice)} each</p>
+                    <p className="text-[13px] text-neutral-500">Sold {line.soldQty} {line.unitType} · <Money value={line.unitPrice} /> each</p>
                   </div>
-                  <p className="shrink-0 text-[15px] font-semibold tabular-nums">{formatCurrency(q * line.unitPrice)}</p>
+                  <p className="shrink-0 text-[15px] font-semibold tabular-nums"><Money value={q * line.unitPrice} /></p>
                 </div>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   <label className="text-[13px] text-neutral-500">Return qty{line.alreadyReturned > 0 ? ` (max ${line.maxReturnable})` : ''}
@@ -324,8 +324,8 @@ export default function ReturnCreatePage() {
                         ))}
                       </select>
                     </td>
-                    <td className="px-4 py-2 text-sm text-right text-neutral-600 tabular-nums">{formatCurrency(line.unitPrice)}</td>
-                    <td className="px-4 py-2 text-sm text-right font-medium tabular-nums">{formatCurrency(lineTotal)}</td>
+                    <td className="px-4 py-2 text-sm text-right text-neutral-600 tabular-nums"><Money value={line.unitPrice} /></td>
+                    <td className="px-4 py-2 text-sm text-right font-medium tabular-nums"><Money value={lineTotal} /></td>
                   </tr>
                 )
               })}
@@ -335,9 +335,9 @@ export default function ReturnCreatePage() {
 
         <div className="flex flex-col gap-4 border-t border-black/[0.06] px-4 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-5">
           <dl className="grid grid-cols-[auto_auto] gap-x-6 gap-y-1 text-[14px] tabular-nums sm:order-2 sm:text-right">
-            <dt className="text-neutral-500">Subtotal</dt><dd className="text-right">{formatCurrency(subtotal)}</dd>
-            <dt className="text-neutral-500">VAT (5%)</dt><dd className="text-right">{formatCurrency(vatTotal)}</dd>
-            <dt className="text-[15px] font-semibold text-text-primary">Credit note total</dt><dd className="text-right text-[17px] font-bold text-text-primary">{formatCurrency(grandTotal)}</dd>
+            <dt className="text-neutral-500">Subtotal</dt><dd className="text-right"><Money value={subtotal} /></dd>
+            <dt className="text-neutral-500">VAT (5%)</dt><dd className="text-right"><Money value={vatTotal} /></dd>
+            <dt className="text-[15px] font-semibold text-text-primary">Credit note total</dt><dd className="text-right text-[17px] font-bold text-text-primary"><Money value={grandTotal} /></dd>
           </dl>
           <div className="flex flex-col gap-2 sm:order-1">
           {!hasLines && <p className="text-[13px] text-neutral-500">Enter a return quantity on at least one item to continue.</p>}

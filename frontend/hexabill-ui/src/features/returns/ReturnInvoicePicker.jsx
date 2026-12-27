@@ -1,8 +1,8 @@
 import ReturnSteps from './ReturnSteps'
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { salesAPI } from '../../services/index'
-import { formatCurrency } from '../../utils/currency'
+import Money from '../../components/ui/Money'
 import { buildInvoiceQuery, pickableInvoices, returnHrefForSale, RECENT_DAYS } from './invoicePickerQuery'
 
 /** Shown on /returns/create when no invoice is in the URL: pick one, and the existing return flow opens (UX-A04). */
@@ -78,9 +78,12 @@ export default function ReturnInvoicePicker ({ onBack }) {
         {!loading && !error && rows.length === 0 && (
           <p className="p-4 text-sm text-neutral-600">{searching ? 'No invoice matches that search.' : `No invoices in the last ${RECENT_DAYS} days. Type a number or customer to search older ones.`}</p>
         )}
-        {!loading && !error && rows.map((sale) => (
+        {!loading && !error && rows.map((sale, i) => (
+          <Fragment key={sale.id}>
+          {(i === 0 || fmtDate(rows[i - 1].invoiceDate) !== fmtDate(sale.invoiceDate)) && (
+            <p className="bg-neutral-50 px-4 py-1.5 text-[12px] font-semibold text-neutral-500">{fmtDate(sale.invoiceDate)}</p>
+          )}
           <button
-            key={sale.id}
             type="button"
             onClick={() => open(sale)}
             className="flex w-full min-h-[56px] items-center justify-between gap-3 px-4 py-2.5 text-left hover:bg-neutral-50"
@@ -89,11 +92,12 @@ export default function ReturnInvoicePicker ({ onBack }) {
             <span className="min-w-0">
               <span className="block truncate text-[15px] font-semibold text-neutral-900">{sale.invoiceNo}</span>
               <span className="block truncate text-xs text-neutral-500">
-                {sale.customerName || 'Cash customer'} · {fmtDate(sale.invoiceDate)}
+                {sale.customerName || 'Cash customer'}
               </span>
             </span>
-            <span className="flex shrink-0 items-center gap-2 text-[15px] font-semibold tabular-nums text-neutral-900">{formatCurrency(sale.grandTotal)}<span aria-hidden="true" className="text-neutral-300">›</span></span>
+            <span className="flex shrink-0 items-center gap-2 text-[15px] font-semibold tabular-nums text-neutral-900"><Money value={sale.grandTotal} /><span aria-hidden="true" className="text-neutral-300">›</span></span>
           </button>
+          </Fragment>
         ))}
       </div>
       </section>

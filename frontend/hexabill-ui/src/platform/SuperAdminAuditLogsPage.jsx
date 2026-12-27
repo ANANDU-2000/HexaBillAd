@@ -175,24 +175,23 @@ const SuperAdminAuditLogsPage = () => {
             className="px-3 py-2 border border-neutral-200 rounded-lg text-sm"
           />
         </div>
-        <p className="text-xs text-neutral-500 mt-1">Action filter: backend matches action text containing the selected value.</p>
         <div className="flex flex-wrap gap-2 mt-3">
           <button
             onClick={handleApplyFilters}
-            className="px-4 py-2 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700"
+            className="btn btn-primary min-h-[36px] px-4 text-sm"
           >
             Apply
           </button>
           <button
             onClick={handleSuperAdminOnly}
-            className="px-4 py-2 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700"
+            className="btn btn-secondary min-h-[36px] px-3 text-sm"
             title="Show only SuperAdmin actions (suspend, activate, clear data, etc.)"
           >
-            SuperAdmin Actions Only
+            Platform admin actions only
           </button>
           <button
             onClick={handleClearFilters}
-            className="px-4 py-2 border border-neutral-200 text-neutral-700 text-sm font-medium rounded-lg hover:bg-neutral-50"
+            className="btn btn-secondary min-h-[36px] px-3 text-sm"
           >
             Clear
           </button>

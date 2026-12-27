@@ -50,7 +50,7 @@ export function ListToolbar({ tabs, search, filters, end, below }) {
       {viewTabs}
       <div className="flex flex-col gap-2 md:flex-row md:items-center">
         {search && (
-          <div className="flex min-w-0 items-center gap-2 md:w-[18rem] lg:w-[22rem] xl:w-[26rem]">
+          <div className="flex min-w-0 items-center gap-2 md:w-[16rem] lg:w-[18rem] xl:w-[22rem] 2xl:w-[26rem]">
             <div className="min-w-0 flex-1">{search}</div>
             {foldable && (
               <button

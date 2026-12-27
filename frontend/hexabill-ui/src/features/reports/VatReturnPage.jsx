@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
-import { moneyText } from '../../components/ui/Money'
+import Money, { moneyText } from '../../components/ui/Money'
 import { shouldRunBackgroundRefresh, vatPeriodKey } from '../../utils/vatRefreshGate'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { useConfirmDialog } from '../../hooks/useConfirmDialog'
@@ -986,7 +986,7 @@ const VatReturnPage = () => {
             </div>
             <div className="order-first rounded-2xl bg-white p-4 sm:col-span-2 sm:p-5 lg:col-span-1 ring-1 ring-inset ring-black/[0.04]">
               <p className="text-[13px] font-medium text-neutral-500">Net VAT {netVatPayable >= 0 ? 'to pay' : 'to reclaim'}</p>
-              <p className={`mt-1 text-[30px] lg:text-[34px] font-bold tabular-nums tracking-[-0.02em] ${daysUntilDue != null && daysUntilDue <= 0 && netVatPayable > 0 ? 'text-[#D70015]' : netVatPayable < 0 ? 'text-success-fg' : 'text-neutral-900'}`}>{formatCurrency(Math.abs(netVatPayable))}</p>
+              <p className={`mt-1 text-[30px] lg:text-[34px] font-bold tabular-nums tracking-[-0.02em] ${daysUntilDue != null && daysUntilDue <= 0 && netVatPayable > 0 ? 'text-error-fg' : netVatPayable < 0 ? 'text-success-fg' : 'text-neutral-900'}`}><Money value={Math.abs(netVatPayable)} /></p>
               <p className="mt-0.5 text-xs text-neutral-500">
                 {v?.dueDate ? <>Due {new Date(v.dueDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</> : 'Due date not set'}
                 {daysUntilDue != null && daysUntilDue <= 0 && <span className="font-medium text-error-fg"> · overdue</span>}
@@ -1354,21 +1354,21 @@ const VatReturnPage = () => {
                     <tr>
                       <td className="px-3 py-2 font-medium max-sm:hidden">1</td>
                       <td className="px-3 py-2 text-neutral-700">Standard-rated sales</td>
-                      <td className="px-3 py-2 text-right font-medium">{formatCurrency(standardOutputNet)}</td>
-                      <td className="px-3 py-2 text-right font-medium">{formatCurrency(standardOutputVat)}</td>
+                      <td className="px-3 py-2 text-right font-medium"><Money value={standardOutputNet} /></td>
+                      <td className="px-3 py-2 text-right font-medium"><Money value={standardOutputVat} /></td>
                     </tr>
                     <tr>
                       <td className="px-3 py-2 font-medium max-sm:hidden">2</td>
                       <td className="px-3 py-2 text-neutral-700">Total Purchase and Expense (net)</td>
-                      <td className="px-3 py-2 text-right font-medium">{formatCurrency(totalInputNet || totalPurchasesNet + totalExpensesNet)}</td>
-                      <td className="px-3 py-2 text-right font-medium">{formatCurrency(recoverableInputVat)}</td>
+                      <td className="px-3 py-2 text-right font-medium"><Money value={totalInputNet || totalPurchasesNet + totalExpensesNet} /></td>
+                      <td className="px-3 py-2 text-right font-medium"><Money value={recoverableInputVat} /></td>
                     </tr>
                     <tr className="bg-neutral-50 font-semibold">
                       <td className="px-3 py-2 font-medium max-sm:hidden">3</td>
                       <td className="px-3 py-2 font-medium">Net VAT to Pay / Refundable</td>
                       <td className="px-3 py-2 text-right font-medium" colSpan="2">
                         <span className="font-bold text-text-primary">
-                          {formatCurrency(Math.abs(netVatPayable))}
+                          <Money value={Math.abs(netVatPayable)} />
                           {netVatPayable >= 0 ? ' (Payable)' : ' (Receivable)'}
                         </span>
                       </td>
@@ -1382,14 +1382,14 @@ const VatReturnPage = () => {
                 <p className="mt-1">Summary amounts are returned by the server. Incomplete transaction detail is shown as a check warning and is never substituted into totals.</p>
               </div>
               {(v?.petroleumExcluded ?? 0) > 0 && (
-                <p className="mt-3 text-xs text-warning-fg">Petroleum excluded: {formatCurrency(v.petroleumExcluded)}</p>
+                <p className="mt-3 text-xs text-warning-fg">Petroleum excluded: <Money value={v.petroleumExcluded} /></p>
               )}
             </div>
             <div className="hidden border-t border-neutral-200 bg-neutral-50 px-4 py-4 flex-wrap items-center justify-between gap-4 print:flex">
               <div>
                 <p className="text-sm font-medium text-neutral-700">Net VAT {netVatPayable >= 0 ? 'payable' : 'receivable'}</p>
                 <p className={`text-2xl font-bold mt-0.5 ${netVatPayable >= 0 ? 'text-error-fg' : 'text-success-fg'}`}>
-                  {formatCurrency(Math.abs(netVatPayable))}
+                  <Money value={Math.abs(netVatPayable)} />
                 </p>
               </div>
               <div className="text-right">

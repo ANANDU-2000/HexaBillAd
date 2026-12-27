@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { reportsAPI } from '../../services'
-import { formatCurrency } from '../../utils/currency'
+import Money from '../../components/ui/Money'
 import { describeAppActivity } from '../../utils/appActivity'
 import { STAFF_ACTIVITY_RANGES, staffActivityRange } from '../../utils/staffActivityRange'
 
@@ -84,14 +84,14 @@ export default function StaffActivityPanel () {
                     <dt className="text-neutral-500">Invoices</dt>
                     <dd className="text-right tabular-nums">{r.invoicesCreated} · {r.invoicesEdited} edited · {r.invoicesCancelled} cancelled</dd>
                     <dt className="text-neutral-500">Invoice total</dt>
-                    <dd className="text-right tabular-nums">{formatCurrency(r.invoicesTotal)}</dd>
+                    <dd className="text-right tabular-nums"><Money value={r.invoicesTotal} /></dd>
                     <dt className="text-neutral-500">Payments received</dt>
-                    <dd className="text-right tabular-nums">{r.paymentsReceived} · {formatCurrency(r.paymentsAmount)}</dd>
+                    <dd className="text-right tabular-nums">{r.paymentsReceived} · <Money value={r.paymentsAmount} /></dd>
                     <dt className="text-neutral-500">Expenses</dt>
-                    <dd className="text-right tabular-nums">{r.expensesRecorded} · {formatCurrency(r.expensesAmount)}</dd>
+                    <dd className="text-right tabular-nums">{r.expensesRecorded} · <Money value={r.expensesAmount} /></dd>
                     {r.cashMovements > 0 && (<>
                       <dt className="text-neutral-500">Cash moves</dt>
-                      <dd className="text-right tabular-nums">{r.cashMovements} · {formatCurrency(r.cashNetIntoDrawer)}</dd>
+                      <dd className="text-right tabular-nums">{r.cashMovements} · <Money value={r.cashNetIntoDrawer} /></dd>
                     </>)}
                   </dl>
                   {places.length > 0 && <p className="mt-2 text-xs text-neutral-600">{places.join(', ')}</p>}
@@ -132,15 +132,15 @@ export default function StaffActivityPanel () {
                         {r.invoicesCreated}
                         <span className="text-xs text-neutral-500"> · {r.invoicesEdited} edited · {r.invoicesCancelled} cancelled</span>
                       </td>
-                      <td className="px-3 py-2 text-right tabular-nums whitespace-nowrap">{formatCurrency(r.invoicesTotal)}</td>
+                      <td className="px-3 py-2 text-right tabular-nums whitespace-nowrap"><Money value={r.invoicesTotal} /></td>
                       <td className="px-3 py-2 text-right tabular-nums whitespace-nowrap">
-                        {r.paymentsReceived}<span className="text-xs text-neutral-500"> · {formatCurrency(r.paymentsAmount)}</span>
+                        {r.paymentsReceived}<span className="text-xs text-neutral-500"> · <Money value={r.paymentsAmount} /></span>
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums whitespace-nowrap">
-                        {r.expensesRecorded}<span className="text-xs text-neutral-500"> · {formatCurrency(r.expensesAmount)}</span>
+                        {r.expensesRecorded}<span className="text-xs text-neutral-500"> · <Money value={r.expensesAmount} /></span>
                       </td>
                       <td className="px-3 py-2 text-right tabular-nums whitespace-nowrap">
-                        {r.cashMovements}{r.cashMovements > 0 && <span className="text-xs text-neutral-500"> · {formatCurrency(r.cashNetIntoDrawer)}</span>}
+                        {r.cashMovements}{r.cashMovements > 0 && <span className="text-xs text-neutral-500"> · <Money value={r.cashNetIntoDrawer} /></span>}
                       </td>
                       <td className="px-3 py-2 text-xs text-neutral-600">{places.length ? places.join(', ') : '—'}</td>
                     </tr>
