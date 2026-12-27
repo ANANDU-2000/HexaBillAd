@@ -1252,10 +1252,10 @@ const ExpensesPage = () => {
 
   const periodOptions = [
     { value: '7', label: 'Last 7 days' },
-    { value: 'week', label: 'Week' },
-    { value: 'month', label: 'Month' },
-    { value: 'year', label: 'Year' },
-    ...[1, 2, 3, 4].map((q) => ({ value: `q${q}`, label: `Q${q}` })),
+    { value: 'week', label: 'This week' },
+    { value: 'month', label: 'This month' },
+    { value: 'year', label: 'This year' },
+    ...[1, 2, 3, 4].map((q) => ({ value: `q${q}`, label: `VAT quarter ${q}` })),
   ]
   const rangeForPeriod = (v) => (v.startsWith('q') ? getVatQuarterRange(Number(v.slice(1)), quarterYear) : presetRanges[v])
   const activePeriod = periodOptions.find((o) => { const r = rangeForPeriod(o.value); return r && presetActive(r) })?.value || ''
@@ -1312,7 +1312,7 @@ const ExpensesPage = () => {
         </div>
 
         <ListToolbar
-          tabs={<Segmented label="Expense period" value={activePeriod} onChange={(v) => applyRange(rangeForPeriod(v))} options={periodOptions} />}
+          tabs={<FilterSelect label="Expense period" value={activePeriod || 'custom'} idleValue={activePeriod || 'custom'} onChange={(v) => { if (v !== 'custom') applyRange(rangeForPeriod(v)) }} options={[...periodOptions, ...(activePeriod ? [] : [{ value: 'custom', label: 'Custom dates' }])]} />}
           search={<SearchField label="Search this page" placeholder="Search this page" value={searchDraft} onChange={setSearchDraft} />}
           filters={(
             <>

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { moneyText } from '../components/ui/Money'
 import { Link } from 'react-router-dom'
 import { Search, FileText, Users, Building2, ExternalLink } from 'lucide-react'
 import { superAdminAPI } from '../services/index'
@@ -49,7 +50,7 @@ const SuperAdminGlobalSearchPage = () => {
 
   return (
     <div className="w-full">
-      <div className="max-w-4xl">
+      <div className="max-w-3xl">
         <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[28px] mb-2">Global Search</h1>
         <p className="text-neutral-500 mb-6">
           Find invoices or customers across all companies. Read-only; open the company to view details.
@@ -61,14 +62,27 @@ const SuperAdminGlobalSearchPage = () => {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Invoice #, customer name, phone, or email (min 2 characters)..."
-            className="w-full pl-10 pr-4 py-3 border border-neutral-200 rounded-lg bg-white shadow-sm focus:ring-2 focus:ring-slate-200 focus:border-slate-200"
+            placeholder="Invoice number, customer name, phone or email"
+            aria-label="Search all companies"
+            className="w-full min-h-[48px] rounded-xl border-0 bg-white pl-10 pr-4 text-[16px] shadow-card focus:outline-none focus:ring-2 focus:ring-primary-500/40"
             autoFocus
           />
         </div>
 
         {showHint && (
           <p className="text-sm text-warning mb-4">Enter at least 2 characters to search.</p>
+        )}
+
+        {!loading && debouncedQuery.length < 2 && !showHint && (
+          <div className="rounded-2xl bg-white p-5 shadow-card">
+            <p className="text-[15px] font-semibold text-neutral-900">What you can search</p>
+            <ul className="mt-2 space-y-1.5 text-[14px] text-neutral-600">
+              <li>An invoice number, such as 0072</li>
+              <li>A customer name, or part of it</li>
+              <li>A phone number or email address</li>
+            </ul>
+            <p className="mt-3 text-[13px] text-neutral-500">Results show the company each one belongs to. Type at least 2 characters.</p>
+          </div>
         )}
 
         {loading && <LoadingCard />}
@@ -100,7 +114,7 @@ const SuperAdminGlobalSearchPage = () => {
                               </span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <span className="text-neutral-700">{formatCurrency(inv.grandTotal)}</span>
+                              <span className="text-neutral-700">{moneyText(formatCurrency(inv.grandTotal))}</span>
                               <Link
                                 to={`/superadmin/tenants/${inv.tenantId}`}
                                 className="inline-flex items-center gap-1 text-sm text-slate-700 hover:text-slate-700 font-medium"

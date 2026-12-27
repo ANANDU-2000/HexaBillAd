@@ -300,30 +300,30 @@ const CustomerDetailPage = () => {
             <label className="text-sm font-medium text-neutral-500">Phone</label>
             <div className="mt-1 flex items-center gap-2">
               <Phone className="h-4 w-4 text-slate-500" />
-              <span className="text-sm text-neutral-900">{customer.phone || 'N/A'}</span>
+              <span className="text-sm text-neutral-900">{customer.phone || <span className="text-neutral-400">Not added</span>}</span>
             </div>
           </div>
           <div>
             <label className="text-sm font-medium text-neutral-500">Email</label>
             <div className="mt-1 flex items-center gap-2">
               <Mail className="h-4 w-4 text-slate-500" />
-              <span className="text-sm text-neutral-900">{customer.email || 'N/A'}</span>
+              <span className="text-sm text-neutral-900">{customer.email || <span className="text-neutral-400">Not added</span>}</span>
             </div>
           </div>
           <div>
             <label className="text-sm font-medium text-neutral-500">TRN</label>
-            <div className="mt-1 text-sm text-neutral-900">{customer.trn || 'N/A'}</div>
+            <div className="mt-1 text-sm text-neutral-900">{customer.trn || <span className="text-neutral-400">Not added</span>}</div>
           </div>
           <div>
             <label className="text-sm font-medium text-neutral-500">Address</label>
             <div className="mt-1 flex items-center gap-2">
               <MapPin className="h-4 w-4 text-slate-500" />
-              <span className="text-sm text-neutral-900">{customer.address || 'N/A'}</span>
+              <span className="text-sm text-neutral-900">{customer.address || <span className="text-neutral-400">Not added</span>}</span>
             </div>
           </div>
           <div>
             <label className="text-sm font-medium text-neutral-500">Location</label>
-            <div className="mt-1 text-sm text-neutral-900">{customer.location || 'N/A'}</div>
+            <div className="mt-1 text-sm text-neutral-900">{customer.location || <span className="text-neutral-400">Not added</span>}</div>
             {navigationUrl(customer.mainLatitude, customer.mainLongitude) && (
               <div className="mt-2 text-sm text-neutral-700">
                 Shop location saved.{' '}
@@ -334,19 +334,19 @@ const CustomerDetailPage = () => {
             )}
           </div>
           <div>
-            <label className="text-sm font-medium text-neutral-500">Customer Type</label>
+            <label className="text-sm font-medium text-neutral-500">Customer type</label>
             <div className="mt-1 text-sm text-neutral-900">{customer.customerType || 'Credit'}</div>
           </div>
           <div>
-            <label className="text-sm font-medium text-neutral-500">Payment Terms</label>
-            <div className="mt-1 text-sm text-neutral-900">{customer.paymentTerms || 'N/A'}</div>
+            <label className="text-sm font-medium text-neutral-500">Payment terms</label>
+            <div className="mt-1 text-sm text-neutral-900">{customer.paymentTerms || <span className="text-neutral-400">Not added</span>}</div>
           </div>
           <div>
-            <label className="text-sm font-medium text-neutral-500">Credit Limit</label>
+            <label className="text-sm font-medium text-neutral-500">Credit limit</label>
             <div className="mt-1 text-sm text-neutral-900">{formatCurrency(customer.creditLimit || 0)}</div>
           </div>
           <div>
-            <label className="text-sm font-medium text-neutral-500">Last Activity</label>
+            <label className="text-sm font-medium text-neutral-500">Last activity</label>
             <div className="mt-1 flex items-center gap-2">
               <Calendar className="h-4 w-4 text-slate-500" />
               <span className="text-sm text-neutral-900">
