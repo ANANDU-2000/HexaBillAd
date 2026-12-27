@@ -236,7 +236,7 @@ const CustomerDetailPage = () => {
                     <p className="text-sm font-medium text-neutral-900">{entry.type}</p>
                     <p className="text-xs text-neutral-500">{new Date(entry.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                   </div>
-                  <p className={`text-sm font-semibold tabular-nums ${entry.balance > 0 ? 'text-error' : entry.balance < 0 ? 'text-accent' : 'text-neutral-900'}`}>
+                  <p className={`text-sm font-semibold tabular-nums ${entry.balance > 0 ? 'text-text-primary' : entry.balance < 0 ? 'text-accent' : 'text-neutral-900'}`}>
                     {formatBalance(entry.balance)}
                   </p>
                 </div>
@@ -276,7 +276,7 @@ const CustomerDetailPage = () => {
                     <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-success">
                       {entry.credit > 0 ? formatCurrency(entry.credit) : '-'}
                     </td>
-                    <td className={`px-4 py-3 whitespace-nowrap text-sm text-right font-medium ${entry.balance > 0 ? 'text-error' : entry.balance < 0 ? 'text-success' : 'text-neutral-900'}`}>
+                    <td className={`px-4 py-3 whitespace-nowrap text-sm text-right font-medium ${entry.balance > 0 ? 'text-text-primary' : entry.balance < 0 ? 'text-success' : 'text-neutral-900'}`}>
                       {formatBalance(entry.balance)}
                     </td>
                   </tr>

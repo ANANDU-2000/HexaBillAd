@@ -2,7 +2,7 @@ import { DatePresetChips } from '../../components/ui/DateRangeFilter'
 import TableSkeleton from '../../components/ui/TableSkeleton'
 import React, { useState, useEffect, useRef } from 'react'
 
-import { statusTone } from '../../utils/statusTone'
+import { invoiceTone } from '../../utils/statusTone'
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import {
   Download,
@@ -1337,7 +1337,7 @@ const SalesLedgerPage = () => {
 
                         const displayStatus = normalizeStatusForDisplay(entry.status)
 
-                        const statusColor = statusTone(displayStatus, 'invoice')
+                        const statusColor = invoiceTone(displayStatus, isSaleOverdueForFilter(entry))
 
                         // For Sale rows show remaining balance for this invoice (0 when Paid); for Payment/Return show running balance
                         rows.push(
@@ -1620,7 +1620,7 @@ const SalesLedgerPage = () => {
                     return status
                   }
                   const displayStatus = normalizeStatusForDisplay(entry.status)
-                  const statusColor = statusTone(displayStatus, 'invoice')
+                  const statusColor = invoiceTone(displayStatus, isSaleOverdueForFilter(entry))
 
                   return (
                     <React.Fragment key={ledgerRowKey(entry, idx)}>
@@ -1651,7 +1651,7 @@ const SalesLedgerPage = () => {
                                 </div>
                                 <div>
                                   <div className="text-neutral-600">Balance:</div>
-                                  <div className={`font-bold ${prevCustomerGroup.subtotal.balance < 0 ? 'text-success' : prevCustomerGroup.subtotal.balance > 0 ? 'text-error' : 'text-neutral-700'}`}>
+                                  <div className={`font-bold ${prevCustomerGroup.subtotal.balance < 0 ? 'text-success' : prevCustomerGroup.subtotal.balance > 0 ? 'text-text-primary' : 'text-neutral-700'}`}>
                                     {formatBalance(prevCustomerGroup.subtotal.balance)}
                                   </div>
                                 </div>
@@ -1748,7 +1748,7 @@ const SalesLedgerPage = () => {
                         <div className="text-right">
                           <div className="text-[12.5px] text-neutral-500">Balance</div>
                           <div className={`text-[17px] font-semibold tabular-nums ${(entry.type === 'Sale' ? (entry.realPending ?? 0) : (entry.customerBalance ?? 0)) < 0 ? 'text-success' :
-   (entry.type === 'Sale' ? (entry.realPending ?? 0) : (entry.customerBalance ?? 0)) > 0 ? 'text-error' :
+   (entry.type === 'Sale' ? (entry.realPending ?? 0) : (entry.customerBalance ?? 0)) > 0 ? 'text-text-primary' :
    'text-neutral-900'
                             }`}>
                             {formatBalance(entry.type === 'Sale' ? (entry.realPending ?? 0) : (entry.customerBalance ?? 0))}
@@ -1820,7 +1820,7 @@ const SalesLedgerPage = () => {
                               </div>
                               <div>
                                 <div className="text-neutral-600">Balance:</div>
-                                <div className={`font-bold ${customerGroup.subtotal.balance < 0 ? 'text-success' : customerGroup.subtotal.balance > 0 ? 'text-error' : 'text-neutral-700'}`}>
+                                <div className={`font-bold ${customerGroup.subtotal.balance < 0 ? 'text-success' : customerGroup.subtotal.balance > 0 ? 'text-text-primary' : 'text-neutral-700'}`}>
                                   {formatBalance(customerGroup.subtotal.balance)}
                                 </div>
                               </div>

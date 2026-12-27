@@ -1444,7 +1444,7 @@ const PaymentsPage = () => {
                   <DollarSign className="h-4 w-4 text-slate-500 mt-1 mr-2" />
                   <div>
                     <p className="text-xs text-neutral-500">Account Balance</p>
-                    <p className={`text-sm font-medium ${(selectedCustomerDetails.balance || 0) < 0 ? 'text-success' : (selectedCustomerDetails.balance || 0) > 0 ? 'text-error' : 'text-neutral-600'}`}>
+                    <p className={`text-sm font-medium ${(selectedCustomerDetails.balance || 0) < 0 ? 'text-success' : (selectedCustomerDetails.balance || 0) > 0 ? 'text-text-primary' : 'text-neutral-600'}`}>
                       {balance(selectedCustomerDetails.balance || 0)}
                     </p>
                   </div>

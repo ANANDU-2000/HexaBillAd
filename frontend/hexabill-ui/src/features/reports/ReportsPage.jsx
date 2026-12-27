@@ -1817,7 +1817,7 @@ const ReportsPage = () => {
                                     {formatCurrency(sale.paidAmount || 0)}
                                   </td>
                                   <td className="px-4 py-3 whitespace-nowrap text-sm text-right font-medium">
-                                    <span className={sale.balance > 0.01 ? 'text-error' : 'text-success'}>
+                                    <span className={sale.balance > 0.01 ? 'text-text-primary' : 'text-success'}>
                                       {formatCurrency(sale.balance || 0)}
                                     </span>
                                   </td>

@@ -2972,7 +2972,7 @@ const CustomerLedgerPage = () => {
                       ) : (
                         <span className="mt-1 flex items-baseline gap-2">
                           <span className="text-[20px] font-semibold tabular-nums tracking-[-0.02em] text-text-primary sm:text-[24px]"><Money value={Math.abs(selectedCustomer.balance ?? 0)} /></span>
-                          <span className={`text-[13px] font-medium ${(selectedCustomer.balance ?? 0) > 0 ? 'text-error-fg' : (selectedCustomer.balance ?? 0) < 0 ? 'text-info-fg' : 'text-success-fg'}`}>
+                          <span className={`text-[13px] font-medium ${(selectedCustomer.balance ?? 0) > 0 ? 'text-neutral-600' : (selectedCustomer.balance ?? 0) < 0 ? 'text-info-fg' : 'text-success-fg'}`}>
                             {(selectedCustomer.balance ?? 0) < 0 ? 'We owe customer' : (selectedCustomer.balance ?? 0) > 0 ? 'Customer owes' : 'Settled'}
                           </span>
                         </span>
@@ -4657,7 +4657,7 @@ const InvoicesTab = ({ invoices, outstandingInvoices, dateRange, onShowAllDates,
       {sortedInvoices.length > 0 && (
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-2xl bg-white px-4 py-3 shadow-card sm:px-5">
           <p className="text-[14px] text-neutral-500">{totalInvoices} invoice{totalInvoices === 1 ? '' : 's'} · paid <span className="font-semibold tabular-nums text-success-fg">{formatCurrency(totalPaid)}</span></p>
-          <p className="text-[14px] text-neutral-500">Pending <span className={`ms-1 text-[20px] font-semibold tabular-nums tracking-[-0.02em] ${totalPending > 0 ? 'text-error-fg' : 'text-text-primary'}`}><Money value={totalPending} /></span></p>
+          <p className="text-[14px] text-neutral-500">Pending <span className={`ms-1 text-[20px] font-semibold tabular-nums tracking-[-0.02em] text-text-primary`}><Money value={totalPending} /></span></p>
         </div>
       )}
       <ModernTable
@@ -4926,7 +4926,7 @@ const PendingPartialTab = ({ outstandingInvoices, onPayInvoice, onViewInvoice, o
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-2xl bg-white px-4 py-3 shadow-card sm:px-5">
         <p className="text-[14px] text-neutral-500">{rows.length} unpaid invoice{rows.length === 1 ? '' : 's'}, oldest first</p>
-        <p className="text-[14px] text-neutral-500">Total due <span className="ms-1 text-[20px] font-semibold tabular-nums tracking-[-0.02em] text-error-fg"><Money value={totalDue} /></span></p>
+        <p className="text-[14px] text-neutral-500">Total due <span className="ms-1 text-[20px] font-semibold tabular-nums tracking-[-0.02em] text-text-primary"><Money value={totalDue} /></span></p>
       </div>
       <ModernTable
         mobileCards

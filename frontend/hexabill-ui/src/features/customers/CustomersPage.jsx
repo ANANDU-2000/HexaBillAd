@@ -1439,7 +1439,7 @@ const CustomersPage = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <p className="text-sm font-medium text-neutral-500">Current Balance</p>
-                <p className={`text-lg font-semibold ${selectedCustomer?.balance < 0 ? 'text-success' : selectedCustomer?.balance > 0 ? 'text-error' : 'text-neutral-600'
+                <p className={`text-lg font-semibold ${selectedCustomer?.balance < 0 ? 'text-success' : selectedCustomer?.balance > 0 ? 'text-text-primary' : 'text-neutral-600'
  }`}>
                   {formatBalance(selectedCustomer?.balance || 0)}
                 </p>
@@ -1535,7 +1535,7 @@ const CustomersPage = () => {
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-neutral-900">
                         {entry.credit > 0 ? formatCurrency(entry.credit) : '-'}
                       </td>
-                      <td className={`px-6 py-4 whitespace-nowrap text-sm font-medium ${entry.balance < 0 ? 'text-success' : entry.balance > 0 ? 'text-error' : 'text-neutral-900'
+                      <td className={`px-6 py-4 whitespace-nowrap text-sm font-medium ${entry.balance < 0 ? 'text-success' : entry.balance > 0 ? 'text-text-primary' : 'text-neutral-900'
  }`}>
                         {formatBalance(entry.balance)}
                       </td>

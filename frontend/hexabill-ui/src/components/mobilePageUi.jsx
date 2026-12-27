@@ -100,7 +100,7 @@ export const MobileLedgerTxnCard = ({
           <p className={mobileLedgerLabelClass}>Balance</p>
           <p
             className={`${mobileLedgerAmountClass} ${
- bal < 0 ? 'text-success-fg' : bal > 0 ? 'text-error-fg' : 'text-neutral-900'
+ bal < 0 ? 'text-success-fg' : 'text-neutral-900'
  }`}
           >
             {formatBalance(bal)}
