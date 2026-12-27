@@ -105,7 +105,7 @@ const SplitDonut = ({ title, subtitle, slices, centerLabel, centerValue, emptyTe
 
   return (
     <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
-      <h2 className="text-base font-semibold text-neutral-900">{title}</h2>
+      <h2 className="whitespace-nowrap text-[17px] font-semibold tabular-nums text-text-primary">{title}</h2>
       <p className="text-sm text-neutral-500 mb-3">{subtitle}</p>
       {total > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
@@ -273,7 +273,7 @@ const WorksheetPage = () => {
 
   const salesSlices = [
     { key: 'received', name: 'Received', value: received, color: COLORS.received },
-    { key: 'pending', name: 'Pending', value: pending, color: COLORS.pending }
+    { key: 'pending', name: 'Still to collect', value: pending, color: COLORS.pending }
   ]
   const outflowSlices = [
     { key: 'purchases', name: 'Purchases', value: purchases, color: COLORS.purchases },
@@ -288,18 +288,9 @@ const WorksheetPage = () => {
   ]
 
   const collectedPct = percentOf(received, sales)
-  const spendPct = percentOf(outflow, received)
 
 
 
-  const figures = [
-    { id: 'sales', label: 'Sales', value: sales },
-    { id: 'received', label: 'Received', value: received },
-    { id: 'pending', label: 'Still to collect', value: pending },
-    { id: 'purchases', label: 'Purchases', value: purchases },
-    { id: 'expenses', label: 'Expenses', value: expenses },
-    { id: 'outflow', label: 'Money out', value: outflow }
-  ]
 
   return (
     <div className="w-full space-y-4">
@@ -308,74 +299,58 @@ const WorksheetPage = () => {
           <h1 data-keep-size className="text-[22px] font-bold leading-7 tracking-[-0.02em] text-text-primary md:text-[28px] md:leading-[34px] md:tracking-[-0.022em]">Worksheet</h1>
           <p className="mt-0.5 text-[15px] text-neutral-500">Money in and out for {periodLabel}</p>
         </div>
-        <button
-          type="button"
-          onClick={handleExportPdf}
-          disabled={!effectiveRange || exporting || loading}
-          className="btn btn-secondary"
-        >
-          <Download className="h-4 w-4" aria-hidden />
-          {exporting ? 'Exporting…' : 'Export PDF'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Segmented
+            label="Worksheet period"
+            value={preset}
+            onChange={setPreset}
+            options={PRESETS.map((p) => ({ value: p.id, label: p.label }))}
+          />
+          <button
+            type="button"
+            onClick={handleExportPdf}
+            disabled={!effectiveRange || exporting || loading}
+            className="btn btn-secondary"
+          >
+            <Download className="h-4 w-4" aria-hidden />
+            {exporting ? 'Exporting…' : 'Export PDF'}
+          </button>
+        </div>
       </div>
 
-      <section aria-label="Choose period" className="flex flex-wrap items-center gap-3 rounded-2xl bg-white p-3 shadow-card sm:px-4">
-        <Segmented
-          label="Worksheet period"
-          value={preset}
-          onChange={setPreset}
-          options={PRESETS.map((p) => ({ value: p.id, label: p.label }))}
-        />
-        {preset === 'custom' && (
-          <div className="flex flex-wrap items-center gap-2">
-            <Input type="date" aria-label="From" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="w-40" />
-            <span className="text-neutral-500">to</span>
-            <Input type="date" aria-label="To" value={toDate} onChange={(e) => setToDate(e.target.value)} className="w-40" />
-          </div>
-        )}
-      </section>
+      {preset === 'custom' && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Input type="date" aria-label="From" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="w-40" />
+          <span className="text-neutral-500">to</span>
+          <Input type="date" aria-label="To" value={toDate} onChange={(e) => setToDate(e.target.value)} className="w-40" />
+        </div>
+      )}
 
       {loading && <LoadingCard message="Loading worksheet…" />}
 
       {!loading && data && (
         <div className="space-y-4">
-          <section aria-label="Key figures" className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)]">
-            <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
+          <section aria-label="Net cash position" className="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-2xl bg-white px-4 py-4 shadow-card sm:px-5">
+            <div className="min-w-0">
               <p className="text-[13px] font-medium text-neutral-500">Net cash position</p>
-              <p className="mt-1 text-[30px] font-bold leading-9 tracking-[-0.02em] tabular-nums text-text-primary">{formatCurrency(net)}</p>
-              <p className="mt-1 text-[14px] text-neutral-600">{net >= 0 ? 'What you received covers purchases and expenses.' : 'Purchases and expenses are more than you received.'}</p>
-              <p className="mt-3 border-t border-black/[0.06] pt-3 text-[13px] text-neutral-500">
-                {collectedPct === null ? 'No sales yet' : `${collectedPct}% of sales collected`}
-                {spendPct !== null && ` · spending is ${spendPct}% of what came in`}
-              </p>
+              <p className="mt-0.5 whitespace-nowrap text-[26px] font-bold leading-8 tracking-[-0.02em] tabular-nums text-text-primary">{formatCurrency(net)}</p>
             </div>
-            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-black/[0.06] shadow-card sm:grid-cols-3">
-              {figures.map((k) => {
-                const isPinned = pinnedId === k.id
-                return (
-                  <button
-                    key={k.id}
-                    type="button"
-                    aria-pressed={isPinned}
-                    onMouseEnter={() => setHoverId(k.id)}
-                    onMouseLeave={() => setHoverId(null)}
-                    onFocus={() => setHoverId(k.id)}
-                    onBlur={() => setHoverId(null)}
-                    onClick={() => togglePin(k.id)}
-                    className={`min-w-0 px-4 py-4 text-left transition-colors sm:px-5 ${isPinned ? 'bg-primary-50' : 'bg-white hover:bg-neutral-50'}`}
-                  >
-                    <dt className="truncate text-[13px] font-medium text-neutral-500">{k.label}</dt>
-                    <dd className="mt-0.5 truncate text-[18px] font-bold tabular-nums tracking-[-0.02em] text-text-primary sm:text-[20px]">{formatCurrency(k.value)}</dd>
-                  </button>
-                )
-              })}
-            </dl>
+            <p className="min-w-[14rem] flex-1 text-[14px] text-neutral-600">
+              Received {formatCurrency(received)} minus purchases and expenses of {formatCurrency(outflow)}.
+              {' '}{net >= 0 ? 'What came in covers what went out.' : 'More went out than came in.'}
+            </p>
+            {collectedPct !== null && (
+              <div className="w-full sm:w-56">
+                <div className="flex justify-between text-[13px] text-neutral-500"><span>Sales collected</span><span className="tabular-nums text-text-primary">{collectedPct}%</span></div>
+                <div className="mt-1.5 h-2 rounded-full bg-neutral-100"><div className="h-2 rounded-full bg-primary-600" style={{ width: `${Math.min(100, collectedPct)}%` }} /></div>
+              </div>
+            )}
           </section>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <SplitDonut
-              title="Sales collection"
-              subtitle="How this period's sales split between received and pending"
+              title={`Money in · ${formatCurrency(sales)} sales`}
+              subtitle="How much of this period's sales you have received"
               slices={salesSlices}
               centerLabel="Sales"
               centerValue={formatCurrency(sales)}
@@ -385,8 +360,8 @@ const WorksheetPage = () => {
               onPin={togglePin}
             />
             <SplitDonut
-              title="Money out"
-              subtitle="Where purchases and expenses went"
+              title={`Money out · ${formatCurrency(outflow)}`}
+              subtitle="Purchases from suppliers and running expenses"
               slices={outflowSlices}
               centerLabel="Total out"
               centerValue={formatCurrency(outflow)}
