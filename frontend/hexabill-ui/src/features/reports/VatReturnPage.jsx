@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
+import { moneyText } from '../../components/ui/Money'
 import { shouldRunBackgroundRefresh, vatPeriodKey } from '../../utils/vatRefreshGate'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { useConfirmDialog } from '../../hooks/useConfirmDialog'
@@ -977,11 +978,11 @@ const VatReturnPage = () => {
           <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr]" aria-label="VAT for this period">
             <div className="rounded-2xl bg-white p-4 sm:p-5">
               <p className="text-[13px] font-medium text-[#248A3D]">Output VAT <span className="font-normal text-neutral-500">· on sales</span></p>
-              <p className="mt-1 text-[22px] sm:text-[19px] lg:text-[22px] font-bold tabular-nums tracking-[-0.01em] text-neutral-900">{formatCurrency(standardOutputVat)}</p>
+              <p className="mt-1 text-[22px] sm:text-[19px] lg:text-[22px] font-bold tabular-nums tracking-[-0.01em] text-neutral-900">{moneyText(formatCurrency(standardOutputVat))}</p>
             </div>
             <div className="rounded-2xl bg-white p-4 sm:p-5">
               <p className="text-[13px] font-medium text-[#0E7C86]">Input VAT <span className="font-normal text-neutral-500">· on costs</span></p>
-              <p className="mt-1 text-[22px] sm:text-[19px] lg:text-[22px] font-bold tabular-nums tracking-[-0.01em] text-neutral-900">{formatCurrency(recoverableInputVat)}</p>
+              <p className="mt-1 text-[22px] sm:text-[19px] lg:text-[22px] font-bold tabular-nums tracking-[-0.01em] text-neutral-900">{moneyText(formatCurrency(recoverableInputVat))}</p>
             </div>
             <div className="order-first rounded-2xl bg-white p-4 sm:col-span-2 sm:p-5 lg:col-span-1 ring-1 ring-inset ring-black/[0.04]">
               <p className="text-[13px] font-medium text-neutral-500">Net VAT {netVatPayable >= 0 ? 'to pay' : 'to reclaim'}</p>

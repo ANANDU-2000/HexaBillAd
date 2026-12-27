@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { moneyText } from '../../components/ui/Money'
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -321,11 +322,11 @@ const ProductDetailPage = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="rounded-2xl bg-white p-4">
           <p className="text-[13px] font-semibold text-[#5856D6]">Cost price</p>
-          <p className="mt-1 text-[22px] font-bold tracking-[-0.02em] text-neutral-900">{formatCurrency(product.costPrice ?? 0)}</p>
+          <p className="mt-1 text-[22px] font-bold tracking-[-0.02em] text-neutral-900">{moneyText(formatCurrency(product.costPrice ?? 0))}</p>
         </div>
         <div className="rounded-2xl bg-white p-4">
           <p className="text-[13px] font-semibold text-[#248A3D]">Sell price</p>
-          <p className="mt-1 text-[22px] font-bold tracking-[-0.02em] text-neutral-900">{formatCurrency(product.sellPrice ?? 0)}</p>
+          <p className="mt-1 text-[22px] font-bold tracking-[-0.02em] text-neutral-900">{moneyText(formatCurrency(product.sellPrice ?? 0))}</p>
         </div>
         <div className="rounded-2xl bg-white p-4">
           <p className="text-[13px] font-semibold text-[#6E6E73]">Unit / conversion</p>

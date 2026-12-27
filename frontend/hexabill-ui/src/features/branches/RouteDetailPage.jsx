@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { moneyText } from '../../components/ui/Money'
 import { useParams, Link, useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import { buildCustomerLedgerHref } from '../../utils/customerLedgerUrl'
 import { MapPin, ArrowLeft, ArrowUp, ArrowDown, ChevronsUp, Plus, Trash2, Edit, Printer, Users, UserPlus, Receipt, BarChart3, TrendingUp, DollarSign, FileText, Calendar, Navigation } from 'lucide-react'
@@ -703,19 +704,19 @@ const RouteDetailPage = () => {
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-4">
               <div className="bg-white rounded-2xl shadow-card px-4 py-3">
                 <p className="text-sm text-neutral-500">Total Sales</p>
-                <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{formatCurrency(summary.totalSales)}</p>
+                <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{moneyText(formatCurrency(summary.totalSales))}</p>
               </div>
               <div className="bg-white rounded-2xl shadow-card px-4 py-3">
                 <p className="text-sm text-neutral-500">Paid</p>
-                <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-success">{formatCurrency(summary.totalPayments ?? 0)}</p>
+                <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-success">{moneyText(formatCurrency(summary.totalPayments ?? 0))}</p>
               </div>
               <div className="bg-white rounded-2xl shadow-card px-4 py-3">
                 <p className="text-sm text-neutral-500">Unpaid / Pending</p>
-                <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-warning">{formatCurrency(summary.unpaidAmount ?? 0)}</p>
+                <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-warning">{moneyText(formatCurrency(summary.unpaidAmount ?? 0))}</p>
               </div>
               <div className="bg-white rounded-2xl shadow-card px-4 py-3">
                 <p className="text-sm text-neutral-500">Total Expenses</p>
-                <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{formatCurrency(summary.totalExpenses)}</p>
+                <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{moneyText(formatCurrency(summary.totalExpenses))}</p>
               </div>
               <div className="bg-white rounded-2xl shadow-card px-4 py-3">
                 <p className="text-sm text-neutral-500">Profit</p>
@@ -1097,7 +1098,7 @@ const RouteDetailPage = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
                 <div className="bg-white rounded-lg border border-neutral-200 p-4">
                   <p className="text-sm text-neutral-500">Cost of Goods Sold</p>
-                  <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{formatCurrency(summary.costOfGoodsSold || 0)}</p>
+                  <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{moneyText(formatCurrency(summary.costOfGoodsSold || 0))}</p>
                 </div>
                 <div className="bg-white rounded-lg border border-neutral-200 p-4">
                   <p className="text-sm text-neutral-500">Gross Profit</p>

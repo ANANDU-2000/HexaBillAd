@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { moneyText } from '../../components/ui/Money'
 import { useParams, Link, useNavigate, useLocation } from 'react-router-dom'
 import { buildCustomerLedgerHref } from '../../utils/customerLedgerUrl'
 import { Building2, ArrowLeft, Plus, Pencil, MapPin, Filter, DollarSign, Trash2, Edit, Users, UserPlus, BarChart3, TrendingUp, ArrowRightLeft } from 'lucide-react'
@@ -579,23 +580,23 @@ const BranchDetailPage = () => {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-3">
             <div className="bg-white rounded-2xl shadow-card px-4 py-3">
               <p className="text-xs text-neutral-500">Total Sales</p>
-              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{formatCurrency(summary?.totalSales ?? 0)}</p>}
+              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{moneyText(formatCurrency(summary?.totalSales ?? 0))}</p>}
             </div>
             <div className="bg-white rounded-2xl shadow-card px-4 py-3">
               <p className="text-xs text-neutral-500">Paid</p>
-              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-success">{formatCurrency(summary?.totalPayments ?? 0)}</p>}
+              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-success">{moneyText(formatCurrency(summary?.totalPayments ?? 0))}</p>}
             </div>
             <div className="bg-white rounded-2xl shadow-card px-4 py-3">
               <p className="text-xs text-neutral-500">Unpaid</p>
-              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-warning">{formatCurrency(summary?.unpaidAmount ?? 0)}</p>}
+              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-warning">{moneyText(formatCurrency(summary?.unpaidAmount ?? 0))}</p>}
             </div>
             <div className="bg-white rounded-2xl shadow-card px-4 py-3">
               <p className="text-xs text-neutral-500">COGS</p>
-              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{formatCurrency(summary?.costOfGoodsSold ?? 0)}</p>}
+              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{moneyText(formatCurrency(summary?.costOfGoodsSold ?? 0))}</p>}
             </div>
             <div className="bg-white rounded-2xl shadow-card px-4 py-3">
               <p className="text-xs text-neutral-500">Expenses</p>
-              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{formatCurrency(summary?.totalExpenses ?? 0)}</p>}
+              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{moneyText(formatCurrency(summary?.totalExpenses ?? 0))}</p>}
             </div>
             <div className="bg-white rounded-2xl shadow-card px-4 py-3">
               <p className="text-xs text-neutral-500">Profit / Loss</p>

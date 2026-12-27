@@ -1,4 +1,5 @@
 import { playSound } from '../../utils/sounds'
+import { moneyText } from '../../components/ui/Money'
 import { DatePresetChips } from '../../components/ui/DateRangeFilter'
 import { askAgentItem } from '../assistant/askAgent'
 import { isAssistantEnabled } from '../assistant/assistantDraft'
@@ -2719,8 +2720,8 @@ const CustomerLedgerPage = () => {
           return (
             <section className="mt-1 mb-1 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Receivables overview">
               <div className="rounded-2xl bg-white p-4">
-                <p className="text-[13px] font-medium text-[#C93400]">Owed to you{partial ? ' (shown customers)' : ''}</p>
-                <p className="mt-1 text-[19px] sm:text-[24px] font-bold tabular-nums tracking-[-0.015em] text-neutral-900">{formatCurrency(owed)}</p>
+                <p className="text-[13px] font-medium text-neutral-500">Owed to you{partial ? ' (shown customers)' : ''}</p>
+                <p className="mt-1 text-[19px] sm:text-[24px] font-bold tabular-nums tracking-[-0.015em] text-neutral-900">{moneyText(formatCurrency(owed))}</p>
               </div>
               <div className="rounded-2xl bg-white p-4">
                 <p className="text-[13px] font-medium text-neutral-500">Customers owing</p>
@@ -2738,7 +2739,7 @@ const CustomerLedgerPage = () => {
               >
                 <span className="text-[13px] font-medium text-neutral-500">Largest balance</span>
                 <span className="mt-1 w-full truncate text-[15px] font-semibold text-neutral-900">{top ? top.name : 'No one owes you'}</span>
-                {top && <span className="text-[13px] tabular-nums text-[#C93400]">{formatCurrency(top.balance)} · open statement</span>}
+                {top && <span className="text-[13px] tabular-nums text-neutral-600">{formatCurrency(top.balance)} · open statement</span>}
               </button>
             </section>
           )
