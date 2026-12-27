@@ -1549,27 +1549,29 @@ const ReportsPage = () => {
 
       {reportSource === 'operating' && (
         <>
+      {/* Report toolbar card: which report (areas, then reports), then the period and filters for it. */}
+      <section className="shrink-0 space-y-3 rounded-2xl bg-white px-3 pb-3 pt-1 sm:px-4" aria-label="Choose report and period">
           <ReportSwitcher
         groups={tabGroups}
         activeId={activeTab}
         onChange={handleTabChange}
       />
 
-      {/* Row 2: period chips (scroll sideways on phones) + one Filters button. Everything applies as soon as it changes. */}
-      <div className="flex shrink-0 items-center gap-2">
-        <div role="group" aria-label="Period" className="scrollbar-hide flex min-w-0 flex-1 gap-1.5 overflow-x-auto">
+      {/* Period as a segmented control (scrolls sideways on phones) + one Filters button. Everything applies as soon as it changes. */}
+      <div className="flex shrink-0 items-center gap-2 border-t border-neutral-100 pt-3">
+        <div className="flex min-w-0 flex-1"><div role="group" aria-label="Period" className="scrollbar-hide inline-flex min-w-0 max-w-full gap-0.5 overflow-x-auto rounded-[10px] bg-[rgba(118,118,128,0.12)] p-0.5">
           {[['today', 'Today'], ['yesterday', 'Yesterday'], ['last7', '7 days'], ['month', 'This month'], ['lastMonth', 'Last month'], ['year', 'This year']].map(([id, label]) => {
             const r = periodPresets.find((x) => x.id === id)?.range()
             const active = !!r && r.from === dateRange.from && r.to === dateRange.to
             return (
               <button key={id} type="button" aria-pressed={active}
                 onClick={() => r && setDateRange(r)}
-                className={`h-9 shrink-0 whitespace-nowrap rounded-full px-3.5 text-[14px] font-medium transition-colors ${active ? 'bg-primary-600 text-white' : 'bg-[rgba(118,118,128,0.12)] text-text-primary hover:bg-[rgba(118,118,128,0.18)]'}`}>
+                className={`h-8 shrink-0 whitespace-nowrap rounded-lg px-3 text-[13px] font-medium transition-colors ${active ? 'hb-seg-on text-text-primary' : 'text-neutral-600 hover:text-text-primary'}`}>
                 {label}
               </button>
             )
           })}
-        </div>
+        </div></div>
 
         <div className="relative shrink-0">
           <button type="button" aria-expanded={filtersExpanded}
@@ -1658,6 +1660,7 @@ const ReportsPage = () => {
           )}
         </div>
       </div>
+      </section>
 
       {/* Report body fills the remaining height and scrolls on its own */}
       <LoadStatusNotice phase={reportRequest.phase} onCancel={reportRequest.cancel} onRetry={() => fetchReportDataRef.current?.(true)} className="mb-2" />
