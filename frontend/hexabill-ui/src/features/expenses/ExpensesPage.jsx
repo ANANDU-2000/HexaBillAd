@@ -1461,7 +1461,7 @@ const ExpensesPage = () => {
             {/* Mobile Cards */}
             <div className="md:hidden space-y-3 p-4">
               {aggregatedData.map((agg, idx) => (
-                <div key={idx} className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4">
+                <div key={idx} className="rounded-2xl bg-white shadow-card p-4">
                   <div className="flex items-start justify-between mb-2">
                     <div>
                       <p className="text-sm font-semibold text-neutral-900">{agg.period}</p>
@@ -1746,7 +1746,7 @@ const ExpensesPage = () => {
             })()}
 
             {vatLockedByCategory ? (
-              <p className="text-xs text-warning-fg bg-warning-bg border border-warning-border rounded px-2 py-1.5 col-span-2 lg:col-span-4">
+              <p className="text-xs text-warning-fg bg-warning-bg border border-warning-rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1.5 col-span-2 lg:col-span-4">
                 VAT from category ({selectedCategory?.defaultVatRate ? `${(selectedCategory.defaultVatRate * 100).toFixed(0)}%` : '0%'}
                 {selectedCategory?.defaultIsTaxClaimable ? ', Claimable' : ''}{selectedCategory?.defaultIsEntertainment ? ', 50% cap' : ''})
               </p>

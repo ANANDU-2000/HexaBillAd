@@ -39,7 +39,7 @@ const UpdatesPage = () => {
 
         {/* What's New */}
         <section className="bg-white rounded-lg border border-neutral-200 shadow-sm p-4 sm:p-6 mb-6">
-          <h2 className="text-lg font-semibold text-neutral-900 mb-4 flex items-center gap-2">
+          <h2 className="text-[17px] font-semibold text-neutral-900 mb-3 flex items-center gap-2">
             <CheckCircle2 className="h-5 w-5 text-success" aria-hidden />
             What&apos;s New
           </h2>
@@ -65,7 +65,7 @@ const UpdatesPage = () => {
 
         {/* Contact Admin / Support */}
         <section className="bg-white rounded-lg border border-neutral-200 shadow-sm p-4 sm:p-6">
-          <h2 className="text-lg font-semibold text-neutral-900 mb-4">Contact Admin / Support</h2>
+          <h2 className="text-[17px] font-semibold text-neutral-900 mb-3">Contact Admin / Support</h2>
           <p className="text-neutral-600 text-sm mb-4">
             Need help or want to report an issue? Use one of the options below.
           </p>

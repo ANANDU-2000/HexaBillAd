@@ -1011,7 +1011,7 @@ const SettingsPage = () => {
       )}
 
       {/* Tablets and desktop: tabs */}
-      <div className="hidden md:block bg-white rounded-lg shadow-sm border border-neutral-200">
+      <div className="hidden md:block rounded-2xl bg-white shadow-card">
         <TabNavigation tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
         <div className="mt-3 lg:hidden"><PageSectionJump key={activeTab} /></div>
       </div>

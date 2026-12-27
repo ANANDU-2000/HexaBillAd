@@ -1403,7 +1403,7 @@ const PaymentsPage = () => {
           {/* Customer Details Section */}
           {selectedCustomerDetails && (
             <div className="mt-6 border-t pt-6">
-              <h3 className="text-lg font-semibold text-neutral-900 mb-4 flex items-center">
+              <h3 className="text-[17px] font-semibold text-neutral-900 mb-3 flex items-center">
                 <User className="h-5 w-5 mr-2" />
                 Customer Details
               </h3>

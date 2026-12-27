@@ -319,11 +319,11 @@ export default function AgreementEditorPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <label className="text-xs space-y-1">
               <span className="text-text-secondary">Date</span>
-              <input type="date" className="w-full border rounded px-2 py-1.5 text-sm" value={agreementDate} onChange={(e) => setAgreementDate(e.target.value)} />
+              <input type="date" className="w-full rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1.5 text-sm" value={agreementDate} onChange={(e) => setAgreementDate(e.target.value)} />
             </label>
             <label className="text-xs space-y-1">
               <span className="text-text-secondary">Status</span>
-              <select className="w-full border rounded px-2 py-1.5 text-sm" value={status} onChange={(e) => setStatus(e.target.value)}>
+              <select className="w-full rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1.5 text-sm" value={status} onChange={(e) => setStatus(e.target.value)}>
                 <option value="Draft">Draft</option>
                 <option value="Final">Final</option>
               </select>
@@ -333,7 +333,7 @@ export default function AgreementEditorPage() {
             <span className="text-text-secondary">Second Party Name</span>
             <input aria-label="Blank until typed"
               data-agr-field="name"
-              className="w-full border rounded px-2 py-1.5 text-sm"
+              className="w-full rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1.5 text-sm"
               value={secondPartyName}
               onChange={(e) => setSecondPartyName(e.target.value)}
               onKeyDown={(e) => onFieldKeyDown(e, '[data-agr-field="license"]')}
@@ -344,7 +344,7 @@ export default function AgreementEditorPage() {
             <span className="text-text-secondary">License</span>
             <input
               data-agr-field="license"
-              className="w-full border rounded px-2 py-1.5 text-sm"
+              className="w-full rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1.5 text-sm"
               value={secondPartyLicense}
               onChange={(e) => setSecondPartyLicense(e.target.value)}
               onKeyDown={(e) => onFieldKeyDown(e, '[data-agr-field="address"]')}
@@ -354,7 +354,7 @@ export default function AgreementEditorPage() {
             <span className="text-text-secondary">Address / Location</span>
             <input
               data-agr-field="address"
-              className="w-full border rounded px-2 py-1.5 text-sm"
+              className="w-full rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1.5 text-sm"
               value={secondPartyAddress}
               onChange={(e) => setSecondPartyAddress(e.target.value)}
               onKeyDown={(e) => onFieldKeyDown(e, '[data-agr-field="mobile"]')}
@@ -364,7 +364,7 @@ export default function AgreementEditorPage() {
             <span className="text-text-secondary">Mobile</span>
             <input
               data-agr-field="mobile"
-              className="w-full border rounded px-2 py-1.5 text-sm"
+              className="w-full rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1.5 text-sm"
               value={secondPartyMobile}
               onChange={(e) => setSecondPartyMobile(e.target.value)}
             />

@@ -1454,7 +1454,7 @@ const ReportsPage = () => {
             </div>
             <div className="bg-white rounded-xl border border-neutral-200 p-4 shadow-sm">
               <div className="text-xs font-semibold text-neutral-500 ">Cutover Receivables (Pending)</div>
-              <div className="mt-1 text-xl font-bold text-rose-600">{formatCurrency(legacyMetrics?.positiveOutstandingSum ?? 0)}</div>
+              <div className="mt-1 text-xl font-bold text-neutral-900">{formatCurrency(legacyMetrics?.positiveOutstandingSum ?? 0)}</div>
               <div className="mt-0.5 text-xs text-neutral-500">{legacyMetrics?.positiveOutstandingCount ?? 0} pending bills</div>
             </div>
             <div className="bg-white rounded-xl border border-neutral-200 p-4 shadow-sm">
@@ -1490,7 +1490,7 @@ const ReportsPage = () => {
                       <td className="px-4 py-2.5 font-medium text-neutral-900">{r.customerName}</td>
                       <td className="px-4 py-2.5 text-center text-neutral-600">{r.reconciledInvoicesCount} invoices</td>
                       <td className="px-4 py-2.5 text-neutral-500">{new Date(r.cutoffDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
-                      <td className="px-4 py-2.5 text-right font-bold text-rose-600">{formatCurrency(r.openingBalance)}</td>
+                      <td className="px-4 py-2.5 text-right font-bold text-neutral-900">{formatCurrency(r.openingBalance)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1517,7 +1517,7 @@ const ReportsPage = () => {
               <thead className="bg-neutral-50 text-neutral-600 font-semibold">
                 <tr>
                   <th className="px-4 py-3 text-left ">Metric</th>
-                  <th className="px-4 py-3 text-right text-blue-700">Current</th>
+                  <th className="px-4 py-3 text-right text-neutral-900">Current</th>
                   <th className="px-4 py-3 text-right text-warning-fg">Historical</th>
                   <th className="px-4 py-3 text-right text-neutral-900 font-bold">Combined Lifetime ERP</th>
                 </tr>
@@ -1526,27 +1526,27 @@ const ReportsPage = () => {
                 {/* Every figure comes from the API: no fixed numbers (previous rows were hard-coded). */}
                 <tr className="hover:bg-neutral-50">
                   <td className="px-4 py-3 font-semibold text-neutral-900">Total Invoices Issued</td>
-                  <td className="px-4 py-3 text-right font-medium text-blue-800">—</td>
+                  <td className="px-4 py-3 text-right font-medium text-neutral-900">—</td>
                   <td className="px-4 py-3 text-right font-medium text-warning-fg">{legacyArchive.invoiceCount.toLocaleString('en-US')} bills</td>
                   <td className="px-4 py-3 text-right font-bold text-neutral-900">—</td>
                 </tr>
                 <tr className="hover:bg-neutral-50">
                   <td className="px-4 py-3 font-semibold text-neutral-900">Sales Revenue</td>
-                  <td className="px-4 py-3 text-right font-medium text-blue-800">{reportData.summary?.totalSales != null ? formatCurrency(reportData.summary.totalSales) : '—'}</td>
+                  <td className="px-4 py-3 text-right font-medium text-neutral-900">{reportData.summary?.totalSales != null ? formatCurrency(reportData.summary.totalSales) : '—'}</td>
                   <td className="px-4 py-3 text-right font-medium text-warning-fg">{legacyMetrics ? formatCurrency(legacyMetrics.activeGrandTotal ?? 0) : '—'}</td>
                   <td className="px-4 py-3 text-right font-bold text-neutral-900">{legacyMetrics && reportData.summary?.totalSales != null ? formatCurrency(Number(reportData.summary.totalSales) + Number(legacyMetrics.activeGrandTotal ?? 0)) : '—'}</td>
                 </tr>
                 <tr className="hover:bg-neutral-50">
                   <td className="px-4 py-3 font-semibold text-neutral-900">Collections Received</td>
-                  <td className="px-4 py-3 text-right font-medium text-blue-800">—</td>
+                  <td className="px-4 py-3 text-right font-medium text-neutral-900">—</td>
                   <td className="px-4 py-3 text-right font-medium text-warning-fg">{legacyMetrics ? formatCurrency(legacyMetrics.activePaidTotal ?? 0) : '—'}</td>
                   <td className="px-4 py-3 text-right font-bold text-neutral-900">—</td>
                 </tr>
                 <tr className="hover:bg-neutral-50">
                   <td className="px-4 py-3 font-semibold text-neutral-900">Receivables Outstanding</td>
-                  <td className="px-4 py-3 text-right font-bold text-rose-600">—</td>
+                  <td className="px-4 py-3 text-right font-bold text-neutral-900">—</td>
                   <td className="px-4 py-3 text-right font-bold text-warning-fg">{legacyMetrics ? formatCurrency(legacyMetrics.positiveOutstandingSum ?? 0) : '—'}</td>
-                  <td className="px-4 py-3 text-right font-bold text-rose-700">—</td>
+                  <td className="px-4 py-3 text-right font-bold text-neutral-900">—</td>
                 </tr>
               </tbody>
             </table>

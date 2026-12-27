@@ -50,7 +50,7 @@ export function DriverRoutesPage() {
 
   return (
     <div className="w-full max-w-2xl space-y-3">
-      <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px]">My routes</h1>
+      <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[28px]">My routes</h1>
       {state.loading && <LoadingCard />}
       {!state.loading && state.error && <ErrorState title="Your routes could not be loaded" message="Check your connection and try again." onAction={load} />}
       {!state.loading && !state.error && state.routes.length === 0 && (

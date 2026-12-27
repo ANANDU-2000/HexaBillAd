@@ -99,7 +99,7 @@ const DataImportPage = () => {
             return (
               <div
                 key={card.title}
-                className="bg-white rounded-lg shadow-sm border border-neutral-200 overflow-hidden hover:border-primary-300 transition-colors"
+                className="rounded-2xl bg-white shadow-card overflow-hidden hover:border-primary-300 transition-colors"
               >
                 <div
                   className="p-4 sm:p-5 cursor-pointer"

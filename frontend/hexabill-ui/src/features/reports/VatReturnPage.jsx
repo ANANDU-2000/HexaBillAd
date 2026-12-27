@@ -576,7 +576,7 @@ const VatReturnPage = () => {
     <div className="w-full space-y-5">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
       <div className="min-w-0">
-        <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px]">VAT report</h1>
+        <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[28px]">VAT report</h1>
         <p className="mt-0.5 text-[14px] text-neutral-500 md:text-[15px]">Output and input VAT for a period, with checks. A management report, not an FTA filing.</p>
       </div>
       {vatReturn && !loadError && !(loading && !vatReturn) && (

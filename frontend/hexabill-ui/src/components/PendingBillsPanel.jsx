@@ -24,7 +24,7 @@ const PendingBillsPanel = ({ bills, searchTerm, onSearchChange, filter, onFilter
   }, [bills, searchTerm, filter])
 
   return (
-    <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4 h-full flex flex-col">
+    <div className="rounded-2xl bg-white shadow-card p-4 h-full flex flex-col">
       <div className="mb-4">
         <h3 className="text-lg font-semibold text-neutral-900 mb-3">Pending Bills</h3>
         

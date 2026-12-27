@@ -56,7 +56,7 @@ class ErrorBoundary extends React.Component {
       const offline = typeof navigator !== 'undefined' && navigator.onLine === false
       return (
         <div className={`${this.props.contained ? 'min-h-[240px] flex-1' : 'min-h-screen'} bg-[#F8FAFC] flex items-center justify-center p-4`}>
-          <div role="alert" className="bg-white border border-slate-200 rounded-lg p-6 max-w-md w-full text-center">
+          <div role="alert" className="rounded-2xl bg-white p-4 shadow-card sm:p-5 max-w-md w-full text-center">
             <p className="text-base font-semibold text-slate-900 mb-2">{offline ? 'You’re offline' : chunkFailure ? 'This page could not load' : 'This page encountered a problem'}</p>
             <p className="text-sm text-slate-600 mb-4">{offline
               ? `Reconnect, then reload this page.${this.props.contained ? ' Navigation is still available.' : ''}`

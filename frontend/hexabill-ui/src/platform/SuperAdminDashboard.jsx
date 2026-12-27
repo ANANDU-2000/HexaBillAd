@@ -119,7 +119,7 @@ const SuperAdminDashboard = () => {
     return (
       <div className="min-h-screen bg-[#F8FAFC] p-4 sm:p-6">
         <div className="max-w-5xl mx-auto">
-          <div className="bg-white border border-neutral-200 rounded-lg p-6">
+          <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
             <p className="text-neutral-800 font-medium">Failed to load dashboard data</p>
           </div>
         </div>
@@ -181,7 +181,7 @@ const SuperAdminDashboard = () => {
       <div className="w-full">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
           <div>
-            <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px]">Platform overview</h1>
+            <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[28px]">Platform overview</h1>
             <p className="mt-0.5 text-[14px] text-neutral-500 md:text-[15px]">Key metrics at a glance</p>
           </div>
           <div className="hidden items-center gap-2 text-sm text-neutral-500 sm:flex">

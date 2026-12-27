@@ -136,7 +136,7 @@ const CustomerDetailPage = () => {
   if (!customer) {
     return (
       <div className="p-6">
-        <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-6">
+        <div className="rounded-2xl bg-white shadow-card p-6">
           <p className="text-neutral-500">Customer not found</p>
           <Link to="/customers" className="text-primary-600 hover:underline mt-4 inline-block">
             Back to Customers
@@ -160,7 +160,7 @@ const CustomerDetailPage = () => {
             <ArrowLeft className="h-5 w-5" />
           </button>
           <div>
-            <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px]">{customer.name}</h1>
+            <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[28px]">{customer.name}</h1>
             <p className="text-sm text-neutral-500">{[customer.phone, customer.trn ? `TRN ${customer.trn}` : null, customer.customerType].filter(Boolean).join(' · ') || 'Customer'}</p>
           </div>
         </div>
@@ -294,7 +294,7 @@ const CustomerDetailPage = () => {
 
       {/* Customer Info Card */}
       <aside className="bg-white rounded-2xl p-5 xl:sticky xl:top-4">
-        <h2 className="text-lg font-semibold text-neutral-900 mb-4">Customer details</h2>
+        <h2 className="text-[17px] font-semibold text-neutral-900 mb-3">Customer details</h2>
         <div className="grid grid-cols-2 gap-x-4 gap-y-4 xl:grid-cols-1">
           <div>
             <label className="text-sm font-medium text-neutral-500">Phone</label>
@@ -368,7 +368,7 @@ const CustomerDetailPage = () => {
 
       </div>
       {/* Statement PDF — date range + loading / error handled via toast + disabled state */}
-      <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-4 md:p-6">
+      <div className="rounded-2xl bg-white shadow-card p-4 md:p-6">
         <h2 className="text-lg font-semibold text-neutral-900 mb-3">Account statement (PDF)</h2>
         <p className="text-sm text-neutral-600 mb-4">Pick the period, then download. Large ranges may take longer.</p>
         <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-end gap-3">
@@ -447,7 +447,7 @@ const CustomerDetailPage = () => {
                     <td className="px-3 py-2 text-neutral-600">{new Date(inv.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
                     <td className="px-3 py-2 text-right font-medium text-neutral-900">{fcx(inv.grandTotal)}</td>
                     <td className="px-3 py-2 text-right text-neutral-700 font-medium">{fcx(inv.paidAmount)}</td>
-                    <td className={`px-3 py-2 text-right font-bold ${inv.outstandingCalculated > 0.005 ? 'text-rose-600' : 'text-slate-500'}`}>
+                    <td className={`px-3 py-2 text-right font-bold ${inv.outstandingCalculated > 0.005 ? 'text-neutral-900' : 'text-slate-500'}`}>
                       {inv.outstandingCalculated > 0.005 ? fcx(inv.outstandingCalculated) : 'AED 0.00'}
                     </td>
                     <td className="px-3 py-2 text-center">

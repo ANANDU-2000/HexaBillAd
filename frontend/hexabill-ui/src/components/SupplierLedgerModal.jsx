@@ -159,9 +159,9 @@ const SupplierLedgerModal = ({ isOpen, onClose, supplierName, onPaymentRecorded,
             <div className="flex flex-wrap gap-2 items-center">
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-primary-500" />
-                <input aria-label="From" type="date" value={fromDate} onChange={e => setFromDate(e.target.value)} className="border rounded px-2 py-1 text-sm" placeholder="From" />
+                <input aria-label="From" type="date" value={fromDate} onChange={e => setFromDate(e.target.value)} className="rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1 text-sm" placeholder="From" />
                 <span className="text-primary-500">to</span>
-                <input aria-label="To" type="date" value={toDate} onChange={e => setToDate(e.target.value)} className="border rounded px-2 py-1 text-sm" placeholder="To" />
+                <input aria-label="To" type="date" value={toDate} onChange={e => setToDate(e.target.value)} className="rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1 text-sm" placeholder="To" />
               </div>
               <button onClick={handleExportCsv} className="inline-flex items-center justify-center min-h-11 min-w-11 p-2 bg-primary-100 hover:bg-primary-200 rounded-lg" title="Export CSV" aria-label="Export CSV">
                 <Download className="h-4 w-4" />

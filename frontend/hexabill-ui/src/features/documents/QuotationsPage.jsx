@@ -20,7 +20,7 @@ const SORTS = {
 }
 const BADGE = {
   Draft: 'bg-slate-100 text-slate-700',
-  Final: 'bg-blue-50 text-blue-700',
+  Final: 'bg-blue-50 text-neutral-900',
   Sent: 'bg-slate-50 text-slate-700',
   Accepted: 'bg-green-50 text-green-700',
   Rejected: 'bg-red-50 text-red-700',

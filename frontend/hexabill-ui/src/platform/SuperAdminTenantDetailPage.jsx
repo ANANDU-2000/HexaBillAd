@@ -648,7 +648,7 @@ const SuperAdminTenantDetailPage = () => {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <h1 data-keep-size className="min-w-0 break-words text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px]">{tenant.name}</h1>
+              <h1 data-keep-size className="min-w-0 break-words text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[28px]">{tenant.name}</h1>
               {getStatusBadge(tenant.status, tenant.subscription?.status)}
             </div>
             <p className="mt-1 text-neutral-600">{tenant.companyNameEn || tenant.companyNameAr || 'No company name'}</p>

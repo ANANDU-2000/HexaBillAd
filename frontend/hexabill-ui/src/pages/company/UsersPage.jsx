@@ -90,7 +90,7 @@ const DASHBOARD_ITEMS = [
   { id: 'quickStats', label: 'Quick Stats Summary', icon: Activity, color: 'text-cyan-600', bg: 'bg-cyan-50' },
   { id: 'lowStockAlert', label: 'Low Stock Alerts', icon: Package, color: 'text-yellow-600', bg: 'bg-yellow-50' },
   { id: 'quickActions', label: 'Quick Actions', icon: Zap, color: 'text-warning', bg: 'bg-warning-bg' },
-  { id: 'pendingBills', label: 'Pending Bills Table', icon: FileText, color: 'text-rose-600', bg: 'bg-rose-50' }
+  { id: 'pendingBills', label: 'Pending Bills Table', icon: FileText, color: 'text-neutral-900', bg: 'bg-rose-50' }
 ]
 
 // Page-level access permissions (can be toggled for staff)

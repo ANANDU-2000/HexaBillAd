@@ -21,7 +21,7 @@ export default function PageHeader({
       className={`mb-4 flex flex-col gap-3 md:mb-6 md:flex-row md:items-end md:justify-between ${className}`}
     >
       <div className="min-w-0">
-        <h1 className={`${showTitleOnMobile ? '' : 'sr-only md:not-sr-only'} text-h2 font-bold tracking-tight text-text-primary md:text-[30px] md:leading-[36px] xl:text-[34px] xl:leading-[41px]`}>
+        <h1 className={`${showTitleOnMobile ? '' : 'sr-only md:not-sr-only'} text-h2 font-bold tracking-tight text-text-primary md:text-[28px] md:leading-[34px]`}>
           {title}
         </h1>
         {description && <p className="mt-1 text-[15px] text-neutral-600">{description}</p>}
