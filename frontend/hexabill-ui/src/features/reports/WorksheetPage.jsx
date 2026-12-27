@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
+import { moneyText } from '../../components/ui/Money'
 import { useNavigate } from 'react-router-dom'
 import { Download } from 'lucide-react'
 import { Segmented } from '../../components/ui'
@@ -142,7 +143,7 @@ const SplitDonut = ({ title, subtitle, slices, centerLabel, centerValue, emptyTe
             </ResponsiveContainer>
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
               <span className="text-xs text-neutral-500">{centerLabel}</span>
-              <span className="text-lg font-semibold text-neutral-900">{centerValue}</span>
+              <span className="text-lg font-semibold text-neutral-900">{moneyText(centerValue)}</span>
             </div>
           </div>
           <ul className="space-y-2">
@@ -167,7 +168,7 @@ const SplitDonut = ({ title, subtitle, slices, centerLabel, centerValue, emptyTe
                       {s.name}
                     </span>
                     <span className="tabular-nums text-neutral-900">
-                      {formatCurrency(s.value)}
+                      {moneyText(formatCurrency(s.value))}
                       <span className="ml-2 text-neutral-500">{share ?? 0}%</span>
                     </span>
                   </button>
@@ -333,7 +334,7 @@ const WorksheetPage = () => {
           <section aria-label="Net cash position" className="flex flex-wrap items-center gap-x-8 gap-y-3 rounded-2xl bg-white px-4 py-4 shadow-card sm:px-5">
             <div className="min-w-0">
               <p className="text-[13px] font-medium text-neutral-500">Net cash position</p>
-              <p className="mt-0.5 whitespace-nowrap text-[26px] font-bold leading-8 tracking-[-0.02em] tabular-nums text-text-primary">{formatCurrency(net)}</p>
+              <p className="mt-0.5 whitespace-nowrap text-[26px] font-bold leading-8 tracking-[-0.02em] tabular-nums text-text-primary">{moneyText(formatCurrency(net))}</p>
             </div>
             <p className="min-w-[14rem] flex-1 text-[14px] text-neutral-600">
               Received {formatCurrency(received)} minus purchases and expenses of {formatCurrency(outflow)}.
@@ -394,7 +395,7 @@ const WorksheetPage = () => {
                   >
                     <div className="flex justify-between text-sm mb-1">
                       <span className="text-neutral-700">{row.label}</span>
-                      <span className="tabular-nums text-neutral-900">{formatCurrency(row.value)}</span>
+                      <span className="tabular-nums text-neutral-900">{moneyText(formatCurrency(row.value))}</span>
                     </div>
                     <div className="h-3 w-full rounded-full bg-neutral-100 overflow-hidden">
                       <div

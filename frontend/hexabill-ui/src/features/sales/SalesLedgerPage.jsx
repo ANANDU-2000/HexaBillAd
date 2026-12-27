@@ -35,6 +35,7 @@ import { patchSalesLedgerAfterPayment } from '../../utils/paymentInvoiceSync'
 import { useRequestControl } from '../../hooks/useRequestControl'
 import LoadStatusNotice from '../../components/LoadStatusNotice'
 import { ListToolbar, SearchField, Segmented, FilterChip, FilterSelect, StatStrip, Money, OverflowMenu, RowMenu } from '../../components/ui'
+import { moneyText } from '../../components/ui/Money'
 
 // Literal class names so Tailwind keeps them in the build.
 const SALES_KPI_ACCENT = {
@@ -228,6 +229,10 @@ function sortFlatSalesLedger(entries, order) {
   })
   return copy
 }
+
+// Table money uses the shared figure style (small grey AED, tabular digits).
+const fcx = (v) => moneyText(formatCurrency(v))
+const fbx = (v) => moneyText(formatBalanceShort(v))
 
 const SalesLedgerPage = () => {
   const navigate = useNavigate()
@@ -1069,7 +1074,7 @@ const SalesLedgerPage = () => {
         className="shrink-0"
         items={[
           { label: 'Sales', value: <Money value={kpi('sales')} />, hint: 'Billed in this period' },
-          { label: 'Received', value: <Money value={kpi('received')} />, hint: 'Payments in this period' },
+          { label: 'Received', value: <Money value={kpi('received')} />, hint: 'Payments in this period', tone: 'positive' },
           { label: 'Still to collect', value: <Money value={kpi('unpaid')} />, hint: 'Unpaid on these invoices' },
           Math.abs(kpi('balance') - kpi('unpaid')) > 0.005 ? { label: 'Customer balances', value: <Money value={kpi('balance')} />, hint: 'What customers owe after credits' } : null,
         ]}
@@ -1280,19 +1285,19 @@ const SalesLedgerPage = () => {
                                 <td className="hidden 2xl:table-cell" />
                                 <td className="hidden 2xl:table-cell" />
                                 <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-text-primary whitespace-nowrap">
-                                  {formatCurrency(prevCustomerGroup.subtotal.totalSales)}
+                                  {fcx(prevCustomerGroup.subtotal.totalSales)}
                                 </td>
                                 <td className="hidden 2xl:table-cell whitespace-nowrap px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-slate-700">
-                                  {formatCurrency(prevCustomerGroup.subtotal.totalVat ?? 0)}
+                                  {fcx(prevCustomerGroup.subtotal.totalVat ?? 0)}
                                 </td>
                                 <td className="hidden xl:table-cell whitespace-nowrap px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-text-primary">
-                                  {formatCurrency(prevCustomerGroup.subtotal.totalPayments)}
+                                  {fcx(prevCustomerGroup.subtotal.totalPayments)}
                                 </td>
                                 <td className="hidden 2xl:table-cell whitespace-nowrap px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-700">
-                                  {formatCurrency(prevCustomerGroup.subtotal.totalReturns)}
+                                  {fcx(prevCustomerGroup.subtotal.totalReturns)}
                                 </td>
                                 <td className="whitespace-nowrap px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-text-primary">
-                                  {formatCurrency(prevCustomerGroup.subtotal.totalPending)}
+                                  {fcx(prevCustomerGroup.subtotal.totalPending)}
                                 </td>
                                 <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-500">
                                   —
@@ -1301,7 +1306,7 @@ const SalesLedgerPage = () => {
                                   {prevCustomerGroup.subtotal.totalInvoices} invoices
                                 </td>
                                 <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-slate-700">
-                                  {formatBalanceShort(prevCustomerGroup.subtotal.balance)}
+                                  {fbx(prevCustomerGroup.subtotal.balance)}
                                 </td>
                                 <td className={stickyActionCell('bg-[#f7f7f9]')} />
                               </tr>
@@ -1363,34 +1368,34 @@ const SalesLedgerPage = () => {
                           {/* Bill Amount - Sales: GrandTotal; Return: -; Payment: credit amount */}
                           <td className="px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-semibold tabular-nums text-text-primary">
                             {entry.type === 'Sale'
-                              ? formatCurrency(entry.grandTotal || 0)
+                              ? fcx(entry.grandTotal || 0)
                               : entry.type === 'Return'
                                 ? '-'
                                 : entry.type === 'Payment'
-                                  ? formatCurrency(entry.realGotPayment || 0)
+                                  ? fcx(entry.realGotPayment || 0)
                                   : '-'}
                           </td>
                           {/* VAT - Sale/Return: vatTotal; Payment: - */}
                           <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-medium text-slate-700">
-                            {entry.type === 'Payment' ? '-' : (entry.vatTotal > 0 ? formatCurrency(entry.vatTotal) : '-')}
+                            {entry.type === 'Payment' ? '-' : (entry.vatTotal > 0 ? fcx(entry.vatTotal) : '-')}
                           </td>
                           {/* Paid Amount excludes returned goods, which have their own column. */}
                           <td className="hidden xl:table-cell px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right tabular-nums text-neutral-700">
                             {entry.type === 'Sale'
-                              ? (entry.paidAmount > 0 ? formatCurrency(entry.paidAmount) : '-')
+                              ? (entry.paidAmount > 0 ? fcx(entry.paidAmount) : '-')
                               : entry.type === 'Return'
                                 ? '-'
                                 : entry.type === 'Payment'
-                                  ? formatCurrency(entry.realGotPayment || 0)
+                                  ? fcx(entry.realGotPayment || 0)
                                   : '-'}
                           </td>
                           <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-semibold text-neutral-700">
-                            {entry.type === 'Return' ? formatCurrency(entry.grandTotal || 0) : '-'}
+                            {entry.type === 'Return' ? fcx(entry.grandTotal || 0) : '-'}
                           </td>
                           {/* Pending - Show only for Sales (unpaid amount) */}
                           <td className={`px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-semibold ${isSaleOverdueForFilter(entry) ? 'text-error-fg' : 'text-text-primary'}`}>
                             {entry.type === 'Sale' && entry.realPending > 0
-                              ? formatCurrency(entry.realPending)
+                              ? fcx(entry.realPending)
                               : '-'}
                           </td>
                           <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-medium text-neutral-800">
@@ -1462,19 +1467,19 @@ const SalesLedgerPage = () => {
                                 <td className="hidden 2xl:table-cell" />
                                 <td className="hidden 2xl:table-cell" />
                               <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-text-primary whitespace-nowrap">
-                                {formatCurrency(lastCustomerGroup.subtotal.totalSales)}
+                                {fcx(lastCustomerGroup.subtotal.totalSales)}
                               </td>
                               <td className="hidden 2xl:table-cell whitespace-nowrap px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-slate-700">
-                                {formatCurrency(lastCustomerGroup.subtotal.totalVat ?? 0)}
+                                {fcx(lastCustomerGroup.subtotal.totalVat ?? 0)}
                               </td>
                               <td className="hidden xl:table-cell whitespace-nowrap px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-text-primary">
-                                {formatCurrency(lastCustomerGroup.subtotal.totalPayments)}
+                                {fcx(lastCustomerGroup.subtotal.totalPayments)}
                               </td>
                               <td className="hidden 2xl:table-cell whitespace-nowrap px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-700">
-                                {formatCurrency(lastCustomerGroup.subtotal.totalReturns)}
+                                {fcx(lastCustomerGroup.subtotal.totalReturns)}
                               </td>
                               <td className="whitespace-nowrap px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-text-primary">
-                                {formatCurrency(lastCustomerGroup.subtotal.totalPending)}
+                                {fcx(lastCustomerGroup.subtotal.totalPending)}
                               </td>
                               <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-500">
                                 —
@@ -1483,7 +1488,7 @@ const SalesLedgerPage = () => {
                                 {lastCustomerGroup.subtotal.totalInvoices} invoices
                               </td>
                               <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-slate-700">
-                                {formatBalanceShort(lastCustomerGroup.subtotal.balance)}
+                                {fbx(lastCustomerGroup.subtotal.balance)}
                               </td>
                               <td className={stickyActionCell('bg-[#f7f7f9]')} />
                             </tr>
@@ -1521,19 +1526,19 @@ const SalesLedgerPage = () => {
                     <td className="hidden 2xl:table-cell" />
                     <td className="hidden 2xl:table-cell" />
                     <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-text-primary whitespace-nowrap">
-                      {formatCurrency(filteredSummary.totalSales)}
+                      {fcx(filteredSummary.totalSales)}
                     </td>
                     <td className="hidden 2xl:table-cell whitespace-nowrap px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-slate-700">
-                      {formatCurrency(filteredSummary.totalVat ?? 0)}
+                      {fcx(filteredSummary.totalVat ?? 0)}
                     </td>
                     <td className="hidden xl:table-cell whitespace-nowrap px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-text-primary">
-                      {formatCurrency(filteredSummary.totalPayments)}
+                      {fcx(filteredSummary.totalPayments)}
                     </td>
                     <td className="hidden 2xl:table-cell whitespace-nowrap px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-700">
-                      {formatCurrency(filteredSummary.totalReturns)}
+                      {fcx(filteredSummary.totalReturns)}
                     </td>
                     <td className="whitespace-nowrap px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-text-primary">
-                      {formatCurrency(filteredSummary.totalRealPending)}
+                      {fcx(filteredSummary.totalRealPending)}
                     </td>
                     <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-500">
                       —
@@ -1598,24 +1603,24 @@ const SalesLedgerPage = () => {
                               <div className="grid grid-cols-2 gap-2 text-xs">
                                 <div>
                                   <div className="text-neutral-600">Sales:</div>
-                                  <div className="font-bold text-primary-700">{formatCurrency(prevCustomerGroup.subtotal.totalSales)}</div>
+                                  <div className="font-bold text-primary-700">{fcx(prevCustomerGroup.subtotal.totalSales)}</div>
                                 </div>
                                 <div>
                                   <div className="text-neutral-600">VAT:</div>
-                                  <div className="font-bold text-slate-700">{formatCurrency(prevCustomerGroup.subtotal.totalVat ?? 0)}</div>
+                                  <div className="font-bold text-slate-700">{fcx(prevCustomerGroup.subtotal.totalVat ?? 0)}</div>
                                 </div>
                                 <div>
                                   <div className="text-neutral-600">Paid:</div>
-                                  <div className="font-bold text-success-fg">{formatCurrency(prevCustomerGroup.subtotal.totalPayments)}</div>
+                                  <div className="font-bold text-success-fg">{fcx(prevCustomerGroup.subtotal.totalPayments)}</div>
                                 </div>
                                 <div>
                                   <div className="text-neutral-600">Pending:</div>
-                                  <div className="font-bold text-error-fg">{formatCurrency(prevCustomerGroup.subtotal.totalPending)}</div>
+                                  <div className="font-bold text-error-fg">{fcx(prevCustomerGroup.subtotal.totalPending)}</div>
                                 </div>
                                 <div>
                                   <div className="text-neutral-600">Balance:</div>
                                   <div className={`font-bold ${prevCustomerGroup.subtotal.balance < 0 ? 'text-success' : prevCustomerGroup.subtotal.balance > 0 ? 'text-text-primary' : 'text-neutral-700'}`}>
-                                    {formatBalanceShort(prevCustomerGroup.subtotal.balance)}
+                                    {fbx(prevCustomerGroup.subtotal.balance)}
                                   </div>
                                 </div>
                               </div>
@@ -1702,10 +1707,10 @@ const SalesLedgerPage = () => {
                           <div className="text-[12.5px] text-neutral-500">{entry.type === 'Return' ? 'Returns' : 'Bill'}</div>
                           <div className="text-[17px] font-semibold tabular-nums text-text-primary">
                             {entry.type === 'Sale'
-                              ? formatCurrency(entry.grandTotal || 0)
+                              ? fcx(entry.grandTotal || 0)
                               : entry.type === 'Return'
-                                ? formatCurrency(entry.grandTotal || 0)
-                                : formatCurrency(entry.realGotPayment || 0)}
+                                ? fcx(entry.grandTotal || 0)
+                                : fcx(entry.realGotPayment || 0)}
                           </div>
                         </div>
                         <div className="text-right">
@@ -1714,20 +1719,20 @@ const SalesLedgerPage = () => {
    (entry.type === 'Sale' ? (entry.realPending ?? 0) : (entry.customerBalance ?? 0)) > 0 ? 'text-text-primary' :
    'text-neutral-900'
                             }`}>
-                            {formatBalanceShort(entry.type === 'Sale' ? (entry.realPending ?? 0) : (entry.customerBalance ?? 0))}
+                            {fbx(entry.type === 'Sale' ? (entry.realPending ?? 0) : (entry.customerBalance ?? 0))}
                           </div>
                         </div>
                       </div>
 
                       <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-neutral-500">
                         {(entry.vatTotal > 0 && entry.type !== 'Payment') && (
-                          <span>VAT <b className="font-semibold tabular-nums text-neutral-700">{formatCurrency(entry.vatTotal)}</b></span>
+                          <span>VAT <b className="font-semibold tabular-nums text-neutral-700">{fcx(entry.vatTotal)}</b></span>
                         )}
                         <span>
                           Paid <b className="font-semibold tabular-nums text-neutral-700">
                             {entry.type === 'Sale'
-                              ? (entry.paidAmount > 0 ? formatCurrency(entry.paidAmount) : '-')
-                              : entry.type === 'Return' ? '-' : formatCurrency(entry.realGotPayment || 0)}
+                              ? (entry.paidAmount > 0 ? fcx(entry.paidAmount) : '-')
+                              : entry.type === 'Return' ? '-' : fcx(entry.realGotPayment || 0)}
                           </b>
                         </span>
                         {entry.type === 'Sale' && entry.realPending > 0 && (
@@ -1771,20 +1776,20 @@ const SalesLedgerPage = () => {
                             <div className="grid grid-cols-2 gap-2 text-xs">
                               <div>
                                 <div className="text-neutral-600">Sales:</div>
-                                <div className="font-bold text-primary-700">{formatCurrency(customerGroup.subtotal.totalSales)}</div>
+                                <div className="font-bold text-primary-700">{fcx(customerGroup.subtotal.totalSales)}</div>
                               </div>
                               <div>
                                 <div className="text-neutral-600">Paid:</div>
-                                <div className="font-bold text-success-fg">{formatCurrency(customerGroup.subtotal.totalPayments)}</div>
+                                <div className="font-bold text-success-fg">{fcx(customerGroup.subtotal.totalPayments)}</div>
                               </div>
                               <div>
                                 <div className="text-neutral-600">Pending:</div>
-                                <div className="font-bold text-error-fg">{formatCurrency(customerGroup.subtotal.totalPending)}</div>
+                                <div className="font-bold text-error-fg">{fcx(customerGroup.subtotal.totalPending)}</div>
                               </div>
                               <div>
                                 <div className="text-neutral-600">Balance:</div>
                                 <div className={`font-bold ${customerGroup.subtotal.balance < 0 ? 'text-success' : customerGroup.subtotal.balance > 0 ? 'text-text-primary' : 'text-neutral-700'}`}>
-                                  {formatBalanceShort(customerGroup.subtotal.balance)}
+                                  {fbx(customerGroup.subtotal.balance)}
                                 </div>
                               </div>
                             </div>

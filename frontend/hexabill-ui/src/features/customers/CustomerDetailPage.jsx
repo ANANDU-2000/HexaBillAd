@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { moneyText } from '../../components/ui/Money'
 import { useParams, useNavigate, Link, useLocation } from 'react-router-dom'
 import { ArrowLeft, Edit, Mail, Phone, MapPin, DollarSign, Calendar, FileText, TrendingUp, TrendingDown, RefreshCw, CreditCard, ShieldAlert } from 'lucide-react'
 import { buildCustomerLedgerHref } from '../../utils/customerLedgerUrl'
@@ -11,6 +12,9 @@ import StatStrip from '../../components/ui/StatStrip'
 import { localDateString } from '../../utils/dateFormat'
 import { navigationUrl } from '../../utils/shopLocation'
 import LegacyInvoiceDetailModal from '../../components/LegacyInvoiceDetailModal'
+
+const fcx = (v) => moneyText(formatCurrency(v))
+const fbx = (v) => moneyText(formatBalanceShort(v))
 
 const CustomerDetailPage = () => {
   const { id } = useParams()
@@ -237,7 +241,7 @@ const CustomerDetailPage = () => {
                     <p className="text-xs text-neutral-500">{new Date(entry.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
                   </div>
                   <p className={`text-sm font-semibold tabular-nums ${entry.balance > 0 ? 'text-text-primary' : entry.balance < 0 ? 'text-accent' : 'text-neutral-900'}`}>
-                    {formatBalanceShort(entry.balance)}
+                    {fbx(entry.balance)}
                   </p>
                 </div>
                 <p className="text-sm text-neutral-700 break-words">{entry.reference || entry.remarks || '—'}</p>
@@ -271,13 +275,13 @@ const CustomerDetailPage = () => {
                     <td className="px-4 py-3 whitespace-nowrap text-sm text-neutral-900">{entry.reference || '-'}</td>
                     <td className="px-4 py-3 text-sm text-neutral-900">{entry.remarks || '-'}</td>
                     <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-neutral-900">
-                      {entry.debit > 0 ? formatCurrency(entry.debit) : '-'}
+                      {entry.debit > 0 ? fcx(entry.debit) : '-'}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-success">
-                      {entry.credit > 0 ? formatCurrency(entry.credit) : '-'}
+                      {entry.credit > 0 ? fcx(entry.credit) : '-'}
                     </td>
                     <td className={`px-4 py-3 whitespace-nowrap text-sm text-right font-medium ${entry.balance > 0 ? 'text-text-primary' : entry.balance < 0 ? 'text-success' : 'text-neutral-900'}`}>
-                      {formatBalanceShort(entry.balance)}
+                      {fbx(entry.balance)}
                     </td>
                   </tr>
                 ))}
@@ -441,10 +445,10 @@ const CustomerDetailPage = () => {
                   <tr key={inv.id} className="hover:bg-neutral-50">
                     <td className="px-3 py-2 font-medium text-neutral-900">#{inv.legacyInvoiceNumber}</td>
                     <td className="px-3 py-2 text-neutral-600">{new Date(inv.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
-                    <td className="px-3 py-2 text-right font-medium text-neutral-900">{formatCurrency(inv.grandTotal)}</td>
-                    <td className="px-3 py-2 text-right text-emerald-600 font-medium">{formatCurrency(inv.paidAmount)}</td>
+                    <td className="px-3 py-2 text-right font-medium text-neutral-900">{fcx(inv.grandTotal)}</td>
+                    <td className="px-3 py-2 text-right text-neutral-700 font-medium">{fcx(inv.paidAmount)}</td>
                     <td className={`px-3 py-2 text-right font-bold ${inv.outstandingCalculated > 0.005 ? 'text-rose-600' : 'text-slate-500'}`}>
-                      {inv.outstandingCalculated > 0.005 ? formatCurrency(inv.outstandingCalculated) : 'AED 0.00'}
+                      {inv.outstandingCalculated > 0.005 ? fcx(inv.outstandingCalculated) : 'AED 0.00'}
                     </td>
                     <td className="px-3 py-2 text-center">
                       <span className={`inline-flex px-1.5 py-0.5 rounded text-xs font-medium ${

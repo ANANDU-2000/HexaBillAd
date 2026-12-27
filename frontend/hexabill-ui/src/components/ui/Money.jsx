@@ -8,6 +8,25 @@ export function formatMoneyNumber(value, decimals = 2) {
   return safe.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
 }
 
+// "1,234.56 AED", "AED 1,234.56", "-12.00 AED", "50.00 AED credit": currency text that screens build
+// with formatCurrency. Matched exactly, so labels and sentences are never touched.
+const MONEY_TEXT = /^\s*(AED\s*)?([-\u2212])?\s*(\d{1,3}(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)\s*(AED)?(\s+credit)?\s*$/
+
+/** Turn a plain currency string into the shared figure style; anything else is returned as it is. */
+export function moneyText(node) {
+  if (typeof node !== 'string') return node
+  const m = node.match(MONEY_TEXT)
+  if (!m || (!m[1] === !m[4])) return node
+  const amount = Number(m[3].replace(/,/g, '')) * (m[2] ? -1 : 1)
+  const decimals = (m[3].split('.')[1] || '').length
+  return (
+    <>
+      <Money value={amount} decimals={decimals} />
+      {m[5] ? <span className="ms-1 text-[0.6em] font-medium text-neutral-500">credit</span> : null}
+    </>
+  )
+}
+
 export default function Money({ value, currency = 'AED', decimals = 2, className = '', codeClassName = '', signed = false }) {
   const n = Number(value)
   const safe = Number.isFinite(n) ? n : 0

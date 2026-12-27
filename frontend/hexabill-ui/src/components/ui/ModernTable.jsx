@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import { useState, isValidElement, cloneElement } from 'react'
+import { moneyText } from './Money'
+
+const MONEYISH = /AED/
 import { ChevronDown, ChevronUp, ChevronsUpDown, ChevronLeft, ChevronRight } from 'lucide-react'
 import EmptyState from './EmptyState'
 import { TableSkeleton } from './TableSkeleton'
@@ -112,7 +115,13 @@ const ModernTable = ({
     : data
 
   const keyOf = (row, index) => (typeof rowKey === 'function' ? rowKey(row) : row[rowKey]) ?? index
-  const cell = (column, row) => (column.render ? column.render(row) : row[column.key])
+  // Currency text in a cell ("88.46 AED") gets the shared figure style: small grey AED, tabular digits.
+  const cell = (column, row) => {
+    const v = column.render ? column.render(row) : row[column.key]
+    if (typeof v === 'string') return moneyText(v)
+    if (isValidElement(v) && typeof v.props?.children === 'string' && MONEYISH.test(v.props.children)) return cloneElement(v, undefined, moneyText(v.props.children))
+    return v
+  }
 
   if (loading) return <TableSkeleton rows={8} />
 
