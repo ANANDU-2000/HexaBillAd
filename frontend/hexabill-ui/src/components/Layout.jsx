@@ -33,13 +33,17 @@ import { connectionManager } from '../services/connectionManager'
 import { isAdminOrOwner } from '../utils/roles'
 import { isSystemAdmin } from '../utils/superAdmin'  // Super Admin checking
 import { useBranding } from '../tenant/TenantBrandingContext'
-import { visibleSidebar, isItemActive } from '../navigation/moreMenuConfig'
+import { visibleSidebar, isItemActive, MORE_MENU_GROUPS } from '../navigation/moreMenuConfig'
 import { navTileColor } from '../navigation/navTiles'
 import { scheduler } from '../services/scheduler'
 
 // One width drives the rail, the content padding and the top-bar offset, so the three can never drift apart.
 const NAV_RAIL_PX = 92
 const NAV_EXPANDED_PX = 232
+
+const SHELL_NO_BACK = new Set(['/', '/login', '/more', ...MORE_MENU_GROUPS.flatMap((g) => g.items.map((i) => i.href))])
+// Detail and editor pages draw their own labelled back link at the top of the page.
+const OWN_BACK_LINK = /^\/(quotations|agreements|salary-certificates)\/(new|\d+)(\/|$)|^\/returns\/create|^\/(customers|products|suppliers|branches|routes|delivery-notes)\/[^/]+\/?$/
 
 const Layout = () => {
   const { user, logout, impersonatedTenantId, stopImpersonation } = useAuth()
@@ -357,7 +361,10 @@ const Layout = () => {
 
   // Global back control (phone + tablet top bars). Real history first; falls back to the parent route
   // so a page opened from a link or after a reload still has a way back.
-  const showShellBack = !['/dashboard', '/pos', '/', '/login', '/ledger'].includes(location.pathname)
+  // A page reached from the sidebar has no back arrow: the sidebar is how you move between them, and a
+  // history arrow there could jump anywhere. Editors and New return show their own labelled link
+  // ("Back to quotations"), so the shell arrow would be a second back control doing the same job.
+  const showShellBack = !SHELL_NO_BACK.has(location.pathname) && !OWN_BACK_LINK.test(location.pathname)
   const goBack = () => {
     if (window.history.state && window.history.state.idx > 0) {
       navigate(-1)
