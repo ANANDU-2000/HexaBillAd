@@ -823,14 +823,14 @@ const VatReturnPage = () => {
               <option key={y} value={y}>{y}</option>
             ))}
           </select>
-          <div className="inline-flex shrink-0 rounded-xl bg-neutral-100 p-1" role="radiogroup" aria-label="Period" onClickCapture={() => setCustomOpen(false)}>
+          <div className="inline-flex shrink-0 rounded-xl bg-neutral-100 p-1 max-sm:flex max-sm:w-full max-sm:justify-between" role="radiogroup" aria-label="Period" onClickCapture={() => setCustomOpen(false)}>
           {[1, 2, 3, 4].map(q => (
             <button
               key={q}
               type="button"
               aria-pressed={activePreset === `Q${q}`}
               onClick={() => handlePeriodPreset(`Q${q}`)}
-              className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition-colors ${!customOpen && activePreset === `Q${q}` ? 'bg-white text-neutral-900 shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'text-neutral-600 hover:text-neutral-900'}`}
+              className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3.5 text-sm font-medium max-sm:px-2 transition-colors ${!customOpen && activePreset === `Q${q}` ? 'bg-white text-neutral-900 shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'text-neutral-600 hover:text-neutral-900'}`}
             >
               Q{q}
             </button>
@@ -839,7 +839,7 @@ const VatReturnPage = () => {
             type="button"
             aria-pressed={activePreset === 'thisYear'}
             onClick={() => handlePeriodPreset('thisYear')}
-            className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition-colors ${!customOpen && activePreset === 'thisYear' ? 'bg-white text-neutral-900 shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'text-neutral-600 hover:text-neutral-900'}`}
+            className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3.5 text-sm font-medium max-sm:px-2 transition-colors ${!customOpen && activePreset === 'thisYear' ? 'bg-white text-neutral-900 shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'text-neutral-600 hover:text-neutral-900'}`}
           >
             Full year
           </button>
@@ -847,7 +847,7 @@ const VatReturnPage = () => {
             type="button"
             aria-pressed={showCustom}
             onClick={() => setCustomOpen(true)}
-            className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition-colors ${showCustom ? 'bg-white text-neutral-900 shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'text-neutral-600 hover:text-neutral-900'}`}
+            className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3.5 text-sm font-medium max-sm:px-2 transition-colors ${showCustom ? 'bg-white text-neutral-900 shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'text-neutral-600 hover:text-neutral-900'}`}
           >
             Custom
           </button>
@@ -1340,10 +1340,10 @@ const VatReturnPage = () => {
                 <p className="text-neutral-600 py-4 rounded-lg bg-neutral-50 border border-neutral-200 px-4 mb-4">No data for this period.</p>
               )}
               <div className="overflow-x-auto">
-                <table className="min-w-full text-sm border border-neutral-200 rounded-lg">
+                <table className="min-w-full text-sm border border-neutral-200 rounded-lg max-sm:text-[13px] max-sm:[&_td]:px-2 max-sm:[&_th]:px-2">
                   <thead>
                     <tr className="bg-neutral-50">
-                      <th className="px-3 py-2 text-left font-medium text-neutral-700 border-b border-neutral-200">S#</th>
+                      <th className="px-3 py-2 text-left font-medium text-neutral-700 border-b border-neutral-200 max-sm:hidden">S#</th>
                       <th className="px-3 py-2 text-left font-medium text-neutral-700 border-b border-neutral-200">Description</th>
                       <th className="px-3 py-2 text-right font-medium text-neutral-700 border-b border-neutral-200">Amount (AED)</th>
                       <th className="px-3 py-2 text-right font-medium text-neutral-700 border-b border-neutral-200">VAT (AED)</th>
@@ -1351,22 +1351,22 @@ const VatReturnPage = () => {
                   </thead>
                   <tbody className="divide-y divide-neutral-100">
                     <tr>
-                      <td className="px-3 py-2 font-medium">1</td>
+                      <td className="px-3 py-2 font-medium max-sm:hidden">1</td>
                       <td className="px-3 py-2 text-neutral-700">Standard-rated sales</td>
                       <td className="px-3 py-2 text-right font-medium">{formatCurrency(standardOutputNet)}</td>
                       <td className="px-3 py-2 text-right font-medium">{formatCurrency(standardOutputVat)}</td>
                     </tr>
                     <tr>
-                      <td className="px-3 py-2 font-medium">2</td>
+                      <td className="px-3 py-2 font-medium max-sm:hidden">2</td>
                       <td className="px-3 py-2 text-neutral-700">Total Purchase and Expense (net)</td>
                       <td className="px-3 py-2 text-right font-medium">{formatCurrency(totalInputNet || totalPurchasesNet + totalExpensesNet)}</td>
                       <td className="px-3 py-2 text-right font-medium">{formatCurrency(recoverableInputVat)}</td>
                     </tr>
                     <tr className="bg-neutral-50 font-semibold">
-                      <td className="px-3 py-2 font-medium">3</td>
+                      <td className="px-3 py-2 font-medium max-sm:hidden">3</td>
                       <td className="px-3 py-2 font-medium">Net VAT to Pay / Refundable</td>
                       <td className="px-3 py-2 text-right font-medium" colSpan="2">
-                        <span className={netVatPayable >= 0 ? 'text-error-fg font-bold' : 'text-success-fg font-bold'}>
+                        <span className="font-bold text-text-primary">
                           {formatCurrency(Math.abs(netVatPayable))}
                           {netVatPayable >= 0 ? ' (Payable)' : ' (Receivable)'}
                         </span>

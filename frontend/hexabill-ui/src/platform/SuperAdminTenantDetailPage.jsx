@@ -56,7 +56,7 @@ import ConfirmDangerModal from '../components/ConfirmDangerModal'
 import { isValidTenantSlug } from '../tenant/tenantHost'
 import { localDateString } from '../utils/dateFormat'
 import { useConfirmDialog } from '../hooks/useConfirmDialog'
-import { TabNavigation } from '../components/ui'
+import { TabNavigation, RowMenu } from '../components/ui'
 import ErrorState from '../components/ui/ErrorState'
 import { copyText } from '../utils/clipboard.js'
 
@@ -1118,35 +1118,51 @@ const SuperAdminTenantDetailPage = () => {
             </button>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-neutral-200">
-              <thead className="bg-neutral-50">
-                <tr>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 ">Name</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 ">Email</th>
-                  <th className="px-6 py-3 text-left text-xs font-medium text-neutral-500 ">Role</th>
-                  <th className="px-6 py-3 text-right text-xs font-medium text-neutral-500 ">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-neutral-200">
-                {tenant.users?.map((user) => (
-                  <tr key={user.id}>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-neutral-900">{user.name}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-neutral-500">{user.email}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-neutral-500">{user.role}</td>
-                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                      <div className="flex justify-end space-x-2">
-                        <button onClick={() => { setSelectedUser(user); setUserFormData({ name: user.name, role: user.role, phone: user.phone || '' }); setShowEditUserModal(true); }} className="text-primary-600 hover:text-primary-900"><Edit className="h-4 w-4" /></button>
-                        <button onClick={() => { setSelectedUser(user); setShowPasswordModal(true); }} title="Reset Password" className="text-success hover:text-green-900"><CheckCircle2 className="h-4 w-4" /></button>
-                        <button onClick={() => handleForceLogout(user.id, user.name)} title="Force Logout" className="text-warning hover:text-warning-fg"><LogOut className="h-4 w-4" /></button>
-                        <button onClick={() => handleDeleteUser(user.id)} className="text-error hover:text-red-900"><Trash2 className="h-4 w-4" /></button>
+          {(() => {
+            const userMenu = (user) => [
+              { label: 'Edit user', icon: Edit, onClick: () => { setSelectedUser(user); setUserFormData({ name: user.name, role: user.role, phone: user.phone || '' }); setShowEditUserModal(true) } },
+              { label: 'Reset password', icon: CheckCircle2, onClick: () => { setSelectedUser(user); setShowPasswordModal(true) } },
+              { label: 'Sign out everywhere', icon: LogOut, onClick: () => handleForceLogout(user.id, user.name) },
+              { label: 'Delete user', icon: Trash2, danger: true, separatorBefore: true, onClick: () => handleDeleteUser(user.id) },
+            ]
+            return (
+              <>
+                <ul className="divide-y divide-black/[0.06] md:hidden" aria-label="Users">
+                  {tenant.users?.map((user) => (
+                    <li key={user.id} className="flex items-center justify-between gap-3 py-3">
+                      <div className="min-w-0">
+                        <p className="truncate text-[15px] font-medium text-text-primary">{user.name}</p>
+                        <p className="truncate text-[13px] text-neutral-500">{user.email} · {user.role}</p>
                       </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                      <RowMenu label={`Actions for ${user.name}`} items={userMenu(user)} />
+                    </li>
+                  ))}
+                </ul>
+                <div className="overflow-x-auto max-md:hidden">
+                  <table className="min-w-full divide-y divide-neutral-200">
+                    <thead>
+                      <tr>
+                        <th className="px-4 py-3 text-left text-[13px] font-medium text-neutral-500">Name</th>
+                        <th className="px-4 py-3 text-left text-[13px] font-medium text-neutral-500">Email</th>
+                        <th className="px-4 py-3 text-left text-[13px] font-medium text-neutral-500">Role</th>
+                        <th className="px-4 py-3 text-right text-[13px] font-medium text-neutral-500"><span className="sr-only">Actions</span></th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-neutral-100">
+                      {tenant.users?.map((user) => (
+                        <tr key={user.id}>
+                          <td className="px-4 py-3 whitespace-nowrap text-sm font-medium text-neutral-900">{user.name}</td>
+                          <td className="px-4 py-3 whitespace-nowrap text-sm text-neutral-600">{user.email}</td>
+                          <td className="px-4 py-3 whitespace-nowrap text-sm text-neutral-600">{user.role}</td>
+                          <td className="px-4 py-3 text-right"><RowMenu label={`Actions for ${user.name}`} items={userMenu(user)} /></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )
+          })()}
         </div>
       )}
 

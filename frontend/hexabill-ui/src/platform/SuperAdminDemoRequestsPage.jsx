@@ -124,13 +124,13 @@ const SuperAdminDemoRequestsPage = () => {
   }
 
   const columns = [
-    { key: 'companyName', label: 'Company', render: (row) => <div className="font-medium">{row.companyName}</div> },
-    { key: 'contactName', label: 'Contact', render: (row) => row.contactName },
+    { key: 'companyName', label: 'Company', mobile: 'title', render: (row) => <div className="font-medium">{row.companyName}</div> },
+    { key: 'contactName', label: 'Contact', mobile: 'meta', render: (row) => row.contactName },
     { key: 'email', label: 'Email', render: (row) => <div className="flex items-center gap-1"><Mail className="w-4 h-4" />{row.email}</div> },
     { key: 'whatsapp', label: 'WhatsApp', render: (row) => row.whatsApp ? <div className="flex items-center gap-1"><Phone className="w-4 h-4" />{row.whatsApp}</div> : '-' },
     { key: 'country', label: 'Country', render: (row) => <div className="flex items-center gap-1"><Globe className="w-4 h-4" />{row.country}</div> },
     { key: 'industry', label: 'Industry', render: (row) => row.industry },
-    { key: 'status', label: 'Status', render: (row) => getStatusBadge(row.status) },
+    { key: 'status', label: 'Status', mobile: 'trailingSub', render: (row) => getStatusBadge(row.status) },
     { key: 'createdAt', label: 'Date', render: (row) => new Date(row.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) },
     {
       key: 'actions',
@@ -209,8 +209,9 @@ const SuperAdminDemoRequestsPage = () => {
         </div>
       </div>
 
-      <div className="bg-white rounded-lg shadow overflow-hidden">
+      <div>
         <ModernTable
+          mobileCards
           columns={columns}
           data={demoRequests}
           loading={loading}

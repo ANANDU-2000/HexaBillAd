@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
+import { PhonePicker } from './Segmented'
 
 /**
  * Underline tabs. One row at every width: on phones the row scrolls sideways inside itself instead of wrapping.
@@ -37,8 +38,15 @@ const TabNavigation = ({ tabs, activeTab, onChange, className = '', ariaLabel = 
     none: 'none',
   }[fade]
 
+  const phonePicker = tabs.reduce((w, t) => w + String(t.label ?? '').length * 8 + 30, 0) > 340
   return (
-    <div className={`border-b border-surface-border ${className}`}>
+    <>
+    {phonePicker && (
+      <div className={`sm:hidden ${className}`}>
+        <PhonePicker label={ariaLabel} value={activeTab} onChange={onChange} options={tabs.map((t) => ({ value: t.id, label: t.label, count: typeof t.badge === 'number' ? t.badge : undefined }))} />
+      </div>
+    )}
+    <div className={`border-b border-surface-border ${phonePicker ? 'max-sm:hidden' : ''} ${className}`}>
       <nav
         ref={navRef}
         onScroll={measure}
@@ -75,6 +83,7 @@ const TabNavigation = ({ tabs, activeTab, onChange, className = '', ariaLabel = 
         })}
       </nav>
     </div>
+    </>
   )
 }
 

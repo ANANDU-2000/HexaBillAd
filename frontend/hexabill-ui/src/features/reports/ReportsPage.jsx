@@ -1,3 +1,4 @@
+import { PhonePicker } from '../../components/ui/Segmented'
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { Link, useSearchParams, useNavigate, useLocation } from 'react-router-dom'
 import { buildCustomerLedgerCollectHref, buildCustomerLedgerHref } from '../../utils/customerLedgerUrl'
@@ -1559,7 +1560,11 @@ const ReportsPage = () => {
 
       {/* Period as a segmented control (scrolls sideways on phones) + one Filters button. Everything applies as soon as it changes. */}
       <div className="flex shrink-0 items-center gap-2 border-t border-neutral-100 pt-3">
-        <div className="flex min-w-0 flex-1"><div role="group" aria-label="Period" className="scrollbar-hide inline-flex min-w-0 max-w-full gap-0.5 overflow-x-auto rounded-[10px] bg-[rgba(118,118,128,0.12)] p-0.5">
+        <div className="flex min-w-0 flex-1">{(() => {
+          const opts = [['today', 'Today'], ['yesterday', 'Yesterday'], ['last7', '7 days'], ['month', 'This month'], ['lastMonth', 'Last month'], ['year', 'This year']]
+          const cur = opts.find(([id]) => { const r = periodPresets.find((x) => x.id === id)?.range(); return r && r.from === dateRange.from && r.to === dateRange.to })?.[0] ?? ''
+          return <PhonePicker label="Period" value={cur} onChange={(id) => { const r = periodPresets.find((x) => x.id === id)?.range(); if (r) setDateRange(r) }} options={[...(cur ? [] : [{ value: '', label: 'Custom dates' }]), ...opts.map(([value, label]) => ({ value, label }))]} />
+        })()}<div role="group" aria-label="Period" className="scrollbar-hide inline-flex min-w-0 max-w-full gap-0.5 overflow-x-auto rounded-[10px] bg-[rgba(118,118,128,0.12)] p-0.5 max-sm:hidden">
           {[['today', 'Today'], ['yesterday', 'Yesterday'], ['last7', '7 days'], ['month', 'This month'], ['lastMonth', 'Last month'], ['year', 'This year']].map(([id, label]) => {
             const r = periodPresets.find((x) => x.id === id)?.range()
             const active = !!r && r.from === dateRange.from && r.to === dateRange.to

@@ -1,3 +1,4 @@
+import { PhonePicker } from '../../components/ui/Segmented'
 import { useState, useEffect, useLayoutEffect, useRef } from 'react'
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import { buildCustomerLedgerHref } from '../../utils/customerLedgerUrl'
@@ -623,7 +624,13 @@ const DashboardTally = () => {
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <h1 className="sr-only md:hidden">Dashboard</h1>
                 <div className="flex min-w-0 items-center gap-2">
-                    <div className="hb-seg min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-none">
+                    <PhonePicker
+                        label="Period"
+                        value={dateRange}
+                        onChange={(v) => (v === 'custom' ? selectCustom() : applyPeriod(v))}
+                        options={[{ value: 'today', label: 'Today' }, { value: 'week', label: 'Week' }, { value: 'last30', label: '30 Days' }, { value: 'month', label: 'Month' }, { value: 'lastMonth', label: 'Last Month' }, { value: 'allTime', label: 'All Time' }, { value: 'custom', label: 'Custom' }]}
+                    />
+                    <div className="hb-seg min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-none max-sm:hidden">
                         <button type="button" onClick={() => applyPeriod('today')} className={`${periodChip(dateRange === 'today')} shrink-0 whitespace-nowrap`} aria-pressed={dateRange === 'today'}>Today</button>
                         <button type="button" onClick={() => applyPeriod('week')} className={`${periodChip(dateRange === 'week')} shrink-0 whitespace-nowrap`} aria-pressed={dateRange === 'week'}>Week</button>
                         <button type="button" onClick={() => applyPeriod('last30')} className={`${periodChip(dateRange === 'last30')} shrink-0 whitespace-nowrap`} aria-pressed={dateRange === 'last30'}>30 Days</button>

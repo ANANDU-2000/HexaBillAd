@@ -206,7 +206,20 @@ const SuperAdminAuditLogsPage = () => {
       )}
 
       <div className="bg-white rounded-2xl shadow-card overflow-hidden">
-        <div className="overflow-x-auto">
+        <ul className="divide-y divide-black/[0.06] md:hidden" aria-label="Audit logs">
+          {logs.length === 0 && !error && <li className="px-4 py-10 text-center text-[14px] text-neutral-500">No audit logs yet</li>}
+          {logs.map((log) => (
+            <li key={log.id} className="px-4 py-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="truncate text-[15px] font-medium text-text-primary">{log.action ?? '—'}</span>
+                <span className="shrink-0 text-[12px] text-neutral-500">{log.createdAt ? new Date(log.createdAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'}</span>
+              </div>
+              <p className="mt-0.5 truncate text-[13px] text-neutral-600">{log.userName ?? '—'}{log.tenantId != null ? ` · company ${log.tenantId}` : ''}{log.entityType ? ` · ${log.entityType}${log.entityId != null ? ` #${log.entityId}` : ''}` : ''}</p>
+              {log.details && <p className="mt-0.5 line-clamp-2 text-[13px] text-neutral-500">{log.details}</p>}
+            </li>
+          ))}
+        </ul>
+        <div className="overflow-x-auto max-md:hidden">
           <table className="min-w-full divide-y divide-neutral-200">
             <thead className="bg-neutral-50">
               <tr>
@@ -231,7 +244,7 @@ const SuperAdminAuditLogsPage = () => {
               {logs.map((log) => (
                 <tr key={log.id} className="hover:bg-neutral-50">
                   <td className="px-4 py-3 text-sm text-neutral-600 whitespace-nowrap">
-                    {log.createdAt ? new Date(log.createdAt).toLocaleString() : '—'}
+                    {log.createdAt ? new Date(log.createdAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'}
                   </td>
                   <td className="px-4 py-3 text-sm text-neutral-600">{log.tenantId ?? '—'}</td>
                   <td className="px-4 py-3 text-sm font-medium text-neutral-800">{log.userName ?? '—'}</td>

@@ -1,3 +1,4 @@
+import { PhonePicker } from '../../components/ui/Segmented'
 import React, { useState, useEffect, useCallback, useMemo, Fragment } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ChevronRight, ChevronDown, RefreshCw, Download, Printer, FileText, AlertTriangle } from 'lucide-react'
@@ -63,6 +64,8 @@ function SummaryCard({ title, amount, valueClass = '', children }) {
     </div>
   )
 }
+
+const fmtIso = (iso) => { const d = iso ? new Date(`${iso}T00:00:00`) : null; return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : (iso || '') }
 
 export default function ProfitHistoryPage() {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -204,7 +207,8 @@ export default function ProfitHistoryPage() {
       </div>
 
       <div className="space-y-2 print:hidden">
-        <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between"><div className="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-[10px] bg-[rgba(118,118,128,0.12)] p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Date range">
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between"><PhonePicker label="Date range" value={preset} onChange={setPreset} options={PRESETS.map((p) => ({ value: p.id, label: p.label }))} />
+        <div className="inline-flex max-w-full gap-0.5 overflow-x-auto rounded-[10px] bg-[rgba(118,118,128,0.12)] p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-sm:hidden" role="group" aria-label="Date range">
           {PRESETS.map((p) => (
             <button key={p.id} type="button" onClick={() => setPreset(p.id)} className={pill(preset === p.id)} aria-pressed={preset === p.id}>{p.label}</button>
           ))}
@@ -222,7 +226,7 @@ export default function ProfitHistoryPage() {
           )}
 
         </div></div>
-        <p className="text-xs text-neutral-500">UAE business dates: {from === to ? from : `${from} to ${to}`}</p>
+        <p className="text-xs text-neutral-500">UAE business dates: {from === to ? fmtIso(from) : `${fmtIso(from)} to ${fmtIso(to)}`}</p>
       </div>
 
 

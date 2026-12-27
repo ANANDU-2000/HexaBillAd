@@ -252,7 +252,35 @@ export default function ReturnCreatePage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <ul className="divide-y divide-black/[0.06] md:hidden" aria-label="Items on this invoice">
+          {lines.map((line, idx) => {
+            const q = typeof line.returnQty === 'number' ? line.returnQty : (line.returnQty === '' ? 0 : Number(line.returnQty) || 0)
+            return (
+              <li key={line.saleItemId} className="px-4 py-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[15px] font-medium text-text-primary">{line.productName}</p>
+                    <p className="text-[13px] text-neutral-500">Sold {line.soldQty} {line.unitType} · {formatCurrency(line.unitPrice)} each</p>
+                  </div>
+                  <p className="shrink-0 text-[15px] font-semibold tabular-nums">{formatCurrency(q * line.unitPrice)}</p>
+                </div>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  <label className="text-[13px] text-neutral-500">Return qty{line.alreadyReturned > 0 ? ` (max ${line.maxReturnable})` : ''}
+                    <input type="number" min={0} max={line.maxReturnable} value={line.returnQty} onChange={e => updateLine(idx, 'returnQty', e.target.value)}
+                      className="mt-1 block w-full min-h-[44px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-right text-[15px] tabular-nums text-text-primary" />
+                  </label>
+                  <label className="text-[13px] text-neutral-500">Condition
+                    <select value={line.condition} onChange={e => updateLine(idx, 'condition', e.target.value)}
+                      className="mt-1 block w-full min-h-[44px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px] text-text-primary">
+                      {CONDITION_OPTIONS.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
+                    </select>
+                  </label>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+        <div className="overflow-x-auto max-md:hidden">
           <table className="min-w-full divide-y divide-neutral-200">
             <thead>
               <tr>

@@ -101,7 +101,25 @@ const SuperAdminErrorLogsPage = () => {
       )}
 
       <div className="bg-white rounded-2xl shadow-card overflow-hidden">
-        <div className="overflow-x-auto">
+        <ul className="divide-y divide-black/[0.06] md:hidden" aria-label="Error logs">
+          {logs.length === 0 && !error && <li className="px-4 py-10 text-center text-[14px] text-neutral-500">No error logs in the last batch</li>}
+          {logs.map((log) => (
+            <li key={log.id} className="px-4 py-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="rounded bg-red-100 px-2 py-0.5 text-[12px] font-medium text-red-800">{log.errorCode || '—'}</span>
+                <span className="text-[12px] text-neutral-500">{log.createdAt ? new Date(log.createdAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'}</span>
+              </div>
+              <p className="mt-1 line-clamp-2 text-[14px] text-text-primary">{log.message || '—'}</p>
+              <p className="mt-0.5 truncate font-mono text-[12px] text-neutral-500">{log.method || ''} {log.path || ''}{log.tenantName ? ` · ${log.tenantName}` : ''}</p>
+              {log.resolvedAt ? <p className="mt-1 text-[12px] text-neutral-500">Resolved</p> : (
+                <button type="button" onClick={() => handleResolve(log.id)} disabled={resolvingId === log.id} className="btn btn-secondary mt-2 min-h-[36px] px-3 text-[13px] disabled:opacity-50">
+                  <CheckCircle className="h-4 w-4" aria-hidden />{resolvingId === log.id ? 'Resolving…' : 'Resolve'}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+        <div className="overflow-x-auto max-md:hidden">
           <table className="min-w-full divide-y divide-neutral-200">
             <thead className="bg-neutral-50">
               <tr>
@@ -128,7 +146,7 @@ const SuperAdminErrorLogsPage = () => {
               {logs.map((log) => (
                 <tr key={log.id} className="hover:bg-neutral-50">
                   <td className="px-4 py-3 text-sm text-neutral-600 whitespace-nowrap">
-                    {log.createdAt ? new Date(log.createdAt).toLocaleString() : '—'}
+                    {log.createdAt ? new Date(log.createdAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'}
                   </td>
                   <td className="px-4 py-3 text-sm font-mono text-neutral-700 truncate max-w-[120px]" title={log.traceId}>{log.traceId || '—'}</td>
                   <td className="px-4 py-3 text-sm">
