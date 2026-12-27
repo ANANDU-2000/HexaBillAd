@@ -5,6 +5,7 @@ import { ChevronRight, ChevronDown, RefreshCw, Download, Printer, FileText, Aler
 import toast from 'react-hot-toast'
 import { profitAPI, salesAPI } from '../../services/index'
 import { formatCurrency } from '../../utils/currency'
+import { moneyText } from '../../components/ui/Money'
 import { useConfirmDialog } from '../../hooks/useConfirmDialog'
 import { LoadingCard } from '../../components/Loading'
 import CountUp from '../../components/ui/CountUp'
@@ -41,7 +42,7 @@ export function rangeForPreset(preset, today = dubaiToday()) {
   }
 }
 
-const money = (v) => formatCurrency(Number(v) || 0)
+const money = (v) => moneyText(formatCurrency(Number(v) || 0))
 const marginTone = (pct, hasWarning) => {
   if (pct >= 10 && !hasWarning) return 'bg-emerald-100 text-emerald-800'
   if (pct >= 3 && !hasWarning) return 'bg-warning-bg text-warning-fg'
@@ -71,7 +72,7 @@ export default function ProfitHistoryPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [askConfirm, confirmDialog] = useConfirmDialog()
   const urlPreset = searchParams.get('preset')
-  const preset = PRESETS.some((p) => p.id === urlPreset) ? urlPreset : (searchParams.get('from') ? 'custom' : 'today')
+  const preset = PRESETS.some((p) => p.id === urlPreset) ? urlPreset : (searchParams.get('from') ? 'custom' : 'month')
   const presetRange = preset !== 'custom' ? rangeForPreset(preset) : null
   const from = presetRange?.from || searchParams.get('from') || dubaiToday()
   const to = presetRange?.to || searchParams.get('to') || from
@@ -242,10 +243,10 @@ export default function ProfitHistoryPage() {
               {summary.returnsExclVat > 0 && <> · Returns: {money(summary.returnsExclVat)}</>}
             </SummaryCard>
             <SummaryCard title="Product cost (COGS)" amount={summary.totalCogsExclVat}>Verified Purchase Cost Basis</SummaryCard>
-            <SummaryCard title="Gross profit" amount={summary.grossProfit} valueClass={summary.grossProfit < 0 ? 'text-red-700' : 'text-text-primary'}>
+            <SummaryCard title="Gross profit" amount={summary.grossProfit} valueClass={summary.grossProfit < 0 ? 'text-error-fg' : 'text-text-primary'}>
               <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-bold ${summary.grossProfit < 0 ? 'bg-red-100 text-red-800' : 'bg-neutral-100 text-neutral-700'}`}>{summary.grossMarginPercent}% Margin</span>
             </SummaryCard>
-            <SummaryCard title="Net profit (after expenses)" amount={summary.netProfit} valueClass={summary.netProfit < 0 ? 'text-red-700' : 'text-slate-900'}>
+            <SummaryCard title="Net profit (after expenses)" amount={summary.netProfit} valueClass={summary.netProfit < 0 ? 'text-error-fg' : 'text-slate-900'}>
               Expenses: {summary.totalExpenses > 0 ? '-' : ''}{money(summary.totalExpenses)} · 5% Profit VAT: {money(summary.vatOnNetProfit5Percent)}
             </SummaryCard>
           </div>
@@ -302,17 +303,17 @@ export default function ProfitHistoryPage() {
                         <td className="hidden truncate p-2 lg:table-cell" title={inv.customerName}>{inv.customerName}</td>
                         <td className="whitespace-nowrap p-2 text-right tabular-nums">{money(inv.netSalesExclVat)}</td>
                         <td className="whitespace-nowrap p-2 text-right tabular-nums">{money(inv.totalCost)}</td>
-                        <td className={`whitespace-nowrap p-2 text-right font-bold tabular-nums ${inv.grossProfit > 0 ? 'text-emerald-700' : 'text-red-700'}`}>{money(inv.grossProfit)}</td>
+                        <td className={`whitespace-nowrap p-2 text-right font-bold tabular-nums ${inv.grossProfit > 0 ? 'text-success-fg' : 'text-error-fg'}`}>{money(inv.grossProfit)}</td>
                         <td className="p-2 text-right">
                           <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-bold ${marginTone(inv.marginPercent, inv.hasMarginWarning)}`}>{inv.marginPercent}%</span>
-                          {label && <span className="mt-0.5 block text-xs font-bold text-red-700">{label}</span>}
+                          {label && <span className="mt-0.5 block text-xs font-bold text-error-fg">{label}</span>}
                         </td>
                       </tr>
                       {open && (
                         <tr className="border-t border-slate-200">
                           <td colSpan={6} className="p-0">
                             <div className="border-t border-slate-200 bg-slate-50 p-3">
-                              {inv.warningReason && <p className="mb-2 text-sm font-bold text-red-700">{inv.warningReason}</p>}
+                              {inv.warningReason && <p className="mb-2 text-sm font-bold text-error-fg">{inv.warningReason}</p>}
                               <table className="w-full table-fixed text-left text-sm">
                                 <thead className="text-xs font-medium text-slate-600">
                                   <tr>
@@ -332,12 +333,12 @@ export default function ProfitHistoryPage() {
                                       <td className="py-2 text-right tabular-nums">{money(it.lineNetRevenue)}</td>
                                       <td className="py-2 text-right tabular-nums">
                                         {money(it.lineTotalCost)}
-                                        <span className={`mt-0.5 block text-xs font-semibold ${it.costDiffersFromLatestPurchase || it.costSource === 'Missing cost' ? 'text-red-700' : 'text-slate-500'}`}>{it.costSource}</span>
+                                        <span className={`mt-0.5 block text-xs font-semibold ${it.costDiffersFromLatestPurchase || it.costSource === 'Missing cost' ? 'text-error-fg' : 'text-slate-500'}`}>{it.costSource}</span>
                                         {it.costDiffersFromLatestPurchase && it.latestPurchaseUnitCostExclVat != null && (
-                                          <span className="block text-xs text-red-700">Latest purchase: {money(it.latestPurchaseUnitCostExclVat)} per {it.unit}</span>
+                                          <span className="block text-xs text-error-fg">Latest purchase: {money(it.latestPurchaseUnitCostExclVat)} per {it.unit}</span>
                                         )}
                                       </td>
-                                      <td className={`py-2 text-right font-bold tabular-nums ${it.lineProfit >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>{it.lineProfit >= 0 ? '+' : '-'}{money(Math.abs(it.lineProfit))}</td>
+                                      <td className={`py-2 text-right font-bold tabular-nums ${it.lineProfit >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>{it.lineProfit >= 0 ? '+' : '-'}{money(Math.abs(it.lineProfit))}</td>
                                       <td className="py-2 text-right tabular-nums">{it.lineMarginPercent}%</td>
                                     </tr>
                                   ))}

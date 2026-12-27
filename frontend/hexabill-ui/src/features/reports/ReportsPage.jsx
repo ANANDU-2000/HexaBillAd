@@ -2937,13 +2937,13 @@ const ReportsPage = () => {
                               {new Date(bill.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-neutral-900">
-                              {formatCurrency(bill.grandTotal)}
+                              {moneyText(formatCurrency(bill.grandTotal))}
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-neutral-600">
-                              {formatCurrency(bill.paidAmount)}
+                              {moneyText(formatCurrency(bill.paidAmount))}
                             </td>
                             <td className={`px-4 py-3 whitespace-nowrap text-sm text-right font-semibold ${(bill.daysOverdue ?? 0) > 0 ? 'text-error-fg' : 'text-text-primary'}`}>
-                              {formatCurrency(bill.balanceAmount)}
+                              {moneyText(formatCurrency(bill.balanceAmount))}
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap">
                               <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${bill.paymentStatus === 'Paid' ? 'bg-green-100 text-green-800' :
@@ -2990,10 +2990,10 @@ const ReportsPage = () => {
                             Total Outstanding:
                           </td>
                           <td className="px-4 py-3 text-right text-sm font-semibold text-success-fg">
-                            {formatCurrency(reportData.outstandingBills.reduce((sum, b) => sum + b.paidAmount, 0))}
+                            {moneyText(formatCurrency(reportData.outstandingBills.reduce((sum, b) => sum + b.paidAmount, 0)))}
                           </td>
                           <td className="px-4 py-3 text-right text-sm font-bold text-error-fg">
-                            {formatCurrency(reportData.outstandingBills.reduce((sum, b) => sum + b.balanceAmount, 0))}
+                            {moneyText(formatCurrency(reportData.outstandingBills.reduce((sum, b) => sum + b.balanceAmount, 0)))}
                           </td>
                           <td colSpan="3"></td>
                         </tr>
@@ -3026,15 +3026,15 @@ const ReportsPage = () => {
                           <div className="grid grid-cols-3 gap-2 text-sm">
                             <div>
                               <p className="text-xs text-neutral-500">Total</p>
-                              <p className="text-neutral-900 tabular-nums">{formatCurrency(bill.grandTotal)}</p>
+                              <p className="text-neutral-900 tabular-nums">{moneyText(formatCurrency(bill.grandTotal))}</p>
                             </div>
                             <div>
                               <p className="text-xs text-neutral-500">Paid</p>
-                              <p className="text-success-fg tabular-nums">{formatCurrency(bill.paidAmount)}</p>
+                              <p className="text-success-fg tabular-nums">{moneyText(formatCurrency(bill.paidAmount))}</p>
                             </div>
                             <div>
                               <p className="text-xs text-neutral-500">Balance</p>
-                              <p className="font-semibold text-error-fg tabular-nums">{formatCurrency(bill.balanceAmount)}</p>
+                              <p className="font-semibold text-error-fg tabular-nums">{moneyText(formatCurrency(bill.balanceAmount))}</p>
                             </div>
                           </div>
                           {bill.customerId && (
