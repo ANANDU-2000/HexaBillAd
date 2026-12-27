@@ -695,35 +695,35 @@ export default function QuotationEditorPage() {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 items-start">
         <div className="border rounded-lg bg-white p-2.5 space-y-2">
           <fieldset className="rounded-xl bg-neutral-50 p-3 space-y-2 [&>legend+*]:clear-both">
-            <legend className="float-left mb-1 w-full text-[13px] font-semibold text-neutral-800">Quotation details</legend>
+            <legend className="float-left mb-1 w-full text-[15px] font-semibold text-neutral-900"><span className="me-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-neutral-900 align-[1px] text-[11px] font-semibold text-white" aria-hidden>1</span>Quotation details</legend>
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
               <label className="text-xs space-y-1">
                 <span className="text-text-secondary">Date</span>
-                <input type="date" className="w-full min-h-11 md:min-h-0 border rounded px-2 py-1.5 text-sm" value={quoteDate} onChange={(e) => setQuoteDate(e.target.value)} />
+                <input type="date" className="w-full min-h-11 md:min-h-0 rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1.5 text-sm" value={quoteDate} onChange={(e) => setQuoteDate(e.target.value)} />
               </label>
               <label className="text-xs space-y-1">
                 <span className="text-text-secondary">Valid until</span>
-                <input type="date" min={quoteDate} className="w-full min-h-11 md:min-h-0 border rounded px-2 py-1.5 text-sm" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} />
+                <input type="date" min={quoteDate} className="w-full min-h-11 md:min-h-0 rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1.5 text-sm" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} />
               </label>
               <label className="text-xs space-y-1 col-span-2 lg:col-span-1">
                 <span className="text-text-secondary">Status</span>
-                <select className="w-full min-h-11 md:min-h-0 border rounded px-2 py-1.5 text-sm" value={status} onChange={(e) => setStatus(e.target.value)}>
+                <select className="w-full min-h-11 md:min-h-0 rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1.5 text-sm" value={status} onChange={(e) => setStatus(e.target.value)}>
                   {STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
                 </select>
               </label>
             </div>
             <label className="text-xs space-y-1 block">
               <span className="text-text-secondary">Subject (optional)</span>
-              <input aria-label="e.g. Supply of frozen meat" className="w-full min-h-11 md:min-h-0 border rounded px-2 py-1.5 text-sm" maxLength={300} value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="e.g. Supply of frozen meat" />
+              <input aria-label="e.g. Supply of frozen meat" className="w-full min-h-11 md:min-h-0 rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1.5 text-sm" maxLength={300} value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="e.g. Supply of frozen meat" />
             </label>
           </fieldset>
 
           <fieldset className="rounded-xl bg-neutral-50 p-3 space-y-2 [&>legend+*]:clear-both">
-            <legend className="float-left mb-1 w-full text-[13px] font-semibold text-neutral-800">Customer</legend>
+            <legend className="float-left mb-1 w-full text-[15px] font-semibold text-neutral-900"><span className="me-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-neutral-900 align-[1px] text-[11px] font-semibold text-white" aria-hidden>2</span>Customer</legend>
             <div className="relative">
               <label className="text-xs space-y-1 block">
                 <span className="text-text-secondary">Client name {customerId ? <span className="text-success-fg">· linked customer</span> : <span>· type to search saved customers</span>}</span>
-                <input aria-label="Customer or company name" className="w-full min-h-11 md:min-h-0 border rounded px-2 py-1.5 text-sm" value={customerName} onChange={(e) => onCustomerNameChange(e.target.value)} onBlur={() => setTimeout(() => setCustomerHits([]), 150)} placeholder="Customer or company name" autoComplete="off" />
+                <input aria-label="Customer or company name" className="w-full min-h-11 md:min-h-0 rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1.5 text-sm" value={customerName} onChange={(e) => onCustomerNameChange(e.target.value)} onBlur={() => setTimeout(() => setCustomerHits([]), 150)} placeholder="Customer or company name" autoComplete="off" />
               </label>
               {customerHits.length > 0 && (
                 <ul className="absolute z-20 left-0 right-0 mt-1 bg-white border rounded-md shadow-sm max-h-56 overflow-auto" role="listbox">
@@ -741,16 +741,16 @@ export default function QuotationEditorPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <label className="text-xs space-y-1 block">
                 <span className="text-text-secondary">Customer TRN</span>
-                <input aria-label="15-digit TRN" className="w-full min-h-11 md:min-h-0 border rounded px-2 py-1.5 text-sm" maxLength={50} inputMode="numeric" value={customerTrn} onChange={(e) => setCustomerTrn(e.target.value)} placeholder="15-digit TRN" />
+                <input aria-label="15-digit TRN" className="w-full min-h-11 md:min-h-0 rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1.5 text-sm" maxLength={50} inputMode="numeric" value={customerTrn} onChange={(e) => setCustomerTrn(e.target.value)} placeholder="15-digit TRN" />
               </label>
               <label className="text-xs space-y-1 block">
                 <span className="text-text-secondary">Phone</span>
-                <input className="w-full min-h-11 md:min-h-0 border rounded px-2 py-1.5 text-sm" maxLength={50} inputMode="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} />
+                <input className="w-full min-h-11 md:min-h-0 rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1.5 text-sm" maxLength={50} inputMode="tel" value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} />
               </label>
             </div>
             <label className="text-xs space-y-1 block">
               <span className="text-text-secondary">Address</span>
-              <textarea className="w-full border rounded px-2 py-1.5 text-sm" rows={2} value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} placeholder="Multi-line address" />
+              <textarea className="w-full rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1.5 text-sm" rows={2} value={customerAddress} onChange={(e) => setCustomerAddress(e.target.value)} placeholder="Multi-line address" />
             </label>
           </fieldset>
 
@@ -764,22 +764,22 @@ export default function QuotationEditorPage() {
             <legend className="sr-only">Letter text</legend>
             <label className="text-xs space-y-1 block">
               <span className="text-text-secondary">Salutation</span>
-              <input className="w-full min-h-11 md:min-h-0 border rounded px-2 py-1.5 text-sm" value={salutation} onChange={(e) => setSalutation(e.target.value)} />
+              <input className="w-full min-h-11 md:min-h-0 rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1.5 text-sm" value={salutation} onChange={(e) => setSalutation(e.target.value)} />
             </label>
             <label className="text-xs space-y-1 block">
               <span className="text-text-secondary">Intro</span>
-              <textarea className="w-full border rounded px-2 py-1.5 text-sm" rows={2} value={introLine} onChange={(e) => setIntroLine(e.target.value)} />
+              <textarea className="w-full rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1.5 text-sm" rows={2} value={introLine} onChange={(e) => setIntroLine(e.target.value)} />
             </label>
             <label className="text-xs space-y-1 block">
               <span className="text-text-secondary">Closing</span>
-              <textarea className="w-full border rounded px-2 py-1.5 text-sm" rows={2} value={closingLine} onChange={(e) => setClosingLine(e.target.value)} />
+              <textarea className="w-full rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1.5 text-sm" rows={2} value={closingLine} onChange={(e) => setClosingLine(e.target.value)} />
             </label>
           </fieldset>
           </details>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium">Line items</span>
+              <h2 className="text-[15px] font-semibold text-neutral-900"><span className="me-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-neutral-900 align-[1px] text-[11px] font-semibold text-white" aria-hidden>3</span>Line items</h2>
               <button type="button" onClick={addItem} className="hidden md:inline-flex items-center gap-1 px-2 min-h-9 text-sm text-primary">
                 <Plus className="w-4 h-4" /> Add
               </button>
@@ -794,7 +794,7 @@ export default function QuotationEditorPage() {
             <ul className="md:hidden space-y-2" aria-label="Line items">
               {items.map((row, idx) => {
                 const calc = calcQuoteLine(row.qty, row.unitPrice, row.vatRate || 5)
-                const field = 'w-full min-h-11 border rounded px-2 text-sm'
+                const field = 'w-full min-h-11 rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 text-sm'
                 return (
                   <li key={row.tempId ?? idx} className="border rounded-lg p-2 bg-slate-50 space-y-2">
                     <div className="flex items-center justify-between">
@@ -950,18 +950,18 @@ export default function QuotationEditorPage() {
 
           <label className="text-xs space-y-1 block max-w-[140px]">
             <span className="text-text-secondary">Discount</span>
-            <input type="number" step="0.01" className="w-full border rounded px-2 py-1.5 text-sm" value={discount} onChange={(e) => setDiscount(e.target.value)} />
+            <input type="number" step="0.01" className="w-full rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1.5 text-sm" value={discount} onChange={(e) => setDiscount(e.target.value)} />
           </label>
           <label className="text-xs space-y-1 block">
             <span className="flex items-center justify-between text-text-secondary">
               <span>Terms &amp; conditions (printed on the PDF)</span>
               <button type="button" onClick={saveTermsAsDefault} disabled={terms === defaults.terms} className="min-h-9 px-2 text-primary disabled:opacity-40">Save as my default</button>
             </span>
-            <textarea className="w-full border rounded px-2 py-1.5 text-sm" rows={4} value={terms} onChange={(e) => setTerms(e.target.value)} placeholder="1. Prices valid for 30 days.&#10;2. Payment terms..." />
+            <textarea className="w-full rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1.5 text-sm" rows={4} value={terms} onChange={(e) => setTerms(e.target.value)} placeholder="1. Prices valid for 30 days.&#10;2. Payment terms..." />
           </label>
           <label className="text-xs space-y-1 block">
             <span className="text-text-secondary">Notes</span>
-            <textarea className="w-full border rounded px-2 py-1.5 text-sm" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
+            <textarea className="w-full rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1.5 text-sm" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
           </label>
         </div>
 

@@ -38,6 +38,15 @@ const tenderLabel = (t) => {
   return t.status === 'PENDING' ? `${base} (pending)` : base
 }
 
+function StepHead({ n, id, title }) {
+  return (
+    <h2 id={id} className="flex items-center gap-2.5 text-[17px] font-semibold text-neutral-900">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-[13px] font-semibold text-white" aria-hidden>{n}</span>
+      <span><span className="sr-only">Step {n} of 3: </span>{title}</span>
+    </h2>
+  )
+}
+
 const DailyClosePage = () => {
   const { user } = useAuth()
   const { currency: tenantCurrency = 'AED' } = useBranding()
@@ -326,8 +335,8 @@ const DailyClosePage = () => {
   }
 
   return (
-    <div data-shell-hides-nav className="space-y-5 xl:grid xl:max-w-6xl xl:grid-cols-2 xl:items-start xl:gap-5 xl:space-y-0">
-      <div className="xl:col-span-2">
+    <div data-shell-hides-nav className="space-y-5">
+      <div>
         {returnTo && (
           <button
             type="button"
@@ -350,298 +359,309 @@ const DailyClosePage = () => {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 xl:col-span-2">
-        <label className="block text-sm">
-          <span className="font-medium text-neutral-700">Business date</span>
-          <input type="date" className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={businessDate} onChange={(e) => setBusinessDate(e.target.value)} />
-        </label>
-        <div className="text-sm">
-          <label className="block">
-            <span className="font-medium text-neutral-700">Opening cash ({cashUnit})</span>
-            <input
-              type="number"
-              step="0.01"
-              inputMode="decimal"
-              className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3"
-              value={openingCash}
-              onChange={(e) => { openingTouchedRef.current = true; setOpeningCash(e.target.value) }}
-              disabled={Boolean(closedForDate)}
-            />
-          </label>
-          {preview && !closedForDate && (
-            <p className="text-xs text-neutral-500 mt-1" data-testid="opening-source">
-              {preview.suggestedFromCloseId != null
-                ? <>From the close of {formatBusinessDay(preview.suggestedFromDate)} ({money(preview.suggestedOpeningCash)})</>
-                : <>No earlier close for this {branchParam ? 'branch' : 'scope'}. Enter the cash in the drawer at the start of the day.</>}
-            </p>
-          )}
-        </div>
-        {openingDiffers && !closedForDate && (
-          <label className="block text-sm sm:col-span-2 lg:col-span-3">
-            <span className="font-medium text-neutral-700">Why is opening cash different? <span className="text-error-fg">*</span></span>
-            <input
-              type="text"
-              maxLength={500}
-              aria-label="Why is opening cash different"
-              className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3"
-              value={openingCashReason}
-              onChange={(e) => setOpeningCashReason(e.target.value)}
-              placeholder={`Last close counted ${money(preview.suggestedOpeningCash)}`}
-            />
-            <span className="text-xs text-neutral-500 mt-1 block">Saved with the close and recorded in the audit log.</span>
-          </label>
-        )}
-        {branches?.length > 0 && (
-          <label className="block text-sm sm:col-span-2 lg:col-span-1">
-            <span className="block font-medium text-neutral-700">Branch (optional)</span>
-            <select className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={branchId} onChange={(e) => setBranchId(e.target.value)}>
-              <option value="">All branches (company cash)</option>
-              {branches.map((b) => (
-                <option key={b.id} value={String(b.id)}>{b.name}</option>
-              ))}
-            </select>
-            <p className="text-xs text-neutral-500 mt-1">Branch close counts sale cash for that branch only; supplier cash stays on company-wide close.</p>
-          </label>
-        )}
-      </div>
+      <div className="space-y-5 xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:items-start xl:gap-5 xl:space-y-0">
+        <div className="space-y-5">
+          <section className="space-y-3 rounded-2xl bg-white p-4 shadow-card sm:p-5" aria-labelledby="day-h">
+            <StepHead n={1} id="day-h" title="Set the day" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <label className="block text-sm">
+                  <span className="font-medium text-neutral-700">Business date</span>
+                  <input type="date" className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={businessDate} onChange={(e) => setBusinessDate(e.target.value)} />
+                </label>
+                <div className="text-sm">
+                  <label className="block">
+                    <span className="font-medium text-neutral-700">Opening cash ({cashUnit})</span>
+                    <input
+                      type="number"
+                      step="0.01"
+                      inputMode="decimal"
+                      className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3"
+                      value={openingCash}
+                      onChange={(e) => { openingTouchedRef.current = true; setOpeningCash(e.target.value) }}
+                      disabled={Boolean(closedForDate)}
+                    />
+                  </label>
+                  {preview && !closedForDate && (
+                    <p className="text-xs text-neutral-500 mt-1" data-testid="opening-source">
+                      {preview.suggestedFromCloseId != null
+                        ? <>From the close of {formatBusinessDay(preview.suggestedFromDate)} ({money(preview.suggestedOpeningCash)})</>
+                        : <>No earlier close{branchParam ? ' for this branch' : ''}. Enter the cash in the drawer this morning.</>}
+                    </p>
+                  )}
+                </div>
+                {openingDiffers && !closedForDate && (
+                  <label className="block text-sm sm:col-span-2 lg:col-span-3">
+                    <span className="font-medium text-neutral-700">Why is opening cash different? <span className="text-error-fg">*</span></span>
+                    <input
+                      type="text"
+                      maxLength={500}
+                      aria-label="Why is opening cash different"
+                      className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3"
+                      value={openingCashReason}
+                      onChange={(e) => setOpeningCashReason(e.target.value)}
+                      placeholder={`Last close counted ${money(preview.suggestedOpeningCash)}`}
+                    />
+                    <span className="text-xs text-neutral-500 mt-1 block">Saved with the close and recorded in the audit log.</span>
+                  </label>
+                )}
+                {branches?.length > 0 && (
+                  <label className="block text-sm sm:col-span-2 lg:col-span-1">
+                    <span className="block font-medium text-neutral-700">Branch (optional)</span>
+                    <select className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={branchId} onChange={(e) => setBranchId(e.target.value)}>
+                      <option value="">All branches (company cash)</option>
+                      {branches.map((b) => (
+                        <option key={b.id} value={String(b.id)}>{b.name}</option>
+                      ))}
+                    </select>
+                    <p className="text-xs text-neutral-500 mt-1">A branch close counts only that branch's sale cash. Supplier cash stays in the company close.</p>
+                  </label>
+                )}
+              </div>
+          </section>
 
-      <LoadStatusNotice phase={previewRc.phase} onCancel={previewRc.cancel} onRetry={loadPreview} />
-      {!loading && previewError && (
-        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-error-border bg-error-bg px-4 py-3 text-sm text-error-fg">
-          <span>{previewError}. Expected cash is not shown until it loads.</span>
-          <button type="button" onClick={loadPreview} className="min-h-11 rounded-lg border border-neutral-300 bg-white px-4 text-neutral-700">Retry</button>
-        </div>
-      )}
-      {loading && !preview ? <LoadingCard message="Calculating expected cash…" /> : preview && (
-        <div className="rounded-2xl bg-white p-4 shadow-card space-y-2 text-sm">
-          <div className="flex justify-between"><span>Customer cash (cleared)</span><strong>{money(preview.collectionsCashReceived ?? preview.cashReceived)}</strong></div>
-          <div className="flex justify-between"><span>Operating cash paid out</span><strong>{money(preview.collectionsCashPaidOut ?? preview.cashPaidOut)}</strong></div>
-          <p className="text-xs text-neutral-500">Settlement adjustments are excluded from cash received.</p>
-          <div className="flex items-baseline justify-between border-t border-black/[0.06] pt-2"><span className="font-semibold">Expected in drawer</span><span className="text-[22px] font-semibold tabular-nums">{money(preview.expectedCash)}</span></div>
-          <p className="text-xs text-neutral-500">{preview.cashReceiptCount} cash receipt(s), {preview.expenseCount} expense(s), {preview.supplierCashPaymentCount} supplier cash payment(s)</p>
-          {(preview.ownerCapitalIn > 0 || preview.ownerDrawing > 0 || preview.bankToDrawer > 0 || preview.drawerToBank > 0) && (
-            <div className="pt-2 mt-2 border-t border-dashed space-y-1 text-xs text-neutral-600">
-              <p className="font-medium text-neutral-700">Capital &amp; drawer transfers</p>
-              {preview.ownerCapitalIn > 0 && <div className="flex justify-between"><span>Owner capital in</span><span>{money(preview.ownerCapitalIn)}</span></div>}
-              {preview.ownerDrawing > 0 && <div className="flex justify-between"><span>Owner drawing</span><span>{money(preview.ownerDrawing)}</span></div>}
-              {preview.bankToDrawer > 0 && <div className="flex justify-between"><span>Bank → drawer</span><span>{money(preview.bankToDrawer)}</span></div>}
-              {preview.drawerToBank > 0 && <div className="flex justify-between"><span>Drawer → bank</span><span>{money(preview.drawerToBank)}</span></div>}
-            </div>
-          )}
-          {(preview.bankReceived > 0 || preview.bankPaidOut > 0) && (
-            <div className="pt-2 mt-2 border-t border-dashed space-y-1 text-xs text-neutral-600">
-              <p className="font-medium text-neutral-700">Bank / transfer (not in drawer count)</p>
-              <div className="flex justify-between"><span>Received</span><span>{money(preview.bankReceived)}</span></div>
-              <div className="flex justify-between"><span>Paid out</span><span>{money(preview.bankPaidOut)}</span></div>
-            </div>
-          )}
-          {loading && <p className="text-xs text-neutral-500" role="status">Updating…</p>}
-        </div>
-      )}
+          <section className="space-y-3" aria-labelledby="expected-h">
+            <StepHead n={2} id="expected-h" title="Check the expected cash" />
+              <LoadStatusNotice phase={previewRc.phase} onCancel={previewRc.cancel} onRetry={loadPreview} />
+              {!loading && previewError && (
+                <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-error-border bg-error-bg px-4 py-3 text-sm text-error-fg">
+                  <span>{previewError}. Expected cash is not shown until it loads.</span>
+                  <button type="button" onClick={loadPreview} className="min-h-11 rounded-lg border border-neutral-300 bg-white px-4 text-neutral-700">Retry</button>
+                </div>
+              )}
+              {loading && !preview ? <LoadingCard message="Calculating expected cash…" /> : preview && (
+                <div className="rounded-2xl bg-white p-4 shadow-card space-y-2 text-sm">
+                  <div className="flex justify-between"><span>Customer cash (cleared)</span><strong>{money(preview.collectionsCashReceived ?? preview.cashReceived)}</strong></div>
+                  <div className="flex justify-between"><span>Operating cash paid out</span><strong>{money(preview.collectionsCashPaidOut ?? preview.cashPaidOut)}</strong></div>
+                  <p className="text-xs text-neutral-500">Settlement adjustments are excluded from cash received.</p>
+                  <div className="flex items-baseline justify-between border-t border-black/[0.06] pt-2"><span className="font-semibold">Expected in drawer</span><span className="text-[22px] font-semibold tabular-nums">{money(preview.expectedCash)}</span></div>
+                  <p className="text-xs text-neutral-500">{preview.cashReceiptCount} cash receipt(s), {preview.expenseCount} expense(s), {preview.supplierCashPaymentCount} supplier cash payment(s)</p>
+                  {(preview.ownerCapitalIn > 0 || preview.ownerDrawing > 0 || preview.bankToDrawer > 0 || preview.drawerToBank > 0) && (
+                    <div className="pt-2 mt-2 border-t border-dashed space-y-1 text-xs text-neutral-600">
+                      <p className="font-medium text-neutral-700">Capital &amp; drawer transfers</p>
+                      {preview.ownerCapitalIn > 0 && <div className="flex justify-between"><span>Owner capital in</span><span>{money(preview.ownerCapitalIn)}</span></div>}
+                      {preview.ownerDrawing > 0 && <div className="flex justify-between"><span>Owner drawing</span><span>{money(preview.ownerDrawing)}</span></div>}
+                      {preview.bankToDrawer > 0 && <div className="flex justify-between"><span>Bank → drawer</span><span>{money(preview.bankToDrawer)}</span></div>}
+                      {preview.drawerToBank > 0 && <div className="flex justify-between"><span>Drawer → bank</span><span>{money(preview.drawerToBank)}</span></div>}
+                    </div>
+                  )}
+                  {(preview.bankReceived > 0 || preview.bankPaidOut > 0) && (
+                    <div className="pt-2 mt-2 border-t border-dashed space-y-1 text-xs text-neutral-600">
+                      <p className="font-medium text-neutral-700">Bank / transfer (not in drawer count)</p>
+                      <div className="flex justify-between"><span>Received</span><span>{money(preview.bankReceived)}</span></div>
+                      <div className="flex justify-between"><span>Paid out</span><span>{money(preview.bankPaidOut)}</span></div>
+                    </div>
+                  )}
+                  {loading && <p className="text-xs text-neutral-500" role="status">Updating…</p>}
+                </div>
+              )}
 
-      {preview && unassigned?.count > 0 && (
-        <p className="rounded-lg border border-warning-border bg-warning-bg px-4 py-3 text-sm text-warning-fg" data-testid="unassigned-receipts">
-          {unassigned.count} cash receipt(s) totalling {money(unassigned.amount)} are from customers with no branch.
-          They are not in this branch&apos;s expected cash; they count in the &quot;All branches&quot; close.
-        </p>
-      )}
+              {preview && unassigned?.count > 0 && (
+                <p className="rounded-lg border border-warning-border bg-warning-bg px-4 py-3 text-sm text-warning-fg" data-testid="unassigned-receipts">
+                  {unassigned.count} cash receipt(s) totalling {money(unassigned.amount)} are from customers with no branch.
+                  They are not in this branch&apos;s expected cash; they count in the &quot;All branches&quot; close.
+                </p>
+              )}
+          </section>
 
-      {preview && tenders.length > 0 && (
-        <section className="rounded-2xl bg-white p-4 shadow-card space-y-2" aria-labelledby="tenders-h">
-          <h2 id="tenders-h" className="text-sm font-semibold text-neutral-800">Collected today by method</h2>
-          <ul className="divide-y text-sm" data-testid="tender-list">
-            {tenders.map((t) => (
-              <li key={`${t.mode}-${t.status}`} className="py-2 flex flex-wrap items-baseline justify-between gap-x-3">
-                <span className="text-neutral-800">{tenderLabel(t)} <span className="text-neutral-500 text-xs">· {t.count}</span></span>
-                <span className="flex items-baseline gap-2">
-                  <span className={`text-xs ${t.inDrawer ? 'text-success-fg' : 'text-neutral-500'}`}>{t.inDrawer ? 'in drawer' : 'not in drawer count'}</span>
-                  <strong className="tabular-nums">{money(t.amount)}</strong>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="text-xs text-neutral-500">Only cash goes into the drawer count. Pending cheques and card payments are shown so nothing is missed.</p>
-        </section>
-      )}
-
-      {preview && cashiers.length > 0 && (
-        <section className="rounded-2xl bg-white p-4 shadow-card space-y-2" aria-labelledby="cashiers-h">
-          <h2 id="cashiers-h" className="text-sm font-semibold text-neutral-800">Cash collected by person</h2>
-          <ul className="divide-y text-sm" data-testid="cashier-list">
-            {cashiers.map((c) => (
-              <li key={c.userId} className="py-2 flex flex-wrap items-baseline justify-between gap-x-3">
-                <span className="text-neutral-800">
-                  {c.name || `User ${c.userId}`}
-                  {c.jobTitle && <span className="text-neutral-500 text-xs"> · {c.jobTitle}</span>}
-                  <span className="text-neutral-500 text-xs"> · {c.receiptsCount} receipt(s)</span>
-                </span>
-                <strong className="tabular-nums">{money(c.cashIn)}</strong>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {canManageClose && !closedForDate && (
-        <div className="rounded-2xl bg-white p-4 shadow-card space-y-3">
-          <h2 className="text-sm font-semibold text-neutral-800">Capital &amp; transfers</h2>
-          <p className="text-xs text-neutral-500">Record owner float, drawings, or bank↔drawer moves. These adjust expected cash; they are not sales.</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label className="block text-sm sm:col-span-1">
-              <span className="font-medium text-neutral-700">Type</span>
-              <select className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={movementKind} onChange={(e) => setMovementKind(e.target.value)}>
-                <option value="OwnerCapitalIn">Owner capital in</option>
-                <option value="OwnerDrawing">Owner drawing</option>
-                <option value="BankToDrawer">Bank → drawer</option>
-                <option value="DrawerToBank">Drawer → bank</option>
-              </select>
+          <section className="space-y-3 rounded-2xl bg-white p-4 sm:p-5" aria-labelledby="count-h">
+            <StepHead n={3} id="count-h" title="Count the drawer and close" />
+            {!closedForDate && (
+              <details className="rounded-xl bg-neutral-50 px-3 py-1 text-sm" data-testid="cash-counter">
+                <summary className="cursor-pointer font-medium text-neutral-800 min-h-[44px] flex items-center">Count notes and coins (optional)</summary>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3">
+                  {AED_DENOMINATIONS.map((d) => (
+                    <label key={d.value} className="block">
+                      <span className="text-xs text-neutral-600">{d.kind === 'note' ? 'Note' : 'Coin'} {d.label}</span>
+                      <input
+                        type="number"
+                        min="0"
+                        step="1"
+                        inputMode="numeric"
+                        aria-label={`${d.kind} ${d.label} quantity`}
+                        className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3"
+                        value={coinCounts[d.value] ?? ''}
+                        onChange={(e) => setCoinCounts((prev) => ({ ...prev, [d.value]: e.target.value }))}
+                      />
+                    </label>
+                  ))}
+                </div>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                  <span>Total <strong className="tabular-nums" data-testid="cash-counter-total">{money(countTotal)}</strong></span>
+                  <span className="flex gap-2">
+                    <button type="button" className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] px-4 text-sm font-medium text-neutral-800 hover:bg-[rgba(118,118,128,0.2)] disabled:opacity-50" onClick={() => setCoinCounts({})}>Clear</button>
+                    <button
+                      type="button"
+                      disabled={!hasCashCount(coinCounts)}
+                      className="inline-flex min-h-[40px] items-center rounded-full bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50"
+                      onClick={() => setCountedCash(countTotal.toFixed(2))}
+                    >
+                      Use this total
+                    </button>
+                  </span>
+                </div>
+                <p className="text-xs text-neutral-500 mt-2">The count is only a helper. It fills counted cash; nothing is saved until you save or submit.</p>
+              </details>
+            )}
+            <label className="block text-sm">
+              <span className="font-medium text-neutral-700">Counted cash ({cashUnit})</span>
+              <input aria-label="Physical count" type="number" step="0.01" inputMode="decimal" className="mt-1 w-full min-h-[48px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3 text-base" value={countedCash} onChange={(e) => setCountedCash(e.target.value)} placeholder="Physical count" />
+            </label>
+            {variance != null && Math.abs(variance) > 0.01 && (
+              <p className={`text-sm font-medium ${variance < 0 ? 'text-error-fg' : 'text-warning-fg'}`}>
+                Variance: {money(variance)} — reason required to close
+              </p>
+            )}
+            <label className="block text-sm">
+              <span className="font-medium text-neutral-700">Variance reason</span>
+              <input type="text" className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={varianceReason} onChange={(e) => setVarianceReason(e.target.value)} />
             </label>
             <label className="block text-sm">
-              <span className="font-medium text-neutral-700">Amount ({cashUnit})</span>
-              <input type="number" step="0.01" inputMode="decimal" className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={movementAmount} onChange={(e) => setMovementAmount(e.target.value)} />
+              <span className="font-medium text-neutral-700">Comment</span>
+              <textarea className="mt-1 w-full rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3 py-2 min-h-[72px]" value={comment} onChange={(e) => setComment(e.target.value)} />
             </label>
-            <label className="block text-sm sm:col-span-2">
-              <span className="font-medium text-neutral-700">Note</span>
-              <input type="text" className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={movementNote} onChange={(e) => setMovementNote(e.target.value)} />
-            </label>
-          </div>
-          <LoadingButton type="button" loading={saving} onClick={addMovement} className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] px-4 text-sm font-medium !text-neutral-800 hover:bg-[rgba(118,118,128,0.2)] disabled:opacity-50">Add movement</LoadingButton>
-          {movements.length > 0 && (
-            <ul className="text-sm divide-y divide-black/[0.06] rounded-xl bg-black/[0.03]">
-              {movements.map((m) => (
-                <li key={m.id} className="px-3 py-2 flex justify-between gap-2 items-center">
-                  <span>{m.kind} · {money(m.amount)}</span>
-                  <button type="button" className="text-error-fg text-xs min-h-[44px] px-2 disabled:opacity-50" disabled={saving} onClick={() => removeMovement(m.id)}>Remove</button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )}
+          </section>
 
-      <section className="space-y-3 rounded-2xl bg-white p-4 sm:p-5" aria-labelledby="count-h">
-        <h2 id="count-h" className="text-[17px] font-semibold text-neutral-900">Your count</h2>
-        {!closedForDate && (
-          <details className="rounded-xl bg-neutral-50 px-3 py-1 text-sm" data-testid="cash-counter">
-            <summary className="cursor-pointer font-medium text-neutral-800 min-h-[44px] flex items-center">Count notes and coins (optional)</summary>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3">
-              {AED_DENOMINATIONS.map((d) => (
-                <label key={d.value} className="block">
-                  <span className="text-xs text-neutral-600">{d.kind === 'note' ? 'Note' : 'Coin'} {d.label}</span>
-                  <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    inputMode="numeric"
-                    aria-label={`${d.kind} ${d.label} quantity`}
-                    className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3"
-                    value={coinCounts[d.value] ?? ''}
-                    onChange={(e) => setCoinCounts((prev) => ({ ...prev, [d.value]: e.target.value }))}
+          {closedForDate && (
+            <div className="border border-neutral-200 bg-white rounded-sm p-4 space-y-2">
+              <p className="text-sm text-warning-fg font-medium">This business day is closed (v{closedForDate.version}). Reopen to record a corrected close.</p>
+              {canManageClose ? (
+                <>
+                  <input aria-label="Reopen reason (required)"
+                    type="text"
+                    className="w-full min-h-[44px] border border-warning-border rounded-lg px-3 text-sm"
+                    placeholder="Reopen reason (required)"
+                    value={reopenReason}
+                    onChange={(e) => setReopenReason(e.target.value)}
                   />
-                </label>
-              ))}
+                  <LoadingButton type="button" loading={saving} onClick={handleReopen} className="btn btn-secondary">
+                    Reopen day
+                  </LoadingButton>
+                </>
+              ) : (
+                <p className="text-xs text-warning-fg">Ask an owner or admin to reopen this day.</p>
+              )}
             </div>
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-              <span>Total <strong className="tabular-nums" data-testid="cash-counter-total">{money(countTotal)}</strong></span>
-              <span className="flex gap-2">
-                <button type="button" className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] px-4 text-sm font-medium text-neutral-800 hover:bg-[rgba(118,118,128,0.2)] disabled:opacity-50" onClick={() => setCoinCounts({})}>Clear</button>
-                <button
-                  type="button"
-                  disabled={!hasCashCount(coinCounts)}
-                  className="inline-flex min-h-[40px] items-center rounded-full bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-50"
-                  onClick={() => setCountedCash(countTotal.toFixed(2))}
-                >
-                  Use this total
-                </button>
-              </span>
-            </div>
-            <p className="text-xs text-neutral-500 mt-2">The count is only a helper. It fills counted cash; nothing is saved until you save or submit.</p>
-          </details>
-        )}
-        <label className="block text-sm">
-          <span className="font-medium text-neutral-700">Counted cash ({cashUnit})</span>
-          <input aria-label="Physical count" type="number" step="0.01" inputMode="decimal" className="mt-1 w-full min-h-[48px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3 text-base" value={countedCash} onChange={(e) => setCountedCash(e.target.value)} placeholder="Physical count" />
-        </label>
-        {variance != null && Math.abs(variance) > 0.01 && (
-          <p className={`text-sm font-medium ${variance < 0 ? 'text-error-fg' : 'text-warning-fg'}`}>
-            Variance: {money(variance)} — reason required to close
-          </p>
-        )}
-        <label className="block text-sm">
-          <span className="font-medium text-neutral-700">Variance reason</span>
-          <input type="text" className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={varianceReason} onChange={(e) => setVarianceReason(e.target.value)} />
-        </label>
-        <label className="block text-sm">
-          <span className="font-medium text-neutral-700">Comment</span>
-          <textarea className="mt-1 w-full rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3 py-2 min-h-[72px]" value={comment} onChange={(e) => setComment(e.target.value)} />
-        </label>
-      </section>
-
-      {closedForDate && (
-        <div className="border border-neutral-200 bg-white rounded-sm p-4 space-y-2">
-          <p className="text-sm text-warning-fg font-medium">This business day is closed (v{closedForDate.version}). Reopen to record a corrected close.</p>
-          {canManageClose ? (
-            <>
-              <input aria-label="Reopen reason (required)"
-                type="text"
-                className="w-full min-h-[44px] border border-warning-border rounded-lg px-3 text-sm"
-                placeholder="Reopen reason (required)"
-                value={reopenReason}
-                onChange={(e) => setReopenReason(e.target.value)}
-              />
-              <LoadingButton type="button" loading={saving} onClick={handleReopen} className="btn btn-secondary">
-                Reopen day
-              </LoadingButton>
-            </>
-          ) : (
-            <p className="text-xs text-warning-fg">Ask an owner or admin to reopen this day.</p>
           )}
-        </div>
-      )}
 
-      {/* Phones: the actions stay at the bottom of the screen while the count is entered (sticky footer). */}
-      <div className="xl:col-span-2 sticky bottom-0 -mx-4 flex items-center gap-2 border-t border-neutral-200 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:static md:mx-0 md:gap-3 md:border-0 md:bg-transparent md:p-0">
-        <button
-          type="button"
-          disabled={loading}
-          onClick={loadPreview}
-          aria-label="Refresh expected"
-          title="Refresh expected"
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-sm font-medium text-neutral-800 disabled:opacity-50 md:h-auto md:w-auto md:px-4 md:min-h-[40px]"
-        >
-          <RefreshCw className="h-4 w-4 md:hidden" aria-hidden />
-          <span className="hidden md:inline">{loading ? 'Refreshing…' : 'Refresh expected'}</span>
-        </button>
-        {!closedForDate && (
-          <>
-            <button type="button" disabled={saving} onClick={() => submit(false)} className="min-h-[44px] flex-1 rounded-full bg-[rgba(118,118,128,0.12)] px-4 text-sm font-medium text-neutral-800 disabled:opacity-50 md:min-h-[40px] md:flex-none">{saving ? 'Saving…' : 'Save draft'}</button>
-            {canManageClose ? (
-              <button type="button" disabled={saving} onClick={() => submit(true)} className="min-h-[44px] flex-1 rounded-full bg-success px-4 text-sm font-semibold text-white disabled:opacity-50 md:min-h-[40px] md:flex-none">{saving ? 'Submitting…' : 'Submit close'}</button>
-            ) : (
-              <p className="min-w-0 flex-1 text-xs text-neutral-500 md:flex-none md:self-center">Submit close requires owner or admin.</p>
-            )}
-          </>
-        )}
-      </div>
-
-      {history.length > 0 && (
-        <div className="xl:col-span-2">
-          <h2 className="text-sm font-semibold text-neutral-800 mb-2">Recent closes</h2>
-          <ul className="text-sm divide-y divide-black/[0.06] rounded-2xl bg-white shadow-card">
-            {history.slice(0, 10).map((row) => (
-              <li key={row.id} className="px-4 py-2.5">
-                <div className="flex justify-between gap-2">
-                  <span>{formatBusinessDay(row.businessDate)} · v{row.version} · {row.status}</span>
-                  <span>{money(row.countedCash)} / {money(row.expectedCash)}</span>
-                </div>
-                {row.openingCashReason && (
-                  <p className="text-xs text-neutral-500 mt-0.5">Opening {money(row.openingCash)} changed: {row.openingCashReason}</p>
+          {/* Phones: the actions stay at the bottom of the screen while the count is entered (sticky footer). */}
+          <div className="sticky bottom-0 -mx-4 flex items-center gap-2 border-t border-neutral-200 bg-white px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:static md:mx-0 md:gap-3 md:border-0 md:bg-transparent md:p-0">
+            <button
+              type="button"
+              disabled={loading}
+              onClick={loadPreview}
+              aria-label="Refresh expected"
+              title="Refresh expected"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-sm font-medium text-neutral-800 disabled:opacity-50 md:h-auto md:w-auto md:px-4 md:min-h-[40px]"
+            >
+              <RefreshCw className="h-4 w-4 md:hidden" aria-hidden />
+              <span className="hidden md:inline">{loading ? 'Refreshing…' : 'Refresh expected'}</span>
+            </button>
+            {!closedForDate && (
+              <>
+                <button type="button" disabled={saving} onClick={() => submit(false)} className="min-h-[44px] flex-1 rounded-full bg-[rgba(118,118,128,0.12)] px-4 text-sm font-medium text-neutral-800 disabled:opacity-50 md:min-h-[40px] md:flex-none">{saving ? 'Saving…' : 'Save draft'}</button>
+                {canManageClose ? (
+                  <button type="button" disabled={saving} onClick={() => submit(true)} className="min-h-[44px] flex-1 rounded-full bg-success px-4 text-sm font-semibold text-white disabled:opacity-50 md:min-h-[40px] md:flex-none">{saving ? 'Submitting…' : 'Submit close'}</button>
+                ) : (
+                  <p className="min-w-0 flex-1 text-xs text-neutral-500 md:flex-none md:self-center">Submit close requires owner or admin.</p>
                 )}
-              </li>
-            ))}
-          </ul>
+              </>
+            )}
+          </div>
         </div>
-      )}
+        <aside className="space-y-5" aria-label="Cash details">
+          {canManageClose && !closedForDate && (
+            <div className="rounded-2xl bg-white p-4 shadow-card space-y-3">
+              <h2 className="text-[15px] font-semibold text-neutral-900">Owner money and bank moves</h2>
+              <p className="text-xs text-neutral-500">Record owner float, drawings, or bank↔drawer moves. These adjust expected cash; they are not sales.</p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 xl:grid-cols-1">
+                <label className="block text-sm">
+                  <span className="font-medium text-neutral-700">Type</span>
+                  <select className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={movementKind} onChange={(e) => setMovementKind(e.target.value)}>
+                    <option value="OwnerCapitalIn">Owner capital in</option>
+                    <option value="OwnerDrawing">Owner drawing</option>
+                    <option value="BankToDrawer">Bank → drawer</option>
+                    <option value="DrawerToBank">Drawer → bank</option>
+                  </select>
+                </label>
+                <label className="block text-sm">
+                  <span className="font-medium text-neutral-700">Amount ({cashUnit})</span>
+                  <input type="number" step="0.01" inputMode="decimal" className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={movementAmount} onChange={(e) => setMovementAmount(e.target.value)} />
+                </label>
+                <label className="block text-sm sm:col-span-2 xl:col-span-1">
+                  <span className="font-medium text-neutral-700">Note</span>
+                  <input type="text" className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={movementNote} onChange={(e) => setMovementNote(e.target.value)} />
+                </label>
+              </div>
+              <LoadingButton type="button" loading={saving} onClick={addMovement} className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] px-4 text-sm font-medium !text-neutral-800 hover:bg-[rgba(118,118,128,0.2)] disabled:opacity-50">Add movement</LoadingButton>
+              {movements.length > 0 && (
+                <ul className="text-sm divide-y divide-black/[0.06] rounded-xl bg-black/[0.03]">
+                  {movements.map((m) => (
+                    <li key={m.id} className="px-3 py-2 flex justify-between gap-2 items-center">
+                      <span>{m.kind} · {money(m.amount)}</span>
+                      <button type="button" className="text-error-fg text-xs min-h-[44px] px-2 disabled:opacity-50" disabled={saving} onClick={() => removeMovement(m.id)}>Remove</button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
+          {preview && tenders.length > 0 && (
+            <section className="rounded-2xl bg-white p-4 shadow-card space-y-2" aria-labelledby="tenders-h">
+              <h2 id="tenders-h" className="text-sm font-semibold text-neutral-800">Collected today by method</h2>
+              <ul className="divide-y text-sm" data-testid="tender-list">
+                {tenders.map((t) => (
+                  <li key={`${t.mode}-${t.status}`} className="py-2 flex flex-wrap items-baseline justify-between gap-x-3">
+                    <span className="text-neutral-800">{tenderLabel(t)} <span className="text-neutral-500 text-xs">· {t.count}</span></span>
+                    <span className="flex items-baseline gap-2">
+                      <span className={`text-xs ${t.inDrawer ? 'text-success-fg' : 'text-neutral-500'}`}>{t.inDrawer ? 'in drawer' : 'not in drawer count'}</span>
+                      <strong className="tabular-nums">{money(t.amount)}</strong>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="text-xs text-neutral-500">Only cash goes into the drawer count. Pending cheques and card payments are shown so nothing is missed.</p>
+            </section>
+          )}
+
+          {preview && cashiers.length > 0 && (
+            <section className="rounded-2xl bg-white p-4 shadow-card space-y-2" aria-labelledby="cashiers-h">
+              <h2 id="cashiers-h" className="text-sm font-semibold text-neutral-800">Cash collected by person</h2>
+              <ul className="divide-y text-sm" data-testid="cashier-list">
+                {cashiers.map((c) => (
+                  <li key={c.userId} className="py-2 flex flex-wrap items-baseline justify-between gap-x-3">
+                    <span className="text-neutral-800">
+                      {c.name || `User ${c.userId}`}
+                      {c.jobTitle && <span className="text-neutral-500 text-xs"> · {c.jobTitle}</span>}
+                      <span className="text-neutral-500 text-xs"> · {c.receiptsCount} receipt(s)</span>
+                    </span>
+                    <strong className="tabular-nums">{money(c.cashIn)}</strong>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {history.length > 0 && (
+            <div>
+              <h2 className="text-sm font-semibold text-neutral-800 mb-2">Recent closes</h2>
+              <ul className="text-sm divide-y divide-black/[0.06] rounded-2xl bg-white shadow-card">
+                {history.slice(0, 10).map((row) => (
+                  <li key={row.id} className="px-4 py-2.5">
+                    <div className="flex justify-between gap-2">
+                      <span>{formatBusinessDay(row.businessDate)} · v{row.version} · {row.status}</span>
+                      <span>{money(row.countedCash)} / {money(row.expectedCash)}</span>
+                    </div>
+                    {row.openingCashReason && (
+                      <p className="text-xs text-neutral-500 mt-0.5">Opening {money(row.openingCash)} changed: {row.openingCashReason}</p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </aside>
+      </div>
     </div>
   )
 }

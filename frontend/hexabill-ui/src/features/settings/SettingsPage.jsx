@@ -1020,11 +1020,18 @@ const SettingsPage = () => {
         {/* Company Tab */}
         {activeTab === 'company' && (
           <>
+            <nav aria-label="Company settings sections" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
+              {[['set-company', 'Company'], ['set-print', 'Invoice print'], ['set-logo', 'Logo'], ['set-letterhead', 'Letterhead and stamp'], ['set-returns', 'Return note']].map(([id, label]) => (
+                <button key={id} type="button" onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="shrink-0 rounded-full bg-[rgba(118,118,128,0.12)] px-3.5 py-1.5 text-[13px] font-medium text-neutral-800 hover:bg-[rgba(118,118,128,0.2)]">
+                  {label}
+                </button>
+              ))}
+            </nav>
             {/* Company Information */}
-            <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-6">
+            <div id="set-company" className="rounded-2xl bg-white p-5 shadow-card scroll-mt-24 sm:p-6">
               <div className="flex items-center mb-6">
-                <Building2 className="h-6 w-6 text-primary-600 mr-3" />
-                <h2 className="text-lg font-semibold text-neutral-900">Company Information</h2>
+                <Building2 className="h-5 w-5 text-neutral-500 mr-2.5" aria-hidden />
+                <h2 className="text-[17px] font-semibold text-neutral-900">Company Information</h2>
               </div>
 
               {!settings.companyTrn && (
@@ -1117,8 +1124,8 @@ const SettingsPage = () => {
               </div>
             </div>
 
-            <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-6">
-              <h2 className="text-lg font-semibold text-neutral-900 mb-2">Invoice print details</h2>
+            <div id="set-print" className="rounded-2xl bg-white p-5 shadow-card scroll-mt-24 sm:p-6">
+              <h2 className="text-[17px] font-semibold text-neutral-900 mb-2">Invoice print details</h2>
               <p className="text-sm text-neutral-600 mb-4">Bank details appear on full A4 and A5 invoices when all three fields are filled. Verify them against the bank document before saving. The account number is never printed.</p>
               {!bankReadiness.ready && (
                 <p role="status" data-testid="invoice-bank-readiness" className="mb-4 rounded-md border border-warning-border bg-warning-bg px-3 py-2 text-sm text-warning-fg">
@@ -1140,10 +1147,10 @@ const SettingsPage = () => {
             </div>
 
             {/* Logo Upload */}
-            <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-6">
+            <div id="set-logo" className="rounded-2xl bg-white p-5 shadow-card scroll-mt-24 sm:p-6">
               <div className="flex items-center mb-6">
-                <Image className="h-6 w-6 text-primary-600 mr-3" />
-                <h2 className="text-lg font-semibold text-neutral-900">Company Logo</h2>
+                <Image className="h-5 w-5 text-neutral-500 mr-2.5" aria-hidden />
+                <h2 className="text-[17px] font-semibold text-neutral-900">Company Logo</h2>
               </div>
 
               <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-6">
@@ -1242,10 +1249,10 @@ const SettingsPage = () => {
             </div>
 
             {/* Letterhead + stamp/signature (Zayoga / Feature_DocumentStampSignature) */}
-            <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-6">
+            <div id="set-letterhead" className="rounded-2xl bg-white p-5 shadow-card scroll-mt-24 sm:p-6">
               <div className="flex items-center mb-2">
-                <Printer className="h-6 w-6 text-primary-600 mr-3" />
-                <h2 className="text-lg font-semibold text-neutral-900">Print / Letterhead</h2>
+                <Printer className="h-5 w-5 text-neutral-500 mr-2.5" aria-hidden />
+                <h2 className="text-[17px] font-semibold text-neutral-900">Print / Letterhead</h2>
               </div>
               <p className="text-sm text-neutral-500 mb-4">
                 Letterhead-only prints body content for pre-printed paper (no digital header/footer).
@@ -1379,10 +1386,10 @@ const SettingsPage = () => {
             </div>
 
             {/* Return Template (Print template for return bill) */}
-            <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-6">
+            <div id="set-returns" className="rounded-2xl bg-white p-5 shadow-card scroll-mt-24 sm:p-6">
               <div className="flex items-center mb-6">
-                <RotateCcw className="h-6 w-6 text-primary-600 mr-3" />
-                <h2 className="text-lg font-semibold text-neutral-900">Return Template</h2>
+                <RotateCcw className="h-5 w-5 text-neutral-500 mr-2.5" aria-hidden />
+                <h2 className="text-[17px] font-semibold text-neutral-900">Return Template</h2>
               </div>
               <p className="text-sm text-neutral-500 mb-4">Print template for the sales return bill PDF. Set the document title and return policy text. Header and footer appear at the top and bottom of the return document.</p>
               <div className="space-y-4">
@@ -1423,10 +1430,10 @@ const SettingsPage = () => {
         {activeTab === 'billing' && (
           <>
             {/* Business Settings */}
-            <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-6">
+            <div className="rounded-2xl bg-white p-5 shadow-card scroll-mt-24 sm:p-6">
               <div className="flex items-center mb-6">
-                <DollarSign className="h-6 w-6 text-primary-600 mr-3" />
-                <h2 className="text-lg font-semibold text-neutral-900">Business Settings</h2>
+                <DollarSign className="h-5 w-5 text-neutral-500 mr-2.5" aria-hidden />
+                <h2 className="text-[17px] font-semibold text-neutral-900">Business Settings</h2>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1534,10 +1541,10 @@ const SettingsPage = () => {
             </div>
 
             {/* Default invoice print format (local preference) */}
-            <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-6">
+            <div className="rounded-2xl bg-white p-5 shadow-card scroll-mt-24 sm:p-6">
               <div className="flex items-center mb-6">
-                <Printer className="h-6 w-6 text-primary-600 mr-3" />
-                <h2 className="text-lg font-semibold text-neutral-900">Invoice print</h2>
+                <Printer className="h-5 w-5 text-neutral-500 mr-2.5" aria-hidden />
+                <h2 className="text-[17px] font-semibold text-neutral-900">Invoice print</h2>
               </div>
               <div className="max-w-md">
                 <label className="block text-sm font-medium text-neutral-700 mb-2">Default print format</label>
@@ -1563,10 +1570,10 @@ const SettingsPage = () => {
             </div>
 
             {/* Invoice Template */}
-            <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-6">
+            <div className="rounded-2xl bg-white p-5 shadow-card scroll-mt-24 sm:p-6">
               <div className="flex items-center mb-6">
-                <Globe className="h-6 w-6 text-primary-600 mr-3" />
-                <h2 className="text-lg font-semibold text-neutral-900">Invoice Template</h2>
+                <Globe className="h-5 w-5 text-neutral-500 mr-2.5" aria-hidden />
+                <h2 className="text-[17px] font-semibold text-neutral-900">Invoice Template</h2>
               </div>
 
               <div className="space-y-4">
@@ -1618,10 +1625,10 @@ const SettingsPage = () => {
 
         {/* Email Settings Tab */}
         {activeTab === 'email' && (
-          <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-6">
+          <div className="rounded-2xl bg-white p-5 shadow-card scroll-mt-24 sm:p-6">
             <div className="flex items-center mb-6">
-              <Globe className="h-6 w-6 text-primary-600 mr-3" />
-              <h2 className="text-lg font-semibold text-neutral-900">Email Settings</h2>
+              <Globe className="h-5 w-5 text-neutral-500 mr-2.5" aria-hidden />
+              <h2 className="text-[17px] font-semibold text-neutral-900">Email Settings</h2>
             </div>
             <div className="space-y-4">
               <p className="text-sm text-neutral-600 mb-4">
@@ -1692,10 +1699,10 @@ const SettingsPage = () => {
         {activeTab === 'backup' && isAdminOrOwner(user) && (
           <>
             {/* Cloud Backup Settings */}
-            <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-6">
+            <div className="rounded-2xl bg-white p-5 shadow-card scroll-mt-24 sm:p-6">
               <div className="flex items-center mb-6">
                 <Globe className="h-6 w-6 text-slate-700 mr-3" />
-                <h2 className="text-lg font-semibold text-neutral-900">Cloud Backup Settings</h2>
+                <h2 className="text-[17px] font-semibold text-neutral-900">Cloud Backup Settings</h2>
               </div>
 
               <div className="space-y-4">
@@ -1752,11 +1759,11 @@ const SettingsPage = () => {
             </div>
 
             {/* Platform Backup — full DB/files for system admin */}
-            <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-6">
+            <div className="rounded-2xl bg-white p-5 shadow-card scroll-mt-24 sm:p-6">
               <div className="mb-6">
                 <div className="flex items-center mb-4">
                   <Database className="h-6 w-6 text-slate-700 mr-3" />
-                  <h2 className="text-lg font-semibold text-neutral-900">Platform Backup</h2>
+                  <h2 className="text-[17px] font-semibold text-neutral-900">Platform Backup</h2>
                 </div>
                 <p className="text-sm text-neutral-500 mb-4">Full database and files for system administration. Use &quot;My Data Export&quot; (Backup menu) to export only your company&apos;s data.</p>
 
