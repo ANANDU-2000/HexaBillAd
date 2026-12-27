@@ -4,7 +4,7 @@ import { ListToolbar, SearchField, Segmented, FilterSelect, FilterChip, StatStri
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useCreateIntent } from '../../hooks/useCreateIntent'
 import { useForm } from 'react-hook-form'
-import {
+import { AlertTriangle,
   Plus,
   RefreshCw,
   DollarSign,
@@ -1261,6 +1261,11 @@ const ExpensesPage = () => {
   const activePeriod = periodOptions.find((o) => { const r = rangeForPeriod(o.value); return r && presetActive(r) })?.value || ''
   const branchLocked = user && !isAdminOrOwner(user) && (branches || []).length <= 1
 
+  const expenseViewTabs = (
+    <Segmented variant="tabs" label="Expense view" value={expenseView} onChange={setExpenseView} options={[{ value: 'ledger', label: 'Ledger' }, { value: 'category', label: 'By category' }]} />
+  )
+  const shortDay = (iso) => (iso ? new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Any')
+
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col overflow-hidden">
       <div className="flex shrink-0 flex-col gap-3 pb-3">
@@ -1269,6 +1274,18 @@ const ExpensesPage = () => {
             <h1 data-keep-size className="sr-only md:not-sr-only md:text-[28px] md:font-bold md:leading-[34px] md:tracking-[-0.022em] md:text-text-primary">Expenses</h1>
             <p className="text-[15px] text-neutral-500 md:mt-0.5">
               {user && !isAdminOrOwner(user) ? 'Totals and list are for your assigned branch(es).' : `${displayExpenses.length} expense${displayExpenses.length === 1 ? '' : 's'} on this page`}
+              {isAdminOrOwner(user) && dateRange.to && (
+                <>
+                  <span aria-hidden className="max-md:hidden"> · </span>
+                  <Link
+                    to={buildDailyCloseHref({ businessDate: dateRange.to, branchId: selectedBranchId || undefined })}
+                    state={{ returnTo: location.pathname + location.search }}
+                    className="font-medium text-primary-600 hover:underline max-md:hidden"
+                  >
+                    Daily close for {shortDay(dateRange.to)}
+                  </Link>
+                </>
+              )}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -1301,7 +1318,7 @@ const ExpensesPage = () => {
             <>
               <FilterChip active={!activePeriod} aria-expanded={showExpenseDates} onClick={() => setShowExpenseDates((v) => !v)}>
                 <CalendarDays className="h-4 w-4" aria-hidden />
-                {activePeriod ? 'Dates' : `${pendingDateRange.from || 'Any'} – ${pendingDateRange.to || 'Any'}`}
+                {activePeriod ? 'Dates' : `${shortDay(pendingDateRange.from)} – ${shortDay(pendingDateRange.to)}`}
               </FilterChip>
               {!branchLocked && (
                 <FilterSelect
@@ -1343,27 +1360,15 @@ const ExpensesPage = () => {
             <StatStrip
               items={[
                 { label: 'Total', value: <Money value={expenseSummary.total} /> },
+                { label: 'Average per day', value: <Money value={averagePerDay} /> },
                 showVatCols && { label: 'VAT', value: <Money value={expenseSummary.totalVat || 0} /> },
                 showVatCols && { label: 'Claimable VAT', value: <Money value={expenseSummary.totalClaimableVat || 0} /> },
               ]}
             />
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="flex flex-wrap items-center gap-x-3 text-[13px] text-neutral-500 max-md:hidden">
-                <span>Average per day <Money value={averagePerDay} /></span>
-                {isAdminOrOwner(user) && dateRange.to && (
-                  <Link
-                    to={buildDailyCloseHref({ businessDate: dateRange.to, branchId: selectedBranchId || undefined })}
-                    state={{ returnTo: location.pathname + location.search }}
-                    className="inline-flex min-h-[36px] items-center font-medium text-primary-600 hover:underline"
-                  >
-                    Daily close for {dateRange.to}
-                  </Link>
-                )}
-              </p>
-              <Segmented variant="tabs" label="Expense view" value={expenseView} onChange={setExpenseView} options={[{ value: 'ledger', label: 'Ledger' }, { value: 'category', label: 'By category' }]} />
-            </div>
             {expenseView === 'category' && (
-              <ul className="space-y-3 rounded-2xl bg-white p-4 shadow-card">
+              <div className="rounded-2xl bg-white shadow-card">
+              <div className="border-b border-black/[0.06] px-3 sm:px-4">{expenseViewTabs}</div>
+              <ul className="space-y-3 p-4">
                 {categoryPeriod.length === 0 ? (
                   <li className="text-[14px] text-neutral-500">No expenses in this date range</li>
                 ) : categoryPeriod.map((row) => {
@@ -1381,6 +1386,7 @@ const ExpensesPage = () => {
                   )
                 })}
               </ul>
+              </div>
             )}
           </div>
         )}
@@ -1393,19 +1399,6 @@ const ExpensesPage = () => {
             {vatReadiness.rejected > 0 && <span>{vatReadiness.rejected} rejected.</span>}
           </p>
         )}
-        {noVatCount > 0 && isAdminOrOwner(user) && (
-          <Alert
-            tone="warning"
-            action={(
-              <span className="flex gap-2">
-                <button type="button" className="btn btn-secondary min-h-[36px] px-3" onClick={() => setFilterNoVatOnly(true)}>Review</button>
-                <button type="button" className="btn btn-secondary min-h-[36px] px-3" onClick={() => setShowBulkVatModal(true)}>Update VAT</button>
-              </span>
-            )}
-          >
-            {noVatCount} expense{noVatCount === 1 ? '' : 's'} need VAT.
-          </Alert>
-        )}
       </div>
 
       <div className="flex flex-col flex-1 min-h-0 overflow-hidden w-full max-w-full">
@@ -1413,6 +1406,7 @@ const ExpensesPage = () => {
         {/* Aggregated View */}
         {showAggregated && aggregatedData.length > 0 && (
           <div className="mb-3 overflow-hidden rounded-2xl bg-white shadow-card">
+            {expenseView === 'ledger' && <div className="border-b border-black/[0.06] px-3 sm:px-4">{expenseViewTabs}</div>}
             <div className="p-3 border-b border-neutral-200 bg-neutral-50">
               <h3 className="text-sm font-bold text-neutral-900">
                 Expenses Aggregated by {groupBy.charAt(0).toUpperCase() + groupBy.slice(1)}
@@ -1657,6 +1651,18 @@ const ExpensesPage = () => {
                 mobileCards
                 busy={loading && displayExpenses.length > 0}
                 caption="Expenses"
+                header={(
+                  <div className="flex flex-wrap items-center justify-between gap-x-3">
+                    {expenseViewTabs}
+                    {noVatCount > 0 && isAdminOrOwner(user) && (
+                      <div className="flex flex-wrap items-center gap-2 py-2 text-[13px] text-neutral-600 max-sm:w-full">
+                        <p className="flex items-center gap-1.5 max-sm:w-full"><AlertTriangle className="h-4 w-4 shrink-0 text-warning-fg" aria-hidden />{noVatCount} expense{noVatCount === 1 ? '' : 's'} need VAT</p>
+                        <button type="button" className="btn btn-secondary min-h-[36px] px-3" onClick={() => setFilterNoVatOnly(true)}>Review</button>
+                        <button type="button" className="btn btn-secondary min-h-[36px] px-3" onClick={() => setShowBulkVatModal(true)}>Update VAT</button>
+                      </div>
+                    )}
+                  </div>
+                )}
                 data={displayExpenses}
                 columns={expenseColumns}
                 actions={isAdminOrOwner(user) || displayExpenses.some((e) => e.attachmentUrl) ? renderExpenseActions : null}

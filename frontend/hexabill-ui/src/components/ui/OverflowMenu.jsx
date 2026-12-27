@@ -7,7 +7,7 @@ import { MoreHorizontal } from 'lucide-react'
  * items: [{ label, icon?, onClick, danger?, disabled?, hidden?, separatorBefore? }]
  * Keyboard: Enter/Space opens, arrows move, Home/End jump, Esc closes and returns focus.
  */
-export default function OverflowMenu({ items = [], label = 'More actions', buttonText, buttonClassName = '', showLabel = false, align = 'end', className = '' }) {
+export default function OverflowMenu({ items = [], label = 'More actions', buttonText, buttonClassName = '', showLabel = false, align = 'end', className = '', icon: ButtonIcon = MoreHorizontal }) {
   const [open, setOpen] = useState(false)
   const [pos, setPos] = useState(null)
   const rootRef = useRef(null)
@@ -73,7 +73,7 @@ export default function OverflowMenu({ items = [], label = 'More actions', butto
         onClick={() => setOpen((v) => !v)}
         className={`btn btn-secondary ${showLabel ? '' : 'px-2.5'} ${buttonClassName}`}
       >
-        <MoreHorizontal className="h-4 w-4" aria-hidden />
+        <ButtonIcon className="h-4 w-4" aria-hidden />
         {showLabel && <span>{buttonText || label}</span>}
       </button>
       {open && (

@@ -87,6 +87,7 @@ const ModernTable = ({
   stickyHeader = false,
   maxHeight,
   fill = false,
+  header = null,
   density = 'compact',
   footer = null,
   caption,
@@ -141,6 +142,7 @@ const ModernTable = ({
 
   return (
     <div className={`overflow-hidden rounded-2xl bg-white shadow-card ${fill ? 'flex min-h-0 flex-col' : ''} ${busy ? 'opacity-70 transition-opacity' : ''}`} aria-busy={busy || undefined}>
+      {header && <div className="shrink-0 border-b border-black/[0.06] px-3 sm:px-4">{header}</div>}
       {mobileCards && (
         <ul className={`md:hidden ${fill ? 'min-h-0 flex-1 overflow-auto' : ''}`}>
           {sortedData.length === 0 ? (

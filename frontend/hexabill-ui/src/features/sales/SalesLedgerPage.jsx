@@ -34,7 +34,7 @@ import { onPaymentSaved } from '../../utils/paymentEventBus'
 import { patchSalesLedgerAfterPayment } from '../../utils/paymentInvoiceSync'
 import { useRequestControl } from '../../hooks/useRequestControl'
 import LoadStatusNotice from '../../components/LoadStatusNotice'
-import { ListToolbar, SearchField, Segmented, FilterChip, FilterSelect, StatStrip, Money } from '../../components/ui'
+import { ListToolbar, SearchField, Segmented, FilterChip, FilterSelect, StatStrip, Money, OverflowMenu } from '../../components/ui'
 
 // Literal class names so Tailwind keeps them in the build.
 const SALES_KPI_ACCENT = {
@@ -1052,130 +1052,16 @@ const SalesLedgerPage = () => {
             {filteredLedger.length.toLocaleString()} entries · {Number(kpi('invoices')).toLocaleString()} invoices · VAT {formatCurrency(kpi('vat'))} · Returns {formatCurrency(kpi('returns'))}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <button type="button" aria-label="Export Excel" onClick={handleExportExcel} className="btn btn-secondary max-md:!min-h-[40px] max-md:!px-4">
-            <FileText className="h-4 w-4" aria-hidden /><span>Excel</span>
-          </button>
-          <button type="button" aria-label="Export PDF" onClick={handleExport} className="btn btn-secondary max-md:!min-h-[40px] max-md:!px-4">
-            <Download className="h-4 w-4" aria-hidden /><span>PDF</span>
-          </button>
-        </div>
-      </div>
-
-      <div className="shrink-0">
-        <ListToolbar
-          tabs={(
-            <Segmented
-              label="Entry type"
-              value={filters.type}
-              onChange={(v) => setFilters((prev) => ({ ...prev, type: v }))}
-              options={[{ value: '', label: 'All' }, { value: 'Sale', label: 'Sales' }, { value: 'Payment', label: 'Payments' }, { value: 'Return', label: 'Returns' }]}
-            />
-          )}
-          search={<SearchField label="Search customer" placeholder="Search customer" value={filters.name} onChange={(v) => setFilters((prev) => ({ ...prev, name: v }))} />}
-          filters={(
-            <>
-              <FilterChip active={showDates} aria-expanded={showDates} aria-label="Show date range" onClick={() => setShowDates((v) => !v)}>
-                <CalendarDays className="h-4 w-4" aria-hidden />{rangeLabel}
-              </FilterChip>
-              <FilterChip active={overdueOnly} aria-pressed={overdueOnly} onClick={() => setOverdueOnly((v) => !v)} title="Show only overdue invoices (unpaid balance, invoice date before today)">Overdue</FilterChip>
-              <FilterSelect
-                label="Status"
-                value={filters.status}
-                onChange={(v) => setFilters((prev) => ({ ...prev, status: v }))}
-                options={[{ value: '', label: 'Any status' }, { value: 'Paid', label: 'Paid' }, { value: 'Partial', label: 'Partial' }, { value: 'Unpaid', label: 'Unpaid' }]}
-              />
-              <FilterSelect
-                label="Sort order"
-                idleValue="newest"
-                value={sortOrder}
-                onChange={setSortOrderPersist}
-                options={[{ value: 'newest', label: 'Newest first' }, { value: 'oldest', label: 'Oldest first' }]}
-              />
-              <FilterChip active={advancedCount > 0} aria-expanded={showFilters} aria-label={showFilters ? 'Hide filters' : 'Show filters'} onClick={toggleFilters}>
-                <Filter className="h-4 w-4" aria-hidden />More filters{advancedCount > 0 ? ` · ${advancedCount}` : ''}
-              </FilterChip>
-              {hasActiveFilters && (
-                <button type="button" onClick={clearAllFilters} className="shrink-0 rounded-full px-3 py-2 text-[14px] font-medium text-primary-600 hover:bg-black/[0.04]">Clear all</button>
-              )}
-            </>
-          )}
-          below={(showDates || showFilters) ? (
-            <div className="flex flex-col gap-3 rounded-2xl bg-white p-3 shadow-card sm:p-4">
-              {showDates && (
-                <div className="flex flex-wrap items-end gap-2">
-                  <label className="text-[13px] text-neutral-500">From
-                    <input type="date" aria-label="From date" value={dateRange.from} onChange={(e) => setDateRange((prev) => ({ ...prev, from: e.target.value }))} className={`${fieldClass} !w-auto`} />
-                  </label>
-                  <label className="text-[13px] text-neutral-500">To
-                    <input type="date" aria-label="To date" value={dateRange.to} onChange={(e) => setDateRange((prev) => ({ ...prev, to: e.target.value }))} className={`${fieldClass} !w-auto`} />
-                  </label>
-                  <DatePresetChips from={dateRange.from} to={dateRange.to} onChange={(r) => setDateRange(r)} className="lg:w-auto" />
-                </div>
-              )}
-              {showFilters && (
-                <div className="grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-3 lg:grid-cols-5">
-                  <label className="text-[13px] text-neutral-500">Date
-                    <input type="date" value={filters.date} onChange={(e) => setFilters((prev) => ({ ...prev, date: e.target.value }))} className={fieldClass} />
-                  </label>
-                  <label className="text-[13px] text-neutral-500">Invoice no
-                    <input type="text" placeholder="Any" value={filters.invoiceNo} onChange={(e) => setFilters((prev) => ({ ...prev, invoiceNo: e.target.value }))} className={fieldClass} />
-                  </label>
-                  {branches.length > 0 && (
-                    <label className="text-[13px] text-neutral-500">Branch
-                      <select
-                        value={filters.branchId}
-                        onChange={(e) => setFilters((prev) => ({ ...prev, branchId: e.target.value, routeId: '' }))}
-                        disabled={!isAdminOrOwner(user) && branches.length === 1}
-                        className={`${fieldClass} disabled:opacity-60`}
-                      >
-                        {isAdminOrOwner(user) && <option value="">All branches</option>}
-                        {branches.map((b) => <option key={b.id} value={String(b.id)}>{b.name}</option>)}
-                      </select>
-                    </label>
-                  )}
-                  {(branches.length > 0 || filters.branchId) && (
-                    <label className="text-[13px] text-neutral-500">Route
-                      <select
-                        value={filters.routeId}
-                        onChange={(e) => setFilters((prev) => ({ ...prev, routeId: e.target.value }))}
-                        disabled={!filters.branchId || (!isAdminOrOwner(user) && routesForBranch.length <= 1)}
-                        className={`${fieldClass} disabled:opacity-60`}
-                      >
-                        {isAdminOrOwner(user) && <option value="">{filters.branchId ? 'All routes' : 'Select branch first'}</option>}
-                        {(filters.branchId ? routesForBranch : []).map((r) => <option key={r.id} value={String(r.id)}>{r.name}</option>)}
-                      </select>
-                    </label>
-                  )}
-                  {staffUsers.length > 0 && (
-                    <label className="text-[13px] text-neutral-500">Staff
-                      <select
-                        value={filters.staffId}
-                        onChange={(e) => setFilters((prev) => ({ ...prev, staffId: e.target.value }))}
-                        disabled={!isAdminOrOwner(user)}
-                        className={`${fieldClass} disabled:opacity-60`}
-                      >
-                        {isAdminOrOwner(user) && <option value="">All staff</option>}
-                        {staffUsers.map((u) => <option key={u.id} value={String(u.id)}>{u.name || u.email || 'Staff'}</option>)}
-                      </select>
-                    </label>
-                  )}
-                  <div className="text-[13px] text-neutral-500" title="Filter by unpaid invoice amount">Outstanding (min–max)
-                    <div className="flex gap-1">
-                      <input type="number" aria-label="Outstanding minimum" placeholder="Min" value={filters.realPendingMin} onChange={(e) => setFilters((prev) => ({ ...prev, realPendingMin: e.target.value }))} className={fieldClass} />
-                      <input type="number" aria-label="Outstanding maximum" placeholder="Max" value={filters.realPendingMax} onChange={(e) => setFilters((prev) => ({ ...prev, realPendingMax: e.target.value }))} className={fieldClass} />
-                    </div>
-                  </div>
-                  <div className="text-[13px] text-neutral-500" title="Filter by payment/received amount">Received (min–max)
-                    <div className="flex gap-1">
-                      <input type="number" aria-label="Received minimum" placeholder="Min" value={filters.realGotPaymentMin} onChange={(e) => setFilters((prev) => ({ ...prev, realGotPaymentMin: e.target.value }))} className={fieldClass} />
-                      <input type="number" aria-label="Received maximum" placeholder="Max" value={filters.realGotPaymentMax} onChange={(e) => setFilters((prev) => ({ ...prev, realGotPaymentMax: e.target.value }))} className={fieldClass} />
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : null}
+        <OverflowMenu
+          label="Export"
+          buttonText="Export"
+          showLabel
+          icon={Download}
+          buttonClassName="max-md:!min-h-[40px] max-md:!px-4"
+          items={[
+            { label: 'Excel spreadsheet', icon: FileText, onClick: handleExportExcel },
+            { label: 'PDF', icon: Download, onClick: handleExport },
+          ]}
         />
       </div>
 
@@ -1184,667 +1070,786 @@ const SalesLedgerPage = () => {
         items={[
           { label: 'Sales', value: <Money value={kpi('sales')} /> },
           { label: 'Received', value: <Money value={kpi('received')} /> },
-          { label: 'Unpaid', value: <Money value={kpi('unpaid')} />, tone: kpi('unpaid') > 0.005 ? 'danger' : undefined },
-          { label: 'Balance', value: formatBalance(kpi('balance')) },
+          { label: 'Unpaid', value: <Money value={kpi('unpaid')} /> },
+          Math.abs(kpi('balance') - kpi('unpaid')) > 0.005 ? { label: 'Customer balance', value: formatBalance(kpi('balance')) } : null,
         ]}
       />
 
-      <LoadStatusNotice phase={ledgerRequest.phase} onCancel={ledgerRequest.cancel} onRetry={() => fetchSalesLedgerRef.current?.()} className="mb-2" />
-      {/* Table - Scrollable (fills remaining viewport height) */}
-      {loading ? (
-        <div className="flex-1 min-h-0 p-3">
-          <TableSkeleton rows={12} />
+      <section aria-label="Ledger entries" className="flex flex-col gap-3 lg:flex-1 lg:min-h-0 lg:gap-0 lg:overflow-hidden lg:rounded-2xl lg:bg-white lg:shadow-card">
+        <div className="shrink-0 lg:border-b lg:border-black/[0.06] lg:px-4 lg:pb-3">
+          <ListToolbar
+            tabs={(
+              <Segmented
+                label="Entry type"
+                value={filters.type}
+                onChange={(v) => setFilters((prev) => ({ ...prev, type: v }))}
+                options={[{ value: '', label: 'All' }, { value: 'Sale', label: 'Sales' }, { value: 'Payment', label: 'Payments' }, { value: 'Return', label: 'Returns' }]}
+              />
+            )}
+            search={<SearchField label="Search customer" placeholder="Search customer" value={filters.name} onChange={(v) => setFilters((prev) => ({ ...prev, name: v }))} />}
+            filters={(
+              <>
+                <FilterChip active={showDates} aria-expanded={showDates} aria-label="Show date range" onClick={() => setShowDates((v) => !v)}>
+                  <CalendarDays className="h-4 w-4" aria-hidden />{rangeLabel}
+                </FilterChip>
+                <FilterChip active={overdueOnly} aria-pressed={overdueOnly} onClick={() => setOverdueOnly((v) => !v)} title="Show only overdue invoices (unpaid balance, invoice date before today)">Overdue</FilterChip>
+                <FilterSelect
+                  label="Status"
+                  value={filters.status}
+                  onChange={(v) => setFilters((prev) => ({ ...prev, status: v }))}
+                  options={[{ value: '', label: 'Any status' }, { value: 'Paid', label: 'Paid' }, { value: 'Partial', label: 'Partial' }, { value: 'Unpaid', label: 'Unpaid' }]}
+                />
+                <FilterSelect
+                  label="Sort order"
+                  idleValue="newest"
+                  value={sortOrder}
+                  onChange={setSortOrderPersist}
+                  options={[{ value: 'newest', label: 'Newest first' }, { value: 'oldest', label: 'Oldest first' }]}
+                />
+                <FilterChip active={advancedCount > 0} aria-expanded={showFilters} aria-label={showFilters ? 'Hide filters' : 'Show filters'} onClick={toggleFilters}>
+                  <Filter className="h-4 w-4" aria-hidden />More filters{advancedCount > 0 ? ` · ${advancedCount}` : ''}
+                </FilterChip>
+                {hasActiveFilters && (
+                  <button type="button" onClick={clearAllFilters} className="shrink-0 rounded-full px-3 py-2 text-[14px] font-medium text-primary-600 hover:bg-black/[0.04]">Clear all</button>
+                )}
+              </>
+            )}
+            below={(showDates || showFilters) ? (
+              <div className="flex flex-col gap-3 rounded-2xl bg-white p-3 shadow-card sm:p-4">
+                {showDates && (
+                  <div className="flex flex-wrap items-end gap-2">
+                    <label className="text-[13px] text-neutral-500">From
+                      <input type="date" aria-label="From date" value={dateRange.from} onChange={(e) => setDateRange((prev) => ({ ...prev, from: e.target.value }))} className={`${fieldClass} !w-auto`} />
+                    </label>
+                    <label className="text-[13px] text-neutral-500">To
+                      <input type="date" aria-label="To date" value={dateRange.to} onChange={(e) => setDateRange((prev) => ({ ...prev, to: e.target.value }))} className={`${fieldClass} !w-auto`} />
+                    </label>
+                    <DatePresetChips from={dateRange.from} to={dateRange.to} onChange={(r) => setDateRange(r)} className="lg:w-auto" />
+                  </div>
+                )}
+                {showFilters && (
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-2 sm:grid-cols-3 lg:grid-cols-5">
+                    <label className="text-[13px] text-neutral-500">Date
+                      <input type="date" value={filters.date} onChange={(e) => setFilters((prev) => ({ ...prev, date: e.target.value }))} className={fieldClass} />
+                    </label>
+                    <label className="text-[13px] text-neutral-500">Invoice no
+                      <input type="text" placeholder="Any" value={filters.invoiceNo} onChange={(e) => setFilters((prev) => ({ ...prev, invoiceNo: e.target.value }))} className={fieldClass} />
+                    </label>
+                    {branches.length > 0 && (
+                      <label className="text-[13px] text-neutral-500">Branch
+                        <select
+                          value={filters.branchId}
+                          onChange={(e) => setFilters((prev) => ({ ...prev, branchId: e.target.value, routeId: '' }))}
+                          disabled={!isAdminOrOwner(user) && branches.length === 1}
+                          className={`${fieldClass} disabled:opacity-60`}
+                        >
+                          {isAdminOrOwner(user) && <option value="">All branches</option>}
+                          {branches.map((b) => <option key={b.id} value={String(b.id)}>{b.name}</option>)}
+                        </select>
+                      </label>
+                    )}
+                    {(branches.length > 0 || filters.branchId) && (
+                      <label className="text-[13px] text-neutral-500">Route
+                        <select
+                          value={filters.routeId}
+                          onChange={(e) => setFilters((prev) => ({ ...prev, routeId: e.target.value }))}
+                          disabled={!filters.branchId || (!isAdminOrOwner(user) && routesForBranch.length <= 1)}
+                          className={`${fieldClass} disabled:opacity-60`}
+                        >
+                          {isAdminOrOwner(user) && <option value="">{filters.branchId ? 'All routes' : 'Select branch first'}</option>}
+                          {(filters.branchId ? routesForBranch : []).map((r) => <option key={r.id} value={String(r.id)}>{r.name}</option>)}
+                        </select>
+                      </label>
+                    )}
+                    {staffUsers.length > 0 && (
+                      <label className="text-[13px] text-neutral-500">Staff
+                        <select
+                          value={filters.staffId}
+                          onChange={(e) => setFilters((prev) => ({ ...prev, staffId: e.target.value }))}
+                          disabled={!isAdminOrOwner(user)}
+                          className={`${fieldClass} disabled:opacity-60`}
+                        >
+                          {isAdminOrOwner(user) && <option value="">All staff</option>}
+                          {staffUsers.map((u) => <option key={u.id} value={String(u.id)}>{u.name || u.email || 'Staff'}</option>)}
+                        </select>
+                      </label>
+                    )}
+                    <div className="text-[13px] text-neutral-500" title="Filter by unpaid invoice amount">Outstanding (min–max)
+                      <div className="flex gap-1">
+                        <input type="number" aria-label="Outstanding minimum" placeholder="Min" value={filters.realPendingMin} onChange={(e) => setFilters((prev) => ({ ...prev, realPendingMin: e.target.value }))} className={fieldClass} />
+                        <input type="number" aria-label="Outstanding maximum" placeholder="Max" value={filters.realPendingMax} onChange={(e) => setFilters((prev) => ({ ...prev, realPendingMax: e.target.value }))} className={fieldClass} />
+                      </div>
+                    </div>
+                    <div className="text-[13px] text-neutral-500" title="Filter by payment/received amount">Received (min–max)
+                      <div className="flex gap-1">
+                        <input type="number" aria-label="Received minimum" placeholder="Min" value={filters.realGotPaymentMin} onChange={(e) => setFilters((prev) => ({ ...prev, realGotPaymentMin: e.target.value }))} className={fieldClass} />
+                        <input type="number" aria-label="Received maximum" placeholder="Max" value={filters.realGotPaymentMax} onChange={(e) => setFilters((prev) => ({ ...prev, realGotPaymentMax: e.target.value }))} className={fieldClass} />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : null}
+          />
         </div>
-      ) : (
-        <div className="flex flex-col lg:flex-1 lg:min-h-0 overflow-hidden bg-white w-full rounded-2xl shadow-card max-lg:!overflow-visible max-lg:!bg-transparent max-lg:!shadow-none max-lg:![backdrop-filter:none]">
-          {/* Desktop Table — sticky header; Actions column sticky right. UX-04: below 1024 px (tablet portrait) the card list is used so money columns never sit off-screen. */}
-          <div className="hidden lg:flex lg:flex-col lg:flex-1 lg:min-h-0 w-full">
-            <div className="flex-1 min-h-0 overflow-auto w-full">
-            <table className="w-full min-w-0 xl:min-w-[1100px] text-xs lg:text-sm">
-              <thead className="bg-white sticky top-0 z-20">
-                <tr>
-                  <th className="px-2 2xl:px-3 py-2 text-left text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap">
-                    Date
-                  </th>
-                  <th className="hidden xl:table-cell px-2 2xl:px-3 py-2 text-left text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap">
-                    Type
-                  </th>
-                  <th className="px-2 2xl:px-3 py-2 text-left text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap">
-                    Invoice No
-                  </th>
-                  <th className="px-2 2xl:px-3 py-2 text-left text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap">
-                    Customer
-                  </th>
-                  <th className="hidden 2xl:table-cell px-2 2xl:px-3 py-2 text-left text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap"><span className="xl:hidden" title="Payment Mode">Mode</span>
-                    <span className="hidden xl:inline">Payment Mode</span>
-                  </th>
-                  <th className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap">
-                    Bill Amount
-                  </th>
-                  <th className="hidden xl:table-cell px-2 2xl:px-3 py-2 text-right text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap">
-                    VAT
-                  </th>
-                  <th className="hidden xl:table-cell px-2 2xl:px-3 py-2 text-right text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap">
-                    Paid Amount
-                  </th>
-                  <th className="hidden xl:table-cell px-2 2xl:px-3 py-2 text-right text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap">
-                    Returns
-                  </th>
-                  <th className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap">
-                    Pending
-                  </th>
-                  <th className="hidden 2xl:table-cell px-2 2xl:px-3 py-2 text-right text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap">
-                    Days overdue
-                  </th>
-                  <th className="px-2 2xl:px-3 py-2 text-center text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap">
-                    Status
-                  </th>
-                  <th className={`px-2 2xl:px-3 py-2 text-center text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap min-w-[4.5rem] xl:min-w-[7rem] ${stickyActionTh}`}>
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredLedger.length === 0 ? (
-                  <tr>
-                    <td colSpan="14" className="px-4 py-8 text-center text-neutral-500">
-                      {ledgerLoadFailed ? ledgerLoadFailedNotice : (
-                        <>
-                          <FileText className="w-12 h-12 mx-auto mb-2 text-slate-500" />
-                          <p>No transactions found matching the filters</p>
-                        </>
-                      )}
-                    </td>
-                  </tr>
-                ) : (
-                  (() => {
-                    const rows = []
-                    let prevCustomer = null
-                    let currentCustomerEntries = []
 
-                    displayedLedger.forEach((entry, idx) => {
-                      const customerName = entry.customerName || 'Cash Customer'
-                      const isNewCustomer = prevCustomer !== null && prevCustomer !== customerName
+        <LoadStatusNotice phase={ledgerRequest.phase} onCancel={ledgerRequest.cancel} onRetry={() => fetchSalesLedgerRef.current?.()} className="mb-2" />
+        {/* Table - Scrollable (fills remaining viewport height) */}
+        {loading ? (
+          <div className="flex-1 min-h-0 p-3">
+            <TableSkeleton rows={12} />
+          </div>
+        ) : (
+          <div className="flex flex-col lg:flex-1 lg:min-h-0 overflow-hidden bg-white w-full max-lg:!overflow-visible max-lg:!bg-transparent">
+            {/* Desktop Table — sticky header; Actions column sticky right. UX-04: below 1024 px (tablet portrait) the card list is used so money columns never sit off-screen. */}
+            <div className="hidden lg:flex lg:flex-col lg:flex-1 lg:min-h-0 w-full">
+              <div className="flex-1 min-h-0 overflow-auto w-full">
+              <table className="w-full min-w-0 xl:min-w-[1100px] text-xs lg:text-sm">
+                <thead className="bg-white sticky top-0 z-20">
+                  <tr>
+                    <th className="px-2 2xl:px-3 py-2 text-left text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap">
+                      Date
+                    </th>
+                    <th className="hidden xl:table-cell px-2 2xl:px-3 py-2 text-left text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap">
+                      Type
+                    </th>
+                    <th className="px-2 2xl:px-3 py-2 text-left text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap">
+                      Invoice No
+                    </th>
+                    <th className="px-2 2xl:px-3 py-2 text-left text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap">
+                      Customer
+                    </th>
+                    <th className="hidden 2xl:table-cell px-2 2xl:px-3 py-2 text-left text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap"><span className="xl:hidden" title="Payment Mode">Mode</span>
+                      <span className="hidden xl:inline">Payment Mode</span>
+                    </th>
+                    <th className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap">
+                      Bill Amount
+                    </th>
+                    <th className="hidden xl:table-cell px-2 2xl:px-3 py-2 text-right text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap">
+                      VAT
+                    </th>
+                    <th className="hidden xl:table-cell px-2 2xl:px-3 py-2 text-right text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap">
+                      Paid Amount
+                    </th>
+                    <th className="hidden xl:table-cell px-2 2xl:px-3 py-2 text-right text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap">
+                      Returns
+                    </th>
+                    <th className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap">
+                      Pending
+                    </th>
+                    <th className="hidden 2xl:table-cell px-2 2xl:px-3 py-2 text-right text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap">
+                      Days overdue
+                    </th>
+                    <th className="px-2 2xl:px-3 py-2 text-center text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap">
+                      Status
+                    </th>
+                    <th className={`px-2 2xl:px-3 py-2 text-center text-xs lg:text-xs font-bold text-neutral-700 whitespace-nowrap min-w-[4.5rem] xl:min-w-[7rem] ${stickyActionTh}`}>
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredLedger.length === 0 ? (
+                    <tr>
+                      <td colSpan="14" className="px-4 py-8 text-center text-neutral-500">
+                        {ledgerLoadFailed ? ledgerLoadFailedNotice : (
+                          <>
+                            <FileText className="w-12 h-12 mx-auto mb-2 text-slate-500" />
+                            <p>No transactions found matching the filters</p>
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  ) : (
+                    (() => {
+                      const rows = []
+                      let prevCustomer = null
+                      let currentCustomerEntries = []
+
+                      displayedLedger.forEach((entry, idx) => {
+                        const customerName = entry.customerName || 'Cash Customer'
+                        const isNewCustomer = prevCustomer !== null && prevCustomer !== customerName
                       
-                      // If we're starting a new customer, add subtotal for previous customer
-                      if (isNewCustomer && currentCustomerEntries.length > 0 && showGroupedSubtotals && (customerGroups.length > 1 || isCustomerFiltered)) {
-                        const prevCustomerGroup = customerGroups.find(g => g.customerName === prevCustomer)
-                        if (prevCustomerGroup) {
+                        // If we're starting a new customer, add subtotal for previous customer
+                        if (isNewCustomer && currentCustomerEntries.length > 0 && showGroupedSubtotals && (customerGroups.length > 1 || isCustomerFiltered)) {
+                          const prevCustomerGroup = customerGroups.find(g => g.customerName === prevCustomer)
+                          if (prevCustomerGroup) {
+                            // Use full customer totals from customerGroups, not just displayed entries
+                            rows.push(
+                              <tr key={`subtotal-${prevCustomer}-${idx}`} className="bg-[#f7f7f9]">
+                                <td colSpan="4" className="px-2 2xl:px-3 py-2 text-left text-xs lg:text-sm font-bold text-slate-700">
+                                  <span className="sticky left-2">Subtotal for {prevCustomer}:</span>
+                                </td>
+                                <td className="hidden 2xl:table-cell" />
+                                <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-primary-700">
+                                  {formatCurrency(prevCustomerGroup.subtotal.totalSales)}
+                                </td>
+                                <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-slate-700">
+                                  {formatCurrency(prevCustomerGroup.subtotal.totalVat ?? 0)}
+                                </td>
+                                <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-success-fg">
+                                  {formatCurrency(prevCustomerGroup.subtotal.totalPayments)}
+                                </td>
+                                <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-700">
+                                  {formatCurrency(prevCustomerGroup.subtotal.totalReturns)}
+                                </td>
+                                <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-error-fg">
+                                  {formatCurrency(prevCustomerGroup.subtotal.totalPending)}
+                                </td>
+                                <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-500">
+                                  —
+                                </td>
+                                <td className="px-2 2xl:px-3 py-2 text-center text-xs lg:text-sm font-bold text-neutral-700">
+                                  {prevCustomerGroup.subtotal.totalInvoices} invoices
+                                </td>
+                                <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-slate-700">
+                                  {formatBalance(prevCustomerGroup.subtotal.balance)}
+                                </td>
+                                <td className={stickyActionCell('bg-[#f7f7f9]')} />
+                              </tr>
+                            )
+                          }
+                          currentCustomerEntries = []
+                        }
+                      
+                        prevCustomer = customerName
+                        currentCustomerEntries.push(entry)
+
+                        // Single date column - show date only (no time, no plan date)
+                        const dateStr = new Date(entry.date).toLocaleDateString('en-GB', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric'
+                        })
+
+                        const rowBgColor = 'hover:bg-black/[0.02]'
+
+                        const normalizeStatusForDisplay = (status) => {
+                          if (entry.type === 'Return') return 'Returned'
+                          if (!status || status === '-') return 'Unpaid'
+                          const statusUpper = (status || '').toUpperCase()
+                          if (entry.type === 'Payment' && statusUpper === 'PENDING') return 'Pending'
+                          if (statusUpper === 'PAID' || statusUpper === 'CLEARED' || statusUpper === 'COMPLETED') return 'Paid'
+                          if (statusUpper === 'PARTIAL') return 'Partial'
+                          if (statusUpper === 'UNPAID' || statusUpper === 'PENDING' || statusUpper === 'DUE') return 'Unpaid'
+                          return status
+                        }
+
+                        const displayStatus = normalizeStatusForDisplay(entry.status)
+
+                        const statusColor = statusTone(displayStatus, 'invoice')
+
+                        // For Sale rows show remaining balance for this invoice (0 when Paid); for Payment/Return show running balance
+                        rows.push(
+                          <tr key={ledgerRowKey(entry, idx)} className={rowBgColor}>
+                          <td className="px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-neutral-900">
+                            <span className="xl:hidden" title={dateStr}>{dateStr.slice(0, 5)}</span>
+                            <span className="hidden xl:inline">{dateStr}</span>
+                          </td>
+                          <td className="hidden xl:table-cell px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm font-medium text-neutral-900">
+                            <span className={`inline-flex items-center gap-1.5 text-[13px] ${entry.type === 'Return' ? 'text-warning-fg' : 'text-neutral-600'}`}>
+                              <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${entry.type === 'Payment' ? 'bg-success' : entry.type === 'Return' ? 'bg-warning' : 'bg-primary-500'}`} />
+                              {entry.type}
+                            </span>
+                          </td>
+                          <td className="px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm font-semibold text-neutral-900">
+                            {entry.invoiceNo}
+                          </td>
+                          <td className="px-2 2xl:px-3 py-1.5 lg:py-2 text-xs lg:text-sm text-neutral-900">
+                            <div>{entry.customerName}</div>
+                            {entry.paymentMode && entry.paymentMode !== '-' && !/not paid/i.test(entry.paymentMode) && <div className="text-[12.5px] text-neutral-500 2xl:hidden">{entry.paymentMode}</div>}
+                          </td>
+                          <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-neutral-600">
+                            {entry.paymentMode || '-'}
+                          </td>
+                          {/* Bill Amount - Sales: GrandTotal; Return: -; Payment: credit amount */}
+                          <td className="px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-bold text-primary-600">
+                            {entry.type === 'Sale'
+                              ? formatCurrency(entry.grandTotal || 0)
+                              : entry.type === 'Return'
+                                ? '-'
+                                : entry.type === 'Payment'
+                                  ? formatCurrency(entry.realGotPayment || 0)
+                                  : '-'}
+                          </td>
+                          {/* VAT - Sale/Return: vatTotal; Payment: - */}
+                          <td className="hidden xl:table-cell px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-medium text-slate-700">
+                            {entry.type === 'Payment' ? '-' : (entry.vatTotal > 0 ? formatCurrency(entry.vatTotal) : '-')}
+                          </td>
+                          {/* Paid Amount excludes returned goods, which have their own column. */}
+                          <td className="hidden xl:table-cell px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-semibold text-success">
+                            {entry.type === 'Sale'
+                              ? (entry.paidAmount > 0 ? formatCurrency(entry.paidAmount) : '-')
+                              : entry.type === 'Return'
+                                ? '-'
+                                : entry.type === 'Payment'
+                                  ? formatCurrency(entry.realGotPayment || 0)
+                                  : '-'}
+                          </td>
+                          <td className="hidden xl:table-cell px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-semibold text-neutral-700">
+                            {entry.type === 'Return' ? formatCurrency(entry.grandTotal || 0) : '-'}
+                          </td>
+                          {/* Pending - Show only for Sales (unpaid amount) */}
+                          <td className="px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-semibold text-error">
+                            {entry.type === 'Sale' && entry.realPending > 0
+                              ? formatCurrency(entry.realPending)
+                              : '-'}
+                          </td>
+                          <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-medium text-neutral-800">
+                            {(() => {
+                              const d = getSaleDaysOutstanding(entry)
+                              return d == null ? '—' : `${d}d`
+                            })()}
+                          </td>
+                          <td className="px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-center">
+                            {displayStatus && displayStatus !== '-' ? (
+                              <span className={`inline-flex items-center rounded-full px-2 py-px text-[12.5px] font-medium ${statusColor}`}>
+                                {displayStatus}
+                              </span>
+                            ) : (
+                              <span className="text-xs text-slate-500">-</span>
+                            )}
+                          </td>
+                          <td className={
+                            stickyActionCell('bg-white')
+                          }>
+                            {entry.type === 'Sale' && entry.saleId ? (
+                              <div className="inline-flex items-center justify-center gap-0.5">
+                                <button
+                                  type="button"
+                                  onClick={() => navigate(`/pos?editId=${entry.saleId}`, { state: { returnTo: location.pathname + location.search } })}
+                                  className="inline-flex items-center justify-center p-1.5 rounded-md text-primary-600 hover:bg-primary-50 hover:text-primary-800"
+                                  title="Edit invoice in POS"
+                                >
+                                  <Pencil className="w-4 h-4" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleShareInvoiceWhatsApp(entry)}
+                                  disabled={sharingSaleId === entry.saleId}
+                                  className="inline-flex items-center justify-center p-1.5 rounded-md text-success hover:bg-success-bg hover:text-success-fg disabled:opacity-50 disabled:cursor-not-allowed"
+                                  title="Share via WhatsApp"
+                                >
+                                  <MessageCircle className="w-4 h-4" />
+                                </button>
+                                {(Number(entry.realPending) || 0) > LEDGER_PENDING_EPS && entry.customerId ? (
+                                  <button
+                                    type="button"
+                                    onClick={() => goRecordPaymentForSale(entry)}
+                                    className="inline-flex items-center justify-center p-1.5 rounded-md text-warning-fg hover:bg-warning-bg"
+                                    title="Record payment"
+                                  >
+                                    <Banknote className="w-4 h-4" />
+                                  </button>
+                                ) : null}
+                              </div>
+                            ) : entry.type === 'Payment' && entry.paymentId ? (
+                              <div className="inline-flex items-center justify-center gap-0.5">
+                                {(() => {
+                                  const receiptUi = ledgerPaymentReceiptUi(entry)
+                                  return (
+                                <button
+                                  type="button"
+                                  onClick={() => openPaymentReceipt(entry.paymentId)}
+                                  disabled={!receiptUi.eligible}
+                                  className="inline-flex items-center justify-center p-1.5 rounded-md text-primary-600 hover:bg-primary-50 disabled:opacity-40 disabled:cursor-not-allowed"
+                                  title={receiptUi.title}
+                                >
+                                  <Printer className="w-4 h-4" />
+                                </button>
+                                  )
+                                })()}
+                                {canEditPayments && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleEditLedgerPayment(entry)}
+                                    className="inline-flex items-center justify-center p-1.5 rounded-md text-slate-700 hover:bg-slate-100"
+                                    title="Edit payment"
+                                  >
+                                    <Pencil className="w-4 h-4" />
+                                  </button>
+                                )}
+                                {canEditPayments && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteLedgerPayment(entry)}
+                                    className="inline-flex items-center justify-center p-1.5 rounded-md text-error hover:bg-error-bg"
+                                    title="Delete payment"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </button>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="text-slate-500">-</span>
+                            )}
+                          </td>
+                        </tr>
+                        )
+                      })
+
+                      // Add subtotal for last customer if multiple customers or customer filtered
+                      if (currentCustomerEntries.length > 0 && showGroupedSubtotals && (customerGroups.length > 1 || isCustomerFiltered)) {
+                        const lastCustomerGroup = customerGroups.find(g => g.customerName === prevCustomer)
+                        if (lastCustomerGroup) {
                           // Use full customer totals from customerGroups, not just displayed entries
                           rows.push(
-                            <tr key={`subtotal-${prevCustomer}-${idx}`} className="bg-[#f7f7f9]">
+                            <tr key={`subtotal-${prevCustomer}-final`} className="bg-[#f7f7f9]">
                               <td colSpan="4" className="px-2 2xl:px-3 py-2 text-left text-xs lg:text-sm font-bold text-slate-700">
                                 <span className="sticky left-2">Subtotal for {prevCustomer}:</span>
                               </td>
-                              <td className="hidden 2xl:table-cell" />
+                                <td className="hidden 2xl:table-cell" />
                               <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-primary-700">
-                                {formatCurrency(prevCustomerGroup.subtotal.totalSales)}
+                                {formatCurrency(lastCustomerGroup.subtotal.totalSales)}
                               </td>
                               <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-slate-700">
-                                {formatCurrency(prevCustomerGroup.subtotal.totalVat ?? 0)}
+                                {formatCurrency(lastCustomerGroup.subtotal.totalVat ?? 0)}
                               </td>
                               <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-success-fg">
-                                {formatCurrency(prevCustomerGroup.subtotal.totalPayments)}
+                                {formatCurrency(lastCustomerGroup.subtotal.totalPayments)}
                               </td>
                               <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-700">
-                                {formatCurrency(prevCustomerGroup.subtotal.totalReturns)}
+                                {formatCurrency(lastCustomerGroup.subtotal.totalReturns)}
                               </td>
                               <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-error-fg">
-                                {formatCurrency(prevCustomerGroup.subtotal.totalPending)}
+                                {formatCurrency(lastCustomerGroup.subtotal.totalPending)}
                               </td>
                               <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-500">
                                 —
                               </td>
                               <td className="px-2 2xl:px-3 py-2 text-center text-xs lg:text-sm font-bold text-neutral-700">
-                                {prevCustomerGroup.subtotal.totalInvoices} invoices
+                                {lastCustomerGroup.subtotal.totalInvoices} invoices
                               </td>
                               <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-slate-700">
-                                {formatBalance(prevCustomerGroup.subtotal.balance)}
+                                {formatBalance(lastCustomerGroup.subtotal.balance)}
                               </td>
                               <td className={stickyActionCell('bg-[#f7f7f9]')} />
                             </tr>
                           )
                         }
-                        currentCustomerEntries = []
-                      }
-                      
-                      prevCustomer = customerName
-                      currentCustomerEntries.push(entry)
-
-                      // Single date column - show date only (no time, no plan date)
-                      const dateStr = new Date(entry.date).toLocaleDateString('en-GB', {
-                        day: 'numeric',
-                        month: 'short',
-                        year: 'numeric'
-                      })
-
-                      const rowBgColor = 'hover:bg-black/[0.02]'
-
-                      const normalizeStatusForDisplay = (status) => {
-                        if (entry.type === 'Return') return 'Returned'
-                        if (!status || status === '-') return 'Unpaid'
-                        const statusUpper = (status || '').toUpperCase()
-                        if (entry.type === 'Payment' && statusUpper === 'PENDING') return 'Pending'
-                        if (statusUpper === 'PAID' || statusUpper === 'CLEARED' || statusUpper === 'COMPLETED') return 'Paid'
-                        if (statusUpper === 'PARTIAL') return 'Partial'
-                        if (statusUpper === 'UNPAID' || statusUpper === 'PENDING' || statusUpper === 'DUE') return 'Unpaid'
-                        return status
                       }
 
-                      const displayStatus = normalizeStatusForDisplay(entry.status)
-
-                      const statusColor = statusTone(displayStatus, 'invoice')
-
-                      // For Sale rows show remaining balance for this invoice (0 when Paid); for Payment/Return show running balance
-                      rows.push(
-                        <tr key={ledgerRowKey(entry, idx)} className={rowBgColor}>
-                        <td className="px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-neutral-900">
-                          <span className="xl:hidden" title={dateStr}>{dateStr.slice(0, 5)}</span>
-                          <span className="hidden xl:inline">{dateStr}</span>
-                        </td>
-                        <td className="hidden xl:table-cell px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm font-medium text-neutral-900">
-                          <span className={`inline-flex items-center gap-1.5 text-[13px] ${entry.type === 'Return' ? 'text-warning-fg' : 'text-neutral-600'}`}>
-                            <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${entry.type === 'Payment' ? 'bg-success' : entry.type === 'Return' ? 'bg-warning' : 'bg-primary-500'}`} />
-                            {entry.type}
-                          </span>
-                        </td>
-                        <td className="px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm font-semibold text-neutral-900">
-                          {entry.invoiceNo}
-                        </td>
-                        <td className="px-2 2xl:px-3 py-1.5 lg:py-2 text-xs lg:text-sm text-neutral-900">
-                          <div>{entry.customerName}</div>
-                          {entry.paymentMode && entry.paymentMode !== '-' && <div className="text-[12.5px] text-neutral-500 2xl:hidden">{entry.paymentMode}</div>}
-                        </td>
-                        <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-neutral-600">
-                          {entry.paymentMode || '-'}
-                        </td>
-                        {/* Bill Amount - Sales: GrandTotal; Return: -; Payment: credit amount */}
-                        <td className="px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-bold text-primary-600">
-                          {entry.type === 'Sale'
-                            ? formatCurrency(entry.grandTotal || 0)
-                            : entry.type === 'Return'
-                              ? '-'
-                              : entry.type === 'Payment'
-                                ? formatCurrency(entry.realGotPayment || 0)
-                                : '-'}
-                        </td>
-                        {/* VAT - Sale/Return: vatTotal; Payment: - */}
-                        <td className="hidden xl:table-cell px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-medium text-slate-700">
-                          {entry.type === 'Payment' ? '-' : (entry.vatTotal > 0 ? formatCurrency(entry.vatTotal) : '-')}
-                        </td>
-                        {/* Paid Amount excludes returned goods, which have their own column. */}
-                        <td className="hidden xl:table-cell px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-semibold text-success">
-                          {entry.type === 'Sale'
-                            ? (entry.paidAmount > 0 ? formatCurrency(entry.paidAmount) : '-')
-                            : entry.type === 'Return'
-                              ? '-'
-                              : entry.type === 'Payment'
-                                ? formatCurrency(entry.realGotPayment || 0)
-                                : '-'}
-                        </td>
-                        <td className="hidden xl:table-cell px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-semibold text-neutral-700">
-                          {entry.type === 'Return' ? formatCurrency(entry.grandTotal || 0) : '-'}
-                        </td>
-                        {/* Pending - Show only for Sales (unpaid amount) */}
-                        <td className="px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-semibold text-error">
-                          {entry.type === 'Sale' && entry.realPending > 0
-                            ? formatCurrency(entry.realPending)
-                            : '-'}
-                        </td>
-                        <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-medium text-neutral-800">
-                          {(() => {
-                            const d = getSaleDaysOutstanding(entry)
-                            return d == null ? '—' : `${d}d`
-                          })()}
-                        </td>
-                        <td className="px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-center">
-                          {displayStatus && displayStatus !== '-' ? (
-                            <span className={`inline-flex items-center rounded-full px-2 py-px text-[12.5px] font-medium ${statusColor}`}>
-                              {displayStatus}
-                            </span>
-                          ) : (
-                            <span className="text-xs text-slate-500">-</span>
-                          )}
-                        </td>
-                        <td className={
-                          stickyActionCell('bg-white')
-                        }>
-                          {entry.type === 'Sale' && entry.saleId ? (
-                            <div className="inline-flex items-center justify-center gap-0.5">
-                              <button
-                                type="button"
-                                onClick={() => navigate(`/pos?editId=${entry.saleId}`, { state: { returnTo: location.pathname + location.search } })}
-                                className="inline-flex items-center justify-center p-1.5 rounded-md text-primary-600 hover:bg-primary-50 hover:text-primary-800"
-                                title="Edit invoice in POS"
-                              >
-                                <Pencil className="w-4 h-4" />
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => handleShareInvoiceWhatsApp(entry)}
-                                disabled={sharingSaleId === entry.saleId}
-                                className="inline-flex items-center justify-center p-1.5 rounded-md text-success hover:bg-success-bg hover:text-success-fg disabled:opacity-50 disabled:cursor-not-allowed"
-                                title="Share via WhatsApp"
-                              >
-                                <MessageCircle className="w-4 h-4" />
-                              </button>
-                              {(Number(entry.realPending) || 0) > LEDGER_PENDING_EPS && entry.customerId ? (
-                                <button
-                                  type="button"
-                                  onClick={() => goRecordPaymentForSale(entry)}
-                                  className="inline-flex items-center justify-center p-1.5 rounded-md text-warning-fg hover:bg-warning-bg"
-                                  title="Record payment"
-                                >
-                                  <Banknote className="w-4 h-4" />
-                                </button>
-                              ) : null}
-                            </div>
-                          ) : entry.type === 'Payment' && entry.paymentId ? (
-                            <div className="inline-flex items-center justify-center gap-0.5">
-                              {(() => {
-                                const receiptUi = ledgerPaymentReceiptUi(entry)
-                                return (
-                              <button
-                                type="button"
-                                onClick={() => openPaymentReceipt(entry.paymentId)}
-                                disabled={!receiptUi.eligible}
-                                className="inline-flex items-center justify-center p-1.5 rounded-md text-primary-600 hover:bg-primary-50 disabled:opacity-40 disabled:cursor-not-allowed"
-                                title={receiptUi.title}
-                              >
-                                <Printer className="w-4 h-4" />
-                              </button>
-                                )
-                              })()}
-                              {canEditPayments && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleEditLedgerPayment(entry)}
-                                  className="inline-flex items-center justify-center p-1.5 rounded-md text-slate-700 hover:bg-slate-100"
-                                  title="Edit payment"
-                                >
-                                  <Pencil className="w-4 h-4" />
-                                </button>
-                              )}
-                              {canEditPayments && (
-                                <button
-                                  type="button"
-                                  onClick={() => handleDeleteLedgerPayment(entry)}
-                                  className="inline-flex items-center justify-center p-1.5 rounded-md text-error hover:bg-error-bg"
-                                  title="Delete payment"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </button>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="text-slate-500">-</span>
-                          )}
-                        </td>
-                      </tr>
-                      )
-                    })
-
-                    // Add subtotal for last customer if multiple customers or customer filtered
-                    if (currentCustomerEntries.length > 0 && showGroupedSubtotals && (customerGroups.length > 1 || isCustomerFiltered)) {
-                      const lastCustomerGroup = customerGroups.find(g => g.customerName === prevCustomer)
-                      if (lastCustomerGroup) {
-                        // Use full customer totals from customerGroups, not just displayed entries
-                        rows.push(
-                          <tr key={`subtotal-${prevCustomer}-final`} className="bg-[#f7f7f9]">
-                            <td colSpan="4" className="px-2 2xl:px-3 py-2 text-left text-xs lg:text-sm font-bold text-slate-700">
-                              <span className="sticky left-2">Subtotal for {prevCustomer}:</span>
-                            </td>
-                              <td className="hidden 2xl:table-cell" />
-                            <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-primary-700">
-                              {formatCurrency(lastCustomerGroup.subtotal.totalSales)}
-                            </td>
-                            <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-slate-700">
-                              {formatCurrency(lastCustomerGroup.subtotal.totalVat ?? 0)}
-                            </td>
-                            <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-success-fg">
-                              {formatCurrency(lastCustomerGroup.subtotal.totalPayments)}
-                            </td>
-                            <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-700">
-                              {formatCurrency(lastCustomerGroup.subtotal.totalReturns)}
-                            </td>
-                            <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-error-fg">
-                              {formatCurrency(lastCustomerGroup.subtotal.totalPending)}
-                            </td>
-                            <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-500">
-                              —
-                            </td>
-                            <td className="px-2 2xl:px-3 py-2 text-center text-xs lg:text-sm font-bold text-neutral-700">
-                              {lastCustomerGroup.subtotal.totalInvoices} invoices
-                            </td>
-                            <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-slate-700">
-                              {formatBalance(lastCustomerGroup.subtotal.balance)}
-                            </td>
-                            <td className={stickyActionCell('bg-[#f7f7f9]')} />
-                          </tr>
-                        )
-                      }
-                    }
-
-                    return rows
-                  })()
-                )}
-                {hasMore && (
-                  <tr>
-                    <td colSpan="14" className="px-4 py-3 text-center bg-neutral-50">
-                      <button
-                        onClick={handleLoadMore}
-                        className="px-4 py-2 bg-primary-600 text-white text-sm font-medium rounded-md hover:bg-primary-700 transition-colors"
-                      >
-                        Load More ({displayLedgerSorted.length - displayLimit} remaining)
-                      </button>
-                      <p className="text-xs text-neutral-500 mt-2">
-                        Showing {displayLimit} of {displayLedgerSorted.length} entries
-                      </p>
+                      return rows
+                    })()
+                  )}
+                  {hasMore && (
+                    <tr>
+                      <td colSpan="14" className="px-4 py-3 text-center bg-neutral-50">
+                        <button
+                          onClick={handleLoadMore}
+                          className="px-4 py-2 bg-primary-600 text-white text-sm font-medium rounded-md hover:bg-primary-700 transition-colors"
+                        >
+                          Load More ({displayLedgerSorted.length - displayLimit} remaining)
+                        </button>
+                        <p className="text-xs text-neutral-500 mt-2">
+                          Showing {displayLimit} of {displayLedgerSorted.length} entries
+                        </p>
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+                <tfoot className="hidden xl:table-footer-group bg-neutral-200 sticky bottom-0 z-40 border-t-2 border-neutral-400">
+                  <tr className="bg-[#f7f7f9]">
+                    <td
+                      colSpan="4"
+                      className="px-2 2xl:px-3 py-2 text-left text-xs lg:text-sm font-bold text-neutral-900"
+                    >
+                      <span className="sticky left-2">TOTALS (filtered)</span>
                     </td>
+                    <td className="hidden 2xl:table-cell" />
+                    <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-primary-700">
+                      {formatCurrency(filteredSummary.totalSales)}
+                    </td>
+                    <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-slate-700">
+                      {formatCurrency(filteredSummary.totalVat ?? 0)}
+                    </td>
+                    <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-success-fg">
+                      {formatCurrency(filteredSummary.totalPayments)}
+                    </td>
+                    <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-700">
+                      {formatCurrency(filteredSummary.totalReturns)}
+                    </td>
+                    <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-error-fg">
+                      {formatCurrency(filteredSummary.totalRealPending)}
+                    </td>
+                    <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-500">
+                      —
+                    </td>
+                    <td className="px-2 2xl:px-3 py-2 text-center text-xs lg:text-sm font-bold text-neutral-900">
+                      -
+                    </td>
+                    <td className={stickyActionCell('bg-[#f7f7f9]')} />
                   </tr>
-                )}
-              </tbody>
-              <tfoot className="hidden xl:table-footer-group bg-neutral-200 sticky bottom-0 z-40 border-t-2 border-neutral-400">
-                <tr className="bg-[#f7f7f9]">
-                  <td
-                    colSpan="4"
-                    className="px-2 2xl:px-3 py-2 text-left text-xs lg:text-sm font-bold text-neutral-900"
-                  >
-                    <span className="sticky left-2">TOTALS (filtered)</span>
-                  </td>
-                  <td className="hidden 2xl:table-cell" />
-                  <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-primary-700">
-                    {formatCurrency(filteredSummary.totalSales)}
-                  </td>
-                  <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-slate-700">
-                    {formatCurrency(filteredSummary.totalVat ?? 0)}
-                  </td>
-                  <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-success-fg">
-                    {formatCurrency(filteredSummary.totalPayments)}
-                  </td>
-                  <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-700">
-                    {formatCurrency(filteredSummary.totalReturns)}
-                  </td>
-                  <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-error-fg">
-                    {formatCurrency(filteredSummary.totalRealPending)}
-                  </td>
-                  <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-500">
-                    —
-                  </td>
-                  <td className="px-2 2xl:px-3 py-2 text-center text-xs lg:text-sm font-bold text-neutral-900">
-                    -
-                  </td>
-                  <td className={stickyActionCell('bg-[#f7f7f9]')} />
-                </tr>
-              </tfoot>
-            </table>
-            </div>
-          </div>
-
-          {/* Card View — phones and tablet portrait (no inner horizontal scroll) */}
-          <div className="lg:hidden space-y-2.5">
-            {displayedLedger.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-12 text-neutral-500">
-                {ledgerLoadFailed ? ledgerLoadFailedNotice : (
-                  <>
-                    <FileText className="w-12 h-12 mb-2 text-slate-500" />
-                    <p className="text-sm">No transactions found</p>
-                  </>
-                )}
+                </tfoot>
+              </table>
               </div>
-            ) : (
-              <>
-                {displayedLedger.map((entry, idx) => {
-                  const customerName = entry.customerName || 'Cash Customer'
-                  const isNewCustomer = idx === 0 || displayedLedger[idx - 1].customerName !== customerName
-                  const isLastEntry = idx === displayedLedger.length - 1
-                  const isLastOfCustomer = isLastEntry || displayedLedger[idx + 1].customerName !== customerName
-                  const customerGroup = customerGroups.find(g => g.customerName === customerName)
-                const dateStr = new Date(entry.date).toLocaleDateString('en-GB', {
-                  day: 'numeric',
-                  month: 'short',
-                  year: 'numeric'
-                })
-                const normalizeStatusForDisplay = (status) => {
-                  if (entry.type === 'Return') return 'Returned'
-                  if (!status || status === '-') return 'Unpaid'
-                  const statusUpper = (status || '').toUpperCase()
-                  if (entry.type === 'Payment' && statusUpper === 'PENDING') return 'Pending'
-                  if (statusUpper === 'PAID' || statusUpper === 'CLEARED' || statusUpper === 'COMPLETED') return 'Paid'
-                  if (statusUpper === 'PARTIAL') return 'Partial'
-                  if (statusUpper === 'UNPAID' || statusUpper === 'PENDING' || statusUpper === 'DUE') return 'Unpaid'
-                  return status
-                }
-                const displayStatus = normalizeStatusForDisplay(entry.status)
-                const statusColor = statusTone(displayStatus, 'invoice')
+            </div>
 
-                return (
-                  <React.Fragment key={ledgerRowKey(entry, idx)}>
-                    {isNewCustomer && idx > 0 && showGroupedSubtotals && (customerGroups.length > 1 || isCustomerFiltered) && (() => {
-                      const prevCustomerName = displayedLedger[idx - 1].customerName || 'Cash Customer'
-                      const prevCustomerGroup = customerGroups.find(g => g.customerName === prevCustomerName)
-                      return prevCustomerGroup ? (
-                        <div className="bg-slate-50 border-2 border-slate-200 rounded-lg p-3 mb-2">
-                          <div className="text-xs font-bold text-slate-700 mb-1">
-                            Subtotal for {prevCustomerName}:
-                          </div>
-                            <div className="grid grid-cols-2 gap-2 text-xs">
-                              <div>
-                                <div className="text-neutral-600">Sales:</div>
-                                <div className="font-bold text-primary-700">{formatCurrency(prevCustomerGroup.subtotal.totalSales)}</div>
-                              </div>
-                              <div>
-                                <div className="text-neutral-600">VAT:</div>
-                                <div className="font-bold text-slate-700">{formatCurrency(prevCustomerGroup.subtotal.totalVat ?? 0)}</div>
-                              </div>
-                              <div>
-                                <div className="text-neutral-600">Paid:</div>
-                                <div className="font-bold text-success-fg">{formatCurrency(prevCustomerGroup.subtotal.totalPayments)}</div>
-                              </div>
-                              <div>
-                                <div className="text-neutral-600">Pending:</div>
-                                <div className="font-bold text-error-fg">{formatCurrency(prevCustomerGroup.subtotal.totalPending)}</div>
-                              </div>
-                              <div>
-                                <div className="text-neutral-600">Balance:</div>
-                                <div className={`font-bold ${prevCustomerGroup.subtotal.balance < 0 ? 'text-success' : prevCustomerGroup.subtotal.balance > 0 ? 'text-error' : 'text-neutral-700'}`}>
-                                  {formatBalance(prevCustomerGroup.subtotal.balance)}
+            {/* Card View — phones and tablet portrait (no inner horizontal scroll) */}
+            <div className="lg:hidden space-y-2.5">
+              {displayedLedger.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-12 text-neutral-500">
+                  {ledgerLoadFailed ? ledgerLoadFailedNotice : (
+                    <>
+                      <FileText className="w-12 h-12 mb-2 text-slate-500" />
+                      <p className="text-sm">No transactions found</p>
+                    </>
+                  )}
+                </div>
+              ) : (
+                <>
+                  {displayedLedger.map((entry, idx) => {
+                    const customerName = entry.customerName || 'Cash Customer'
+                    const isNewCustomer = idx === 0 || displayedLedger[idx - 1].customerName !== customerName
+                    const isLastEntry = idx === displayedLedger.length - 1
+                    const isLastOfCustomer = isLastEntry || displayedLedger[idx + 1].customerName !== customerName
+                    const customerGroup = customerGroups.find(g => g.customerName === customerName)
+                  const dateStr = new Date(entry.date).toLocaleDateString('en-GB', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                  })
+                  const normalizeStatusForDisplay = (status) => {
+                    if (entry.type === 'Return') return 'Returned'
+                    if (!status || status === '-') return 'Unpaid'
+                    const statusUpper = (status || '').toUpperCase()
+                    if (entry.type === 'Payment' && statusUpper === 'PENDING') return 'Pending'
+                    if (statusUpper === 'PAID' || statusUpper === 'CLEARED' || statusUpper === 'COMPLETED') return 'Paid'
+                    if (statusUpper === 'PARTIAL') return 'Partial'
+                    if (statusUpper === 'UNPAID' || statusUpper === 'PENDING' || statusUpper === 'DUE') return 'Unpaid'
+                    return status
+                  }
+                  const displayStatus = normalizeStatusForDisplay(entry.status)
+                  const statusColor = statusTone(displayStatus, 'invoice')
+
+                  return (
+                    <React.Fragment key={ledgerRowKey(entry, idx)}>
+                      {isNewCustomer && idx > 0 && showGroupedSubtotals && (customerGroups.length > 1 || isCustomerFiltered) && (() => {
+                        const prevCustomerName = displayedLedger[idx - 1].customerName || 'Cash Customer'
+                        const prevCustomerGroup = customerGroups.find(g => g.customerName === prevCustomerName)
+                        return prevCustomerGroup ? (
+                          <div className="bg-slate-50 border-2 border-slate-200 rounded-lg p-3 mb-2">
+                            <div className="text-xs font-bold text-slate-700 mb-1">
+                              Subtotal for {prevCustomerName}:
+                            </div>
+                              <div className="grid grid-cols-2 gap-2 text-xs">
+                                <div>
+                                  <div className="text-neutral-600">Sales:</div>
+                                  <div className="font-bold text-primary-700">{formatCurrency(prevCustomerGroup.subtotal.totalSales)}</div>
+                                </div>
+                                <div>
+                                  <div className="text-neutral-600">VAT:</div>
+                                  <div className="font-bold text-slate-700">{formatCurrency(prevCustomerGroup.subtotal.totalVat ?? 0)}</div>
+                                </div>
+                                <div>
+                                  <div className="text-neutral-600">Paid:</div>
+                                  <div className="font-bold text-success-fg">{formatCurrency(prevCustomerGroup.subtotal.totalPayments)}</div>
+                                </div>
+                                <div>
+                                  <div className="text-neutral-600">Pending:</div>
+                                  <div className="font-bold text-error-fg">{formatCurrency(prevCustomerGroup.subtotal.totalPending)}</div>
+                                </div>
+                                <div>
+                                  <div className="text-neutral-600">Balance:</div>
+                                  <div className={`font-bold ${prevCustomerGroup.subtotal.balance < 0 ? 'text-success' : prevCustomerGroup.subtotal.balance > 0 ? 'text-error' : 'text-neutral-700'}`}>
+                                    {formatBalance(prevCustomerGroup.subtotal.balance)}
+                                  </div>
                                 </div>
                               </div>
-                            </div>
+                          </div>
+                        ) : null
+                      })()}
+                      <div
+                        className="rounded-2xl bg-white p-3.5 shadow-card"
+                      >
+                      <div className="flex items-start justify-between gap-2 mb-2">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-1.5 mb-1 flex-wrap">
+                            <span className="text-[15px] font-semibold text-text-primary">{entry.type} {entry.invoiceNo}</span>
+                            {displayStatus && displayStatus !== '-' && (
+                              <span className={`rounded-full px-2 py-px text-[12px] font-medium ${statusColor}`}>
+                                {displayStatus}
+                              </span>
+                            )}
+                          </div>
+                          <div className="truncate text-[13px] text-neutral-500">{entry.customerName} · {dateStr}</div>
                         </div>
-                      ) : null
-                    })()}
-                    <div
-                      className="rounded-2xl bg-white p-3.5 shadow-card"
-                    >
-                    <div className="flex items-start justify-between gap-2 mb-2">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-1.5 mb-1 flex-wrap">
-                          <span className="text-[15px] font-semibold text-text-primary">{entry.type} {entry.invoiceNo}</span>
-                          {displayStatus && displayStatus !== '-' && (
-                            <span className={`rounded-full px-2 py-px text-[12px] font-medium ${statusColor}`}>
-                              {displayStatus}
-                            </span>
-                          )}
-                        </div>
-                        <div className="truncate text-[13px] text-neutral-500">{entry.customerName} · {dateStr}</div>
-                      </div>
-                      {entry.type === 'Sale' && entry.saleId ? (
-                        <div className="flex shrink-0 items-center gap-0.5">
-                          <button
-                            type="button"
-                            onClick={() => navigate(`/pos?editId=${entry.saleId}`, { state: { returnTo: location.pathname + location.search } })}
-                            className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-full text-neutral-500 hover:bg-black/[0.05]"
-                            title="Edit invoice"
-                          >
-                            <Pencil className="w-4 h-4" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleShareInvoiceWhatsApp(entry)}
-                            disabled={sharingSaleId === entry.saleId}
-                            className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-full text-neutral-500 hover:bg-black/[0.05] disabled:opacity-50"
-                            title="WhatsApp"
-                          >
-                            <MessageCircle className="w-4 h-4" />
-                          </button>
-                        </div>
-                      ) : entry.type === 'Payment' && entry.paymentId ? (
-                        <div className="flex shrink-0 items-center gap-0.5">
-                          {(() => {
-                            const receiptUi = ledgerPaymentReceiptUi(entry)
-                            return (
-                          <button
-                            type="button"
-                            onClick={() => openPaymentReceipt(entry.paymentId)}
-                            disabled={!receiptUi.eligible}
-                            className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-full text-neutral-500 hover:bg-black/[0.05] disabled:opacity-40 disabled:cursor-not-allowed"
-                            title={receiptUi.title}
-                          >
-                            <Printer className="w-4 h-4" />
-                          </button>
-                            )
-                          })()}
-                          {canEditPayments && (
+                        {entry.type === 'Sale' && entry.saleId ? (
+                          <div className="flex shrink-0 items-center gap-0.5">
                             <button
                               type="button"
-                              onClick={() => handleEditLedgerPayment(entry)}
+                              onClick={() => navigate(`/pos?editId=${entry.saleId}`, { state: { returnTo: location.pathname + location.search } })}
                               className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-full text-neutral-500 hover:bg-black/[0.05]"
-                              title="Edit payment"
+                              title="Edit invoice"
                             >
                               <Pencil className="w-4 h-4" />
                             </button>
-                          )}
-                          {canEditPayments && (
                             <button
                               type="button"
-                              onClick={() => handleDeleteLedgerPayment(entry)}
-                              className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-full text-neutral-400 hover:bg-error-bg hover:text-error"
-                              title="Delete payment"
+                              onClick={() => handleShareInvoiceWhatsApp(entry)}
+                              disabled={sharingSaleId === entry.saleId}
+                              className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-full text-neutral-500 hover:bg-black/[0.05] disabled:opacity-50"
+                              title="WhatsApp"
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <MessageCircle className="w-4 h-4" />
                             </button>
-                          )}
-                        </div>
-                      ) : null}
-                    </div>
-
-                    <div className="flex items-end justify-between gap-3">
-                      <div className="min-w-0">
-                        <div className="text-[12.5px] text-neutral-500">{entry.type === 'Return' ? 'Returns' : 'Bill'}</div>
-                        <div className="text-[17px] font-semibold tabular-nums text-text-primary">
-                          {entry.type === 'Sale'
-                            ? formatCurrency(entry.grandTotal || 0)
-                            : entry.type === 'Return'
-                              ? formatCurrency(entry.grandTotal || 0)
-                              : formatCurrency(entry.realGotPayment || 0)}
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-[12.5px] text-neutral-500">Balance</div>
-                        <div className={`text-[17px] font-semibold tabular-nums ${(entry.type === 'Sale' ? (entry.realPending ?? 0) : (entry.customerBalance ?? 0)) < 0 ? 'text-success' :
- (entry.type === 'Sale' ? (entry.realPending ?? 0) : (entry.customerBalance ?? 0)) > 0 ? 'text-error' :
- 'text-neutral-900'
-                          }`}>
-                          {formatBalance(entry.type === 'Sale' ? (entry.realPending ?? 0) : (entry.customerBalance ?? 0))}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-neutral-500">
-                      {(entry.vatTotal > 0 && entry.type !== 'Payment') && (
-                        <span>VAT <b className="font-semibold tabular-nums text-neutral-700">{formatCurrency(entry.vatTotal)}</b></span>
-                      )}
-                      <span>
-                        Paid <b className="font-semibold tabular-nums text-neutral-700">
-                          {entry.type === 'Sale'
-                            ? (entry.paidAmount > 0 ? formatCurrency(entry.paidAmount) : '-')
-                            : entry.type === 'Return' ? '-' : formatCurrency(entry.realGotPayment || 0)}
-                        </b>
-                      </span>
-                      {entry.type === 'Sale' && entry.realPending > 0 && (
-                        <span>Pending <b className="font-semibold tabular-nums text-error">{formatCurrency(entry.realPending)}</b></span>
-                      )}
-                      {entry.type === 'Sale' && (Number(entry.realPending) || 0) > LEDGER_PENDING_EPS && (
-                        <span>
-                          {(() => {
-                            const d = getSaleDaysOutstanding(entry)
-                            return d == null ? '—' : `${d}d overdue`
-                          })()}
-                        </span>
-                      )}
-                    </div>
-
-                    {entry.type === 'Sale' && (Number(entry.realPending) || 0) > LEDGER_PENDING_EPS && entry.customerId ? (
-                      <button
-                        type="button"
-                        onClick={() => goRecordPaymentForSale(entry)}
-                        className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-warning-border bg-warning-bg text-sm font-bold text-warning-fg transition-all hover:bg-warning-bg/70 active:scale-[0.99]"
-                      >
-                        <Banknote className="h-4 w-4 shrink-0" aria-hidden />
-                        Record payment
-                      </button>
-                    ) : null}
-
-                    {entry.paymentMode && entry.paymentMode !== '-' && (
-                      <div className="mt-1.5 pt-1.5 border-t border-neutral-200">
-                        <span className="text-xs text-neutral-500">Mode: </span>
-                        <span className="text-xs font-medium text-neutral-700">{entry.paymentMode}</span>
-                      </div>
-                    )}
-                    </div>
-                    {isLastOfCustomer && showGroupedSubtotals && (customerGroups.length > 1 || isCustomerFiltered) && (() => {
-                      const customerGroup = customerGroups.find(g => g.customerName === customerName)
-                      return customerGroup ? (
-                        <div className="bg-slate-50 border-2 border-slate-200 rounded-lg p-3 mt-2">
-                          <div className="text-xs font-bold text-slate-700 mb-1">
-                            Subtotal for {customerName}:
                           </div>
-                          <div className="grid grid-cols-2 gap-2 text-xs">
-                            <div>
-                              <div className="text-neutral-600">Sales:</div>
-                              <div className="font-bold text-primary-700">{formatCurrency(customerGroup.subtotal.totalSales)}</div>
+                        ) : entry.type === 'Payment' && entry.paymentId ? (
+                          <div className="flex shrink-0 items-center gap-0.5">
+                            {(() => {
+                              const receiptUi = ledgerPaymentReceiptUi(entry)
+                              return (
+                            <button
+                              type="button"
+                              onClick={() => openPaymentReceipt(entry.paymentId)}
+                              disabled={!receiptUi.eligible}
+                              className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-full text-neutral-500 hover:bg-black/[0.05] disabled:opacity-40 disabled:cursor-not-allowed"
+                              title={receiptUi.title}
+                            >
+                              <Printer className="w-4 h-4" />
+                            </button>
+                              )
+                            })()}
+                            {canEditPayments && (
+                              <button
+                                type="button"
+                                onClick={() => handleEditLedgerPayment(entry)}
+                                className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-full text-neutral-500 hover:bg-black/[0.05]"
+                                title="Edit payment"
+                              >
+                                <Pencil className="w-4 h-4" />
+                              </button>
+                            )}
+                            {canEditPayments && (
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteLedgerPayment(entry)}
+                                className="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-full text-neutral-400 hover:bg-error-bg hover:text-error"
+                                title="Delete payment"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
+                        ) : null}
+                      </div>
+
+                      <div className="flex items-end justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="text-[12.5px] text-neutral-500">{entry.type === 'Return' ? 'Returns' : 'Bill'}</div>
+                          <div className="text-[17px] font-semibold tabular-nums text-text-primary">
+                            {entry.type === 'Sale'
+                              ? formatCurrency(entry.grandTotal || 0)
+                              : entry.type === 'Return'
+                                ? formatCurrency(entry.grandTotal || 0)
+                                : formatCurrency(entry.realGotPayment || 0)}
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-[12.5px] text-neutral-500">Balance</div>
+                          <div className={`text-[17px] font-semibold tabular-nums ${(entry.type === 'Sale' ? (entry.realPending ?? 0) : (entry.customerBalance ?? 0)) < 0 ? 'text-success' :
+   (entry.type === 'Sale' ? (entry.realPending ?? 0) : (entry.customerBalance ?? 0)) > 0 ? 'text-error' :
+   'text-neutral-900'
+                            }`}>
+                            {formatBalance(entry.type === 'Sale' ? (entry.realPending ?? 0) : (entry.customerBalance ?? 0))}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-neutral-500">
+                        {(entry.vatTotal > 0 && entry.type !== 'Payment') && (
+                          <span>VAT <b className="font-semibold tabular-nums text-neutral-700">{formatCurrency(entry.vatTotal)}</b></span>
+                        )}
+                        <span>
+                          Paid <b className="font-semibold tabular-nums text-neutral-700">
+                            {entry.type === 'Sale'
+                              ? (entry.paidAmount > 0 ? formatCurrency(entry.paidAmount) : '-')
+                              : entry.type === 'Return' ? '-' : formatCurrency(entry.realGotPayment || 0)}
+                          </b>
+                        </span>
+                        {entry.type === 'Sale' && entry.realPending > 0 && (
+                          <span>Pending <b className="font-semibold tabular-nums text-error">{formatCurrency(entry.realPending)}</b></span>
+                        )}
+                        {entry.type === 'Sale' && (Number(entry.realPending) || 0) > LEDGER_PENDING_EPS && (
+                          <span>
+                            {(() => {
+                              const d = getSaleDaysOutstanding(entry)
+                              return d == null ? '—' : `${d}d overdue`
+                            })()}
+                          </span>
+                        )}
+                      </div>
+
+                      {entry.type === 'Sale' && (Number(entry.realPending) || 0) > LEDGER_PENDING_EPS && entry.customerId ? (
+                        <button
+                          type="button"
+                          onClick={() => goRecordPaymentForSale(entry)}
+                          className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-warning-border bg-warning-bg text-sm font-bold text-warning-fg transition-all hover:bg-warning-bg/70 active:scale-[0.99]"
+                        >
+                          <Banknote className="h-4 w-4 shrink-0" aria-hidden />
+                          Record payment
+                        </button>
+                      ) : null}
+
+                      {entry.paymentMode && entry.paymentMode !== '-' && (
+                        <div className="mt-1.5 pt-1.5 border-t border-neutral-200">
+                          <span className="text-xs text-neutral-500">Mode: </span>
+                          <span className="text-xs font-medium text-neutral-700">{entry.paymentMode}</span>
+                        </div>
+                      )}
+                      </div>
+                      {isLastOfCustomer && showGroupedSubtotals && (customerGroups.length > 1 || isCustomerFiltered) && (() => {
+                        const customerGroup = customerGroups.find(g => g.customerName === customerName)
+                        return customerGroup ? (
+                          <div className="bg-slate-50 border-2 border-slate-200 rounded-lg p-3 mt-2">
+                            <div className="text-xs font-bold text-slate-700 mb-1">
+                              Subtotal for {customerName}:
                             </div>
-                            <div>
-                              <div className="text-neutral-600">Paid:</div>
-                              <div className="font-bold text-success-fg">{formatCurrency(customerGroup.subtotal.totalPayments)}</div>
-                            </div>
-                            <div>
-                              <div className="text-neutral-600">Pending:</div>
-                              <div className="font-bold text-error-fg">{formatCurrency(customerGroup.subtotal.totalPending)}</div>
-                            </div>
-                            <div>
-                              <div className="text-neutral-600">Balance:</div>
-                              <div className={`font-bold ${customerGroup.subtotal.balance < 0 ? 'text-success' : customerGroup.subtotal.balance > 0 ? 'text-error' : 'text-neutral-700'}`}>
-                                {formatBalance(customerGroup.subtotal.balance)}
+                            <div className="grid grid-cols-2 gap-2 text-xs">
+                              <div>
+                                <div className="text-neutral-600">Sales:</div>
+                                <div className="font-bold text-primary-700">{formatCurrency(customerGroup.subtotal.totalSales)}</div>
+                              </div>
+                              <div>
+                                <div className="text-neutral-600">Paid:</div>
+                                <div className="font-bold text-success-fg">{formatCurrency(customerGroup.subtotal.totalPayments)}</div>
+                              </div>
+                              <div>
+                                <div className="text-neutral-600">Pending:</div>
+                                <div className="font-bold text-error-fg">{formatCurrency(customerGroup.subtotal.totalPending)}</div>
+                              </div>
+                              <div>
+                                <div className="text-neutral-600">Balance:</div>
+                                <div className={`font-bold ${customerGroup.subtotal.balance < 0 ? 'text-success' : customerGroup.subtotal.balance > 0 ? 'text-error' : 'text-neutral-700'}`}>
+                                  {formatBalance(customerGroup.subtotal.balance)}
+                                </div>
                               </div>
                             </div>
                           </div>
-                        </div>
-                      ) : null
-                    })()}
-                  </React.Fragment>
-                )
-              })}
-              {hasMore && (
-                <div className="bg-white rounded-lg border border-neutral-200 p-4 text-center">
-                  <button
-                    onClick={handleLoadMore}
-                    className="px-4 py-2 bg-primary-600 text-white text-sm font-medium rounded-md hover:bg-primary-700 transition-colors"
-                  >
-                    Load More ({displayLedgerSorted.length - displayLimit} remaining)
-                  </button>
-                  <p className="text-xs text-neutral-500 mt-2">
-                    Showing {displayLimit} of {displayLedgerSorted.length} entries
-                  </p>
-                </div>
+                        ) : null
+                      })()}
+                    </React.Fragment>
+                  )
+                })}
+                {hasMore && (
+                  <div className="bg-white rounded-lg border border-neutral-200 p-4 text-center">
+                    <button
+                      onClick={handleLoadMore}
+                      className="px-4 py-2 bg-primary-600 text-white text-sm font-medium rounded-md hover:bg-primary-700 transition-colors"
+                    >
+                      Load More ({displayLedgerSorted.length - displayLimit} remaining)
+                    </button>
+                    <p className="text-xs text-neutral-500 mt-2">
+                      Showing {displayLimit} of {displayLedgerSorted.length} entries
+                    </p>
+                  </div>
+                )}
+                </>
               )}
-              </>
-            )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </section>
 
       <PaymentModal
         isOpen={paymentModal.open}
