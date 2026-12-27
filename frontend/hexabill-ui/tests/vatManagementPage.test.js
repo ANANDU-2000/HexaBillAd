@@ -258,6 +258,11 @@ function deferred() {
 }
 
 async function selectNewPeriod() {
+  // Custom dates sit behind the Custom option of the period picker.
+  const custom = renderer.root.findAllByType('button').find(button => button.children.join('') === 'Custom')
+  if (custom && renderer.root.findAll(node => node.type === 'input' && node.props.type === 'date').length === 0) {
+    await act(async () => { custom.props.onClick() })
+  }
   const dates = renderer.root.findAll(node => node.type === 'input' && node.props.type === 'date')
   assert.equal(dates.length, 2)
   await act(async () => {

@@ -523,6 +523,8 @@ const VatReturnPage = () => {
   const daysUntilDue = v?.dueDate ? Math.ceil((new Date(v.dueDate) - new Date()) / 86400000) : null
 
   // Which preset (if any) matches current from/to — for button highlight
+  const [customOpen, setCustomOpen] = useState(false)
+  const fmtDay = (iso) => { const d = iso ? new Date(`${iso}T00:00:00`) : null; return d && !Number.isNaN(d.getTime()) ? d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '' }
   const activePreset = (() => {
     if (!fromDate || !toDate || !isSupportedVatPeriod(fromDate, toDate)) return null
     const yFrom = parseInt(fromDate.slice(0, 4), 10)
@@ -535,6 +537,7 @@ const VatReturnPage = () => {
     }
     return null
   })()
+  const showCustom = customOpen || activePreset === null
 
   const acknowledgeVatAction = (action, report = v) => {
     const now = new Date()
@@ -796,14 +799,15 @@ const VatReturnPage = () => {
       {/* Reporting period: one card with the period picker, custom dates and the report status */}
       <section className="rounded-2xl bg-white p-4 sm:p-5" aria-label="Reporting period">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[15px] font-semibold text-neutral-900">Reporting period <span className="font-normal text-neutral-500">· {periodLabel}</span></h2>
+          <h2 className="text-[15px] font-semibold text-neutral-900">Reporting period <span className="font-normal text-neutral-500">· {periodLabel}{fromDate && toDate ? ` · ${fmtDay(fromDate)} – ${fmtDay(toDate)}` : ''}</span></h2>
           {v && (
             <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
               {(v.status || '').toLowerCase() === 'locked' && <span className="rounded-full bg-amber-50 px-2.5 py-1 text-amber-800">Locked</span>}
               {(v.status || '').toLowerCase() === 'submitted' && <span className="rounded-full bg-green-50 px-2.5 py-1 text-green-700">Filed locally</span>}
               {issues.length === 0
-                ? <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-green-700"><CheckCircle className="h-3.5 w-3.5" aria-hidden="true" />Checks passed</span>
+                ? <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-green-700"><CheckCircle className="h-3.5 w-3.5" aria-hidden="true" />Figures checked</span>
                 : <span className="rounded-full bg-amber-50 px-2.5 py-1 text-amber-800">{issues.length} check{issues.length === 1 ? '' : 's'} to review</span>}
+              {!canFreezeVatReport && <span className="rounded-full bg-amber-50 px-2.5 py-1 text-amber-800" title="The figures can be checked without a TRN, but you need a valid 15-digit VAT TRN to freeze or file this report.">No VAT TRN: add it in Settings to freeze or file</span>}
             </div>
           )}
         </div>
@@ -819,14 +823,14 @@ const VatReturnPage = () => {
               <option key={y} value={y}>{y}</option>
             ))}
           </select>
-          <div className="inline-flex shrink-0 rounded-xl bg-neutral-100 p-1" role="radiogroup" aria-label="Quarter">
+          <div className="inline-flex shrink-0 rounded-xl bg-neutral-100 p-1" role="radiogroup" aria-label="Period" onClickCapture={() => setCustomOpen(false)}>
           {[1, 2, 3, 4].map(q => (
             <button
               key={q}
               type="button"
               aria-pressed={activePreset === `Q${q}`}
               onClick={() => handlePeriodPreset(`Q${q}`)}
-              className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition-colors ${activePreset === `Q${q}` ? 'bg-white text-neutral-900 shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'text-neutral-600 hover:text-neutral-900'}`}
+              className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition-colors ${!customOpen && activePreset === `Q${q}` ? 'bg-white text-neutral-900 shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'text-neutral-600 hover:text-neutral-900'}`}
             >
               Q{q}
             </button>
@@ -835,12 +839,21 @@ const VatReturnPage = () => {
             type="button"
             aria-pressed={activePreset === 'thisYear'}
             onClick={() => handlePeriodPreset('thisYear')}
-            className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition-colors ${activePreset === 'thisYear' ? 'bg-white text-neutral-900 shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'text-neutral-600 hover:text-neutral-900'}`}
+            className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition-colors ${!customOpen && activePreset === 'thisYear' ? 'bg-white text-neutral-900 shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'text-neutral-600 hover:text-neutral-900'}`}
           >
             Full year
           </button>
+          <button
+            type="button"
+            aria-pressed={showCustom}
+            onClick={() => setCustomOpen(true)}
+            className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition-colors ${showCustom ? 'bg-white text-neutral-900 shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'text-neutral-600 hover:text-neutral-900'}`}
+          >
+            Custom
+          </button>
           </div>
         </div>
+        {showCustom && (
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:flex sm:flex-wrap" aria-label="Custom dates">
           <input aria-label="Date"
             type="date"
@@ -878,6 +891,7 @@ const VatReturnPage = () => {
             )}
           </div>
         </div>
+        )}
         </div>
         <p className="mt-2 text-xs text-neutral-500">
           Q1–Q4 = Feb–Apr, May–Jul, Aug–Oct, Nov–Jan. Use a full quarter or full year range.
@@ -960,7 +974,7 @@ const VatReturnPage = () => {
       ) : (
         <>
           {/* Key figures first: what you collected, what you can reclaim, what you owe and by when */}
-          <section className="grid grid-cols-1 gap-3 sm:grid-cols-3" aria-label="VAT for this period">
+          <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr]" aria-label="VAT for this period">
             <div className="rounded-2xl bg-white p-4 sm:p-5">
               <p className="text-[13px] font-medium text-[#248A3D]">Output VAT <span className="font-normal text-neutral-500">· on sales</span></p>
               <p className="mt-1 text-[22px] sm:text-[19px] lg:text-[22px] font-bold tabular-nums tracking-[-0.01em] text-neutral-900">{formatCurrency(standardOutputVat)}</p>
@@ -969,9 +983,9 @@ const VatReturnPage = () => {
               <p className="text-[13px] font-medium text-[#0E7C86]">Input VAT <span className="font-normal text-neutral-500">· on costs</span></p>
               <p className="mt-1 text-[22px] sm:text-[19px] lg:text-[22px] font-bold tabular-nums tracking-[-0.01em] text-neutral-900">{formatCurrency(recoverableInputVat)}</p>
             </div>
-            <div className="rounded-2xl bg-white p-4 sm:p-5 ring-1 ring-inset ring-black/[0.04] max-sm:order-first">
-              <p className={`text-[13px] font-medium ${netVatPayable >= 0 ? 'text-[#D70015]' : 'text-[#248A3D]'}`}>Net VAT {netVatPayable >= 0 ? 'to pay' : 'to reclaim'}</p>
-              <p className={`mt-1 text-[26px] sm:text-[21px] lg:text-[26px] font-bold tabular-nums tracking-[-0.015em] ${netVatPayable >= 0 ? 'text-[#D70015]' : 'text-[#248A3D]'}`}>{formatCurrency(Math.abs(netVatPayable))}</p>
+            <div className="order-first rounded-2xl bg-white p-4 sm:col-span-2 sm:p-5 lg:col-span-1 ring-1 ring-inset ring-black/[0.04]">
+              <p className="text-[13px] font-medium text-neutral-500">Net VAT {netVatPayable >= 0 ? 'to pay' : 'to reclaim'}</p>
+              <p className={`mt-1 text-[30px] lg:text-[34px] font-bold tabular-nums tracking-[-0.02em] ${daysUntilDue != null && daysUntilDue <= 0 && netVatPayable > 0 ? 'text-[#D70015]' : netVatPayable < 0 ? 'text-[#248A3D]' : 'text-neutral-900'}`}>{formatCurrency(Math.abs(netVatPayable))}</p>
               <p className="mt-0.5 text-xs text-neutral-500">
                 {v?.dueDate ? <>Due {new Date(v.dueDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</> : 'Due date not set'}
                 {daysUntilDue != null && daysUntilDue <= 0 && <span className="font-medium text-error-fg"> · overdue</span>}
@@ -1316,7 +1330,7 @@ const VatReturnPage = () => {
               {(v?.warnings ?? v?.Warnings ?? []).map((warning, index) => (
                 <p key={index} className="mt-2 rounded border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-800">{warning}</p>
               ))}
-              <p className="text-xs text-neutral-500 mb-4">Period: {periodLabel} ({fromDate} – {toDate})</p>
+              <p className="text-xs text-neutral-500 mb-4">Period: {periodLabel} ({fmtDay(fromDate)} – {fmtDay(toDate)})</p>
               <div className="mb-4 hidden grid-cols-1 gap-3 sm:grid-cols-3 print:grid">
                 <div className="rounded-lg border bg-white p-3"><p className="text-xs text-neutral-500">Output VAT</p><p className="text-xl font-semibold">{formatCurrency(standardOutputVat)}</p></div>
                 <div className="rounded-lg border bg-white p-3"><p className="text-xs text-neutral-500">Input VAT</p><p className="text-xl font-semibold">{formatCurrency(recoverableInputVat)}</p></div>

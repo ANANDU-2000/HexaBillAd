@@ -242,7 +242,7 @@ const ProductDetailPage = () => {
               type="button"
               onClick={() => setDeactivateOpen(true)}
               disabled={statusBusy}
-              className="inline-flex items-center px-4 py-2 min-h-11 border border-error-border rounded-lg text-sm font-medium text-error-fg bg-white hover:bg-error-bg disabled:opacity-50"
+              className="inline-flex items-center px-4 py-2 min-h-11 rounded-lg text-sm font-medium text-error-fg hover:bg-error-bg disabled:opacity-50 sm:ml-2 sm:border-l sm:border-neutral-200 sm:rounded-none sm:pl-4"
             >
               <Trash2 className="h-4 w-4 mr-2" />
               Deactivate

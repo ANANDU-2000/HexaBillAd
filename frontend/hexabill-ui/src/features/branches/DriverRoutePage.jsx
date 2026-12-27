@@ -49,8 +49,8 @@ export function DriverRoutesPage() {
   useEffect(() => { load() }, [load])
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-4 space-y-3">
-      <h1 className="text-h2 font-semibold text-text-primary">My routes</h1>
+    <div className="w-full max-w-2xl space-y-3">
+      <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px]">My routes</h1>
       {state.loading && <LoadingCard />}
       {!state.loading && state.error && <ErrorState title="Your routes could not be loaded" message="Check your connection and try again." onAction={load} />}
       {!state.loading && !state.error && state.routes.length === 0 && (
@@ -254,10 +254,10 @@ export default function DriverRoutePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pointsKey, locationOn])
 
-  if (load.loading) return <div className="mx-auto w-full max-w-2xl px-4 py-4"><LoadingCard /></div>
+  if (load.loading) return <div className="w-full max-w-2xl"><LoadingCard /></div>
   if (load.error) {
     return (
-      <div className="mx-auto w-full max-w-2xl px-4 py-4">
+      <div className="w-full max-w-2xl">
         <BackLink to="/my-routes" label="My routes" />
         <ErrorState
           title={load.notFound ? 'This route was not found' : 'The route could not be loaded'}
@@ -280,7 +280,7 @@ export default function DriverRoutePage() {
   const others = stops.filter((s) => s.customerId !== current?.customerId)
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-3 space-y-3">
+    <div className="w-full max-w-2xl space-y-3">
       <BackLink to="/my-routes" label="My routes" />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
