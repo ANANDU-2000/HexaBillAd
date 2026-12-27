@@ -1,79 +1,71 @@
-# HexaBill quality matrix and route tracker
+# Quality matrix — round 10 (27 Dec 2026)
 
-Scores out of 10 are my judgement from screenshots plus automated checks, not usability tests, and I kept them low where I only have automated evidence. Bands: below 5 major redesign · 5–6 significant refinement · 7–8 good, polish needed · 9–10 approved. **No page is approved (9+) yet.**
+Honest visual score out of 10 for each screen, read from fresh captures at 1440 px and 390 px on the same test company.
+Visual score is separate from function: the functional checks for every round are `npm test` (509 pass, 0 fail), `vite build`, eslint 0 errors, and a layout sweep (258 checks at 1440, 1280, 1024, 820, 390, 375 px: no page overflow, no clipped controls).
 
-Verification: **auto** = passed the layout script (no sideways scroll, no clipped, squeezed or off-screen controls, no script errors) in round 7 at 1440, 1366, 1024, 768, 430, 390 and 375 wide (SuperAdmin at 1440, 768, 390). **eye** = I looked at the screenshot at that size. Functional: the 506 unit tests pass; no live sale, payment or filing was placed.
+Average 7.8 across 52 scored screens. At 9: 2. At 8: 39. At 7: 11. Not scored: POS (owner approved as is), Recurring invoices (no page).
 
-Dimension marks (G good, M minor, X problem): Layout, Positioning, Navigation, Tabs/toolbar, Align/spacing, Typography, Colour, Cards/tables, Interaction, Mobile, Accessibility, Function.
+Before/after gallery: HexaBill before and after (claude.ai artifact, private to the owner).
 
-| Route | Module | Score | Marks | Fixes implemented | Desktop | Tablet | Mobile | Before/after | Remaining issues | Status |
-|---|---|---|---|---|---|---|---|---|---|---|
-| /vat-return | Reports | 7 | `GGMGGGGMGMMG` | r4 layout rebuilt; r5 tables; r6 one period picker, net VAT leads, neutral colour, TRN note, readable dates | auto, eye | auto | auto, eye | build-clarity/pe2 (r4/r6 compare) | Detail tables still wide on phones; Recalculate/Export wording could be plainer; summary repeats period text. | Polish needed |
-| /reports | Reports | 7 | `GGMGGGGMGMMG` | r2 money/dates/axes/expense bars; r4 two-level picker in one card | auto, eye | auto | auto, eye | build-clarity/pe2 (r4/r6 compare) | Phone view only lightly changed; chart has no comparison period; expense list max 8 rows. | Polish needed |
-| /reports/outstanding | Reports | 7 | `MGMGMGGMGGMG` | r8 overdue filter in list header, red only when overdue, one export per view | auto, eye | auto | auto, eye | build-clarity/pe2/r8 (before/after) | Report-level and list-level Export PDF both exist; table needs 1024px or wider. | Polish needed |
-| /profit-history | Reports | 7 | `GGMGGGGMGMMG` | r5 period segmented, figures, bills card with tabs and search | auto, eye | auto | auto, eye | build-clarity/pe2 (r4/r6 compare) | Empty-day state is a bare table header; phone not reviewed by eye. | Polish needed |
-| /worksheet | Reports | 8 | `MMMMMGGMMMMG` | r8 net position leads, one figures grid, period control card, secondary export | auto, eye | auto | auto, eye | build-clarity/pe2/r8 (before/after) | Two donuts still compete on narrow tablets. | Polish needed |
-| /daily-close | Operations | 7 | `GGMGGGGGGMMG` | r3 setup row, Your count card | auto, eye | auto | auto, eye | build-clarity/pe2 (r4/r6 compare) | Expected-cash card and capital card have unequal heights; history list plain. | Polish needed |
-| /pending-bills | Receivables | 7 | `MGMMGGGMGMMG` | — | auto | auto | auto | before only (zip) | Reviewed r7: one-row header with search and total works; Pay repeated on every row; nested bill tables use 12px text. | Polish needed |
-| /ledger | Receivables | 7 | `GGMGGGGGGGMG` | r4 receivables overview | auto, eye | auto | auto, eye | build-clarity/pe2 (r4/r6 compare) | Statement view (after picking a customer) not recomposed. | Polish needed |
-| /customers/:id | Customers | 7 | `GGMMGGGGGMMG` | r6 identity header, activity beside details | auto, eye | auto | auto, eye | build-clarity/pe2 (r4/r6 compare) | Four header actions at one weight; PDF statement section below the fold. | Polish needed |
-| /customers | Lists | 7 | `GGMGGGGMGGMG` | r5 one list card with view tabs | auto, eye | auto | auto, eye | build-clarity/pe2/r4/after | Table columns not tuned; Collect button on every row. | Polish needed |
-| /products | Lists | 7 | `GGMGGGGMGGMG` | r5 one list card with view tabs | auto, eye | auto | auto, eye | build-clarity/pe2/r4/after | Barcode and expiry columns mostly empty in sample data. | Polish needed |
-| /products/:id | Products | 7 | `GGMMGGGGGMMG` | r6 Deactivate set apart | auto, eye | auto | auto, eye | build-clarity/pe2 (r4/r6 compare) | Movement table has no paging control in view; identity card wide and sparse. | Polish needed |
-| /payments | Lists | 7 | `GGMGGGGMGGMG` | r5 one list card with view tabs | auto, eye | auto | auto, eye | build-clarity/pe2/r4/after | Bulk Payment and Add Payment side by side at near-equal weight. | Polish needed |
-| /purchases | Lists | 7 | `GGMGGGGMGGMG` | r5 one list card with view tabs | auto | auto | auto | build-clarity/pe2/r4/after | Pending/unpaid tiles above the list repeat the tabs' counts. | Polish needed |
-| /expenses | Lists | 8 | `MGMMMGGMGGMG` | r8 view tabs and VAT notice on the list card, average per day in figures, readable range | auto, eye | auto | auto, eye | build-clarity/pe2/r8 (before/after) | Period segmented scrolls sideways on phones. | Polish needed |
-| /suppliers | Lists | 7 | `GGMGGGGMGGMG` | r5 one list card with view tabs | auto | auto | auto | build-clarity/pe2/r4/after | Empty state only; not reviewed with data. | Polish needed |
-| /billing-history | Lists | 7 | `GGMGGGGMGGMG` | r5 one list card with view tabs | auto, eye | auto | auto, eye | build-clarity/pe2/r4/after | Long invoice numbers truncate on phones. | Polish needed |
-| /sales-ledger | Lists | 8 | `MGMMGGGMGGMG` | r8 figures first; tabs, filters and table in one card; one Export menu | auto, eye | auto | auto, eye | build-clarity/pe2/r8 (before/after) | Pending amount red only when overdue (r8); Unpaid badge still red; customer column wraps at 1440. | Polish needed |
-| /pricelist | Lists | 7 | `GGMGGGGMGGMG` | r5 one list card with view tabs | auto | auto | auto | build-clarity/pe2/r4/after | Not reviewed by eye this round. | Polish needed |
-| /delivery-notes | Lists | 7 | `GGMGGGGMGGMG` | r5 one list card with view tabs | auto | auto | auto | build-clarity/pe2/r4/after | Not reviewed by eye this round. | Polish needed |
-| /stock-adjustments | Inventory | 7 | `GGMGGGGMGGMG` | r5 one list card with view tabs | auto | auto | auto | build-clarity/pe2/r4/after | No stock overview above the history; date filter is a lone chip. | Polish needed |
-| /quotations | Documents | 7 | `GGMGGGGMGGMG` | r5 one list card with view tabs | auto | auto | auto | build-clarity/pe2/r4/after | Not reviewed with data. | Polish needed |
-| /quotations/new | Documents | 7 | `GGMMGGGMGMMG` | r3 soft panels, letter text folds | auto, eye | auto | auto, eye | build-clarity/pe2 (r4/r6 compare) | Header has six actions; line-item editor cramped below 1280. | Polish needed |
-| /agreements | Documents | 8 | `MGMMGGGMGGMG` | r8 status tabs with counts, search, newest first, readable dates | auto, eye | auto | auto, eye | build-clarity/pe2/r8 (before/after) | Row Print button repeats the menu. | Polish needed |
-| /agreements/new | Documents | 7 | `GGMMGGGGGMMG` | r3 first party folds | auto, eye | auto | auto, eye | build-clarity/pe2 (r4/r6 compare) | Header actions as in quotations. | Polish needed |
-| /salary-certificates | Documents | 7 | `GGMGGGGMGGMG` | r5 one list card with view tabs | auto | auto | auto | build-clarity/pe2/r4/after | Empty state only. | Polish needed |
-| /salary-certificates/new | Documents | 7 | `MGMMGGGMGMMG` | r8 grouped sections, one Save, print/download menu, sticky preview | auto, eye | auto | auto, eye | build-clarity/pe2/r8 (before/after) | Native date fields show the browser format (12/27/2026). | Polish needed |
-| /documents | Documents | 7 | `MGMMGGGMGGMG` | r8 one primary action, empty state explains upload/approve/find | auto, eye | auto | auto, eye | build-clarity/pe2/r8 (before/after) | Only the empty state could be checked; no seeded documents. | Polish needed |
-| /returns/create | Sales | 8 | `GGMGGGGGGGMG` | r7 step 1; r8 steps 2–3 share the step header, totals and actions in one footer | auto, eye | auto | auto, eye | build-clarity/pe2/r8 (before/after) | Item table is fixed-width on phones (scrolls). | Polish needed |
-| /branches | Masters | 7 | `GGMGGGGMGGMG` | r5 one list card with view tabs | auto, eye | auto | auto, eye | build-clarity/pe2/r4/after | Routes tab table sparse. | Polish needed |
-| /routes | Masters | 7 | `GGMGGGGMGGMG` | r5 one list card with view tabs | auto | auto | auto | build-clarity/pe2/r4/after | Same page as branches (Routes tab). | Polish needed |
-| /my-routes | Driver | 7 | `MGMGGGGGGGMG` | r6 left aligned, standard title | auto | auto | auto | build-clarity/pe2 (r4/r6 compare) | Narrow single column on desktop by design (driver use). | Polish needed |
-| /route-map | Driver | 7 | `GGMGGGGMGGMG` | r3 empty search state | auto | auto | auto | build-clarity/pe2 (r4/r6 compare) | Map tiles need network; list sheet only. | Polish needed |
-| /users | Admin | 7 | `GGMMGGGMGGMG` | — | auto | auto | auto | before only (zip) | Staff activity table long and dense. | Polish needed |
-| /settings | Admin | 8 | `GGMGGGGGGGMG` | r2 grouped rows on phones | auto, eye | auto | auto, eye | build-clarity/pe2 (r4/r6 compare) | Desktop tabs still a pill row inside a card. | Polish needed |
-| /profile | Admin | 7 | `MGMGGGGMGGMG` | — | auto | auto | auto | before only (zip) | Email/name/phone grid and avatar card unbalanced. | Polish needed |
-| /backup | Admin | 7 | `MGMMGGGMGGMG` | r8 readable status card, history beside a restore card | auto, eye | auto | auto, eye | build-clarity/pe2/r8 (before/after) | History table only seen empty. | Polish needed |
-| /audit | Admin | 7 | `GGMGGGGMGGMG` | — | auto | auto | auto | before only (zip) | Summary column truncates long changes. | Polish needed |
-| /more | Navigation | 7 | `MGMGGGGGGGMG` | — | auto | auto | auto | before only (zip) | Mostly empty on desktop (phone-first page). | Polish needed |
-| /help | Support | 7 | `GGMGGGGGGGMG` | r3 empty search state | auto | auto | auto | build-clarity/pe2 (r4/r6 compare) | FAQ long; no back-to-top. | Polish needed |
-| /feedback | Support | 7 | `GGMGGGGGGGMG` | — | auto | auto | auto | before only (zip) | Type cards could be a segmented control. | Polish needed |
-| /legacy/invoices | Archive | 7 | `GGMGGGGGGGMG` | — | auto | auto | auto | before only (zip) | Empty state only. | Polish needed |
-| /assistant | AI | 7 | `MGMGGGGGGGMG` | r1 readable suggestion cards | auto, eye | auto | auto, eye | build-clarity/pe2 (r4/r6 compare) | No business context beside the conversation on desktop. | Polish needed |
-| /dashboard (below top cards) | Dashboard | 7 | `MGMMGGGMGGMG` | r8 removed four tiles that repeated the top card and sidebar; gross profit neutral | auto, eye | auto | auto, eye | build-clarity/pe2/r8 (before/after) | Daily close strip still a separate card. | Polish needed |
-| /pos | POS | - | `-` | locked | auto | auto | auto | before only (zip) | Locked by owner; not scored. | Locked (owner) |
-| /recurring-invoices | — | - | `-` | — | — | — | — | before only (zip) | Feature switched off in this company: the route opens the dashboard. | Not active |
-| SuperAdmin /superadmin/settings | Platform | 8 | `GGMGGGGGGGMM` | r1 grouped rows | auto, eye | auto | auto, eye | build-clarity/pe2 (r4/r6 compare) | Settings load returns a server error (backend). | Polish needed |
-| SuperAdmin /superadmin/tenants/:id | Platform | 8 | `GGMGGGGGGGMG` | r1 header; r8 tabs fill the width, neutral figures and report tiles, readable times | auto, eye | auto | auto, eye | build-clarity/pe2/r8 (before/after) | Users table scrolls on phones. | Polish needed |
-| SuperAdmin dashboard | Platform | 7 | `MMMMMGGMMMMG` | r8 figures in a 4-column grid | auto, eye | auto | auto, eye | build-clarity/pe2/r8 (before/after) | Live activity and resource panels are dense text. | Polish needed |
-| SuperAdmin companies | Platform | 7 | `MGMMGGGMGGMG` | r8 Active and On trial counts fixed (were 0) | auto, eye | auto | auto, eye | build-clarity/pe2/r8 (before/after) | Row actions are icon-only. | Polish needed |
-| SuperAdmin search, audit logs, error logs, health, AI, demo requests, SQL console | Platform | 7 | `MMMMMGGMMMMG` | r8 refresh buttons secondary; AI and SQL full width with standard title | auto, eye | auto | auto, eye | build-clarity/pe2/r8 (before/after) | Audit filters use native date fields; health migration list is long text. | Polish needed |
+| Route | Score | What changed | Still left | Responsive sweep | Approval |
+|---|---|---|---|---|---|
+| /dashboard | 8 | Status tiles removed, neutral figures, period picker on phones | Top cards locked as approved; the Today grid still shows many zero tiles on a quiet day | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /pos | — | Not redesigned: you approved the current POS | Locked | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /billing-history | 8 | Underline tabs, one Collect button per row, invoice and customer on one line, no sideways scroll from 1024 px | Long test invoice numbers are cut with an ellipsis; full number on hover | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /sales-ledger | 9 | Figures first, 8 columns, one-line names and totals, labelled Collect button, Overdue filter, export in one menu | Type, VAT and Returns columns only show from 1536 px | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /ledger | 8 | Plain balances, owes-you wording, neutral colour | Card list could group by overdue first | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /payments | 8 | Tabs, filters in one row, consistent dates | Method and status repeat on every row | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /purchases | 8 | Figures strip, clear status, chart below | Chart is small for its space | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /expenses | 8 | View tabs in the list header, average per day, one primary button | Period chips scroll slightly at 1024 px | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /customers | 8 | Owes-you balances, Collect button, neutral colour | Credit limit column is mostly empty for most shops | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /customers/:id | 8 | "Dr" replaced by Owes you and Unpaid bills, no red, one primary action | Before image is the old not-found page (test id changed). Customer details card lists empty fields as N/A | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /products | 8 | Stock state chips, tabs, one-line rows | Negative stock shows in red by design | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /products/:id | 8 | Figures strip, stock movements list, readable dates | Before image is the old not-found page (test id changed) | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /suppliers | 8 | Figures first, filters as chips | Sparse with only 3 suppliers | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /branches | 8 | Tabs for branches and routes, one add button | Sparse page | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /pricelist | 8 | One-line rows, Edit price per row | Edit price buttons repeat on every row | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /routes | 8 | Same layout as Branches | Sparse page | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /daily-close | 7 | Expected cash first, steps grouped | Form-heavy; the date box uses the browser format | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /reports | 8 | Period picker on phones, neutral net profit | Many tabs and sub-tabs on one page | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /reports/outstanding | 8 | Filter in the list header, red only for overdue, cards below 1280 px | Table needs 1280 px with the sidebar open | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /vat-return | 8 | Net payable first, period control fits 375 px, S# hidden on phones | Management report text is long | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /profit-history | 8 | Phone picker, neutral gross profit | Test data has no costs, so most figures read 0.00 | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /worksheet | 9 | Period in the header, net strip with plain explanation, money in and money out panels, cash flow bars | Custom dates open a second row | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /pending-bills | 8 | One Pay button per customer, neutral overdue wording | Bills button and Pay sit close together | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /returns/create | 8 | Three clear steps, one back control, totals at the foot | Invoice list is long without grouping by customer | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /delivery-notes | 8 | One-line rows, Print per row | Print repeats on every row | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /recurring-invoices | — | No page: the route opens the dashboard | Not built in this app | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /stock-adjustments | 8 | Readable range chip, one-line rows | Reason text is the only free text column | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /quotations | 8 | Tabs by status, readable dates, PDF per row | PDF repeats on every row | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /quotations/new | 7 | One Save button, Print or download in one menu, live preview | Line item table is tight beside the preview at 1366 px | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /agreements | 8 | Tabs, search, readable dates | Print repeats on every row | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /salary-certificates | 8 | Search, readable dates, status badges | Print repeats on every row | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /documents | 8 | Empty state explains the three steps, styled upload button | Only an empty state in test data | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /users | 8 | Row menu, staff activity table | Staff activity table is wide | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /settings | 7 | Notifications tab now real: sound on/off and volume, alerts explained | Company form is long; tabs scroll on phones | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /profile | 8 | Standard title, account card, status cards | Large empty avatar area | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /backup | 8 | Status card, history and restore side by side | No backups in test data | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /audit | 8 | Activity log fits 1024 to 1440 px, user and record trimmed with full text on hover | Summary column only shows from 1280 px | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /more | 7 | Only items not in the sidebar | Almost empty page on desktop | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /help | 7 | Standard title, steps list with links | Long text page; no search results view | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /feedback | 7 | Clear feedback types and rating | Older visual style for the type picker | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /legacy/invoices | 8 | Clear empty state with one button | Only an empty state in test data | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /assistant | 8 | Suggestions as cards, one input | Wide empty space on desktop | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| /route-map | 8 | List and map side by side, stop status | Map tiles are plain in test | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| Platform dashboard | 7 | Four-column figures, neutral colours | Long infrastructure section | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| Platform companies | 8 | Correct Active count, status chips, one add button | Row icons are small | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| Platform company detail | 8 | Tabs, neutral usage figures, users row menu | Client controls use several coloured buttons | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| Platform search | 7 | Standard title and search box | Only a search box until you type | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| Platform audit logs | 8 | Stacked list on phones, readable times | Filter row is dense | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| Platform error logs | 8 | Stacked list on phones, secondary refresh | Single row in test | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| Platform health | 7 | Secondary buttons, status card | Pending migrations list is long in this test database | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| Platform AI control | 7 | Standard title, settings grouped | Dense settings text | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| Platform settings | 8 | Settings grouped with a side menu | Icon in the title | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| Platform demo requests | 8 | Empty state, cards on phones | Only an empty state in test data | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
+| Platform SQL console | 7 | Full width, standard title | Plain text box by nature | 1440, 1280, 1024, 820, 390, 375: no page overflow | Not approved |
 
-Scored rows: 49 · average 7.2 · 7–8: 49 · 5–6: 0 · below 5: 0 · approved: 0.
-
-## Navigation (round 7)
-
-Chosen structure: task-based groups (Main, Sell, Get paid, Buy and spend, Stock and routes, Reports, Documents, Admin). Evidence: the old 'Transactions' group mixed selling with spending, and 'Operations' hid nine unrelated pages behind one collapsed row; the new groups put each page with the job it serves and cut the catch-all. Item ids, links and role flags are unchanged, so every role sees exactly the same pages; the phone More sheet and the command palette read the same config. Coloured tiles kept (owner-approved style).
-
-## POS
-
-Look unchanged as instructed. It loads at all 7 sizes with no layout faults or script errors and its unit tests pass. No sale was placed.
-
-## Known limits
-
-- No page reaches 9/10. Round 8 lifted every page that was at 5–6; the remaining issue on each row is what keeps it below 9.
-- Dialogs were checked for opening and layout faults only, not redesigned one by one.
-- SuperAdmin `/api/settings` still returns a server error (backend, left as asked).
-- Dates in tables and lists now read 25 Dec 2026 (round 8). Native date inputs still follow the browser's locale (12/27/2026 in US English) and exports keep 25/12/2026.
-- Customer ledger rows and the Sales ledger "Unpaid" badge still use red for unpaid that is not yet overdue.
+## Why most screens stop at 8
+- Row actions such as Print, PDF and Edit price repeat on every row. A selection bar would remove them, but that changes how each list works and needs your decision first.
+- Several screens show test data that is empty or zero (Profit, Documents, Backup, Legacy invoices), so their full state can't be judged.
+- Long forms (Settings, Daily close, Quotation editor) need a step-by-step layout to reach 9. That is a larger change to how they are filled in.
+- Platform pages use the older admin shell header; bringing it in line touches every platform page at once.

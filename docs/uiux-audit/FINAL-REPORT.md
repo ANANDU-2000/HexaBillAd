@@ -1,3 +1,30 @@
+# Final report — round 10 (27 Dec 2026)
+
+Branch `feat/hexabill-product-experience-2`, pushed. Not merged, not deployed, no database changes. POS look and Dashboard top cards unchanged as approved.
+
+## Where it stands
+- 52 scored screens: 2 at 9 (Sales ledger, Worksheet), 39 at 8, 11 at 7. Average 7.8. None is approved until the owner says so.
+- Gallery: "HexaBill before and after" artifact, every screen desktop and phone, before beside after, with score, changes and what is left.
+- Checks: 509 tests pass, build passes, eslint 0 errors, layout sweep 258 checks clean.
+
+## Done in round 10
+- Sales ledger rebuilt: figures first, 8 columns, one-line names and totals, Collect button plus row menu, Overdue filter, export menu, sortable date.
+- Worksheet rebuilt: period in the header, net strip with plain explanation, money in and money out panels, cash flow bars.
+- Sidebar: Customers and suppliers have their own group.
+- One back control per page.
+- Optional sounds, off by default, set per device.
+- Customer balances read "Owes you" and plain amounts, no Dr, no red.
+- No sideways table scroll from 1024 px up on the five pages that had it.
+- Docs: design-decisions.md, motion-and-feedback.md, responsive-audit.md, quality-matrix.md.
+
+## What stops the rest reaching 9 (needs a decision)
+1. Repeated row buttons (Print, PDF, Edit price) on list pages: replace with row selection and a bulk bar.
+2. Long forms (Settings, Daily close, Quotation editor): split into steps.
+3. Platform pages: move to the company shell header.
+4. Email, SMS and WhatsApp alerts: need server work first.
+
+---
+
 # Product Experience 2.0: report (rounds 1 to 3)
 
 Branch `feat/hexabill-product-experience-2`, started from `feature/native-apps`. Not merged, not deployed, no database or API changes.
