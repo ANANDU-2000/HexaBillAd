@@ -635,7 +635,7 @@ const SuperAdminTenantDetailPage = () => {
   }
 
   return (
-    <div className="sm:p-6">
+    <div className="w-full min-w-0">
       {/* Header: name and status first, then the ID, then actions that wrap on phones. */}
       <div className="mb-6">
         <button
@@ -1090,7 +1090,7 @@ const SuperAdminTenantDetailPage = () => {
                       </td>
                       <td className="py-2 text-right font-medium">{formatCurrency(Number(row.amount) || 0)} {row.currency || ''}</td>
                       <td className="py-2">{row.paymentMethod || '—'}</td>
-                      <td className="py-2 text-neutral-600">{row.createdAt ? new Date(row.createdAt).toLocaleString() : '—'}</td>
+                      <td className="py-2 text-neutral-600">{row.createdAt ? new Date(row.createdAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1357,19 +1357,19 @@ const SuperAdminTenantDetailPage = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div>
                   <label className="text-sm font-medium text-neutral-500">Total Revenue</label>
-                  <p className="text-xl font-bold text-success mt-1">{formatCurrency(tenant.usageMetrics.totalRevenue)}</p>
+                  <p className="text-xl font-bold text-text-primary mt-1">{formatCurrency(tenant.usageMetrics.totalRevenue)}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-neutral-500">Total Purchases</label>
-                  <p className="text-xl font-bold text-slate-700 mt-1">{formatCurrency(tenant.usageMetrics.totalPurchases || 0)}</p>
+                  <p className="text-xl font-bold text-text-primary mt-1">{formatCurrency(tenant.usageMetrics.totalPurchases || 0)}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-neutral-500">Total Expenses</label>
-                  <p className="text-xl font-bold text-error mt-1">{formatCurrency(tenant.usageMetrics.totalExpenses || 0)}</p>
+                  <p className="text-xl font-bold text-text-primary mt-1">{formatCurrency(tenant.usageMetrics.totalExpenses || 0)}</p>
                 </div>
                 <div>
                   <label className="text-sm font-medium text-neutral-500">Total Outstanding</label>
-                  <p className="text-xl font-bold text-warning mt-1">{formatCurrency(tenant.usageMetrics.totalOutstanding || 0)}</p>
+                  <p className="text-xl font-bold text-text-primary mt-1">{formatCurrency(tenant.usageMetrics.totalOutstanding || 0)}</p>
                 </div>
               </div>
             </div>
@@ -1391,15 +1391,15 @@ const SuperAdminTenantDetailPage = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {[
-                { label: 'Products & Inventory', icon: <Package className="h-5 w-5" />, path: '/products', color: 'bg-primary-50 text-primary-700' },
-                { label: 'Sales & POS Billing', icon: <TrendingUp className="h-5 w-5" />, path: '/pos', color: 'bg-success-bg text-success-fg' },
-                { label: 'Purchases & Suppliers', icon: <ShoppingCart className="h-5 w-5" />, path: '/purchases', color: 'bg-slate-50 text-slate-700' },
-                { label: 'Expenses Tracking', icon: <Receipt className="h-5 w-5" />, path: '/expenses', color: 'bg-error-bg text-error-fg' },
-                { label: 'Customer Ledger', icon: <CreditCard className="h-5 w-5" />, path: '/ledger', color: 'bg-warning-bg text-warning-fg' },
-                { label: 'Financial Reports', icon: <FileText className="h-5 w-5" />, path: '/reports', color: 'bg-slate-50 text-slate-700' },
-                { label: 'Sales Ledger', icon: <List className="h-5 w-5" />, path: '/sales-ledger', color: 'bg-slate-50 text-slate-700' },
-                { label: 'Profit & Loss', icon: <Wallet className="h-5 w-5" />, path: '/reports?tab=profit-loss', color: 'bg-success-bg text-success-fg' },
-                { label: 'Company Settings', icon: <Settings className="h-5 w-5" />, path: '/settings', color: 'bg-neutral-50 text-neutral-700' },
+                { label: 'Products & Inventory', icon: <Package className="h-5 w-5" />, path: '/products', color: 'bg-neutral-50 text-neutral-800' },
+                { label: 'Sales & POS Billing', icon: <TrendingUp className="h-5 w-5" />, path: '/pos', color: 'bg-neutral-50 text-neutral-800' },
+                { label: 'Purchases & Suppliers', icon: <ShoppingCart className="h-5 w-5" />, path: '/purchases', color: 'bg-neutral-50 text-neutral-800' },
+                { label: 'Expenses Tracking', icon: <Receipt className="h-5 w-5" />, path: '/expenses', color: 'bg-neutral-50 text-neutral-800' },
+                { label: 'Customer Ledger', icon: <CreditCard className="h-5 w-5" />, path: '/ledger', color: 'bg-neutral-50 text-neutral-800' },
+                { label: 'Financial Reports', icon: <FileText className="h-5 w-5" />, path: '/reports', color: 'bg-neutral-50 text-neutral-800' },
+                { label: 'Sales Ledger', icon: <List className="h-5 w-5" />, path: '/sales-ledger', color: 'bg-neutral-50 text-neutral-800' },
+                { label: 'Profit & Loss', icon: <Wallet className="h-5 w-5" />, path: '/reports?tab=profit-loss', color: 'bg-neutral-50 text-neutral-800' },
+                { label: 'Company Settings', icon: <Settings className="h-5 w-5" />, path: '/settings', color: 'bg-neutral-50 text-neutral-800' },
               ].map((report) => (
                 <button
                   key={report.path}
@@ -1443,7 +1443,7 @@ const SuperAdminTenantDetailPage = () => {
               <span className="text-xs font-medium text-warning bg-warning-bg px-2 py-1 rounded">High volume</span>
             )}
             {tenantRequestUsage?.lastActiveAt && (
-              <span className="text-xs text-neutral-500">Last active: {new Date(tenantRequestUsage.lastActiveAt).toLocaleString()}</span>
+              <span className="text-xs text-neutral-500">Last active: {new Date(tenantRequestUsage.lastActiveAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
             )}
           </div>
           {limitsLoading ? (
@@ -2402,7 +2402,7 @@ const TenantFeaturesTab = ({ tenantId }) => {
             type="button"
             onClick={handleSaveVatBasis}
             loading={vatBasisSaving}
-            className="w-full md:w-auto px-6 py-2.5 bg-warning-fg text-white rounded-lg hover:bg-warning-fg font-medium min-h-[44px]"
+            className="btn btn-primary w-full md:w-auto"
           >
             Apply VAT basis
           </LoadingButton>
