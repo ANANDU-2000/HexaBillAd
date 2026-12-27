@@ -1,0 +1,19 @@
+# HexaBill UI/UX issues
+
+Priority: P0 broken or unreadable, P1 wrong or misleading, P2 cluttered, P3 polish.
+Found from the owner's screenshots (`problems-phone.png`, `NOTES.txt`) and checked again locally at 390 px.
+
+| # | P | Page | Issue | Cause | Status |
+|---|---|---|---|---|---|
+| 1 | P0 | Assistant (phone) | The four suggestion cards print their hint text over the next card | Global rule forced `white-space: nowrap` on every button, including card buttons with a title and hint | Fixed: card buttons (`flex-col`, `text-left`) and tabs keep normal wrapping |
+| 2 | P0 | Platform Settings (phone) | Six section tabs squeeze into circles and the labels overlap | Tab buttons could shrink to zero and were turned into pills | Fixed: grouped rows that open one section at a time |
+| 3 | P0 | Company detail, SuperAdmin (phone) | Top action buttons became unreadable circles; ID chip and health card squeezed | One fixed row for name, ID and four buttons | Fixed: name and status, then ID, then actions that wrap |
+| 4 | P0 | Reports > Outstanding bills (phone) | Red Export PDF button cut off at the right | Header row could not wrap | Fixed: header stacks; export is a neutral action |
+| 5 | P1 | Any unknown address | Showed "Server Error" | The catch-all route defaulted to status 500 | Fixed: shows Page Not Found (404) with Go back |
+| 6 | P1 | Settings | "Export Settings" button did nothing | No action wired | Removed |
+| 7 | P1 | SuperAdmin `/api/settings` | Returns 500 "Failed to retrieve settings" | Backend | Not changed (no API changes this round). Needs a backend fix |
+| 8 | P2 | Settings (phone) | Tabs plus a "Jump to section" picker plus long form | Desktop pattern compressed | Fixed: grouped rows first, section picker only inside a section |
+| 9 | P2 | List pages (phone) | Four rows of controls before the first item | Filter chips always shown | Fixed: chips fold behind a Filters button beside search |
+| 10 | P2 | Reports > Outstanding bills | Green "Apply Filter" link-style button | Mixed colour meaning | Fixed: blue tinted Apply button |
+| 11 | P3 | Many forms | Long single-column forms on desktop | Kept: changing form layout touches validation; next round |
+| 12 | P3 | Reports, VAT return, Daily close | Dense desktop panels | Next round |
