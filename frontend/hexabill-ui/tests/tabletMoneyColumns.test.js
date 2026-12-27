@@ -15,9 +15,9 @@ test('UX-04: Sales Ledger shows the table only from 1024 px and cards below it',
   assert.match(s, /overflow-y-auto overscroll-contain lg:overflow-hidden bg-neutral-50`\} data-testid="sales-ledger-scroll"/)
 })
 
-test('UX-04: Outstanding Bills report shows the 1000 px table only from 1024 px', () => {
+test('UX-04: Outstanding Bills report shows the wide table only from 1024 px', () => {
   const s = src('features/reports/ReportsPage.jsx')
-  const i = s.indexOf('min-w-[1000px]')
+  const i = s.indexOf('min-w-[900px] w-full divide-y')
   assert.ok(i > 0)
   assert.match(s.slice(i - 200, i), /hidden lg:block overflow-x-auto/)
   assert.match(s, /<div className="lg:hidden divide-y divide-neutral-100">/)

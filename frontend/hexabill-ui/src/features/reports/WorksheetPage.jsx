@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Calendar, Download, FileText, TrendingUp, TrendingDown, Receipt, CreditCard, AlertCircle, Wallet, ArrowRight } from 'lucide-react'
+import { Download } from 'lucide-react'
+import { Segmented } from '../../components/ui'
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts'
 import { useAuth } from '../../hooks/useAuth'
 import { isOwner } from '../../utils/roles'
@@ -31,7 +32,8 @@ const FOCUS_KEYS = {
   received: ['received'],
   pending: ['pending'],
   purchases: ['purchases'],
-  expenses: ['expenses']
+  expenses: ['expenses'],
+  outflow: ['purchases', 'expenses']
 }
 
 const toNumber = (value) => {
@@ -102,7 +104,7 @@ const SplitDonut = ({ title, subtitle, slices, centerLabel, centerValue, emptyTe
   const total = slices.reduce((sum, s) => sum + s.value, 0)
 
   return (
-    <div className="bg-white rounded-lg border border-neutral-200 p-4 shadow-sm">
+    <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
       <h2 className="text-base font-semibold text-neutral-900">{title}</h2>
       <p className="text-sm text-neutral-500 mb-3">{subtitle}</p>
       {total > 0 ? (
@@ -268,13 +270,6 @@ const WorksheetPage = () => {
   const activeKeys = activeId ? FOCUS_KEYS[activeId] : null
   const togglePin = (id) => setPinnedId((current) => (current === id ? null : id))
 
-  const kpis = [
-    { id: 'sales', label: 'Total Sales', value: sales, icon: TrendingUp, iconClass: 'text-success' },
-    { id: 'purchases', label: 'Total Purchases', value: purchases, icon: TrendingDown, iconClass: 'text-warning' },
-    { id: 'expenses', label: 'Total Expenses', value: expenses, icon: Receipt, iconClass: 'text-neutral-600' },
-    { id: 'received', label: 'Total Received', value: received, icon: CreditCard, iconClass: 'text-primary-600' },
-    { id: 'pending', label: 'Pending Amount', value: pending, icon: AlertCircle, iconClass: 'text-warning' }
-  ]
 
   const salesSlices = [
     { key: 'received', name: 'Received', value: received, color: COLORS.received },
@@ -293,132 +288,89 @@ const WorksheetPage = () => {
   ]
 
   const collectedPct = percentOf(received, sales)
-  const outstandingPct = percentOf(pending, sales)
   const spendPct = percentOf(outflow, received)
 
-  const insights = [
-    {
-      label: 'Collected',
-      value: collectedPct === null ? '—' : `${collectedPct}%`,
-      hint: 'of sales received this period'
-    },
-    {
-      label: 'Outstanding',
-      value: outstandingPct === null ? '—' : `${outstandingPct}%`,
-      hint: 'of sales still to collect'
-    },
-    {
-      label: 'Spend vs collections',
-      value: spendPct === null ? '—' : `${spendPct}%`,
-      hint: spendPct === null ? 'No collections yet' : 'purchases + expenses vs received'
-    },
-    {
-      label: 'Net position',
-      value: formatCurrency(net),
-      hint: net >= 0 ? 'Collections cover purchases and expenses' : 'Purchases and expenses exceed collections',
-      tone: net >= 0 ? 'text-success' : 'text-error'
-    }
+
+
+  const figures = [
+    { id: 'sales', label: 'Sales', value: sales },
+    { id: 'received', label: 'Received', value: received },
+    { id: 'pending', label: 'Still to collect', value: pending },
+    { id: 'purchases', label: 'Purchases', value: purchases },
+    { id: 'expenses', label: 'Expenses', value: expenses },
+    { id: 'outflow', label: 'Money out', value: outflow }
   ]
 
   return (
-    <div className="w-full">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
-        <h1 className="text-xl font-semibold text-neutral-900 flex items-center gap-2">
-          <FileText className="h-6 w-6 text-primary-600" />
-          Worksheet
-        </h1>
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex flex-wrap gap-2">
-            {PRESETS.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => setPreset(p.id)}
-                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
- preset === p.id
- ? 'bg-primary-600 text-white'
-                    : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-          {preset === 'custom' && (
-            <div className="flex flex-wrap items-center gap-2">
-              <Input
-                type="date"
-                value={fromDate}
-                onChange={(e) => setFromDate(e.target.value)}
-                className="w-36"
-              />
-              <span className="text-neutral-500">to</span>
-              <Input
-                type="date"
-                value={toDate}
-                onChange={(e) => setToDate(e.target.value)}
-                className="w-36"
-              />
-            </div>
-          )}
-          <button
-            type="button"
-            onClick={handleExportPdf}
-            disabled={!effectiveRange || exporting || loading}
-            className="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium"
-          >
-            <Download className="h-4 w-4" />
-            {exporting ? 'Exporting…' : 'Export PDF'}
-          </button>
+    <div className="w-full space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3" data-page-header>
+        <div className="min-w-0">
+          <h1 data-keep-size className="text-[22px] font-bold leading-7 tracking-[-0.02em] text-text-primary md:text-[28px] md:leading-[34px] md:tracking-[-0.022em]">Worksheet</h1>
+          <p className="mt-0.5 text-[15px] text-neutral-500">Money in and out for {periodLabel}</p>
         </div>
+        <button
+          type="button"
+          onClick={handleExportPdf}
+          disabled={!effectiveRange || exporting || loading}
+          className="btn btn-secondary"
+        >
+          <Download className="h-4 w-4" aria-hidden />
+          {exporting ? 'Exporting…' : 'Export PDF'}
+        </button>
       </div>
 
-      <p className="text-sm text-neutral-500 mb-3 flex items-center gap-1">
-        <Calendar className="h-4 w-4" />
-        Period: {periodLabel}
-      </p>
+      <section aria-label="Choose period" className="flex flex-wrap items-center gap-3 rounded-2xl bg-white p-3 shadow-card sm:px-4">
+        <Segmented
+          label="Worksheet period"
+          value={preset}
+          onChange={setPreset}
+          options={PRESETS.map((p) => ({ value: p.id, label: p.label }))}
+        />
+        {preset === 'custom' && (
+          <div className="flex flex-wrap items-center gap-2">
+            <Input type="date" aria-label="From" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="w-40" />
+            <span className="text-neutral-500">to</span>
+            <Input type="date" aria-label="To" value={toDate} onChange={(e) => setToDate(e.target.value)} className="w-40" />
+          </div>
+        )}
+      </section>
 
       {loading && <LoadingCard message="Loading worksheet…" />}
 
       {!loading && data && (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-            {kpis.map((k) => {
-              const Icon = k.icon
-              const isPinned = pinnedId === k.id
-              return (
-                <button
-                  key={k.id}
-                  type="button"
-                  aria-pressed={isPinned}
-                  onMouseEnter={() => setHoverId(k.id)}
-                  onMouseLeave={() => setHoverId(null)}
-                  onFocus={() => setHoverId(k.id)}
-                  onBlur={() => setHoverId(null)}
-                  onClick={() => togglePin(k.id)}
-                  className={`text-left bg-white rounded-lg border p-4 shadow-sm transition-all hover:shadow-sm ${
- isPinned ? 'border-primary-600 ring-2 ring-primary-200' : 'border-neutral-200'
- } ${k.id === 'pending' ? 'col-span-2 md:col-span-1' : ''}`}
-                >
-                  <div className="flex items-center gap-2 text-neutral-600 mb-1">
-                    <Icon className={`h-5 w-5 ${k.iconClass}`} />
-                    <span className="text-sm font-medium">{k.label}</span>
-                  </div>
-                  <p className="text-xl font-semibold text-neutral-900">{formatCurrency(k.value)}</p>
-                </button>
-              )
-            })}
-          </div>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            {insights.map((item) => (
-              <div key={item.label} className="bg-white rounded-lg border border-neutral-200 p-4">
-                <p className="text-xs font-medium text-neutral-500">{item.label}</p>
-                <p className={`mt-1 text-lg font-semibold ${item.tone || 'text-neutral-900'}`}>{item.value}</p>
-                <p className="text-xs text-neutral-500 mt-0.5">{item.hint}</p>
-              </div>
-            ))}
-          </div>
+          <section aria-label="Key figures" className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.2fr)]">
+            <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
+              <p className="text-[13px] font-medium text-neutral-500">Net cash position</p>
+              <p className="mt-1 text-[30px] font-bold leading-9 tracking-[-0.02em] tabular-nums text-text-primary">{formatCurrency(net)}</p>
+              <p className="mt-1 text-[14px] text-neutral-600">{net >= 0 ? 'What you received covers purchases and expenses.' : 'Purchases and expenses are more than you received.'}</p>
+              <p className="mt-3 border-t border-black/[0.06] pt-3 text-[13px] text-neutral-500">
+                {collectedPct === null ? 'No sales yet' : `${collectedPct}% of sales collected`}
+                {spendPct !== null && ` · spending is ${spendPct}% of what came in`}
+              </p>
+            </div>
+            <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-black/[0.06] shadow-card sm:grid-cols-3">
+              {figures.map((k) => {
+                const isPinned = pinnedId === k.id
+                return (
+                  <button
+                    key={k.id}
+                    type="button"
+                    aria-pressed={isPinned}
+                    onMouseEnter={() => setHoverId(k.id)}
+                    onMouseLeave={() => setHoverId(null)}
+                    onFocus={() => setHoverId(k.id)}
+                    onBlur={() => setHoverId(null)}
+                    onClick={() => togglePin(k.id)}
+                    className={`min-w-0 px-4 py-4 text-left transition-colors sm:px-5 ${isPinned ? 'bg-primary-50' : 'bg-white hover:bg-neutral-50'}`}
+                  >
+                    <dt className="truncate text-[13px] font-medium text-neutral-500">{k.label}</dt>
+                    <dd className="mt-0.5 truncate text-[18px] font-bold tabular-nums tracking-[-0.02em] text-text-primary sm:text-[20px]">{formatCurrency(k.value)}</dd>
+                  </button>
+                )
+              })}
+            </dl>
+          </section>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <SplitDonut
@@ -445,13 +397,10 @@ const WorksheetPage = () => {
             />
           </div>
 
-          <div className="bg-white rounded-lg border border-neutral-200 p-4 shadow-sm">
+          <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
             <div className="flex items-center justify-between mb-3">
               <div>
-                <h2 className="text-base font-semibold text-neutral-900 flex items-center gap-2">
-                  <Wallet className="h-4 w-4 text-primary-600" />
-                  Cash flow
-                </h2>
+                <h2 className="text-[17px] font-semibold text-text-primary">Cash flow</h2>
                 <p className="text-sm text-neutral-500">Bars are scaled to the larger of money in or money out</p>
               </div>
             </div>
@@ -481,28 +430,19 @@ const WorksheetPage = () => {
                   </button>
                 )
               })}
-              <div className="flex items-center justify-between pt-3 border-t border-neutral-200 text-sm">
-                <span className="flex items-center gap-2 text-neutral-700">
-                  Received <ArrowRight className="h-3.5 w-3.5 text-slate-500" /> Purchases + Expenses
-                  <ArrowRight className="h-3.5 w-3.5 text-slate-500" /> Net
-                </span>
-                <span className={`font-semibold tabular-nums ${net >= 0 ? 'text-success' : 'text-error'}`}>
-                  {formatCurrency(net)}
-                </span>
-              </div>
             </div>
           </div>
         </div>
       )}
 
       {!loading && !data && effectiveRange && (
-        <div className="bg-neutral-50 rounded-lg border border-neutral-200 p-6 text-center text-neutral-500">
+        <div className="rounded-2xl bg-white p-6 text-center text-neutral-500 shadow-card">
           No data for the selected period.
         </div>
       )}
 
       {!loading && !effectiveRange && preset === 'custom' && (
-        <div className="bg-neutral-50 rounded-lg border border-neutral-200 p-6 text-center text-neutral-500">
+        <div className="rounded-2xl bg-white p-6 text-center text-neutral-500 shadow-card">
           Select From and To dates for a custom range.
         </div>
       )}

@@ -251,49 +251,49 @@ const BackupPage = () => {
     <div className="w-full py-2">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-xl font-semibold text-neutral-900 dark:text-[#F8FAFC]">Backup and restore</h1>
-          <p className="mt-1 text-sm text-neutral-600 dark:text-[#8B9BB4]">Company data only. A paired PC saves the scheduled copy.</p>
+          <h1 data-keep-size className="text-[22px] font-bold leading-7 tracking-[-0.02em] text-text-primary md:text-[28px] md:leading-[34px] md:tracking-[-0.022em]">Backup and restore</h1>
+          <p className="mt-0.5 text-[15px] text-neutral-500">Company data only. A paired PC saves the scheduled copy.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={handleBackupNow} disabled={loading} className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary-600 px-4 text-sm font-medium text-white hover:bg-primary-700 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500">
+          <button type="button" onClick={handleBackupNow} disabled={loading} className="btn btn-primary">
             <Download className="h-4 w-4" aria-hidden="true" />
             {loading ? 'Creating…' : 'Backup now'}
           </button>
           {localOn && (
             <>
-              <button type="button" onClick={() => setShowSchedule((open) => !open)} className="inline-flex min-h-11 items-center gap-2 rounded-md border border-neutral-300 px-4 text-sm font-medium text-neutral-800 hover:bg-neutral-50 dark:border-[#1E293B] dark:text-[#F8FAFC] dark:hover:bg-[#1E293B]">
+              <button type="button" onClick={() => setShowSchedule((open) => !open)} className="btn btn-secondary">
                 <Clock className="h-4 w-4" aria-hidden="true" /> Schedule
               </button>
-              <button type="button" onClick={handlePair} className="inline-flex min-h-11 items-center gap-2 rounded-md border border-neutral-300 px-4 text-sm font-medium text-neutral-800 hover:bg-neutral-50 dark:border-[#1E293B] dark:text-[#F8FAFC] dark:hover:bg-[#1E293B]">
+              <button type="button" onClick={handlePair} className="btn btn-secondary">
                 <Laptop className="h-4 w-4" aria-hidden="true" /> Connect this PC
               </button>
             </>
           )}
-          <button type="button" onClick={() => setShowAdvanced((open) => !open)} className="inline-flex min-h-11 items-center gap-2 rounded-md border border-neutral-300 px-4 text-sm font-medium text-neutral-800 hover:bg-neutral-50 dark:border-[#1E293B] dark:text-[#F8FAFC] dark:hover:bg-[#1E293B]">
+          <button type="button" onClick={() => setShowAdvanced((open) => !open)} className="btn btn-secondary">
             <HardDrive className="h-4 w-4" aria-hidden="true" /> Advanced
           </button>
         </div>
       </div>
 
-      <section aria-live="polite" className="mb-4 grid gap-3 rounded-lg border border-neutral-200 bg-white p-4 sm:grid-cols-2 lg:grid-cols-4 dark:border-[#1E293B] dark:bg-[#121A22]">
+      <section aria-live="polite" className="mb-4 grid gap-4 rounded-2xl bg-white p-4 shadow-card sm:grid-cols-2 sm:p-5 lg:grid-cols-4">
         <div className="flex items-start gap-2 sm:col-span-2 lg:col-span-1">
           <StatusIcon status={statusText} />
           <div>
-            <p className="text-xs text-neutral-500 dark:text-[#8B9BB4]">Backup status</p>
-            <p className="text-sm font-medium text-neutral-900 dark:text-[#F8FAFC]">{statusText}</p>
+            <p className="text-[13px] text-neutral-500">Backup status</p>
+            <p className="mt-0.5 text-[15px] font-semibold text-text-primary">{statusText}</p>
           </div>
         </div>
         <div>
-          <p className="text-xs text-neutral-500 dark:text-[#8B9BB4]">Last successful</p>
-          <p className="text-sm text-neutral-900 dark:text-[#F8FAFC]">{formatWhen(status?.lastSuccessAt)}</p>
+          <p className="text-[13px] text-neutral-500">Last successful</p>
+          <p className="mt-0.5 text-[15px] font-semibold text-text-primary">{formatWhen(status?.lastSuccessAt)}</p>
         </div>
         <div>
-          <p className="text-xs text-neutral-500 dark:text-[#8B9BB4]">Next backup</p>
-          <p className="text-sm text-neutral-900 dark:text-[#F8FAFC]">{status?.online && status?.scheduleEnabled ? formatWhen(status?.nextRunAt) : localOn && status?.scheduleEnabled ? 'When the PC reconnects' : '—'}</p>
+          <p className="text-[13px] text-neutral-500">Next backup</p>
+          <p className="mt-0.5 text-[15px] font-semibold text-text-primary">{status?.online && status?.scheduleEnabled ? formatWhen(status?.nextRunAt) : localOn && status?.scheduleEnabled ? 'When the PC reconnects' : '—'}</p>
         </div>
         <div>
-          <p className="text-xs text-neutral-500 dark:text-[#8B9BB4]">Device / folder</p>
-          <p className="text-sm text-neutral-900 dark:text-[#F8FAFC]">{status?.deviceName || 'No PC connected'}</p>
+          <p className="text-[13px] text-neutral-500">Device / folder</p>
+          <p className="mt-0.5 text-[15px] font-semibold text-text-primary">{status?.deviceName || 'No PC connected'}</p>
           <p className="text-xs text-neutral-500 dark:text-[#8B9BB4]">{status?.folderLabel || 'No folder chosen'}{status?.lastSeenAt ? ` · Last seen ${formatWhen(status.lastSeenAt)}` : ''}</p>
         </div>
       </section>
@@ -373,15 +373,19 @@ const BackupPage = () => {
         </label>
       )}
 
-      <section className="rounded-lg border border-neutral-200 bg-white dark:border-[#1E293B] dark:bg-[#121A22]">
-        <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-3 dark:border-[#1E293B]">
-          <h2 className="text-sm font-semibold text-neutral-900 dark:text-[#F8FAFC]">Backup history</h2>
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <section className="overflow-hidden rounded-2xl bg-white shadow-card">
+        <div className="flex items-center justify-between border-b border-black/[0.06] px-4 py-2 sm:px-5">
+          <h2 className="text-[17px] font-semibold text-text-primary">Backup history</h2>
           <button type="button" aria-label="Refresh history" onClick={() => { loadBackups(); loadStatus() }} className="inline-flex h-11 w-11 items-center justify-center rounded-md text-neutral-600 hover:bg-neutral-100 dark:text-[#8B9BB4] dark:hover:bg-[#1E293B]">
             <RefreshCw className="h-4 w-4" />
           </button>
         </div>
         {history.length === 0 ? (
-          <p className="px-4 py-8 text-center text-sm text-neutral-500">No backups yet.</p>
+          <div className="px-4 py-10 text-center">
+            <p className="text-[15px] font-medium text-text-primary">No backups yet</p>
+            <p className="mt-1 text-[14px] text-neutral-500">Use Backup now to make the first copy of your company data.</p>
+          </div>
         ) : (
           <>
             <div className="hidden overflow-x-auto md:block">
@@ -437,12 +441,15 @@ const BackupPage = () => {
         )}
       </section>
 
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-neutral-300 px-3 text-sm dark:border-[#1E293B] dark:text-[#F8FAFC]">
+      <aside aria-label="Restore from a file" className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
+        <h2 className="text-[17px] font-semibold text-text-primary">Restore from a file</h2>
+        <p className="mt-1 text-[14px] text-neutral-600">Upload a .zip backup made by HexaBill. You see what it holds and confirm before anything changes.</p>
+        <label className="btn btn-secondary mt-3 cursor-pointer">
           <Upload className="h-4 w-4" aria-hidden="true" />
           Upload a backup
           <input type="file" accept=".zip,application/zip" className="sr-only" onChange={(event) => { const file = event.target.files?.[0]; if (file) openRestore(null, file) }} />
         </label>
+      </aside>
       </div>
 
       {detail && (

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Save, Download, Printer } from 'lucide-react'
 import { salaryCertificatesAPI } from '../../services/documentsApi'
 import { getSetting } from '../../utils/settingsKeys'
 import { localDateString } from '../../utils/dateFormat'
 import { useAuthedImageSrc } from '../../utils/useAuthedImageSrc'
 import { amountToWordsUpper } from '../../utils/amountToWords'
+import OverflowMenu from '../../components/ui/OverflowMenu'
 import BackLink from '../../components/ui/BackLink'
 import { useUnsavedChangesGuard } from '../../hooks/useUnsavedChangesGuard'
 
@@ -376,15 +377,15 @@ export default function SalaryCertificateEditorPage() {
   ])
 
   return (
-    <div className="p-2 md:p-3 w-full max-w-full flex flex-col gap-2">
+    <div className="w-full max-w-full flex flex-col gap-3">
       {unsavedDialog}
       <BackLink to="/salary-certificates" label="Back to salary certificates" />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h1 className="text-lg font-semibold text-text-primary">
+          <h1 data-keep-size className="text-[22px] font-bold leading-7 tracking-[-0.02em] text-text-primary md:text-[28px] md:leading-[34px] md:tracking-[-0.022em]">
             {isEdit ? 'Edit salary certificate' : 'New salary certificate'}
           </h1>
-          <p className="text-xs text-text-secondary">
+          <p className="mt-0.5 text-[15px] text-neutral-500">
             {certificateNo || 'Will assign SC-n on save'}
             {isDirty ? <span className="ml-2 text-warning-fg font-medium">· Unsaved changes</span> : null}
             {autoSaveStatus === 'saving' ? <span className="ml-2 text-text-secondary">· Auto-saving…</span> : null}
@@ -392,147 +393,125 @@ export default function SalaryCertificateEditorPage() {
             {autoSaveStatus === 'error' ? <span className="ml-2 text-error">· Auto-save failed</span> : null}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Link to="/salary-certificates" className="inline-flex items-center px-3 py-1.5 min-h-[44px] text-sm border rounded-md">
-            List
-          </Link>
-          <button
-            type="button"
-            onClick={save}
-            disabled={saving || !isDirty}
-            className={`inline-flex items-center gap-1 px-3 py-1.5 min-h-[44px] text-sm rounded-md disabled:opacity-50 ${
- isDirty ? 'bg-primary-600 hover:bg-primary-700 text-white' : 'border text-text-secondary bg-slate-50'
- }`}
-          >
-            <Save className="w-4 h-4" /> {saving ? 'Saving…' : isDirty ? 'Save changes' : 'Saved'}
-          </button>
-          <button
-            type="button"
-            onClick={() => handlePdf('A4', 'download', 'full')}
-            disabled={saving}
-            className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[44px] text-sm border rounded-md disabled:opacity-50"
-          >
-            <Download className="w-4 h-4" /> Download PDF
-          </button>
-          <button
-            type="button"
-            onClick={() => handlePdf('A4', 'print', 'body')}
-            disabled={saving}
-            className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[44px] text-sm border rounded-md disabled:opacity-50"
-            title="Body only — for pre-printed letterhead paper"
-          >
-            <Printer className="w-4 h-4" /> Print Letterhead
-          </button>
-          <button
-            type="button"
-            onClick={() => handlePdf('A4', 'print', 'full')}
-            disabled={saving}
-            className="inline-flex items-center gap-1 px-3 py-1.5 min-h-[44px] text-sm border rounded-md disabled:opacity-50"
-            title="Full document with header and footer"
-          >
-            <Printer className="w-4 h-4" /> Print Full
+        <div className="flex flex-wrap items-center gap-2">
+          <OverflowMenu
+            label="Print or download"
+            buttonText="Print or download"
+            showLabel
+            icon={Printer}
+            items={[
+              { label: 'Print on letterhead paper', icon: Printer, disabled: saving, onClick: () => handlePdf('A4', 'print', 'body') },
+              { label: 'Print full document', icon: Printer, disabled: saving, onClick: () => handlePdf('A4', 'print', 'full') },
+              { label: 'Download PDF', icon: Download, disabled: saving, separatorBefore: true, onClick: () => handlePdf('A4', 'download', 'full') },
+            ]}
+          />
+          <button type="button" onClick={save} disabled={saving || !isDirty} className="btn btn-primary disabled:opacity-50">
+            <Save className="w-4 h-4" aria-hidden /> {saving ? 'Saving…' : isDirty ? 'Save changes' : 'Saved'}
           </button>
         </div>
       </div>
       {error && <div className="text-sm text-neutral-800 bg-white border border-neutral-200 rounded px-3 py-2">{error}</div>}
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 items-start">
-        <div className="border rounded-lg bg-white p-2.5 space-y-2">
-          <p className="text-xs text-text-secondary">
-            Only employee / recipient fields change. Body wording is a fixed letter template. Stamp &amp; sign on the left.
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-4 items-start">
+        <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5 space-y-3">
+          <p className="text-[13px] text-neutral-500">
+            The letter wording is fixed. Fill in the details, then stamp and sign on the left of the printed copy.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <label className="text-xs space-y-1">
+          <h2 className="pt-1 text-[15px] font-semibold text-text-primary">Letter</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="text-[13px] space-y-1">
               <span className="text-text-secondary">Date</span>
               <input
                 type="date"
-                className="w-full border rounded px-2 py-1.5 text-sm"
+                className="w-full min-h-[40px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px] text-text-primary"
                 value={certificateDate}
                 onChange={(e) => setCertificateDate(e.target.value)}
               />
             </label>
-            <label className="text-xs space-y-1">
+            <label className="text-[13px] space-y-1">
               <span className="text-text-secondary">Status</span>
-              <select className="w-full border rounded px-2 py-1.5 text-sm" value={status} onChange={(e) => setStatus(e.target.value)}>
+              <select className="w-full min-h-[40px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px] text-text-primary" value={status} onChange={(e) => setStatus(e.target.value)}>
                 <option value="Draft">Draft</option>
                 <option value="Final">Final</option>
               </select>
             </label>
           </div>
-          <label className="text-xs space-y-1 block">
+          <label className="text-[13px] space-y-1 block">
             <span className="text-text-secondary">To (Bank / Recipient)</span>
             <input aria-label="e.g. DIB"
               data-sc-field="recipient"
-              className="w-full border rounded px-2 py-1.5 text-sm"
+              className="w-full min-h-[40px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px] text-text-primary"
               value={recipient}
               onChange={(e) => setRecipient(e.target.value)}
               onKeyDown={(e) => onFieldKeyDown(e, '[data-sc-field="name"]')}
               placeholder="e.g. DIB"
             />
           </label>
-          <label className="text-xs space-y-1 block">
+          <h2 className="border-t border-black/[0.06] pt-4 text-[15px] font-semibold text-text-primary">Employee</h2>
+          <label className="text-[13px] space-y-1 block">
             <span className="text-text-secondary">Employee Name</span>
             <input aria-label="e.g. Mr.VIMALPRATHAP"
               data-sc-field="name"
-              className="w-full border rounded px-2 py-1.5 text-sm"
+              className="w-full min-h-[40px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px] text-text-primary"
               value={employeeName}
               onChange={(e) => setEmployeeName(e.target.value)}
               onKeyDown={(e) => onFieldKeyDown(e, '[data-sc-field="passport"]')}
               placeholder="e.g. Mr.VIMALPRATHAP"
             />
           </label>
-          <label className="text-xs space-y-1 block">
+          <label className="text-[13px] space-y-1 block">
             <span className="text-text-secondary">Passport Number</span>
             <input
               data-sc-field="passport"
-              className="w-full border rounded px-2 py-1.5 text-sm"
+              className="w-full min-h-[40px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px] text-text-primary"
               value={passportNumber}
               onChange={(e) => setPassportNumber(e.target.value)}
               onKeyDown={(e) => onFieldKeyDown(e, '[data-sc-field="nationality"]')}
             />
           </label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <label className="text-xs space-y-1">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="text-[13px] space-y-1">
               <span className="text-text-secondary">Nationality</span>
               <input
                 data-sc-field="nationality"
-                className="w-full border rounded px-2 py-1.5 text-sm"
+                className="w-full min-h-[40px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px] text-text-primary"
                 value={employeeNationality}
                 onChange={(e) => setEmployeeNationality(e.target.value)}
                 onKeyDown={(e) => onFieldKeyDown(e, '[data-sc-field="joining"]')}
               />
             </label>
-            <label className="text-xs space-y-1">
+            <label className="text-[13px] space-y-1">
               <span className="text-text-secondary">Working since</span>
               <input
                 data-sc-field="joining"
                 type="date"
-                className="w-full border rounded px-2 py-1.5 text-sm"
+                className="w-full min-h-[40px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px] text-text-primary"
                 value={joiningDate}
                 onChange={(e) => setJoiningDate(e.target.value)}
               />
             </label>
           </div>
-          <label className="text-xs space-y-1 block">
+          <label className="text-[13px] space-y-1 block">
             <span className="text-text-secondary">Designation / Details</span>
             <input
               data-sc-field="designation"
-              className="w-full border rounded px-2 py-1.5 text-sm"
+              className="w-full min-h-[40px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px] text-text-primary"
               value={designation}
               onChange={(e) => setDesignation(e.target.value)}
               onKeyDown={(e) => onFieldKeyDown(e, '[data-sc-field="salary"]')}
               placeholder="e.g. SHOP ASSISTANT{SALES EXCECUTIVE}"
             />
           </label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <label className="text-xs space-y-1">
+          <h2 className="border-t border-black/[0.06] pt-4 text-[15px] font-semibold text-text-primary">Salary and contact</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="text-[13px] space-y-1">
               <span className="text-text-secondary">Monthly Salary</span>
               <input
                 data-sc-field="salary"
                 type="number"
                 min="0"
                 step="1"
-                className="w-full border rounded px-2 py-1.5 text-sm"
+                className="w-full min-h-[40px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px] text-text-primary"
                 value={monthlySalary}
                 onChange={(e) => {
                   const v = e.target.value
@@ -544,11 +523,11 @@ export default function SalaryCertificateEditorPage() {
                 onKeyDown={(e) => onFieldKeyDown(e, '[data-sc-field="words"]')}
               />
             </label>
-            <label className="text-xs space-y-1">
+            <label className="text-[13px] space-y-1">
               <span className="text-text-secondary">Salary in words (auto)</span>
               <input aria-label="Auto from salary number"
                 data-sc-field="words"
-                className="w-full border rounded px-2 py-1.5 text-sm"
+                className="w-full min-h-[40px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px] text-text-primary"
                 value={monthlySalaryWords}
                 onChange={(e) => {
                   wordsTouchedRef.current = true
@@ -565,29 +544,30 @@ export default function SalaryCertificateEditorPage() {
               />
             </label>
           </div>
-          <label className="text-xs space-y-1 block">
+          <label className="text-[13px] space-y-1 block">
             <span className="text-text-secondary">Phone Number</span>
             <input aria-label="e.g. 0506918642"
               data-sc-field="phone"
-              className="w-full border rounded px-2 py-1.5 text-sm"
+              className="w-full min-h-[40px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px] text-text-primary"
               value={employeePhone}
               onChange={(e) => setEmployeePhone(e.target.value)}
               placeholder="e.g. 0506918642"
             />
           </label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <label className="text-xs space-y-1">
+          <h2 className="border-t border-black/[0.06] pt-4 text-[15px] font-semibold text-text-primary">Signed by</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="text-[13px] space-y-1">
               <span className="text-text-secondary">Signatory Name</span>
               <input
-                className="w-full border rounded px-2 py-1.5 text-sm"
+                className="w-full min-h-[40px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px] text-text-primary"
                 value={signatoryName}
                 onChange={(e) => setSignatoryName(e.target.value)}
               />
             </label>
-            <label className="text-xs space-y-1">
+            <label className="text-[13px] space-y-1">
               <span className="text-text-secondary">Signatory Title</span>
               <input
-                className="w-full border rounded px-2 py-1.5 text-sm"
+                className="w-full min-h-[40px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px] text-text-primary"
                 value={signatoryTitle}
                 onChange={(e) => setSignatoryTitle(e.target.value)}
               />
@@ -595,7 +575,7 @@ export default function SalaryCertificateEditorPage() {
           </div>
         </div>
 
-        <div className="border rounded-lg bg-white p-5 md:p-6 max-w-[210mm] mx-auto xl:mx-0 shadow-sm">
+        <div className="rounded-2xl bg-white p-5 md:p-6 max-w-[210mm] mx-auto xl:mx-0 shadow-card xl:sticky xl:top-4">
           <div className="flex items-start gap-3 mb-5 pb-3 border-b border-slate-200">
             {logoSrc ? (
               <img

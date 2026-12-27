@@ -221,25 +221,34 @@ export default function DocumentsPage() {
   }, 'The file could not be downloaded.')
 
   return (
-    <div className="w-full py-2 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-h2 font-semibold text-text-primary">Documents</h1>
-        {canManage && (
-          <button type="button" className="btn btn-primary min-h-11 px-4" onClick={() => setUpload({})}>
+    <div className="w-full space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-3" data-page-header>
+        <div className="min-w-0">
+          <h1 data-keep-size className="text-[22px] font-bold leading-7 tracking-[-0.02em] text-text-primary md:text-[28px] md:leading-[34px] md:tracking-[-0.022em]">Documents</h1>
+          <p className="mt-0.5 text-[15px] text-neutral-500">
+            {canManage ? 'Licences, policies and manuals your team and the assistant can find.' : 'Documents your company has shared with all staff.'}
+          </p>
+        </div>
+        {canManage && state.docs.length > 0 && (
+          <button type="button" className="btn btn-primary" onClick={() => setUpload({})}>
             <Upload className="h-4 w-4" aria-hidden /> Upload document
           </button>
         )}
       </div>
-      <p className="text-sm text-neutral-600">
-        {canManage
-          ? 'Keep licences, policies and manuals here. A version is only used by the assistant after you approve it, and only the approved version can be found.'
-          : 'Documents your company has shared with all staff.'}
-      </p>
       {state.loading && <LoadingCard />}
       {!state.loading && state.error && <ErrorState title="Documents could not be loaded" message="Check your connection and try again." onAction={() => load()} />}
       {!state.loading && !state.error && state.docs.length === 0 && (
-        <EmptyState icon={FileText} title="No documents yet" description={canManage ? 'Upload a licence, policy or manual to get started.' : 'Nothing has been shared with staff yet.'}
-          primaryAction={canManage ? { label: 'Upload document', onClick: () => setUpload({}) } : undefined} />
+        <section className="rounded-2xl bg-white p-5 shadow-card sm:p-8">
+          <EmptyState icon={FileText} title="No documents yet" description={canManage ? 'Upload a licence, policy or manual to get started.' : 'Nothing has been shared with staff yet.'}
+            primaryAction={canManage ? { label: 'Upload document', onClick: () => setUpload({}) } : undefined} />
+          {canManage && (
+            <ol className="mx-auto mt-6 grid max-w-2xl gap-3 border-t border-black/[0.06] pt-5 text-[14px] text-neutral-600 sm:grid-cols-3">
+              <li><span className="block font-semibold text-text-primary">1. Upload</span>Add the file and give it a title.</li>
+              <li><span className="block font-semibold text-text-primary">2. Approve</span>Check the version, then approve it.</li>
+              <li><span className="block font-semibold text-text-primary">3. Find it</span>Only approved versions show in search and the assistant.</li>
+            </ol>
+          )}
+        </section>
       )}
       {!state.loading && !state.error && state.docs.length > 0 && (
         <ul className="space-y-3" data-testid="document-list">

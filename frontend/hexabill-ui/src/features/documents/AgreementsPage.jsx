@@ -1,9 +1,17 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useConfirmDialog } from '../../hooks/useConfirmDialog'
 import { Plus, ScrollText, Pencil, Printer, Trash2, Download } from 'lucide-react'
 import { agreementsAPI } from '../../services/documentsApi'
-import { ModernTable, RowMenu, ListPage, Alert, TableSkeleton, EmptyState, Badge } from '../../components/ui'
+import { ModernTable, RowMenu, ListPage, ListToolbar, SearchField, Segmented, Alert, TableSkeleton, EmptyState, Badge } from '../../components/ui'
+
+const dayLabel = (v) => {
+  const iso = String(v || '').slice(0, 10)
+  if (!iso) return '—'
+  const d = new Date(`${iso}T00:00:00`)
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+const isFinal = (r) => /final|signed|active/i.test(r?.status || '')
 
 function downloadBlob(blob, filename) {
   const url = window.URL.createObjectURL(blob)
@@ -31,6 +39,8 @@ export default function AgreementsPage() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [busyId, setBusyId] = useState(null)
+  const [view, setView] = useState('')
+  const [query, setQuery] = useState('')
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -78,6 +88,15 @@ export default function AgreementsPage() {
     }
   }
 
+  const counts = useMemo(() => ({ all: rows.length, draft: rows.filter((r) => !isFinal(r)).length, final: rows.filter(isFinal).length }), [rows])
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return rows
+      .filter((r) => (view === 'final' ? isFinal(r) : view === 'draft' ? !isFinal(r) : true))
+      .filter((r) => !q || [r.agreementNo, r.secondPartyName].some((x) => String(x || '').toLowerCase().includes(q)))
+      .sort((a, b) => String(b.agreementDate || '').localeCompare(String(a.agreementDate || '')))
+  }, [rows, view, query])
+
   const agMenu = (r) => [
     { label: 'Edit', icon: Pencil, disabled: busyId === r.id, onClick: () => navigate(`/agreements/${r.id}`) },
     { label: 'Print full document', icon: Printer, disabled: busyId === r.id, onClick: () => handlePdf(r, 'A4', 'print', 'full') },
@@ -86,8 +105,8 @@ export default function AgreementsPage() {
   ]
   const agColumns = [
     { key: 'agreementNo', label: 'Agreement', mobile: 'title', render: (r) => <span className="font-medium text-text-primary">{r.agreementNo}</span> },
-    { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (r) => [r.secondPartyName || '—', String(r.agreementDate || '').slice(0, 10)].filter(Boolean).join(' · ') },
-    { key: 'agreementDate', label: 'Date', mobile: 'hidden', render: (r) => <span className="whitespace-nowrap text-neutral-600">{String(r.agreementDate || '').slice(0, 10) || '—'}</span> },
+    { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (r) => [r.secondPartyName || '—', dayLabel(r.agreementDate)].filter(Boolean).join(' · ') },
+    { key: 'agreementDate', label: 'Date', mobile: 'hidden', render: (r) => <span className="whitespace-nowrap text-neutral-600">{dayLabel(r.agreementDate)}</span> },
     { key: 'secondPartyName', label: 'Second party', mobile: 'hidden', render: (r) => <span>{r.secondPartyName || '—'}</span> },
     { key: 'status', label: 'Status', mobile: 'trailingSub', render: (r) => (r.status ? <Badge plain variant={/final|signed|active/i.test(r.status) ? 'success' : 'neutral'}>{r.status}</Badge> : '—') },
   ]
@@ -99,6 +118,12 @@ export default function AgreementsPage() {
         title="Agreements"
         count={loading ? 'Loading…' : `${rows.length} agreement${rows.length === 1 ? '' : 's'}`}
         notices={error ? <Alert tone="error">{error}</Alert> : null}
+        toolbar={rows.length > 0 ? (
+          <ListToolbar
+            tabs={<Segmented label="Agreement status" value={view} onChange={setView} options={[{ value: '', label: 'All', count: counts.all }, { value: 'draft', label: 'Draft', count: counts.draft }, { value: 'final', label: 'Final', count: counts.final }]} />}
+            search={<SearchField label="Search agreements" placeholder="Search number or party" value={query} onChange={setQuery} />}
+          />
+        ) : null}
         actions={(
           <Link to="/agreements/new" className="btn btn-primary">
             <Plus className="h-4 w-4" aria-hidden /> New agreement
@@ -120,7 +145,9 @@ export default function AgreementsPage() {
             stickyHeader
             mobileCards
             caption="Agreements"
-            data={rows}
+            data={shown}
+            emptyTitle="No agreements match"
+            emptyDescription="Try another search or status."
             columns={agColumns}
             onRowClick={(r) => navigate(`/agreements/${r.id}`)}
             actions={(r) => (

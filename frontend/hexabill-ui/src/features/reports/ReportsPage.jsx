@@ -41,7 +41,7 @@ import CountUp from '../../components/ui/CountUp'
 import toast from 'react-hot-toast'
 import { showToast } from '../../utils/toast'
 import { LoadingCard } from '../../components/Loading'
-import { Input, Select } from '../../components/Form'
+import { Input } from '../../components/Form'
 import { legacyAPI, reportsAPI, productsAPI, customersAPI, profitAPI, paymentsAPI, adminAPI, returnsAPI } from '../../services/index'
 import { localDateString } from '../../utils/dateFormat'
 import {
@@ -2842,46 +2842,33 @@ const ReportsPage = () => {
           {/* Outstanding Bills Tab */}
           {activeTab === 'outstanding' && (
             <div className="space-y-6">
-              {/* FIX: Add days overdue filter */}
-              <div className="bg-white border border-neutral-200 rounded-lg p-4">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-                  <label className="text-sm font-medium text-neutral-700">Days overdue</label>
-                  <Select
-                    options={[
-                      { value: '', label: 'All Outstanding Bills' },
-                      { value: '30', label: '30+ Days Overdue' },
-                      { value: '60', label: '60+ Days Overdue' },
-                      { value: '90', label: '90+ Days Overdue' }
-                    ]}
-                    value={outstandingDaysFilter}
-                    onChange={(e) => {
-                      setOutstandingDaysFilter(e.target.value)
-                      tabDataCacheRef.current = {} // Clear cache to force reload
-                    }}
-                    className="w-full sm:max-w-xs"
-                  />
-                  <button
-                    onClick={() => fetchReportData(true)}
-                    className="inline-flex min-h-[40px] items-center justify-center gap-1.5 self-start rounded-lg bg-primary-50 px-4 text-sm font-semibold text-primary-700 hover:bg-primary-100 sm:self-auto"
-                  >
-                    <RefreshCw className="h-4 w-4" />
-                    Apply
-                  </button>
-                </div>
-                <p className="text-xs text-neutral-500 mt-2">
-                  Sort your collection calls by how late each bill is.
-                </p>
-              </div>
-              <div className="bg-white border border-neutral-200 rounded-lg overflow-hidden">
-                <div className="px-4 py-4 sm:px-6 border-b border-neutral-200 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="overflow-hidden rounded-2xl bg-white shadow-card">
+                <div className="px-4 py-4 sm:px-5 border-b border-black/[0.06] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
-                    <h3 className="text-lg font-semibold text-neutral-900">Outstanding bills</h3>
+                    <h3 className="text-[17px] font-semibold text-text-primary">Outstanding bills</h3>
                     <p className="text-sm text-neutral-600 mt-1">
                       {outstandingDaysFilter
                         ? `Invoices with ${outstandingDaysFilter}+ days overdue`
                         : 'Invoices with unpaid or partially paid balances'}
                     </p>
                   </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                  <label className="sr-only" htmlFor="outstanding-days">Days overdue</label>
+                  <select
+                    id="outstanding-days"
+                    value={outstandingDaysFilter}
+                    onChange={(e) => {
+                      setOutstandingDaysFilter(e.target.value)
+                      tabDataCacheRef.current = {}
+                      setTimeout(() => fetchReportData(true), 0)
+                    }}
+                    className="min-h-[40px] rounded-full border-0 bg-[rgba(118,118,128,0.12)] px-4 pr-8 text-[14px] font-medium text-text-primary"
+                  >
+                    <option value="">All outstanding</option>
+                    <option value="30">30+ days overdue</option>
+                    <option value="60">60+ days overdue</option>
+                    <option value="90">90+ days overdue</option>
+                  </select>
                   <button
                     onClick={async () => {
                       try {
@@ -2913,56 +2900,57 @@ const ReportsPage = () => {
                     <Download className="h-4 w-4" />
                     <span>Export PDF</span>
                   </button>
+                  </div>
                 </div>
 
                 {reportData.outstandingBills && reportData.outstandingBills.length > 0 ? (
                   <>
                   {/* UX-04: the 1000 px table is for 1024 px and wider; tablet portrait uses the cards so amounts stay visible. */}
                   <div className="hidden lg:block overflow-x-auto w-full">
-                    <table className="min-w-[1000px] w-full divide-y divide-neutral-200">
+                    <table className="min-w-[900px] w-full divide-y divide-neutral-200">
                       <thead className="bg-neutral-50 sticky top-0 z-10">
                         <tr>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-neutral-700 ">Invoice No</th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-neutral-700 ">Customer</th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-neutral-700 ">Date</th>
-                          <th className="px-6 py-3 text-right text-xs font-medium text-neutral-700 ">Total</th>
-                          <th className="px-6 py-3 text-right text-xs font-medium text-neutral-700 ">Paid</th>
-                          <th className="px-6 py-3 text-right text-xs font-medium text-neutral-700 ">Balance</th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-neutral-700 ">Status</th>
-                          <th className="px-6 py-3 text-left text-xs font-medium text-neutral-700 ">Days Overdue</th>
-                          <th className="px-6 py-3 text-center text-xs font-medium text-neutral-700 ">Actions</th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-neutral-700 ">Invoice No</th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-neutral-700 ">Customer</th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-neutral-700 ">Date</th>
+                          <th className="px-4 py-3 text-right text-xs font-medium text-neutral-700 ">Total</th>
+                          <th className="px-4 py-3 text-right text-xs font-medium text-neutral-700 ">Paid</th>
+                          <th className="px-4 py-3 text-right text-xs font-medium text-neutral-700 ">Balance</th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-neutral-700 ">Status</th>
+                          <th className="px-4 py-3 text-left text-xs font-medium text-neutral-700 ">Days Overdue</th>
+                          <th className="px-4 py-3 text-center text-xs font-medium text-neutral-700 ">Actions</th>
                         </tr>
                       </thead>
                       <tbody className="bg-white divide-y divide-neutral-200">
                         {reportData.outstandingBills.map((bill) => (
                           <tr key={bill.id} className="hover:bg-neutral-50">
-                            <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-neutral-900">
+                            <td className="max-w-[12rem] truncate px-4 py-3 whitespace-nowrap text-sm font-medium text-neutral-900" title={bill.invoiceNo}>
                               {bill.invoiceNo}
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-neutral-900">
+                            <td className="max-w-[16rem] truncate px-4 py-3 whitespace-nowrap text-sm text-neutral-900" title={bill.customerName || ''}>
                               {bill.customerName || 'Cash Customer'}
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-neutral-600">
+                            <td className="px-4 py-3 whitespace-nowrap text-sm text-neutral-600">
                               {new Date(bill.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-neutral-900">
+                            <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-neutral-900">
                               {formatCurrency(bill.grandTotal)}
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-success">
+                            <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-neutral-600">
                               {formatCurrency(bill.paidAmount)}
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-right font-semibold text-error">
+                            <td className={`px-4 py-3 whitespace-nowrap text-sm text-right font-semibold ${(bill.daysOverdue ?? 0) > 0 ? 'text-error-fg' : 'text-text-primary'}`}>
                               {formatCurrency(bill.balanceAmount)}
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap">
+                            <td className="px-4 py-3 whitespace-nowrap">
                               <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${bill.paymentStatus === 'Paid' ? 'bg-green-100 text-green-800' :
  bill.paymentStatus === 'Partial' ? 'bg-yellow-100 text-yellow-800' :
- 'bg-red-100 text-red-800'
+ (bill.daysOverdue ?? 0) > 0 ? 'bg-red-100 text-red-800' : 'bg-neutral-100 text-neutral-700'
  }`}>
                                 {bill.paymentStatus}
                               </span>
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-neutral-600">
+                            <td className="px-4 py-3 whitespace-nowrap text-sm text-neutral-600">
                               {(() => {
                                 const dueDate = bill.dueDate ? new Date(bill.dueDate) : (bill.planDate ? new Date(bill.planDate) : null)
                                 const daysOverdue = bill.daysOverdue ?? (dueDate
@@ -2980,7 +2968,7 @@ const ReportsPage = () => {
                                 )
                               })()}
                             </td>
-                            <td className="px-6 py-4 whitespace-nowrap text-center text-sm">
+                            <td className="px-4 py-3 whitespace-nowrap text-center text-sm">
                               <button
                                 type="button"
                                 onClick={() => openOutstandingBillLedger(bill)}
@@ -2995,13 +2983,13 @@ const ReportsPage = () => {
                       </tbody>
                       <tfoot className="bg-neutral-50">
                         <tr>
-                          <td colSpan="4" className="px-6 py-4 text-right text-sm font-semibold text-neutral-900">
+                          <td colSpan="4" className="px-4 py-3 text-right text-sm font-semibold text-neutral-900">
                             Total Outstanding:
                           </td>
-                          <td className="px-6 py-4 text-right text-sm font-semibold text-success">
+                          <td className="px-4 py-3 text-right text-sm font-semibold text-success">
                             {formatCurrency(reportData.outstandingBills.reduce((sum, b) => sum + b.paidAmount, 0))}
                           </td>
-                          <td className="px-6 py-4 text-right text-sm font-bold text-error">
+                          <td className="px-4 py-3 text-right text-sm font-bold text-error">
                             {formatCurrency(reportData.outstandingBills.reduce((sum, b) => sum + b.balanceAmount, 0))}
                           </td>
                           <td colSpan="3"></td>
