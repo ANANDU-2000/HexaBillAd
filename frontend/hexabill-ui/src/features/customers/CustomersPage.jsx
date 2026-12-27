@@ -1047,10 +1047,10 @@ const CustomersPage = () => {
                 {...register('customerType')}
                 className="w-full px-3 py-2 border border-neutral-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
               >
-                <option value="Credit">Credit (Can have outstanding balance)</option>
-                <option value="Cash">Cash (Must pay immediately)</option>
+                <option value="Credit">Credit</option>
+                <option value="Cash">Cash</option>
               </select>
-              <p className="mt-1 text-xs text-neutral-500">Credit customers can have outstanding balance, Cash customers must pay immediately</p>
+              <p className="mt-1 text-xs text-neutral-500">Credit customers can owe money; cash customers pay at once.</p>
             </div>
 
             <div>
@@ -1286,10 +1286,10 @@ const CustomersPage = () => {
                 {...register('customerType')}
                 className="w-full px-3 py-2 border border-neutral-300 rounded-md shadow-sm focus:ring-primary-500 focus:border-primary-500"
               >
-                <option value="Credit">Credit (Can have outstanding balance)</option>
-                <option value="Cash">Cash (Must pay immediately)</option>
+                <option value="Credit">Credit</option>
+                <option value="Cash">Cash</option>
               </select>
-              <p className="mt-1 text-xs text-neutral-500">Credit customers can have outstanding balance, Cash customers must pay immediately</p>
+              <p className="mt-1 text-xs text-neutral-500">Credit customers can owe money; cash customers pay at once.</p>
             </div>
 
             <div className="md:col-span-2">

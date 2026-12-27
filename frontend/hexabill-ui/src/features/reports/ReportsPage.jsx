@@ -60,6 +60,24 @@ import {
   Legend
 } from 'recharts'
 
+
+// Display helpers: short day labels on chart axes, readable date ranges, compact axis numbers.
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const shortDay = (iso) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''))
+  return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]}` : String(iso ?? '')
+}
+const longDay = (iso) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''))
+  return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : String(iso ?? '')
+}
+const compactNumber = (v) => {
+  const n = Number(v) || 0
+  if (Math.abs(n) >= 1e6) return `${(n / 1e6).toFixed(1).replace(/\.0$/, '')}M`
+  if (Math.abs(n) >= 1e3) return `${(n / 1e3).toFixed(1).replace(/\.0$/, '')}k`
+  return String(n)
+}
+
 const REPORTS_DATE_RANGE_KEY = 'hexabill_reports_date_range'
 
 /** Gulf / enterprise default: AI Insights tab off unless explicitly enabled in env. */
@@ -1344,7 +1362,7 @@ const ReportsPage = () => {
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 md:items-end" data-page-header>
         <div className="min-w-0">
           <h1 data-keep-size className="sr-only md:not-sr-only md:text-[28px] md:font-bold md:leading-[34px] md:tracking-[-0.022em] md:text-text-primary">Reports</h1>
-          <p className="text-[14px] tabular-nums text-neutral-500 md:mt-0.5 md:text-[15px]">{dateRange.from === dateRange.to ? dateRange.from : `${dateRange.from} to ${dateRange.to}`}</p>
+          <p className="text-[14px] tabular-nums text-neutral-500 md:mt-0.5 md:text-[15px]">{dateRange.from === dateRange.to ? longDay(dateRange.from) : `${longDay(dateRange.from)} – ${longDay(dateRange.to)}`}</p>
         </div>
         {reportSource === 'operating' && (
           <div className="flex items-center gap-2">
@@ -1668,8 +1686,8 @@ const ReportsPage = () => {
                     <ResponsiveContainer width="100%" height={400}>
                       <LineChart data={reportData.sales}>
                         <CartesianGrid strokeDasharray="3 3" stroke="#ECECF0" />
-                        <XAxis dataKey="date" axisLine={false} tickLine={false} />
-                        <YAxis axisLine={false} tickLine={false} />
+                        <XAxis dataKey="date" axisLine={false} tickLine={false} tickFormatter={shortDay} minTickGap={24} tick={{ fontSize: 12, fill: '#6e6e73' }} />
+                        <YAxis axisLine={false} tickLine={false} tickFormatter={compactNumber} width={44} tick={{ fontSize: 12, fill: '#6e6e73' }} />
                         <Tooltip formatter={(value) => formatCurrency(value)} />
                         <Line type="linear" dataKey="amount" stroke="#34C759" strokeWidth={2.5} dot={false} />
                       </LineChart>
@@ -1684,13 +1702,28 @@ const ReportsPage = () => {
                 <div className="bg-white border border-neutral-200 rounded-lg p-6">
                   <h3 className="text-lg font-semibold text-neutral-900 mb-4">Expense breakdown</h3>
                   {reportData.expenses?.length > 0 ? (
-                    <ul className="space-y-2">
-                      {reportData.expenses.slice(0, 8).map((row) => (
-                        <li key={row.categoryId} className="flex items-center justify-between gap-3 text-sm">
-                          <span className="truncate text-neutral-800">{row.categoryName}</span>
-                          <span className="shrink-0 font-semibold tabular-nums text-neutral-900">{formatCurrency(row.totalAmount)}</span>
-                        </li>
-                      ))}
+                    <ul className="space-y-4">
+                      {(() => {
+                        const rows = reportData.expenses.slice(0, 8)
+                        const total = reportData.expenses.reduce((a, r) => a + (Number(r.totalAmount) || 0), 0) || 1
+                        return rows.map((row) => {
+                          const pct = Math.max(0, Math.round(((Number(row.totalAmount) || 0) / total) * 100))
+                          return (
+                            <li key={row.categoryId} className="text-sm">
+                              <div className="flex items-baseline justify-between gap-3">
+                                <span className="truncate font-medium text-neutral-800">{row.categoryName}</span>
+                                <span className="shrink-0 tabular-nums">
+                                  <span className="font-semibold text-neutral-900">{formatCurrency(row.totalAmount)}</span>
+                                  <span className="ml-2 text-xs text-neutral-500">{pct}%</span>
+                                </span>
+                              </div>
+                              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-neutral-100" aria-hidden="true">
+                                <div className="h-full rounded-full bg-[#FF2D55]" style={{ width: `${pct}%` }} />
+                              </div>
+                            </li>
+                          )
+                        })
+                      })()}
                     </ul>
                   ) : (
                     <div className="flex items-center justify-center h-32 text-neutral-500">
@@ -1715,8 +1748,8 @@ const ReportsPage = () => {
                       <ResponsiveContainer width="100%" height={400}>
                         <BarChart data={reportData.sales}>
                           <CartesianGrid strokeDasharray="3 3" stroke="#ECECF0" />
-                          <XAxis dataKey="date" axisLine={false} tickLine={false} />
-                          <YAxis axisLine={false} tickLine={false} />
+                          <XAxis dataKey="date" axisLine={false} tickLine={false} tickFormatter={shortDay} minTickGap={24} tick={{ fontSize: 12, fill: '#6e6e73' }} />
+                          <YAxis axisLine={false} tickLine={false} tickFormatter={compactNumber} width={44} tick={{ fontSize: 12, fill: '#6e6e73' }} />
                           <Tooltip formatter={(value) => formatCurrency(value)} />
                           <Bar dataKey="amount" fill="#34C759" radius={[6, 6, 2, 2]} />
                         </BarChart>
@@ -1868,7 +1901,7 @@ const ReportsPage = () => {
                           axisLine={false}
                           tickLine={false}
                         />
-                        <YAxis axisLine={false} tickLine={false} />
+                        <YAxis axisLine={false} tickLine={false} tickFormatter={compactNumber} width={44} tick={{ fontSize: 12, fill: '#6e6e73' }} />
                         <Tooltip formatter={(value) => formatCurrency(value)} />
                         <Bar dataKey="sales" fill="#34C759" radius={[6, 6, 2, 2]} />
                       </BarChart>
@@ -2653,7 +2686,7 @@ const ReportsPage = () => {
                             axisLine={false}
                             tickLine={false}
                           />
-                          <YAxis axisLine={false} tickLine={false} />
+                          <YAxis axisLine={false} tickLine={false} tickFormatter={compactNumber} width={44} tick={{ fontSize: 12, fill: '#6e6e73' }} />
                           <Tooltip
                             formatter={(value) => formatCurrency(value)}
                             labelFormatter={(value) => {

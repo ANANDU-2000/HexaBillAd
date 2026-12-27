@@ -13,7 +13,8 @@ export const formatCurrency = (amount, currency = 'AED') => {
   const config = CURRENCIES[currency] || CURRENCIES.AED
   const safeAmount = Number(amount)
   const val = (Number.isFinite(safeAmount) ? safeAmount : 0)
-  const formattedAmount = val.toFixed(config.decimals)
+  // Thousands separators make large amounts readable at a glance (27,714.56 not 27714.56).
+  const formattedAmount = val.toLocaleString('en-US', { minimumFractionDigits: config.decimals, maximumFractionDigits: config.decimals })
   
   if (config.position === 'before') {
     return `${config.symbol} ${formattedAmount}`

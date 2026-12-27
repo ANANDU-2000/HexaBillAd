@@ -1,7 +1,7 @@
 import { normalizeSku, suggestSkuFromName } from '../utils/sku'
 import { cleanText, fixName, fixMoney, fixConversion, fixBarcode, validateProductFields } from '../utils/productFields'
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { X, Plus, Upload, ScanBarcode, SwitchCamera, Wand2, Printer, Share2 } from 'lucide-react'
+import { X, Plus, Upload, ScanBarcode, SwitchCamera, Wand2, Printer, Share2, ChevronDown } from 'lucide-react'
 import { productCategoriesAPI, productsAPI } from '../services'
 import toast from 'react-hot-toast'
 import ConfirmDangerModal from './ConfirmDangerModal'
@@ -674,6 +674,19 @@ const ProductForm = ({ product, saving = false, onSave, onCancel, initialBarcode
                 {fieldError('sellPrice')}
               </div>
 
+            </div>
+
+            {/* Progressive disclosure: optional details fold away so the required fields lead. They open by
+                themselves when editing a product that already uses them, or when one has an error. */}
+            <details
+              className="group rounded-xl bg-neutral-50 px-3 py-2 [&_summary::-webkit-details-marker]:hidden"
+              open={Boolean(product?.id && (Number(formData.reorderLevel) > 0 || formData.expiryDate || imagePreview || formData.descriptionEn || formData.descriptionAr)) || Boolean(fieldErrors.reorderLevel || fieldErrors.descriptionEn || fieldErrors.descriptionAr) || undefined}
+            >
+              <summary className="flex min-h-[40px] cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-neutral-800">
+                <span>More details <span className="font-normal text-neutral-500">· reorder level, expiry, photo, description</span></span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-neutral-500 transition-transform group-open:rotate-180" aria-hidden="true" />
+              </summary>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pb-2 pt-2">
               <div>
                 <label htmlFor="product-reorderLevel" className="block text-sm font-medium text-neutral-700 mb-1">Reorder level (optional)</label>
                 <input id="product-reorderLevel" name="reorderLevel" type="number" inputMode="numeric" min="0" step="1" className="input" value={formData.reorderLevel} onChange={handleChange} aria-invalid={Boolean(fieldErrors.reorderLevel)} aria-describedby="reorder-hint product-reorderLevel-error" />
@@ -783,6 +796,7 @@ const ProductForm = ({ product, saving = false, onSave, onCancel, initialBarcode
                 {fieldError('descriptionAr')}
               </div>
             </div>
+            </details>
 
             {fixNotes.length > 0 && (
               <div role="status" className="text-xs text-warning-fg bg-warning-bg border border-warning-border rounded-md px-3 py-2">
@@ -790,8 +804,8 @@ const ProductForm = ({ product, saving = false, onSave, onCancel, initialBarcode
                 <ul className="list-disc pl-4">{fixNotes.map((n) => <li key={n}>{n}</li>)}</ul>
               </div>
             )}
-            <p className="text-xs text-primary-800 bg-primary-50 border border-primary-200 rounded-md px-3 py-2">
-              Stock is calculated from purchases and sales. New products start at 0 — use Stock Adjustment (Opening Stock) after create.
+            <p className="text-xs leading-relaxed text-neutral-600">
+              Stock comes from purchases and sales. New products start at 0; add opening stock with a stock adjustment after you save.
             </p>
           </div>
 
