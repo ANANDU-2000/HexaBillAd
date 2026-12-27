@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { SlidersHorizontal } from 'lucide-react'
 /**
  * Layout for list pages so every list has the same header, toolbar and spacing.
  *
@@ -26,17 +28,35 @@ export function ListPage({ title, count, actions, toolbar, notices, children, fi
 }
 
 /**
- * Search plus filters in one row on desktop; on phones the search takes the full width and the
- * filters scroll sideways under it. `end` holds quiet actions such as Refresh.
+ * Search plus filters in one row on desktop. On phones the search takes the full width and the
+ * filters fold behind a Filters button beside it (progressive disclosure), so the list starts
+ * higher on the screen. `end` holds quiet actions such as Refresh.
  */
 export function ListToolbar({ tabs, search, filters, end, below }) {
+  const [open, setOpen] = useState(false)
+  const foldable = Boolean(search && filters)
   return (
     <div className="flex flex-col gap-2">
       {tabs}
       <div className="flex flex-col gap-2 md:flex-row md:items-center">
-        {search && <div className="min-w-0 md:w-[18rem] lg:w-[22rem] xl:w-[26rem]">{search}</div>}
+        {search && (
+          <div className="flex min-w-0 items-center gap-2 md:w-[18rem] lg:w-[22rem] xl:w-[26rem]">
+            <div className="min-w-0 flex-1">{search}</div>
+            {foldable && (
+              <button
+                type="button"
+                onClick={() => setOpen((v) => !v)}
+                aria-expanded={open}
+                aria-label={open ? 'Hide filters' : 'Show filters'}
+                className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] md:hidden ${open ? 'bg-primary-50 text-primary-700' : 'bg-[rgb(118_118_128/0.12)] text-neutral-700'}`}
+              >
+                <SlidersHorizontal className="h-[18px] w-[18px]" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        )}
         {(filters || end) && (
-          <div className="-mx-1 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className={`${foldable && !open ? 'max-md:hidden' : ''} -mx-1 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-1 py-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}>
             {filters}
             {end && <div className="ms-auto flex shrink-0 items-center gap-1">{end}</div>}
           </div>
