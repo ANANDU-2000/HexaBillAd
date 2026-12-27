@@ -1,3 +1,4 @@
+import { playSound } from '../utils/sounds'
 import React, { useState, useEffect, useRef } from 'react'
 import { Bell, X, AlertTriangle, Info, AlertCircle, CheckCircle2, ExternalLink, CheckCheck, Trash2 } from 'lucide-react'
 import { alertsAPI } from '../services'
@@ -121,6 +122,12 @@ const AlertNotifications = () => {
 
   // Browser notifications when unread count increases (outside app)
   useBrowserNotifications(unreadCount)
+  // Optional sound when new alerts arrive after the first load (off unless turned on in Settings).
+  const soundCountRef = useRef(null)
+  useEffect(() => {
+    if (soundCountRef.current !== null && unreadCount > soundCountRef.current) playSound('alert')
+    soundCountRef.current = unreadCount
+  }, [unreadCount])
 
   // Fetch alerts when panel opens
   useEffect(() => {

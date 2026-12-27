@@ -97,7 +97,6 @@ export const MORE_MENU_GROUPS = [
     items: [
       { id: 'ledger', description: 'Customer balances and statements', label: 'Customer Ledger', href: '/ledger', icon: BookOpen, pageId: 'invoices', sidebar: true, bottomNav: true },
       { id: 'payments', description: 'Record and track customer payments', label: 'Payments', href: '/payments', icon: Wallet, managePaymentsOnly: true, sidebar: true },
-      { id: 'customers', description: 'Customer list and contacts', label: 'Customers', href: '/customers', icon: Users, pageId: 'customers', sidebar: true },
     ],
   },
   {
@@ -108,6 +107,17 @@ export const MORE_MENU_GROUPS = [
     items: [
       { id: 'purchases', description: 'Supplier bills and stock in', label: 'Purchases', href: '/purchases', icon: Truck, adminOnly: true, sidebar: true },
       { id: 'expenses', description: 'Track business spending', label: 'Expenses', href: '/expenses', icon: Receipt, pageId: 'expenses', sidebar: true },
+    ],
+  },
+  {
+    // Customers and suppliers are directories used by several jobs (selling, collecting, buying),
+    // so they get one group of their own instead of sitting inside one job's group.
+    id: 'PEOPLE',
+    label: 'Customers and suppliers',
+    sidebar: true,
+    defaultOpen: true,
+    items: [
+      { id: 'customers', description: 'Customer list and contacts', label: 'Customers', href: '/customers', icon: Users, pageId: 'customers', sidebar: true },
       { id: 'suppliers', description: 'Vendors you buy from', label: 'Suppliers', href: '/suppliers', icon: Building2, adminOnly: true, sidebar: true },
     ],
   },

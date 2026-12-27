@@ -1,3 +1,4 @@
+import { playSound } from '../utils/sounds'
 import { useState, useEffect } from 'react'
 import { X, DollarSign, Download, Calendar, Filter } from 'lucide-react'
 import Modal from './Modal'
@@ -73,6 +74,7 @@ const SupplierLedgerModal = ({ isOpen, onClose, supplierName, onPaymentRecorded,
         notes: paymentForm.notes?.trim() || undefined
       })
       if (res?.success) {
+        playSound('success')
         toast.success('Payment recorded successfully')
         setShowRecordPayment(false)
         setShowOverpaymentConfirm(false)

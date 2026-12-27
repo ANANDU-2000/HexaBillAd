@@ -1,3 +1,4 @@
+import { playSound } from '../utils/sounds'
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { X, Wallet, DollarSign, Calendar, FileText, AlertTriangle, CheckCircle } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -279,6 +280,7 @@ const PaymentModal = ({ isOpen, onClose, invoiceId, customerId, onPaymentSuccess
           ? ` Invoice ${invoiceData.invoiceNo} status: ${invoiceData.status || invoiceData.paymentStatus || 'PENDING'}`
           : ''
         const voided = String(paymentResult?.status || '').toUpperCase() === 'VOID'
+        if (!voided) playSound('success')
         toast.success(voided ? 'This payment was cancelled. No new payment was recorded.' :
           `Payment Successful! ${money(amount)}${adjPart} (${mode})${statusMsg}`, { id: 'payment-success', duration: 5000 })
 

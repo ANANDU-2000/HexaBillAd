@@ -1,3 +1,4 @@
+import { playSound } from '../../utils/sounds'
 import { DatePresetChips } from '../../components/ui/DateRangeFilter'
 import { askAgentItem } from '../assistant/askAgent'
 import { isAssistantEnabled } from '../assistant/assistantDraft'
@@ -2162,6 +2163,7 @@ const CustomerLedgerPage = () => {
           ? ` — ${invoiceUpdates[0].invoiceNo ? `Bill ${invoiceUpdates[0].invoiceNo} is ` : 'Bill is '}${invoiceUpdates[0].status || 'updated'}`
           : ` — ${invoiceUpdates.length} bills updated`
         : ''
+      if (!voided) playSound('success')
       toast.success(voided ? 'This payment was cancelled. No new payment was recorded.' :
         `Payment Successful! ${formatCurrency(request.amount)} (${request.mode})${allocationText}${statusText}${adjustment > 0 ? ` + ${formatCurrency(adjustment)} adjustment` : ''}`,
       { id: 'payment-success', duration: 5000 })

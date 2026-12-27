@@ -1,3 +1,4 @@
+import { playSound } from '../../utils/sounds'
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { loadAllCustomerPages } from '../../utils/loadAllPages'
 import { fixMoney } from '../../utils/productFields'
@@ -451,6 +452,7 @@ const PaymentsPage = () => {
       const ack = invoiceUpdates.length === 1 && invoiceUpdates[0].invoiceNo
         ? ` Bill ${invoiceUpdates[0].invoiceNo} is now ${invoiceUpdates[0].status || 'updated'}.`
         : invoiceUpdates.length > 1 ? ` ${invoiceUpdates.length} bills updated.` : ''
+      if (!voided) playSound('success')
       toast.success(voided ? 'This payment was cancelled. No new payment was recorded.' : `Payment Successful!${ack}`)
       if (!voided) {
         emitPaymentSaved({

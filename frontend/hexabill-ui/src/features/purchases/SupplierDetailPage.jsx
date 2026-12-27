@@ -1,3 +1,4 @@
+import { playSound } from '../../utils/sounds'
 import { useState, useEffect } from 'react'
 import { useParams, useLocation, useNavigate, Link } from 'react-router-dom'
 import { ArrowLeft, Download, Banknote, Pencil, Trash2, Share2, FileDown } from 'lucide-react'
@@ -262,6 +263,7 @@ const SupplierDetailPage = () => {
         notes: paymentForm.notes?.trim() || undefined
       })
       if (res?.success) {
+        playSound('success')
         toast.success('Payment recorded. Bills and reports updated.')
         showReturnToPrompt(navigate, returnTo)
         setShowRecordPayment(false)

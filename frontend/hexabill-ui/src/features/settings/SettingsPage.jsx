@@ -1,3 +1,4 @@
+import NotificationPrefs from './NotificationPrefs'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
@@ -1682,71 +1683,7 @@ const SettingsPage = () => {
         )}
 
         {/* Notification Settings Tab */}
-        {activeTab === 'notifications' && (
-          <div className="bg-white rounded-lg shadow-sm border border-neutral-200 p-6">
-            <div className="flex items-center mb-6">
-              <Shield className="h-6 w-6 text-primary-600 mr-3" />
-              <h2 className="text-lg font-semibold text-neutral-900">Notification Settings</h2>
-            </div>
-            <div className="space-y-4">
-              <p className="text-sm text-neutral-600 mb-4">
-                Configure how and when you receive notifications for important events.
-              </p>
-              <div className="bg-white border border-neutral-200 rounded-sm p-4">
-                <p className="text-sm text-warning-fg">
-                  <strong>Note:</strong> Notification settings are not yet implemented. This feature will allow you to:
-                </p>
-                <ul className="list-disc list-inside text-sm text-warning-fg mt-2 space-y-1">
-                  <li>Configure notification channels (Email, SMS, WhatsApp, In-App)</li>
-                  <li>Set up alerts for low stock, overdue payments, new orders</li>
-                  <li>Customize notification preferences per event type</li>
-                  <li>Schedule daily/weekly summary reports</li>
-                </ul>
-              </div>
-              <div className="space-y-4">
-                <div className="border border-neutral-200 rounded-lg p-4">
-                  <h3 className="text-md font-medium text-neutral-800 mb-3">Payment Reminders</h3>
-                  <div className="space-y-2">
-                    <label className="flex items-center">
-                      <input type="checkbox" disabled className="h-4 w-4 text-slate-700 opacity-60" />
-                      <span className="ml-2 text-sm text-neutral-500">Email notification for overdue payments</span>
-                    </label>
-                    <label className="flex items-center">
-                      <input type="checkbox" disabled className="h-4 w-4 text-slate-700 opacity-60" />
-                      <span className="ml-2 text-sm text-neutral-500">SMS notification for overdue payments</span>
-                    </label>
-                  </div>
-                </div>
-                <div className="border border-neutral-200 rounded-lg p-4">
-                  <h3 className="text-md font-medium text-neutral-800 mb-3">Inventory Alerts</h3>
-                  <div className="space-y-2">
-                    <label className="flex items-center">
-                      <input type="checkbox" disabled className="h-4 w-4 text-slate-700 opacity-60" />
-                      <span className="ml-2 text-sm text-neutral-500">Alert when product stock is low</span>
-                    </label>
-                    <label className="flex items-center">
-                      <input type="checkbox" disabled className="h-4 w-4 text-slate-700 opacity-60" />
-                      <span className="ml-2 text-sm text-neutral-500">Daily inventory summary</span>
-                    </label>
-                  </div>
-                </div>
-                <div className="border border-neutral-200 rounded-lg p-4">
-                  <h3 className="text-md font-medium text-neutral-800 mb-3">Sales & Orders</h3>
-                  <div className="space-y-2">
-                    <label className="flex items-center">
-                      <input type="checkbox" disabled className="h-4 w-4 text-slate-700 opacity-60" />
-                      <span className="ml-2 text-sm text-neutral-500">Notify on new orders</span>
-                    </label>
-                    <label className="flex items-center">
-                      <input type="checkbox" disabled className="h-4 w-4 text-slate-700 opacity-60" />
-                      <span className="ml-2 text-sm text-neutral-500">Weekly sales report</span>
-                    </label>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
+        {activeTab === 'notifications' && <NotificationPrefs />}
 
         {/* AI connections (MCP) Tab - Owner only */}
         {activeTab === 'ai' && String(user?.role || '').toLowerCase() === 'owner' && <McpConnectionsPanel />}
