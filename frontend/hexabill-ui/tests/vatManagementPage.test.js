@@ -148,7 +148,7 @@ test('ProfitBased tenants still have all statutory detail tabs', async () => {
   }
 })
 
-test('VAT tabs use modern wrapping pills instead of a horizontal scroller', async () => {
+test('VAT tabs are wrapping underline tabs attached to the detail, not a horizontal scroller', async () => {
   await render({
     periodLabel: 'Q1-2025', standardOutputVat: 0, recoverableInputVat: 0, netVatPayable: 0,
     outputLines: [], inputLines: [], creditNoteLines: [], validationIssues: []
@@ -160,8 +160,10 @@ test('VAT tabs use modern wrapping pills instead of a horizontal scroller', asyn
   const tabButtons = tabNav.findAllByType('button')
   assert.equal(tabButtons.length, 7)
   for (const button of tabButtons) {
-    assert.match(button.props.className, /min-h-\[36px\]/)
-    assert.match(button.props.className, /rounded-full/)
+    assert.match(button.props.className, /min-h-\[44px\]/)
+    assert.match(button.props.className, /border-b-2/)
+    assert.equal(button.props.role, 'tab')
+    assert.equal(typeof button.props['aria-selected'], 'boolean')
   }
   const mobileSelect = renderer.root.findAllByType('select').find(node => node.props.value === 'overview' && node.props.onChange)
   assert.ok(mobileSelect, 'phone tab select must be present')

@@ -569,21 +569,189 @@ const VatReturnPage = () => {
   }
 
   return (
-    <div className="w-full space-y-4">
+    <div className="w-full space-y-5">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
       <div className="min-w-0">
         <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px] xl:text-[34px]">VAT report</h1>
-        <p className="mt-0.5 text-[14px] text-neutral-500 md:text-[15px]">
-          {v ? (
+        <p className="mt-0.5 text-[14px] text-neutral-500 md:text-[15px]">Output and input VAT for a period, with checks. A management report, not an FTA filing.</p>
+      </div>
+      {vatReturn && !loadError && !(loading && !vatReturn) && (
+        <div className="no-print flex flex-wrap items-center gap-2 lg:justify-end">
+          <button
+            type="button"
+            onClick={() => {
+              setTrackingExpanded(prev => !prev)
+              trackVatEvent('TrackingPanel', { action: trackingExpanded ? 'collapse' : 'expand', periodFrom: fromDate, periodTo: toDate })
+            }}
+            className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium ${trackingExpanded ? 'bg-primary-50 text-primary-700' : 'bg-neutral-100 text-neutral-900 hover:bg-neutral-200'}`}
+          >
+            <Activity className="h-4 w-4" /> <span className="max-sm:hidden">VAT</span> Tracking
+            {trackingExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+          </button>
+          <button
+            type="button"
+            onClick={async () => {
+              if (!fromDate || !toDate) { toast.error('Set From/To dates then recalculate'); return }
+              trackVatEvent('Recalculate', { periodFrom: fromDate, periodTo: toDate })
+              await runVatAction(async () => {
+                const res = await reportsAPI.calculateVatReturn(fromDate, toDate)
+                const dto = res?.data?.data ?? res?.data ?? null
+                const ok = res?.success === true || (res?.success !== false && dto != null)
+                if (ok && dto) {
+                  setVatReturn(dto)
+                  acknowledgeVatAction('Calculation', dto)
+                  setSearchParams({ from: fromDate, to: toDate })
+                  toast.success('Recalculated')
+                  // When API returns 0 sales, fetch Sales Ledger for same period so Overview shows real totals
+                  const hasNoSales = !(dto.outputLines?.length || dto.OutputLines?.length) && (Number(dto.box1a ?? dto.Box1a ?? 0) === 0)
+                  if (hasNoSales && fromDate && toDate) {
+                    try {
+                      const ledgerRes = await reportsAPI.getComprehensiveSalesLedger({ fromDate, toDate })
+                      const summary = ledgerRes?.data?.summary ?? ledgerRes?.data?.Summary ?? ledgerRes?.summary ?? null
+                      if (summary && (Number(summary.totalSales ?? summary.TotalSales ?? 0) > 0 || Number(summary.totalSalesVat ?? summary.TotalSalesVat ?? 0) > 0)) {
+                        const totalSales = Number(summary.totalSales ?? summary.TotalSales ?? 0)
+                        const totalSalesVat = Number(summary.totalSalesVat ?? summary.TotalSalesVat ?? 0)
+                        const net = totalSales - totalSalesVat
+                        setLedgerFallback({ totalSalesNet: net >= 0 ? net : totalSales, totalSalesVat: totalSalesVat })
+                      } else setLedgerFallback(null)
+                    } catch (_) { setLedgerFallback(null) }
+                  } else setLedgerFallback(null)
+                } else throw { response: { data: { message: res?.message || 'Recalculate returned no data' } } }
+              }, 'Calculate failed')
+            }}
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-neutral-100 px-3.5 text-sm font-medium text-neutral-900 hover:bg-neutral-200"
+          >
+            <RefreshCw className="h-4 w-4" /> Recalculate
+          </button>
+          {isAdminOrOwner(user) && v.periodId != null && (
             <>
-              <span className={`font-semibold tabular-nums ${netVatPayable > 0 ? 'text-error-fg' : 'text-neutral-900'}`}>{formatCurrency(Math.abs(netVatPayable))}</span>
-              {netVatPayable >= 0 ? ' VAT to pay' : ' VAT to reclaim'}
-              {v?.dueDate && <> by {new Date(v.dueDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</>}
-              {daysUntilDue != null && daysUntilDue <= 0 && <span className="font-medium text-error-fg"> · overdue</span>}
-              {daysUntilDue != null && daysUntilDue > 0 && <> · {daysUntilDue} days left</>}
-              <span className="max-sm:block"><span className="sm:inline hidden"> · </span>Management report, not an FTA filing</span>
+              <button
+                type="button"
+                onClick={async () => {
+                  if (blocking.length > 0) { toast.error('Resolve blocking validation issues before locking'); return }
+                  if ((v.status || '').toLowerCase() === 'locked' || (v.status || '').toLowerCase() === 'submitted') { toast.error('Period is already frozen'); return }
+                  const company = v.companyName ?? v.CompanyName ?? 'Company not configured'
+                  const trn = v.vatTrn ?? v.VatTrn ?? 'Not provided'
+                  if (!(await askConfirm({
+                    title: 'Freeze this management report?',
+                    message: `Company: ${company}\nVAT TRN: ${trn}\nPeriod: ${periodLabel}\nNet VAT payable: ${formatCurrency(netVatPayable)}\n\nNo further transaction changes in this period will be allowed.`,
+                    confirmLabel: 'Freeze report',
+                  }))) return
+                  await runVatAction(async () => {
+                    // Interim until the explicit Review step lands in the VAT UI milestone.
+                    if (String(v.status ?? v.Status) !== 'Reviewed') await reportsAPI.reviewVatReturnPeriod(v.periodId)
+                    const res = await reportsAPI.lockVatReturnPeriod(v.periodId)
+                    if (res?.success) { setVatReturn(prev => ({ ...prev, status: 'Locked' })); acknowledgeVatAction('Lock'); toast.success('Report frozen') }
+                    else throw { response: { data: { message: res?.message || 'Lock failed' } } }
+                  }, 'Lock failed')
+                }}
+                disabled={blocking.length > 0 || !canFreezeVatReport || ['locked', 'submitted'].includes((v.status || '').toLowerCase())}
+                title={!canFreezeVatReport ? 'Add a valid 15-digit non-sample VAT TRN to freeze this report.' : undefined}
+                className="inline-flex items-center gap-1 px-3 py-2 border border-warning-border text-warning-fg rounded-md text-sm hover:bg-warning-bg disabled:opacity-50"
+              >
+                <Lock className="h-4 w-4" /> Lock period
+              </button>
+              <button
+                type="button"
+                disabled={(v.status || '').toLowerCase() !== 'locked' || !canFreezeVatReport}
+                title={!canFreezeVatReport ? 'Add a valid 15-digit non-sample VAT TRN to mark this report as filed locally.' : undefined}
+                onClick={async () => {
+                  if ((v.status || '').toLowerCase() !== 'locked') return
+                  const company = v.companyName ?? v.CompanyName ?? 'Company not configured'
+                  const trn = v.vatTrn ?? v.VatTrn ?? 'Not provided'
+                  if (!(await askConfirm({
+                    title: 'Mark as filed locally?',
+                    message: `This does not file with the FTA.\n\nCompany: ${company}\nVAT TRN: ${trn}\nPeriod: ${periodLabel}\nNet VAT payable: ${formatCurrency(netVatPayable)}`,
+                    confirmLabel: 'Mark as filed',
+                  }))) return
+                  await runVatAction(async () => {
+                    const res = await reportsAPI.submitVatReturnPeriod(v.periodId)
+                    if (res?.success) { acknowledgeVatAction('Marked as filed locally'); toast.success('Marked as filed locally') }
+                    else throw { response: { data: { message: res?.message || 'Submit failed' } } }
+                    await fetchVatReturn(fromDate, toDate)
+                  }, 'Submit failed')
+                }}
+                className="inline-flex items-center gap-1 px-3 py-2 border border-success text-success-fg rounded-md text-sm hover:bg-success-bg disabled:opacity-50"
+              >
+                <Send className="h-4 w-4" /> Mark as filed (local record)
+              </button>
             </>
-          ) : 'Management report, not an FTA filing'}
-        </p>
+          )}
+          <details className="relative [&_summary::-webkit-details-marker]:hidden">
+            <summary className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-neutral-100 px-3.5 text-sm font-medium text-neutral-900 hover:bg-neutral-200 cursor-pointer list-none bg-primary-600 text-white hover:bg-primary-700"><Download className="h-4 w-4" aria-hidden="true" /> Export <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" /></summary>
+            <div className="absolute right-0 z-30 mt-2 flex w-56 flex-col rounded-xl bg-white p-1.5 shadow-lg ring-1 ring-black/5" onClick={(e) => e.currentTarget.closest('details')?.removeAttribute('open')}>
+          <button
+            type="button"
+            onClick={async () => {
+              await runVatAction(async () => {
+                const blob = await reportsAPI.exportVatManagementExcel(v.periodId != null ? { periodId: v.periodId } : { from: fromDate, to: toDate })
+                const url = window.URL.createObjectURL(blob)
+                const a = document.createElement('a')
+                a.href = url
+                a.download = `VAT-Management-${periodLabel.replace(/\s/g, '-')}.xlsx`
+                a.click()
+                window.URL.revokeObjectURL(url)
+                acknowledgeVatAction('Excel export')
+                toast.success('Excel exported')
+              }, 'Excel export failed')
+            }}
+            className="flex w-full min-h-[40px] items-center gap-2 rounded-lg px-3 text-left text-sm text-neutral-800 hover:bg-neutral-100"
+          >
+            <Download className="h-4 w-4" /> Export Excel
+          </button>
+          <button
+            type="button"
+            onClick={async () => {
+              trackVatEvent('ExportCsv', { periodFrom: fromDate, periodTo: toDate })
+              await runVatAction(async () => {
+                const blob = await reportsAPI.exportVatManagementCsv(v.periodId != null ? { periodId: v.periodId } : { from: fromDate, to: toDate })
+                const url = window.URL.createObjectURL(blob)
+                const a = document.createElement('a')
+                a.href = url
+                a.download = `VAT-Management-${periodLabel.replace(/\s/g, '-')}.csv`
+                a.click()
+                window.URL.revokeObjectURL(url)
+                acknowledgeVatAction('CSV export')
+                toast.success('CSV exported')
+              }, 'CSV export failed')
+            }}
+            className="flex w-full min-h-[40px] items-center gap-2 rounded-lg px-3 text-left text-sm text-neutral-800 hover:bg-neutral-100"
+          >
+            <Download className="h-4 w-4" /> Export CSV
+          </button>
+          <button
+            type="button"
+            onClick={async () => {
+              await runVatAction(async () => {
+                const blob = await reportsAPI.exportVatManagementPdf(v.periodId != null
+                  ? { periodId: v.periodId }
+                  : { from: fromDate, to: toDate })
+                const url = window.URL.createObjectURL(blob)
+                const a = document.createElement('a')
+                a.href = url
+                a.download = `VAT-Management-${periodLabel.replace(/\s/g, '-')}.pdf`
+                a.click()
+                window.URL.revokeObjectURL(url)
+                acknowledgeVatAction('PDF export')
+                toast.success('Management PDF exported')
+              }, 'PDF export failed')
+            }}
+            className="flex w-full min-h-[40px] items-center gap-2 rounded-lg px-3 text-left text-sm text-neutral-800 hover:bg-neutral-100"
+          >
+            <Download className="h-4 w-4" /> Export PDF
+          </button>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="flex w-full min-h-[40px] items-center gap-2 rounded-lg px-3 text-left text-sm text-neutral-800 hover:bg-neutral-100"
+          >
+            Print / PDF
+          </button>
+            </div>
+          </details>
+        </div>
+
+      )}
       </div>
       {actionAcknowledgement && (
         <div role="status" className="rounded-sm border border-neutral-200 bg-white px-4 py-3 text-sm text-neutral-800">
@@ -625,9 +793,22 @@ const VatReturnPage = () => {
         </div>
       )}
 
-      {/* Period selector */}
-      <div>
-        <div className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label="Period">
+      {/* Reporting period: one card with the period picker, custom dates and the report status */}
+      <section className="rounded-2xl bg-white p-4 sm:p-5" aria-label="Reporting period">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-[15px] font-semibold text-neutral-900">Reporting period <span className="font-normal text-neutral-500">· {periodLabel}</span></h2>
+          {v && (
+            <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+              {(v.status || '').toLowerCase() === 'locked' && <span className="rounded-full bg-amber-50 px-2.5 py-1 text-amber-800">Locked</span>}
+              {(v.status || '').toLowerCase() === 'submitted' && <span className="rounded-full bg-green-50 px-2.5 py-1 text-green-700">Filed locally</span>}
+              {issues.length === 0
+                ? <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-1 text-green-700"><CheckCircle className="h-3.5 w-3.5" aria-hidden="true" />Checks passed</span>
+                : <span className="rounded-full bg-amber-50 px-2.5 py-1 text-amber-800">{issues.length} check{issues.length === 1 ? '' : 's'} to review</span>}
+            </div>
+          )}
+        </div>
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Period">
           <select
             aria-label="Year"
             value={year}
@@ -638,13 +819,14 @@ const VatReturnPage = () => {
               <option key={y} value={y}>{y}</option>
             ))}
           </select>
+          <div className="inline-flex shrink-0 rounded-xl bg-neutral-100 p-1" role="radiogroup" aria-label="Quarter">
           {[1, 2, 3, 4].map(q => (
             <button
               key={q}
               type="button"
               aria-pressed={activePreset === `Q${q}`}
               onClick={() => handlePeriodPreset(`Q${q}`)}
-              className={`inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition-colors ${activePreset === `Q${q}` ? 'bg-primary-600 text-white' : 'bg-[rgba(118,118,128,0.12)] text-neutral-700 hover:bg-[rgba(118,118,128,0.2)]'}`}
+              className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition-colors ${activePreset === `Q${q}` ? 'bg-white text-neutral-900 shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'text-neutral-600 hover:text-neutral-900'}`}
             >
               Q{q}
             </button>
@@ -653,12 +835,13 @@ const VatReturnPage = () => {
             type="button"
             aria-pressed={activePreset === 'thisYear'}
             onClick={() => handlePeriodPreset('thisYear')}
-            className={`inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition-colors ${activePreset === 'thisYear' ? 'bg-primary-600 text-white' : 'bg-[rgba(118,118,128,0.12)] text-neutral-700 hover:bg-[rgba(118,118,128,0.2)]'}`}
+            className={`inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3.5 text-sm font-medium transition-colors ${activePreset === 'thisYear' ? 'bg-white text-neutral-900 shadow-[0_1px_2px_rgb(0_0_0/0.08)]' : 'text-neutral-600 hover:text-neutral-900'}`}
           >
-            This Year
+            Full year
           </button>
+          </div>
         </div>
-        <div className="mt-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:flex sm:flex-wrap">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:flex sm:flex-wrap" aria-label="Custom dates">
           <input aria-label="Date"
             type="date"
             value={fromDate}
@@ -695,7 +878,8 @@ const VatReturnPage = () => {
             )}
           </div>
         </div>
-        <p className="mt-1.5 text-[11px] text-neutral-500">
+        </div>
+        <p className="mt-2 text-xs text-neutral-500">
           Q1–Q4 = Feb–Apr, May–Jul, Aug–Oct, Nov–Jan. Use a full quarter or full year range.
         </p>
         {loadError && (
@@ -703,7 +887,7 @@ const VatReturnPage = () => {
             VAT data could not be loaded. Check your connection and period.
           </p>
         )}
-      </div>
+      </section>
 
       {refreshNote && (
         <p role="status" className="mb-3 rounded-sm border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-800">{refreshNote}</p>
@@ -775,186 +959,26 @@ const VatReturnPage = () => {
         </div>
       ) : (
         <>
-          {/* Actions bar – hidden when printing */}
-          <div className="no-print flex flex-wrap items-center gap-3">
-            <span className="text-sm text-neutral-600">
-              Showing: {fromDate} – {toDate} ({periodLabel})
-              {(v.status || '').toLowerCase() === 'locked' && (
-                <span className="ml-2 inline-flex px-2 py-0.5 rounded text-xs font-medium bg-warning-bg text-warning-fg">Locked</span>
-              )}
-              {(v.status || '').toLowerCase() === 'submitted' && (
-                <span className="ml-2 inline-flex px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">Filed locally</span>
-              )}
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                setTrackingExpanded(prev => !prev)
-                trackVatEvent('TrackingPanel', { action: trackingExpanded ? 'collapse' : 'expand', periodFrom: fromDate, periodTo: toDate })
-              }}
-              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium ${trackingExpanded ? 'bg-primary-50 text-primary-700' : 'bg-neutral-100 text-neutral-900 hover:bg-neutral-200'}`}
-            >
-              <Activity className="h-4 w-4" /> VAT Tracking
-              {trackingExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
-            </button>
-            <button
-              type="button"
-              onClick={async () => {
-                if (!fromDate || !toDate) { toast.error('Set From/To dates then recalculate'); return }
-                trackVatEvent('Recalculate', { periodFrom: fromDate, periodTo: toDate })
-                await runVatAction(async () => {
-                  const res = await reportsAPI.calculateVatReturn(fromDate, toDate)
-                  const dto = res?.data?.data ?? res?.data ?? null
-                  const ok = res?.success === true || (res?.success !== false && dto != null)
-                  if (ok && dto) {
-                    setVatReturn(dto)
-                    acknowledgeVatAction('Calculation', dto)
-                    setSearchParams({ from: fromDate, to: toDate })
-                    toast.success('Recalculated')
-                    // When API returns 0 sales, fetch Sales Ledger for same period so Overview shows real totals
-                    const hasNoSales = !(dto.outputLines?.length || dto.OutputLines?.length) && (Number(dto.box1a ?? dto.Box1a ?? 0) === 0)
-                    if (hasNoSales && fromDate && toDate) {
-                      try {
-                        const ledgerRes = await reportsAPI.getComprehensiveSalesLedger({ fromDate, toDate })
-                        const summary = ledgerRes?.data?.summary ?? ledgerRes?.data?.Summary ?? ledgerRes?.summary ?? null
-                        if (summary && (Number(summary.totalSales ?? summary.TotalSales ?? 0) > 0 || Number(summary.totalSalesVat ?? summary.TotalSalesVat ?? 0) > 0)) {
-                          const totalSales = Number(summary.totalSales ?? summary.TotalSales ?? 0)
-                          const totalSalesVat = Number(summary.totalSalesVat ?? summary.TotalSalesVat ?? 0)
-                          const net = totalSales - totalSalesVat
-                          setLedgerFallback({ totalSalesNet: net >= 0 ? net : totalSales, totalSalesVat: totalSalesVat })
-                        } else setLedgerFallback(null)
-                      } catch (_) { setLedgerFallback(null) }
-                    } else setLedgerFallback(null)
-                  } else throw { response: { data: { message: res?.message || 'Recalculate returned no data' } } }
-                }, 'Calculate failed')
-              }}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-neutral-100 px-3.5 text-sm font-medium text-neutral-900 hover:bg-neutral-200"
-            >
-              <RefreshCw className="h-4 w-4" /> Recalculate
-            </button>
-            {isAdminOrOwner(user) && v.periodId != null && (
-              <>
-                <button
-                  type="button"
-                  onClick={async () => {
-                    if (blocking.length > 0) { toast.error('Resolve blocking validation issues before locking'); return }
-                    if ((v.status || '').toLowerCase() === 'locked' || (v.status || '').toLowerCase() === 'submitted') { toast.error('Period is already frozen'); return }
-                    const company = v.companyName ?? v.CompanyName ?? 'Company not configured'
-                    const trn = v.vatTrn ?? v.VatTrn ?? 'Not provided'
-                    if (!(await askConfirm({
-                      title: 'Freeze this management report?',
-                      message: `Company: ${company}\nVAT TRN: ${trn}\nPeriod: ${periodLabel}\nNet VAT payable: ${formatCurrency(netVatPayable)}\n\nNo further transaction changes in this period will be allowed.`,
-                      confirmLabel: 'Freeze report',
-                    }))) return
-                    await runVatAction(async () => {
-                      // Interim until the explicit Review step lands in the VAT UI milestone.
-                      if (String(v.status ?? v.Status) !== 'Reviewed') await reportsAPI.reviewVatReturnPeriod(v.periodId)
-                      const res = await reportsAPI.lockVatReturnPeriod(v.periodId)
-                      if (res?.success) { setVatReturn(prev => ({ ...prev, status: 'Locked' })); acknowledgeVatAction('Lock'); toast.success('Report frozen') }
-                      else throw { response: { data: { message: res?.message || 'Lock failed' } } }
-                    }, 'Lock failed')
-                  }}
-                  disabled={blocking.length > 0 || !canFreezeVatReport || ['locked', 'submitted'].includes((v.status || '').toLowerCase())}
-                  title={!canFreezeVatReport ? 'Add a valid 15-digit non-sample VAT TRN to freeze this report.' : undefined}
-                  className="inline-flex items-center gap-1 px-3 py-2 border border-warning-border text-warning-fg rounded-md text-sm hover:bg-warning-bg disabled:opacity-50"
-                >
-                  <Lock className="h-4 w-4" /> Lock period
-                </button>
-                <button
-                  type="button"
-                  disabled={(v.status || '').toLowerCase() !== 'locked' || !canFreezeVatReport}
-                  title={!canFreezeVatReport ? 'Add a valid 15-digit non-sample VAT TRN to mark this report as filed locally.' : undefined}
-                  onClick={async () => {
-                    if ((v.status || '').toLowerCase() !== 'locked') return
-                    const company = v.companyName ?? v.CompanyName ?? 'Company not configured'
-                    const trn = v.vatTrn ?? v.VatTrn ?? 'Not provided'
-                    if (!(await askConfirm({
-                      title: 'Mark as filed locally?',
-                      message: `This does not file with the FTA.\n\nCompany: ${company}\nVAT TRN: ${trn}\nPeriod: ${periodLabel}\nNet VAT payable: ${formatCurrency(netVatPayable)}`,
-                      confirmLabel: 'Mark as filed',
-                    }))) return
-                    await runVatAction(async () => {
-                      const res = await reportsAPI.submitVatReturnPeriod(v.periodId)
-                      if (res?.success) { acknowledgeVatAction('Marked as filed locally'); toast.success('Marked as filed locally') }
-                      else throw { response: { data: { message: res?.message || 'Submit failed' } } }
-                      await fetchVatReturn(fromDate, toDate)
-                    }, 'Submit failed')
-                  }}
-                  className="inline-flex items-center gap-1 px-3 py-2 border border-success text-success-fg rounded-md text-sm hover:bg-success-bg disabled:opacity-50"
-                >
-                  <Send className="h-4 w-4" /> Mark as filed (local record)
-                </button>
-              </>
-            )}
-            <button
-              type="button"
-              onClick={async () => {
-                await runVatAction(async () => {
-                  const blob = await reportsAPI.exportVatManagementExcel(v.periodId != null ? { periodId: v.periodId } : { from: fromDate, to: toDate })
-                  const url = window.URL.createObjectURL(blob)
-                  const a = document.createElement('a')
-                  a.href = url
-                  a.download = `VAT-Management-${periodLabel.replace(/\s/g, '-')}.xlsx`
-                  a.click()
-                  window.URL.revokeObjectURL(url)
-                  acknowledgeVatAction('Excel export')
-                  toast.success('Excel exported')
-                }, 'Excel export failed')
-              }}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-neutral-100 px-3.5 text-sm font-medium text-neutral-900 hover:bg-neutral-200"
-            >
-              <Download className="h-4 w-4" /> Export Excel
-            </button>
-            <button
-              type="button"
-              onClick={async () => {
-                trackVatEvent('ExportCsv', { periodFrom: fromDate, periodTo: toDate })
-                await runVatAction(async () => {
-                  const blob = await reportsAPI.exportVatManagementCsv(v.periodId != null ? { periodId: v.periodId } : { from: fromDate, to: toDate })
-                  const url = window.URL.createObjectURL(blob)
-                  const a = document.createElement('a')
-                  a.href = url
-                  a.download = `VAT-Management-${periodLabel.replace(/\s/g, '-')}.csv`
-                  a.click()
-                  window.URL.revokeObjectURL(url)
-                  acknowledgeVatAction('CSV export')
-                  toast.success('CSV exported')
-                }, 'CSV export failed')
-              }}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-neutral-100 px-3.5 text-sm font-medium text-neutral-900 hover:bg-neutral-200"
-            >
-              <Download className="h-4 w-4" /> Export CSV
-            </button>
-            <button
-              type="button"
-              onClick={async () => {
-                await runVatAction(async () => {
-                  const blob = await reportsAPI.exportVatManagementPdf(v.periodId != null
-                    ? { periodId: v.periodId }
-                    : { from: fromDate, to: toDate })
-                  const url = window.URL.createObjectURL(blob)
-                  const a = document.createElement('a')
-                  a.href = url
-                  a.download = `VAT-Management-${periodLabel.replace(/\s/g, '-')}.pdf`
-                  a.click()
-                  window.URL.revokeObjectURL(url)
-                  acknowledgeVatAction('PDF export')
-                  toast.success('Management PDF exported')
-                }, 'PDF export failed')
-              }}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-neutral-100 px-3.5 text-sm font-medium text-neutral-900 hover:bg-neutral-200"
-            >
-              <Download className="h-4 w-4" /> Export PDF
-            </button>
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-neutral-100 px-3.5 text-sm font-medium text-neutral-900 hover:bg-neutral-200"
-            >
-              Print / PDF
-            </button>
-          </div>
-
+          {/* Key figures first: what you collected, what you can reclaim, what you owe and by when */}
+          <section className="grid grid-cols-1 gap-3 sm:grid-cols-3" aria-label="VAT for this period">
+            <div className="rounded-2xl bg-white p-4 sm:p-5">
+              <p className="text-[13px] font-medium text-[#248A3D]">Output VAT <span className="font-normal text-neutral-500">· on sales</span></p>
+              <p className="mt-1 text-[22px] sm:text-[19px] lg:text-[22px] font-bold tabular-nums tracking-[-0.01em] text-neutral-900">{formatCurrency(standardOutputVat)}</p>
+            </div>
+            <div className="rounded-2xl bg-white p-4 sm:p-5">
+              <p className="text-[13px] font-medium text-[#0E7C86]">Input VAT <span className="font-normal text-neutral-500">· on costs</span></p>
+              <p className="mt-1 text-[22px] sm:text-[19px] lg:text-[22px] font-bold tabular-nums tracking-[-0.01em] text-neutral-900">{formatCurrency(recoverableInputVat)}</p>
+            </div>
+            <div className="rounded-2xl bg-white p-4 sm:p-5 ring-1 ring-inset ring-black/[0.04] max-sm:order-first">
+              <p className={`text-[13px] font-medium ${netVatPayable >= 0 ? 'text-[#D70015]' : 'text-[#248A3D]'}`}>Net VAT {netVatPayable >= 0 ? 'to pay' : 'to reclaim'}</p>
+              <p className={`mt-1 text-[26px] sm:text-[21px] lg:text-[26px] font-bold tabular-nums tracking-[-0.015em] ${netVatPayable >= 0 ? 'text-[#D70015]' : 'text-[#248A3D]'}`}>{formatCurrency(Math.abs(netVatPayable))}</p>
+              <p className="mt-0.5 text-xs text-neutral-500">
+                {v?.dueDate ? <>Due {new Date(v.dueDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</> : 'Due date not set'}
+                {daysUntilDue != null && daysUntilDue <= 0 && <span className="font-medium text-error-fg"> · overdue</span>}
+                {daysUntilDue != null && daysUntilDue > 0 && <> · {daysUntilDue} days left</>}
+              </p>
+            </div>
+          </section>
           {/* SYS001 calculation error banner */}
           {hasSys001 && (
             <div className="rounded-sm border border-neutral-200 bg-white p-4 flex items-start gap-2">
@@ -1023,7 +1047,7 @@ const VatReturnPage = () => {
               </ul>
             </div>
           )}
-          {issues.length === 0 && v && (
+          {false && issues.length === 0 && v && (
             <div className="rounded-xl bg-green-50 px-4 py-2.5 flex items-center gap-2">
               <CheckCircle className="h-4 w-4 text-[#248A3D]" aria-hidden="true" />
               <p className="text-sm text-green-800 font-medium">All validation checks passed</p>
@@ -1250,28 +1274,30 @@ const VatReturnPage = () => {
             </div>
           )}
 
-          {/* Modern tabs: a compact select on phones, pills from tablet up. */}
-          <div className="mt-3 border-b border-neutral-200 pb-2">
+          {/* Content tabs: they switch the detail below, so they sit on top of it as underline tabs (select on phones). */}
+          <div className="mt-1 rounded-t-2xl bg-white px-2 pt-1 sm:px-3 border-b border-neutral-200">
             <label className="block sm:hidden">
               <span className="sr-only">VAT section</span>
               <select
                 value={activeTab}
                 onChange={(event) => setActiveTab(event.target.value)}
-                className="min-h-[40px] w-full rounded-lg border border-neutral-300 bg-white px-3 text-sm font-semibold text-neutral-800"
+                className="my-2 min-h-[40px] w-full rounded-lg border border-neutral-300 bg-white px-3 text-sm font-semibold text-neutral-800"
               >
                 {vatTabs.map(tab => <option key={tab.id} value={tab.id}>{tab.label}</option>)}
               </select>
             </label>
-            <nav className="hidden flex-wrap gap-1.5 sm:flex" aria-label="VAT tabs">
+            <nav className="hidden flex-wrap gap-x-1 sm:flex" aria-label="VAT tabs" role="tablist">
               {vatTabs.map(tab => (
                 <button
                   key={tab.id}
                   type="button"
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`min-h-[36px] whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`relative -mb-px min-h-[44px] whitespace-nowrap border-b-2 px-3 text-sm font-medium transition-colors ${
                     activeTab === tab.id
-                      ? 'bg-primary-600 text-white'
-                      : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200'
+                      ? 'border-primary-600 text-primary-700'
+                      : 'border-transparent text-neutral-600 hover:text-neutral-900'
                   }`}
                 >
                   {tab.label}
@@ -1282,7 +1308,7 @@ const VatReturnPage = () => {
 
           {/* VAT Return Summary – always rendered for print from any tab; visible in flow when Overview active */}
           <div
-            className={`vat-return-print-area bg-white rounded-lg border border-neutral-200 overflow-hidden ${activeTab !== 'overview' ? 'hidden' : 'mt-4'}`}
+            className={`vat-return-print-area !mt-0 bg-white rounded-b-2xl overflow-hidden ${activeTab !== 'overview' ? 'hidden' : ''}`}
           >
             <div className="p-4">
               <h2 className="text-lg font-semibold text-neutral-900 mb-1">Management summary</h2>
@@ -1291,7 +1317,7 @@ const VatReturnPage = () => {
                 <p key={index} className="mt-2 rounded border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-800">{warning}</p>
               ))}
               <p className="text-xs text-neutral-500 mb-4">Period: {periodLabel} ({fromDate} – {toDate})</p>
-              <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="mb-4 hidden grid-cols-1 gap-3 sm:grid-cols-3 print:grid">
                 <div className="rounded-lg border bg-white p-3"><p className="text-xs text-neutral-500">Output VAT</p><p className="text-xl font-semibold">{formatCurrency(standardOutputVat)}</p></div>
                 <div className="rounded-lg border bg-white p-3"><p className="text-xs text-neutral-500">Input VAT</p><p className="text-xl font-semibold">{formatCurrency(recoverableInputVat)}</p></div>
                 <div className="rounded-lg border bg-white p-3"><p className="text-xs text-neutral-500">Net VAT payable</p><p className="text-xl font-semibold">{formatCurrency(netVatPayable)}</p></div>
@@ -1344,7 +1370,7 @@ const VatReturnPage = () => {
                 <p className="mt-3 text-xs text-warning-fg">Petroleum excluded: {formatCurrency(v.petroleumExcluded)}</p>
               )}
             </div>
-            <div className="border-t border-neutral-200 bg-neutral-50 px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div className="hidden border-t border-neutral-200 bg-neutral-50 px-4 py-4 flex-wrap items-center justify-between gap-4 print:flex">
               <div>
                 <p className="text-sm font-medium text-neutral-700">Net VAT {netVatPayable >= 0 ? 'payable' : 'receivable'}</p>
                 <p className={`text-2xl font-bold mt-0.5 ${netVatPayable >= 0 ? 'text-error-fg' : 'text-success-fg'}`}>
@@ -1363,7 +1389,7 @@ const VatReturnPage = () => {
           </div>
 
           {activeTab === 'returnBoxes' && (
-            <section className="mt-4 rounded-lg border border-warning-border bg-white p-4" aria-label="Draft return boxes">
+            <section className="!mt-0 rounded-b-2xl bg-white p-4" aria-label="Draft return boxes">
               <h2 className="font-semibold text-neutral-900">Return boxes (draft — not FTA mapping)</h2>
               <p className="my-2 rounded bg-warning-bg p-3 text-sm text-warning-fg">These legacy box fields are retained for compatibility. They are not an FTA filing projection.</p>
               <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -1376,7 +1402,7 @@ const VatReturnPage = () => {
 
           {/* Transactions-related tabs – simple tables, no dashboards */}
           {activeTab === 'transactions' && (
-            <div className="mt-4 bg-white rounded-lg border border-neutral-200 p-4 space-y-4">
+            <div className="!mt-0 bg-white rounded-b-2xl p-4 space-y-4">
               <h2 className="text-sm font-semibold text-neutral-900">All VAT Transactions</h2>
               <p className="text-xs text-neutral-500 mb-2">Combined view of sales outputs and purchase/expense inputs used in this VAT period.</p>
               {!outputLines.length && !inputLines.length && (
@@ -1419,7 +1445,7 @@ const VatReturnPage = () => {
           )}
 
           {activeTab === 'sales' && (
-            <div className="mt-4 bg-white rounded-lg border border-neutral-200 p-4">
+            <div className="!mt-0 bg-white rounded-b-2xl p-4">
               <h2 className="text-sm font-semibold text-neutral-900">Sales Invoices (Output VAT)</h2>
               {salesLinesForTotal.length === 0 && (
                 <p className="mt-2 text-neutral-600 py-4 rounded-lg bg-neutral-50 border border-neutral-200 px-4">No data for this period.</p>
@@ -1461,7 +1487,7 @@ const VatReturnPage = () => {
           )}
 
           {activeTab === 'purchases' && (
-            <div className="mt-4 bg-white rounded-lg border border-neutral-200 p-4">
+            <div className="!mt-0 bg-white rounded-b-2xl p-4">
               <h2 className="text-sm font-semibold text-neutral-900">Purchases (Input VAT)</h2>
               {purchaseLines.length === 0 && (
                 <>
@@ -1512,7 +1538,7 @@ const VatReturnPage = () => {
           )}
 
           {activeTab === 'expenses' && (
-            <div className="mt-4 bg-white rounded-lg border border-neutral-200 p-4">
+            <div className="!mt-0 bg-white rounded-b-2xl p-4">
               <h2 className="text-sm font-semibold text-neutral-900">Expenses (Input VAT)</h2>
               {expenseLines.length === 0 && (
                 <>
@@ -1607,7 +1633,7 @@ const VatReturnPage = () => {
           )}
 
           {activeTab === 'creditNotes' && (
-            <div className="mt-4 bg-white rounded-lg border border-neutral-200 p-4">
+            <div className="!mt-0 bg-white rounded-b-2xl p-4">
               <h2 className="text-sm font-semibold text-neutral-900">Credit Notes (Sales & Purchases)</h2>
               {creditNoteLines.length === 0 && (
                 <p className="mt-2 text-neutral-600 py-4 rounded-lg bg-neutral-50 border border-neutral-200 px-4">No data for this period.</p>
@@ -1647,7 +1673,7 @@ const VatReturnPage = () => {
           )}
 
           {isProfitBasis && activeTab === 'profit' && (
-            <div className="mt-4 bg-white rounded-lg border border-warning-border p-4">
+            <div className="!mt-0 bg-white rounded-b-2xl p-4">
               <h2 className="text-sm font-semibold text-warning-fg">Estimate, not for filing</h2>
               <p className="text-xs text-warning-fg mt-1 mb-3">Sales minus cost of goods minus expenses. This is an operating estimate only — not UAE VAT. Use the Standard VAT boxes for filing.</p>
               <table className="min-w-full text-sm border border-warning-border rounded-lg">
