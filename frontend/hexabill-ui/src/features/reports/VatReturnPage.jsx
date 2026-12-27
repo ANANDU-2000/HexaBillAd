@@ -792,7 +792,7 @@ const VatReturnPage = () => {
                 setTrackingExpanded(prev => !prev)
                 trackVatEvent('TrackingPanel', { action: trackingExpanded ? 'collapse' : 'expand', periodFrom: fromDate, periodTo: toDate })
               }}
-              className={`inline-flex items-center gap-1 px-3 py-2 border rounded-md text-sm ${trackingExpanded ? 'border-primary-600 bg-primary-50 text-primary-700' : 'border-neutral-300 hover:bg-neutral-50'}`}
+              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3.5 text-sm font-medium ${trackingExpanded ? 'bg-primary-50 text-primary-700' : 'bg-neutral-100 text-neutral-900 hover:bg-neutral-200'}`}
             >
               <Activity className="h-4 w-4" /> VAT Tracking
               {trackingExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -828,7 +828,7 @@ const VatReturnPage = () => {
                   } else throw { response: { data: { message: res?.message || 'Recalculate returned no data' } } }
                 }, 'Calculate failed')
               }}
-              className="inline-flex items-center gap-1 px-3 py-2 border border-neutral-300 rounded-md text-sm hover:bg-neutral-50"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-neutral-100 px-3.5 text-sm font-medium text-neutral-900 hover:bg-neutral-200"
             >
               <RefreshCw className="h-4 w-4" /> Recalculate
             </button>
@@ -901,7 +901,7 @@ const VatReturnPage = () => {
                   toast.success('Excel exported')
                 }, 'Excel export failed')
               }}
-              className="inline-flex items-center gap-1 px-3 py-2 bg-primary-600 text-white rounded-md text-sm hover:bg-primary-700"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-neutral-100 px-3.5 text-sm font-medium text-neutral-900 hover:bg-neutral-200"
             >
               <Download className="h-4 w-4" /> Export Excel
             </button>
@@ -921,7 +921,7 @@ const VatReturnPage = () => {
                   toast.success('CSV exported')
                 }, 'CSV export failed')
               }}
-              className="inline-flex items-center gap-1 px-3 py-2 border border-neutral-300 rounded-md text-sm hover:bg-neutral-50"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-neutral-100 px-3.5 text-sm font-medium text-neutral-900 hover:bg-neutral-200"
             >
               <Download className="h-4 w-4" /> Export CSV
             </button>
@@ -942,14 +942,14 @@ const VatReturnPage = () => {
                   toast.success('Management PDF exported')
                 }, 'PDF export failed')
               }}
-              className="inline-flex min-h-[44px] items-center gap-1 px-3 py-2 border border-neutral-300 rounded-md text-sm hover:bg-neutral-50"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-neutral-100 px-3.5 text-sm font-medium text-neutral-900 hover:bg-neutral-200"
             >
               <Download className="h-4 w-4" /> Export PDF
             </button>
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-1 px-3 py-2 border border-neutral-300 rounded-md text-sm hover:bg-neutral-50"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-neutral-100 px-3.5 text-sm font-medium text-neutral-900 hover:bg-neutral-200"
             >
               Print / PDF
             </button>
@@ -1024,8 +1024,8 @@ const VatReturnPage = () => {
             </div>
           )}
           {issues.length === 0 && v && (
-            <div className="rounded-sm border border-neutral-200 bg-white px-4 py-2 flex items-center gap-2">
-              <CheckCircle className="h-4 w-4 text-success" />
+            <div className="rounded-xl bg-green-50 px-4 py-2.5 flex items-center gap-2">
+              <CheckCircle className="h-4 w-4 text-[#248A3D]" aria-hidden="true" />
               <p className="text-sm text-green-800 font-medium">All validation checks passed</p>
             </div>
           )}
@@ -1322,7 +1322,7 @@ const VatReturnPage = () => {
                       <td className="px-3 py-2 text-right font-medium">{formatCurrency(totalInputNet || totalPurchasesNet + totalExpensesNet)}</td>
                       <td className="px-3 py-2 text-right font-medium">{formatCurrency(recoverableInputVat)}</td>
                     </tr>
-                    <tr className={netVatPayable >= 0 ? 'bg-error-bg' : 'bg-success-bg'}>
+                    <tr className="bg-neutral-50 font-semibold">
                       <td className="px-3 py-2 font-medium">3</td>
                       <td className="px-3 py-2 font-medium">Net VAT to Pay / Refundable</td>
                       <td className="px-3 py-2 text-right font-medium" colSpan="2">
@@ -1344,7 +1344,7 @@ const VatReturnPage = () => {
                 <p className="mt-3 text-xs text-warning-fg">Petroleum excluded: {formatCurrency(v.petroleumExcluded)}</p>
               )}
             </div>
-            <div className={`border-t border-neutral-200 px-4 py-4 flex flex-wrap items-center justify-between gap-4 ${netVatPayable >= 0 ? 'bg-error-bg' : 'bg-success-bg'}`}>
+            <div className="border-t border-neutral-200 bg-neutral-50 px-4 py-4 flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p className="text-sm font-medium text-neutral-700">Net VAT {netVatPayable >= 0 ? 'payable' : 'receivable'}</p>
                 <p className={`text-2xl font-bold mt-0.5 ${netVatPayable >= 0 ? 'text-error-fg' : 'text-success-fg'}`}>

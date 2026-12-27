@@ -326,7 +326,7 @@ const DailyClosePage = () => {
   }
 
   return (
-    <div data-shell-hides-nav className="space-y-5 xl:grid xl:grid-cols-2 xl:items-start xl:gap-5 xl:space-y-0">
+    <div data-shell-hides-nav className="space-y-5 xl:grid xl:max-w-6xl xl:grid-cols-2 xl:items-start xl:gap-5 xl:space-y-0">
       <div className="xl:col-span-2">
         {returnTo && (
           <button
@@ -350,7 +350,7 @@ const DailyClosePage = () => {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 xl:col-span-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 xl:col-span-2">
         <label className="block text-sm">
           <span className="font-medium text-neutral-700">Business date</span>
           <input type="date" className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={businessDate} onChange={(e) => setBusinessDate(e.target.value)} />
@@ -377,7 +377,7 @@ const DailyClosePage = () => {
           )}
         </div>
         {openingDiffers && !closedForDate && (
-          <label className="block text-sm sm:col-span-2">
+          <label className="block text-sm sm:col-span-2 lg:col-span-3">
             <span className="font-medium text-neutral-700">Why is opening cash different? <span className="text-error-fg">*</span></span>
             <input
               type="text"
@@ -392,9 +392,9 @@ const DailyClosePage = () => {
           </label>
         )}
         {branches?.length > 0 && (
-          <label className="block text-sm sm:col-span-2">
+          <label className="block text-sm sm:col-span-2 lg:col-span-1">
             <span className="block font-medium text-neutral-700">Branch (optional)</span>
-            <select className="mt-1 w-full sm:max-w-md min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={branchId} onChange={(e) => setBranchId(e.target.value)}>
+            <select className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={branchId} onChange={(e) => setBranchId(e.target.value)}>
               <option value="">All branches (company cash)</option>
               {branches.map((b) => (
                 <option key={b.id} value={String(b.id)}>{b.name}</option>
@@ -486,7 +486,7 @@ const DailyClosePage = () => {
         <div className="rounded-2xl bg-white p-4 shadow-card space-y-3">
           <h2 className="text-sm font-semibold text-neutral-800">Capital &amp; transfers</h2>
           <p className="text-xs text-neutral-500">Record owner float, drawings, or bank↔drawer moves. These adjust expected cash; they are not sales.</p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="block text-sm sm:col-span-1">
               <span className="font-medium text-neutral-700">Type</span>
               <select className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={movementKind} onChange={(e) => setMovementKind(e.target.value)}>
@@ -500,7 +500,7 @@ const DailyClosePage = () => {
               <span className="font-medium text-neutral-700">Amount ({cashUnit})</span>
               <input type="number" step="0.01" inputMode="decimal" className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={movementAmount} onChange={(e) => setMovementAmount(e.target.value)} />
             </label>
-            <label className="block text-sm sm:col-span-3">
+            <label className="block text-sm sm:col-span-2">
               <span className="font-medium text-neutral-700">Note</span>
               <input type="text" className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={movementNote} onChange={(e) => setMovementNote(e.target.value)} />
             </label>
@@ -519,9 +519,10 @@ const DailyClosePage = () => {
         </div>
       )}
 
-      <div className="space-y-3">
+      <section className="space-y-3 rounded-2xl bg-white p-4 sm:p-5" aria-labelledby="count-h">
+        <h2 id="count-h" className="text-[17px] font-semibold text-neutral-900">Your count</h2>
         {!closedForDate && (
-          <details className="rounded-2xl bg-white p-4 text-sm shadow-card" data-testid="cash-counter">
+          <details className="rounded-xl bg-neutral-50 px-3 py-1 text-sm" data-testid="cash-counter">
             <summary className="cursor-pointer font-medium text-neutral-800 min-h-[44px] flex items-center">Count notes and coins (optional)</summary>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3">
               {AED_DENOMINATIONS.map((d) => (
@@ -574,7 +575,7 @@ const DailyClosePage = () => {
           <span className="font-medium text-neutral-700">Comment</span>
           <textarea className="mt-1 w-full rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3 py-2 min-h-[72px]" value={comment} onChange={(e) => setComment(e.target.value)} />
         </label>
-      </div>
+      </section>
 
       {closedForDate && (
         <div className="border border-neutral-200 bg-white rounded-sm p-4 space-y-2">
