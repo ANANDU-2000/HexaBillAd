@@ -1390,7 +1390,7 @@ const SalesLedgerPage = () => {
                             {entry.type === 'Return' ? formatCurrency(entry.grandTotal || 0) : '-'}
                           </td>
                           {/* Pending - Show only for Sales (unpaid amount) */}
-                          <td className="px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-semibold text-error">
+                          <td className={`px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-semibold ${isSaleOverdueForFilter(entry) ? 'text-error-fg' : 'text-text-primary'}`}>
                             {entry.type === 'Sale' && entry.realPending > 0
                               ? formatCurrency(entry.realPending)
                               : '-'}
@@ -1768,7 +1768,7 @@ const SalesLedgerPage = () => {
                           </b>
                         </span>
                         {entry.type === 'Sale' && entry.realPending > 0 && (
-                          <span>Pending <b className="font-semibold tabular-nums text-error">{formatCurrency(entry.realPending)}</b></span>
+                          <span>Pending <b className={`font-semibold tabular-nums ${isSaleOverdueForFilter(entry) ? 'text-error-fg' : 'text-text-primary'}`}>{formatCurrency(entry.realPending)}</b></span>
                         )}
                         {entry.type === 'Sale' && (Number(entry.realPending) || 0) > LEDGER_PENDING_EPS && (
                           <span>
