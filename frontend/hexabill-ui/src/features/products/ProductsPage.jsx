@@ -948,7 +948,7 @@ const ProductsPage = () => {
         notices={(canManageInventory && zeroStockCount > 0 && activeTab !== 'movements') ? (
           <Alert
             tone="warning"
-            title={`${zeroStockCount} product${zeroStockCount !== 1 ? 's' : ''} show zero stock`}
+            title={`${zeroStockCount} product${zeroStockCount === 1 ? ' shows' : 's show'} zero stock`}
             action={
               <button type="button" onClick={handleRecomputeStock} className="btn btn-secondary min-h-[36px] px-3">
                 <RotateCw className="h-4 w-4" aria-hidden />
@@ -1041,7 +1041,7 @@ const ProductsPage = () => {
             tabs={<Segmented label="Product lists" value={activeTab} onChange={(tab) => { setActiveTab(tab); setCurrentPage(1) }} options={productTabs} />}
             search={(
               <div data-sticky-toolbar>
-                <SearchField label="Search products" placeholder="Search by name, SKU or barcode" value={searchTerm} onChange={(v) => { setSearchTerm(v); setCurrentPage(1) }} />
+                <SearchField label="Search products" placeholder="Search name or SKU" value={searchTerm} onChange={(v) => { setSearchTerm(v); setCurrentPage(1) }} />
               </div>
             )}
             filters={(

@@ -126,7 +126,7 @@ const ModernTable = ({
   if (loading) return <TableSkeleton rows={8} />
 
   const empty = (
-    <EmptyState compact title={emptyTitle} description={emptyDescription} primaryAction={emptyAction} />
+    <EmptyState title={emptyTitle} description={emptyDescription} primaryAction={emptyAction} className="py-12" />
   )
 
   const titleCol = columns.find((c) => c.mobile === 'title') || columns[0]

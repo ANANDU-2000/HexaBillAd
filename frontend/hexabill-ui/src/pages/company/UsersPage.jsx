@@ -738,7 +738,7 @@ const UsersPage = () => {
             </button>
           </>
         )}
-        toolbar={<ListToolbar search={<SearchField label="Search users by name, email, or role" placeholder="Search name, email or role" value={searchTerm} onChange={setSearchTerm} />} />}
+        toolbar={<ListToolbar search={<SearchField label="Search users by name, email, or role" placeholder="Search name or email" value={searchTerm} onChange={setSearchTerm} />} />}
       >
         <StatStrip
           items={[
@@ -759,8 +759,6 @@ const UsersPage = () => {
           emptyDescription={searchTerm ? undefined : 'Add your first user to get started.'}
           emptyAction={searchTerm ? undefined : { label: 'Add User', icon: UserPlus, onClick: openAddModal }}
         />
-        <p className="text-[13px] text-neutral-500">“Last used the app” is app activity only. HexaBill does not track attendance or location here.</p>
-
         {isAdminOrOwner(currentUser) && <StaffActivityPanel />}
       </ListPage>
 

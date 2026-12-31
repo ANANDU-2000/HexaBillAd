@@ -1057,7 +1057,7 @@ const PaymentsPage = () => {
               <div data-sticky-toolbar>
                 <SearchField
                   label="Search payments"
-                  placeholder="Search customer, invoice or reference"
+                  placeholder="Search customer or invoice"
                   value={searchTerm}
                   onChange={(v) => { setSearchTerm(v); setPage(1) }}
                 />

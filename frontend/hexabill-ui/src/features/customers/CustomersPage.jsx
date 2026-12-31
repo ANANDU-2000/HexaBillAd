@@ -913,7 +913,7 @@ const CustomersPage = () => {
         toolbar={(
           <ListToolbar
             tabs={<Segmented label="Customer lists" value={activeTab} onChange={(id) => { setActiveTab(id); setCurrentPage(1) }} options={tabs} />}
-            search={<SearchField label="Search customers" placeholder="Search by name, phone or TRN" value={searchTerm} onChange={setSearchTerm} />}
+            search={<SearchField label="Search customers" placeholder="Search name or phone" value={searchTerm} onChange={setSearchTerm} />}
             filters={(
               /* Phones have no column headers to click, so they keep a sort menu. */
               <div className="md:hidden">

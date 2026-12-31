@@ -566,10 +566,11 @@ header button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(0 102 204
   body[data-customer-focus="on"] #main-content { padding-top: env(safe-area-inset-top, 0px) !important; }
 }
 
-/* ===== Clarity shell (Dec 2026): Apple-style light chrome. docs/design/CLARITY-SPEC.md ===== */
+/* ===== Clarity shell (Dec 2026): Apple-style light chrome with subtle atmospheric depth. ===== */
 .hb-clarity-bg {
-  /* Apple style (Dec 26, owner picked): system grouped background, white cards on top. */
-  background-color: #F2F2F7;
+  background-color: #EEF1F6;
+  background-image: radial-gradient(1100px 380px at 50% -120px, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0) 70%);
+  background-attachment: fixed;
 }
 .hb-frost {
   background-color: rgb(255 255 255 / 0.72);

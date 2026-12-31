@@ -1659,7 +1659,7 @@ const ExpensesPage = () => {
                     {expenseViewTabs}
                     {noVatCount > 0 && isAdminOrOwner(user) && (
                       <div className="flex flex-wrap items-center gap-2 py-2 text-[13px] text-neutral-600 max-sm:w-full">
-                        <p className="flex items-center gap-1.5 max-sm:w-full"><AlertTriangle className="h-4 w-4 shrink-0 text-warning-fg" aria-hidden />{noVatCount} expense{noVatCount === 1 ? '' : 's'} need VAT</p>
+                        <p className="flex items-center gap-1.5 max-sm:w-full"><AlertTriangle className="h-4 w-4 shrink-0 text-warning-fg" aria-hidden />{noVatCount} expense{noVatCount === 1 ? ' needs' : 's need'} VAT</p>
                         <button type="button" className="btn btn-secondary min-h-[36px] px-3" onClick={() => setFilterNoVatOnly(true)}>Review</button>
                         <button type="button" className="btn btn-secondary min-h-[36px] px-3" onClick={() => setShowBulkVatModal(true)}>Update VAT</button>
                       </div>

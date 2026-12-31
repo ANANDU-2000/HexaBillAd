@@ -239,8 +239,9 @@ export default function ProfitHistoryPage() {
         <>
           <div className="hb-stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
             <SummaryCard title="Net sales (excl. VAT)" amount={summary.netSalesExclVat}>
-              Gross: {money(summary.grossSalesInclVat)} · VAT Excl: {money(summary.outputVatExcluded)} · Disc: {money(summary.discountsAndRoundOff)}
-              {summary.returnsExclVat > 0 && <> · Returns: {money(summary.returnsExclVat)}</>}
+              Gross {money(summary.grossSalesInclVat)} · VAT {money(summary.outputVatExcluded)}
+              {Number(summary.discountsAndRoundOff) !== 0 && <> · Disc {money(summary.discountsAndRoundOff)}</>}
+              {summary.returnsExclVat > 0 && <> · Returns {money(summary.returnsExclVat)}</>}
             </SummaryCard>
             <SummaryCard title="Product cost (COGS)" amount={summary.totalCogsExclVat}>Verified Purchase Cost Basis</SummaryCard>
             <SummaryCard title="Gross profit" amount={summary.grossProfit} valueClass={summary.grossProfit < 0 ? 'text-error-fg' : 'text-text-primary'}>
@@ -267,7 +268,7 @@ export default function ProfitHistoryPage() {
           { value: 'issues', label: 'Margin issues', count: summary?.anomalousMarginCount ?? 0 },
         ]}
       />
-          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search invoice # or customer..." aria-label="Search invoice number or customer"
+          <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search invoice or customer" aria-label="Search invoice number or customer"
             className="h-10 w-full rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3 text-sm placeholder:text-neutral-500 focus:bg-white focus:ring-2 focus:ring-primary-500/40 sm:max-w-sm" />
             </div>
             <table data-hb-table className="w-full table-fixed border-collapse text-left text-[15px]">
@@ -314,36 +315,40 @@ export default function ProfitHistoryPage() {
                           <td colSpan={6} className="p-0">
                             <div className="border-t border-slate-200 bg-slate-50 p-3">
                               {inv.warningReason && <p className="mb-2 text-sm font-bold text-error-fg">{inv.warningReason}</p>}
-                              <table className="w-full table-fixed text-left text-sm">
-                                <thead className="text-xs font-medium text-slate-600">
+                              <div className="overflow-x-auto">
+                              <table className="w-full text-left text-[13.5px]">
+                                <thead className="text-[12.5px] font-medium text-neutral-500">
                                   <tr>
-                                    <th className="w-[30%] pb-1">Product</th>
-                                    <th className="w-[12%] pb-1">Qty</th>
-                                    <th className="pb-1 text-right">Sold At</th>
-                                    <th className="pb-1 text-right">Purchase Cost</th>
-                                    <th className="pb-1 text-right">Profit</th>
-                                    <th className="w-[11%] pb-1 text-right">Margin</th>
+                                    <th className="pb-2 pr-3">Product</th>
+                                    <th className="whitespace-nowrap px-2 pb-2">Qty</th>
+                                    <th className="whitespace-nowrap px-2 pb-2 text-right">Sold at</th>
+                                    <th className="whitespace-nowrap px-2 pb-2 text-right">Cost</th>
+                                    <th className="whitespace-nowrap px-2 pb-2 text-right">Profit</th>
+                                    <th className="whitespace-nowrap pl-2 pb-2 text-right">Margin</th>
                                   </tr>
                                 </thead>
                                 <tbody>
                                   {inv.items.map((it, idx) => (
-                                    <tr key={`${it.productId}-${idx}`} className="border-t border-slate-200 align-top">
-                                      <td className="break-words py-2 pr-2 text-sm font-bold">{it.productName}</td>
-                                      <td className="py-2 tabular-nums">{it.qty} {it.unit}</td>
-                                      <td className="py-2 text-right tabular-nums">{money(it.lineNetRevenue)}</td>
-                                      <td className="py-2 text-right tabular-nums">
-                                        {money(it.lineTotalCost)}
-                                        <span className={`mt-0.5 block text-xs font-semibold ${it.costDiffersFromLatestPurchase || it.costSource === 'Missing cost' ? 'text-error-fg' : 'text-slate-500'}`}>{it.costSource}</span>
+                                    <tr key={`${it.productId}-${idx}`} className="border-t border-black/[0.06] align-top">
+                                      <td className="py-2 pr-3 font-semibold text-neutral-900">{it.productName}</td>
+                                      <td className="whitespace-nowrap px-2 py-2 text-neutral-600 tabular-nums">{it.qty} {it.unit}</td>
+                                      <td className="whitespace-nowrap px-2 py-2 text-right text-neutral-900 tabular-nums">{money(it.lineNetRevenue)}</td>
+                                      <td className="whitespace-nowrap px-2 py-2 text-right tabular-nums">
+                                        <span className="text-neutral-900">{money(it.lineTotalCost)}</span>
+                                        <span className={`mt-0.5 block text-[11.5px] font-medium ${it.costDiffersFromLatestPurchase || it.costSource === 'Missing cost' ? 'text-error-fg' : 'text-neutral-500'}`}>
+                                          {String(it.costSource || '').toLowerCase().includes('estimate') ? 'Estimated cost' : it.costSource}
+                                        </span>
                                         {it.costDiffersFromLatestPurchase && it.latestPurchaseUnitCostExclVat != null && (
-                                          <span className="block text-xs text-error-fg">Latest purchase: {money(it.latestPurchaseUnitCostExclVat)} per {it.unit}</span>
+                                          <span className="block text-[11.5px] text-error-fg">Latest: {money(it.latestPurchaseUnitCostExclVat)} / {it.unit}</span>
                                         )}
                                       </td>
-                                      <td className={`py-2 text-right font-bold tabular-nums ${it.lineProfit >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>{it.lineProfit >= 0 ? '+' : '-'}{money(Math.abs(it.lineProfit))}</td>
-                                      <td className="py-2 text-right tabular-nums">{it.lineMarginPercent}%</td>
+                                      <td className={`whitespace-nowrap px-2 py-2 text-right font-semibold tabular-nums ${it.lineProfit >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>{it.lineProfit >= 0 ? '+' : '-'}{money(Math.abs(it.lineProfit))}</td>
+                                      <td className="whitespace-nowrap pl-2 py-2 text-right text-neutral-700 tabular-nums">{it.lineMarginPercent}%</td>
                                     </tr>
                                   ))}
                                 </tbody>
                               </table>
+                              </div>
                               <div className="mt-2 flex flex-wrap gap-2 print:hidden">
                                 <button type="button" className={btn} onClick={() => openInvoicePdf(inv.saleId)}><FileText className="h-4 w-4" aria-hidden /> View / Print Invoice PDF</button>
                                 {inv.items.some((i) => i.costDiffersFromLatestPurchase) && (
