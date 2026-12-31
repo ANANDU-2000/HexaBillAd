@@ -449,46 +449,56 @@ const Layout = () => {
         </div>
       )}
 
-      {/* Mobile & portrait tablet top bar (< 1024px) — one title per screen, zero wasted logo/rail space. */}
+      {/* Mobile & portrait tablet top bar (< 1024px) — always accessible Menu trigger, subtle context, zero dead white strip. */}
       {(
       <header data-shell-header="mobile" className={`lg:hidden absolute left-0 right-0 z-50 hb-frost hb-hairline-b text-text-primary safe-area-top ${userIsSystemAdmin && selectedTenantId ? 'top-10' : 'top-0'}`}>
-        <div className="flex h-14 items-center gap-1 px-1">
-          {!routeShowsBottomNav ? (
+        <div className="flex h-13 min-h-[52px] items-center gap-2 px-2.5 sm:px-4">
           <button
             type="button"
-            onClick={() => setMoreOpen(true)}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-neutral-600 transition-colors hover:bg-neutral-100 active:bg-neutral-200 touch-manipulation"
+            onClick={() => setSidebarDrawerOpen(true)}
+            className="flex min-h-[40px] items-center gap-1.5 rounded-full bg-[rgba(118,118,128,0.1)] px-3 text-[14px] font-medium text-neutral-800 transition-colors hover:bg-[rgba(118,118,128,0.16)] active:bg-[rgba(118,118,128,0.22)] touch-manipulation"
             aria-label="Open menu"
-            aria-expanded={moreOpen}
+            aria-expanded={sidebarDrawerOpen}
           >
-            <Menu className="h-5 w-5" strokeWidth={1.75} />
+            <Menu className="h-[18px] w-[18px] shrink-0" strokeWidth={2} aria-hidden />
+            <span className="hidden sm:inline">Menu</span>
           </button>
-          ) : null}
-          {showShellBack ? (
+          {showShellBack && (
             <button type="button" onClick={goBack} className={backButtonClass} aria-label="Go back" data-testid="shell-back">
               <ArrowLeft className="h-5 w-5" strokeWidth={1.75} aria-hidden />
             </button>
-          ) : (!routeShowsBottomNav ? null : <span className="w-3 shrink-0" aria-hidden />)}
-          <p className={`min-w-0 flex-1 truncate px-1 text-[17px] font-semibold tracking-tight transition-opacity duration-200 ${shellOwnsTitle && !shellScrolled ? 'md:opacity-0' : 'opacity-100'}`}>{mobilePageTitle || companyName}</p>
+          )}
+          <div className="min-w-0 flex-1">
+            {shellOwnsTitle && !shellScrolled ? (
+              <p className="hidden truncate text-[14px] font-medium text-neutral-500 sm:block">
+                {companyName}
+              </p>
+            ) : (
+              <p className="truncate px-1 text-[16.5px] font-semibold tracking-tight text-neutral-900">
+                {mobilePageTitle || companyName}
+              </p>
+            )}
+          </div>
           {assistantEnabled && (
             <button
               type="button"
               onClick={() => setAssistantOpen(true)}
-              className="hidden min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-neutral-600 transition-colors hover:bg-neutral-100 active:bg-neutral-200"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-black/[0.05]"
               aria-label="Open assistant"
+              title="AI Assistant"
             >
-              <Sparkles className="h-5 w-5" strokeWidth={1.75} />
+              <Sparkles className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden />
             </button>
           )}
-          {/* BUG-6: owners and admins on phones and portrait tablets (<768) had no way to open alerts. */}
           {isAdminOrOwner(user) && <AlertNotifications />}
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-neutral-600 transition-colors hover:bg-neutral-100 active:bg-neutral-200 touch-manipulation"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-black/[0.05] touch-manipulation"
             aria-label="Search"
+            title="Search"
           >
-            <Search className="h-5 w-5" strokeWidth={1.75} />
+            <Search className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden />
           </button>
         </div>
       </header>
@@ -748,8 +758,8 @@ const Layout = () => {
         )}
         {/* Page content — POS has no top header padding for full viewport */}
         <main id="main-content" data-route={isPosRoute ? 'pos' : location.pathname === '/dashboard' ? 'dashboard' : undefined} data-shell-title={shellOwnsTitle ? 'page' : undefined} data-comfort={!isPosRoute && location.pathname !== '/dashboard' && !location.pathname.startsWith('/billing-history') ? 'on' : undefined} className={`flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden bg-transparent ${routeShowsBottomNav ? 'pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:pb-6' : 'pb-[env(safe-area-inset-bottom,0px)] lg:pb-6'} ${userIsSystemAdmin && selectedTenantId
- ? (isPosRoute ? 'pt-24 lg:pt-10' : 'pt-24 lg:pt-24')
- : (isPosRoute ? 'pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] lg:pt-0' : 'pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] lg:pt-14')
+ ? (isPosRoute ? 'pt-24 lg:pt-10' : 'pt-[5.75rem] lg:pt-24')
+ : (isPosRoute ? 'pt-[calc(env(safe-area-inset-top,0px)+3.25rem)] lg:pt-0' : 'pt-[calc(env(safe-area-inset-top,0px)+3.25rem)] lg:pt-14')
           }`}>
           <div onScroll={isViewportShellRoute ? undefined : (e) => { const on = e.currentTarget.scrollTop > 56; if (on !== shellScrolled) setShellScrolled(on) }} className={`flex-1 min-h-0 ${isViewportShellRoute ? 'overflow-hidden flex flex-col' : 'overflow-auto'}`}>
             <div className={`w-full max-w-[1880px] mx-auto px-4 sm:px-5 xl:px-5 ${isViewportShellRoute ? 'py-3 lg:py-5 min-h-0 flex-1 flex flex-col' : 'min-h-full py-3 lg:py-5'}`}>

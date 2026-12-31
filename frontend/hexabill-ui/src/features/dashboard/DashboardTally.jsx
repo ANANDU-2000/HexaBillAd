@@ -717,7 +717,7 @@ const DashboardTally = () => {
                             {attention.length === 0 ? (
                                 <p className="flex items-center gap-2 py-1.5 text-[14px] text-neutral-600"><CheckCircle className="h-4 w-4 text-[#34C759]" aria-hidden />Nothing overdue, unpaid or low on stock.</p>
                             ) : (
-                                <ul className="divide-y divide-black/[0.06]">
+                                <ul className="divide-y divide-black/[0.06] sm:grid sm:grid-cols-2 sm:gap-3 sm:divide-y-0 lg:block lg:divide-y lg:divide-black/[0.06] lg:gap-0">
                                     {attention.map((x) => {
                                         const color = x.tone === 'danger' ? '#FF3B30' : x.key === 'stock' ? '#FFCC00' : '#FF9500'
                                         const Inner = (
