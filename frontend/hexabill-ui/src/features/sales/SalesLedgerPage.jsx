@@ -1054,7 +1054,7 @@ const SalesLedgerPage = () => {
         <div className="min-w-0">
           <h1 data-keep-size className="sr-only md:not-sr-only md:text-[28px] md:font-bold md:leading-[34px] md:tracking-[-0.022em] md:text-text-primary">Sales Ledger</h1>
           <p className="text-[14px] tabular-nums text-neutral-500 md:mt-0.5 md:text-[15px]">
-            {filteredLedger.length.toLocaleString()} entries · {Number(kpi('invoices')).toLocaleString()} invoices · VAT {formatCurrency(kpi('vat'))} · Returns {formatCurrency(kpi('returns'))}
+            {filteredLedger.length.toLocaleString()} {filteredLedger.length === 1 ? 'entry' : 'entries'} · {Number(kpi('invoices')).toLocaleString()} {Number(kpi('invoices')) === 1 ? 'invoice' : 'invoices'} · VAT {formatCurrency(kpi('vat'))}{Number(kpi('returns')) > 0 ? ` · Returns ${formatCurrency(kpi('returns'))}` : ''}
           </p>
         </div>
         <OverflowMenu
@@ -1074,7 +1074,7 @@ const SalesLedgerPage = () => {
         className="shrink-0"
         items={[
           { label: 'Sales', value: <Money value={kpi('sales')} />, hint: 'Billed in this period' },
-          { label: 'Received', value: <Money value={kpi('received')} />, hint: 'Payments in this period', tone: 'positive' },
+          { label: 'Received', value: <Money value={kpi('received')} />, hint: 'Payments in this period', tone: Number(kpi('received')) > 0.005 ? 'positive' : 'muted' },
           { label: 'Still to collect', value: <Money value={kpi('unpaid')} />, hint: 'Unpaid on these invoices' },
           Math.abs(kpi('balance') - kpi('unpaid')) > 0.005 ? { label: 'Customer balances', value: <Money value={kpi('balance')} />, hint: 'What customers owe after credits' } : null,
         ]}
@@ -1279,8 +1279,8 @@ const SalesLedgerPage = () => {
                             // Use full customer totals from customerGroups, not just displayed entries
                             rows.push(
                               <tr key={`subtotal-${prevCustomer}-${idx}`} className="bg-[#f7f7f9]">
-                                <td colSpan="3" className="px-2 2xl:px-3 py-2 text-left text-xs lg:text-sm font-bold text-slate-700">
-                                  <span className="sticky left-2">Subtotal for {prevCustomer}:</span>
+                                <td colSpan="3" className="px-2 2xl:px-3 py-2 text-left text-xs lg:text-sm font-semibold text-neutral-700">
+                                  <span className="sticky left-2">{prevCustomer} subtotal</span>
                                 </td>
                                 <td className="hidden 2xl:table-cell" />
                                 <td className="hidden 2xl:table-cell" />
@@ -1302,11 +1302,8 @@ const SalesLedgerPage = () => {
                                 <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-500">
                                   —
                                 </td>
-                                <td className="px-2 2xl:px-3 py-2 text-center text-xs lg:text-sm font-bold text-neutral-700">
-                                  {prevCustomerGroup.subtotal.totalInvoices} invoices
-                                </td>
-                                <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-slate-700">
-                                  {fbx(prevCustomerGroup.subtotal.balance)}
+                                <td className="px-2 2xl:px-3 py-2 text-center text-xs lg:text-sm font-semibold text-neutral-600 tabular-nums">
+                                  {prevCustomerGroup.subtotal.totalInvoices} {prevCustomerGroup.subtotal.totalInvoices === 1 ? 'invoice' : 'invoices'}
                                 </td>
                                 <td className={stickyActionCell('bg-[#f7f7f9]')} />
                               </tr>
@@ -1340,7 +1337,14 @@ const SalesLedgerPage = () => {
 
                         const displayStatus = normalizeStatusForDisplay(entry.status)
 
-                        const statusColor = invoiceTone(displayStatus, isSaleOverdueForFilter(entry))
+                        const isRowOverdue = isSaleOverdueForFilter(entry)
+                        const overdueDays = isRowOverdue ? getSaleDaysOutstanding(entry) : null
+                        const statusColor = invoiceTone(displayStatus, isRowOverdue)
+                        const statusLabel = isRowOverdue && displayStatus === 'Unpaid'
+                          ? (overdueDays > 0 ? `Overdue · ${overdueDays}d` : 'Overdue')
+                          : displayStatus
+                        const modeRaw = String(entry.paymentMode || '').trim()
+                        const modeDisplay = !modeRaw || modeRaw === '-' || modeRaw.toUpperCase() === 'NOT PAID' ? '—' : modeRaw
 
                         // For Sale rows show remaining balance for this invoice (0 when Paid); for Payment/Return show running balance
                         rows.push(
@@ -1362,8 +1366,8 @@ const SalesLedgerPage = () => {
                           <td className="max-w-[10rem] xl:max-w-[16rem] truncate whitespace-nowrap px-2 2xl:px-3 py-1.5 lg:py-2 text-xs lg:text-sm text-neutral-900" title={[entry.customerName, entry.paymentMode && entry.paymentMode !== '-' ? entry.paymentMode : ''].filter(Boolean).join(' · ')}>
                             {entry.customerName}
                           </td>
-                          <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-neutral-600">
-                            {entry.paymentMode || '-'}
+                          <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-neutral-500">
+                            {modeDisplay}
                           </td>
                           {/* Bill Amount - Sales: GrandTotal; Return: -; Payment: credit amount */}
                           <td className="px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-semibold tabular-nums text-text-primary">
@@ -1406,11 +1410,11 @@ const SalesLedgerPage = () => {
                           </td>
                           <td className="px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-center">
                             {displayStatus && displayStatus !== '-' ? (
-                              <span className={`inline-flex items-center rounded-full px-2 py-px text-[12.5px] font-medium ${statusColor}`}>
-                                {displayStatus}
+                              <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[12.5px] font-medium ${statusColor}`}>
+                                {statusLabel}
                               </span>
                             ) : (
-                              <span className="text-xs text-slate-500">-</span>
+                              <span className="text-xs text-neutral-400">—</span>
                             )}
                           </td>
                           <td className={
@@ -1461,8 +1465,8 @@ const SalesLedgerPage = () => {
                           // Use full customer totals from customerGroups, not just displayed entries
                           rows.push(
                             <tr key={`subtotal-${prevCustomer}-final`} className="bg-[#f7f7f9]">
-                              <td colSpan="3" className="px-2 2xl:px-3 py-2 text-left text-xs lg:text-sm font-bold text-slate-700">
-                                <span className="sticky left-2">Subtotal for {prevCustomer}:</span>
+                              <td colSpan="3" className="px-2 2xl:px-3 py-2 text-left text-xs lg:text-sm font-semibold text-neutral-700">
+                                <span className="sticky left-2">{prevCustomer} subtotal</span>
                               </td>
                                 <td className="hidden 2xl:table-cell" />
                                 <td className="hidden 2xl:table-cell" />
@@ -1484,11 +1488,8 @@ const SalesLedgerPage = () => {
                               <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-500">
                                 —
                               </td>
-                              <td className="px-2 2xl:px-3 py-2 text-center text-xs lg:text-sm font-bold text-neutral-700">
-                                {lastCustomerGroup.subtotal.totalInvoices} invoices
-                              </td>
-                              <td className="px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-slate-700">
-                                {fbx(lastCustomerGroup.subtotal.balance)}
+                              <td className="px-2 2xl:px-3 py-2 text-center text-xs lg:text-sm font-semibold text-neutral-600 tabular-nums">
+                                {lastCustomerGroup.subtotal.totalInvoices} {lastCustomerGroup.subtotal.totalInvoices === 1 ? 'invoice' : 'invoices'}
                               </td>
                               <td className={stickyActionCell('bg-[#f7f7f9]')} />
                             </tr>
@@ -1543,8 +1544,8 @@ const SalesLedgerPage = () => {
                     <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-500">
                       —
                     </td>
-                    <td className="px-2 2xl:px-3 py-2 text-center text-xs lg:text-sm font-bold text-neutral-900">
-                      -
+                    <td className="px-2 2xl:px-3 py-2 text-center text-xs lg:text-sm font-semibold text-neutral-500">
+                      {Number(kpi('invoices')).toLocaleString()} {Number(kpi('invoices')) === 1 ? 'invoice' : 'invoices'}
                     </td>
                     <td className={stickyActionCell('bg-[#f7f7f9]')} />
                   </tr>

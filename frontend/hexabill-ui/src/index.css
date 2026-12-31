@@ -512,10 +512,13 @@ button, a, select, input, textarea, [role="button"], [role="tab"] {
 .hb-toaster { bottom: 24px !important; z-index: 80 !important; }
 @media (max-width: 1023px) { .hb-toaster { bottom: calc(env(safe-area-inset-bottom, 0px) + 84px) !important; } }
 
-/* Apple-style dialog focus: only show focus rings on keyboard navigation, never harsh mouse-click or open rings */
+/* Apple-style dialog & header focus: only show focus rings on keyboard navigation, never harsh mouse-click rings */
 [role="dialog"]:focus { outline: none; }
-[role="dialog"] button:focus:not(:focus-visible) { outline: none; box-shadow: none; }
-[role="dialog"] button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(0 102 204 / 0.32); }
+[role="dialog"] button:focus:not(:focus-visible),
+header button:focus:not(:focus-visible),
+nav a:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+[role="dialog"] button:focus-visible,
+header button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(0 102 204 / 0.32); }
 
 /* Number fields: no tiny spinner arrows on touch widths or inside dialogs (they crowd digits and hurt legibility). */
 @media (max-width: 1023px) {

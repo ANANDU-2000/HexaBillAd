@@ -38,8 +38,9 @@ import { navTileColor } from '../navigation/navTiles'
 import { scheduler } from '../services/scheduler'
 
 // One width drives the rail, the content padding and the top-bar offset, so the three can never drift apart.
-const NAV_RAIL_PX = 92
-const NAV_EXPANDED_PX = 232
+const NAV_RAIL_PX = 64
+const NAV_TABLET_RAIL_PX = 84
+const NAV_EXPANDED_PX = 236
 
 const SHELL_NO_BACK = new Set(['/', '/login', '/more', ...MORE_MENU_GROUPS.flatMap((g) => g.items.map((i) => i.href))])
 // Detail and editor pages draw their own labelled back link at the top of the page.
@@ -278,7 +279,8 @@ const Layout = () => {
   const tabletRail = isDesktopNav && isNarrowPos && !posCompact
   const labelsVisible = sidebarDrawerOpen || (isDesktopNav && !sidebarCollapsed && !isNarrowPos)
   const railLabels = !labelsVisible && (isTabletWidth || tabletRail) && !posCompact
-  const navWidthPx = (sidebarCollapsed || isNarrowPos) ? NAV_RAIL_PX : NAV_EXPANDED_PX
+  const navWidthPx = (sidebarCollapsed || isNarrowPos) ? (railLabels ? NAV_TABLET_RAIL_PX : NAV_RAIL_PX) : NAV_EXPANDED_PX
+  const isSlimRail = !labelsVisible && !railLabels
 
   const groupIsOpen = (group) => {
     if (!labelsVisible) return true
@@ -499,21 +501,22 @@ const Layout = () => {
       )}
       <div className={`no-print ${posCompact ? 'hidden xl:flex' : 'flex'} fixed inset-y-0 left-0 z-[80] flex-col transition-transform duration-200 ease-out motion-reduce:transition-none ${sidebarDrawerOpen ? 'translate-x-0 w-72' : `-translate-x-full ${posCompact ? '' : 'w-72 md:w-[var(--hb-nav-w)] md:translate-x-0'}`} xl:w-[var(--hb-nav-w)] xl:translate-x-0 xl:transition-[width] xl:duration-150 ${userIsSystemAdmin && selectedTenantId ? 'top-10' : ''} xl:min-h-0`}>
         <div className={`hb-hairline-r flex h-full min-h-0 w-full flex-col overflow-hidden text-neutral-900 ${sidebarDrawerOpen ? 'bg-[#F7F7F8]/95 backdrop-blur-2xl' : 'hb-glass-side'}`}>
-          <div className={`flex shrink-0 items-center px-3 ${labelsVisible ? 'h-16 justify-between gap-2' : 'min-h-16 flex-col justify-center gap-1 py-2'}`}>
-            <Link to="/dashboard" className={`flex items-center gap-2.5 rounded-md ${labelsVisible ? 'min-h-touch min-w-0 flex-1 pl-1' : 'h-touch w-touch justify-center'}`} title={companyName} aria-label={`${companyName} — dashboard`}>
+          {/* Brand + collapse/expand header */}
+          <div className={`flex shrink-0 items-center ${labelsVisible ? 'h-14 justify-between gap-2 px-3' : 'flex-col justify-center gap-1.5 px-1.5 py-2.5'}`}>
+            <Link to="/dashboard" className={`flex items-center gap-2.5 rounded-[10px] ${labelsVisible ? 'h-9 min-w-0 flex-1 pl-1' : 'h-9 w-9 justify-center'}`} title={companyName} aria-label={`${companyName} — dashboard`}>
               <Logo size="small" showText={false} className="!space-x-0" />
               {labelsVisible && (
-                <span className="line-clamp-2 text-[14px] font-semibold leading-tight tracking-tight text-neutral-900 [overflow-wrap:anywhere]">{companyName}</span>
+                <span className="truncate text-[14px] font-semibold leading-tight tracking-[-0.015em] text-neutral-900">{companyName}</span>
               )}
             </Link>
             <button
               type="button"
               onClick={toggleSidebar}
-              className="hidden min-h-touch min-w-touch items-center justify-center rounded-full text-neutral-500 transition-colors duration-150 hover:bg-black/5 hover:text-neutral-900 motion-reduce:transition-none xl:flex"
+              className={`hidden items-center justify-center rounded-full text-neutral-500 transition-colors duration-150 hover:bg-black/[0.06] hover:text-neutral-900 motion-reduce:transition-none xl:flex ${labelsVisible ? 'h-7 w-7' : 'h-7 w-7'}`}
               title={isSidebarCollapsed ? 'Expand sidebar (Ctrl+\\)' : 'Collapse sidebar (Ctrl+\\)'}
               aria-label={isSidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
-              {isSidebarCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+              {isSidebarCollapsed ? <ChevronRight className="h-4 w-4" strokeWidth={2} /> : <ChevronLeft className="h-4 w-4" strokeWidth={2} />}
             </button>
             <button
               type="button"
@@ -524,23 +527,47 @@ const Layout = () => {
               <X className="h-5 w-5" aria-hidden />
             </button>
           </div>
-          <nav className={`sidebar-scroll min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain pb-4 pt-1 ${labelsVisible ? 'px-3' : 'px-2'}`} aria-label="Main">
+
+          {/* Search / quick jump inside sidebar (removed from desktop top bar) */}
+          <div className={`shrink-0 pb-2 ${labelsVisible ? 'px-3' : 'flex justify-center px-1.5'}`}>
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              aria-label="Search pages (Ctrl+K)"
+              title="Search (Ctrl+K)"
+              onMouseEnter={(event) => showNavTip(event, 'Search (Ctrl+K)')}
+              onMouseLeave={() => setNavTip(null)}
+              className={labelsVisible
+                ? 'flex h-9 w-full items-center gap-2 rounded-[10px] bg-[rgba(118,118,128,0.1)] px-2.5 text-[13px] font-medium text-neutral-500 transition-colors hover:bg-[rgba(118,118,128,0.16)] hover:text-neutral-800'
+                : 'flex h-9 w-9 items-center justify-center rounded-[10px] bg-[rgba(118,118,128,0.1)] text-neutral-600 transition-colors hover:bg-[rgba(118,118,128,0.16)] hover:text-neutral-900'}
+            >
+              <Search className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
+              {labelsVisible && (
+                <>
+                  <span className="flex-1 truncate text-left">Search…</span>
+                  <kbd className="rounded bg-white/80 px-1.5 py-0.5 font-sans text-[11px] font-medium text-neutral-500 ring-1 ring-inset ring-black/[0.06]">⌘K</kbd>
+                </>
+              )}
+            </button>
+          </div>
+
+          <nav className={`sidebar-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3 pt-0.5 ${labelsVisible ? 'space-y-2.5 px-2.5' : isSlimRail ? 'space-y-1.5 px-1.5' : 'space-y-3 px-1.5'}`} aria-label="Main">
             {navGroups.map((group, groupIndex) => {
               const open = groupIsOpen(group)
               return (
-                <div key={group.id} className="space-y-0.5">
+                <div key={group.id} className={isSlimRail ? 'space-y-1' : 'space-y-0.5'}>
                   {labelsVisible ? (
                     <button
                       type="button"
                       onClick={() => toggleGroup(group)}
-                      className="group/grp flex min-h-8 w-full items-center justify-between rounded-md px-2.5 pt-1 text-left text-[12px] font-medium text-neutral-500 transition-colors hover:text-neutral-800"
+                      className="group/grp flex min-h-7 w-full items-center justify-between rounded-md px-2.5 pt-1 text-left text-[11.5px] font-semibold uppercase tracking-[0.04em] text-neutral-400 transition-colors hover:text-neutral-700"
                       aria-expanded={open}
                     >
                       <span className="truncate">{group.label}</span>
                       <ChevronDown className={`h-3.5 w-3.5 shrink-0 opacity-0 transition duration-150 group-hover/grp:opacity-100 group-focus-visible/grp:opacity-100 motion-reduce:transition-none ${open ? '' : '-rotate-90 !opacity-100'}`} aria-hidden />
                     </button>
                   ) : groupIndex > 0 ? (
-                    <div className="mx-2 border-t border-black/10" aria-hidden />
+                    <div className="mx-2 my-1.5 border-t border-black/[0.07]" aria-hidden />
                   ) : null}
                   {open && group.items.map((item) => {
                     const Icon = item.icon
@@ -549,12 +576,14 @@ const Layout = () => {
                       <Link
                         key={item.id}
                         to={item.href}
-                        className={`group/nav relative flex rounded-lg text-[14px] transition-colors duration-150 motion-reduce:transition-none ${
- labelsVisible
- ? 'items-center min-h-11 lg:min-h-9 px-2.5'
-                            : `flex-col items-center justify-center gap-0.5 px-1 ${railLabels ? 'min-h-[56px] py-1' : 'min-h-[44px]'}`
+                        className={`group/nav relative flex transition-colors duration-150 motion-reduce:transition-none ${
+                          labelsVisible
+                            ? 'min-h-[34px] items-center rounded-[10px] px-2 text-[13.5px]'
+                            : isSlimRail
+                              ? 'mx-auto h-10 w-10 items-center justify-center rounded-[12px]'
+                              : 'flex-col items-center justify-center gap-0.5 rounded-[10px] px-1 py-1 min-h-[54px]'
                         } ${
-                          active ? 'bg-primary-600 font-semibold text-white' : 'font-medium text-text-primary hover:bg-black/[0.04]'
+                          active ? 'bg-primary-600 font-semibold text-white shadow-[0_1px_3px_rgba(0,102,204,0.28)]' : 'font-medium text-text-primary hover:bg-black/[0.045]'
                         }`}
                         aria-label={item.label}
                         title={item.label}
@@ -564,40 +593,44 @@ const Layout = () => {
                         onFocus={(event) => showNavTip(event, item.label)}
                         onBlur={() => setNavTip(null)}
                       >
-                        <span className={`hb-navtile ${labelsVisible ? 'mr-2.5' : 'mb-0.5'} ${active ? 'hb-navtile-on' : ''}`} style={{ '--c': navTileColor(item.id) }} aria-hidden>
+                        <span className={`hb-navtile ${labelsVisible ? 'mr-2.5' : isSlimRail ? '' : 'mb-0.5'} ${active ? 'hb-navtile-on' : ''}`} style={{ '--c': navTileColor(item.id) }} aria-hidden>
                           <Icon className="h-[62%] w-[62%]" strokeWidth={2.2} />
                         </span>
                         {labelsVisible && <span className="truncate">{item.label}</span>}
-                        {!labelsVisible && (railLabels ? <span className="w-full text-center text-xs font-medium leading-tight line-clamp-2 [overflow-wrap:normal] [word-break:keep-all] [hyphens:none]">{item.label}</span> : <span className="sr-only">{item.label}</span>)}
+                        {!labelsVisible && (railLabels ? <span className="w-full text-center text-[11.5px] font-medium leading-tight line-clamp-2 [overflow-wrap:normal] [word-break:keep-all] [hyphens:none]">{item.label}</span> : <span className="sr-only">{item.label}</span>)}
                       </Link>
                     )
                   })}
                 </div>
               )
             })}
-            <Link
-              to="/more"
-              className={`group/nav relative flex rounded-lg text-[14px] transition-colors duration-150 motion-reduce:transition-none ${
- labelsVisible
- ? 'items-center min-h-11 lg:min-h-9 px-2.5'
-                  : `flex-col items-center justify-center gap-0.5 px-1 ${railLabels ? 'min-h-[56px] py-1' : 'min-h-[44px]'}`
-              } ${
-                location.pathname === '/more' ? 'bg-primary-600 font-semibold text-white' : 'font-medium text-text-primary hover:bg-black/[0.04]'
-              }`}
-              aria-label="More"
-              title="More tools"
-              aria-current={location.pathname === '/more' ? 'page' : undefined}
-              onMouseEnter={(event) => showNavTip(event, 'More')}
-              onMouseLeave={() => setNavTip(null)}
-              onFocus={(event) => showNavTip(event, 'More')}
-              onBlur={() => setNavTip(null)}
-            >
-              <span className={`hb-navtile ${labelsVisible ? 'mr-2.5' : 'mb-0.5'} ${location.pathname === '/more' ? 'hb-navtile-on' : ''}`} style={{ '--c': '#8E8E93' }} aria-hidden>
-                <MoreHorizontal className="h-[62%] w-[62%]" strokeWidth={2.2} />
-              </span>
-              {labelsVisible && <span className="truncate">More tools</span>}
-              {!labelsVisible && (railLabels ? <span className="w-full text-center text-xs font-medium leading-tight">More</span> : <span className="sr-only">More</span>)}
-            </Link>
+            <div className={isSlimRail ? 'pt-1 border-t border-black/[0.07]' : ''}>
+              <Link
+                to="/more"
+                className={`group/nav relative flex transition-colors duration-150 motion-reduce:transition-none ${
+                  labelsVisible
+                    ? 'min-h-[34px] items-center rounded-[10px] px-2 text-[13.5px]'
+                    : isSlimRail
+                      ? 'mx-auto h-10 w-10 items-center justify-center rounded-[12px]'
+                      : 'flex-col items-center justify-center gap-0.5 rounded-[10px] px-1 py-1 min-h-[54px]'
+                } ${
+                  location.pathname === '/more' ? 'bg-primary-600 font-semibold text-white shadow-[0_1px_3px_rgba(0,102,204,0.28)]' : 'font-medium text-text-primary hover:bg-black/[0.045]'
+                }`}
+                aria-label="More"
+                title="More tools"
+                aria-current={location.pathname === '/more' ? 'page' : undefined}
+                onMouseEnter={(event) => showNavTip(event, 'More')}
+                onMouseLeave={() => setNavTip(null)}
+                onFocus={(event) => showNavTip(event, 'More')}
+                onBlur={() => setNavTip(null)}
+              >
+                <span className={`hb-navtile ${labelsVisible ? 'mr-2.5' : isSlimRail ? '' : 'mb-0.5'} ${location.pathname === '/more' ? 'hb-navtile-on' : ''}`} style={{ '--c': '#8E8E93' }} aria-hidden>
+                  <MoreHorizontal className="h-[62%] w-[62%]" strokeWidth={2.2} />
+                </span>
+                {labelsVisible && <span className="truncate">More tools</span>}
+                {!labelsVisible && (railLabels ? <span className="w-full text-center text-[11.5px] font-medium leading-tight">More</span> : <span className="sr-only">More</span>)}
+              </Link>
+            </div>
           </nav>
         </div>
       </div>
@@ -611,10 +644,10 @@ const Layout = () => {
         )}
         <SubscriptionGraceBanner />
         <CloudHostingCostReminder />
-        {/* Desktop/tablet top bar — search, alerts, one account menu. Pages own their heading; tenant identity lives in the sidebar only. */}
+        {/* Desktop/tablet top bar — subtle context on left, compact action cluster on right (search lives in sidebar). */}
         {!isPosRoute && (
-        <header className={`absolute right-0 z-30 hidden h-16 hb-frost hb-hairline-b text-text-primary transition-all duration-150 motion-reduce:transition-none md:left-[var(--hb-nav-w)] md:block xl:left-[var(--hb-nav-w)] ${userIsSystemAdmin && selectedTenantId ? 'top-10' : 'top-0'}`}>
-          <div className="flex h-full items-center gap-3 px-4 lg:px-6">
+        <header data-shell-header="desktop" className={`absolute right-0 z-30 hidden h-14 hb-frost hb-hairline-b text-text-primary transition-all duration-150 motion-reduce:transition-none md:left-[var(--hb-nav-w)] md:block xl:left-[var(--hb-nav-w)] ${userIsSystemAdmin && selectedTenantId ? 'top-10' : 'top-0'}`}>
+          <div className="flex h-full items-center gap-3 px-4 lg:px-5">
             <button
               type="button"
               onClick={() => setSidebarDrawerOpen(true)}
@@ -629,26 +662,31 @@ const Layout = () => {
                 <ArrowLeft className="h-5 w-5" strokeWidth={1.75} aria-hidden />
               </button>
             )}
-            <p className={`min-w-0 flex-1 truncate px-2 text-[17px] font-semibold tracking-tight text-neutral-900 transition-opacity duration-200 ${shellScrolled ? 'opacity-100' : 'opacity-0'}`}>
-              {mobilePageTitle || companyName}
-            </p>
-            <div className="ml-auto flex shrink-0 items-center gap-1 text-neutral-600">
-              <button
-                type="button"
-                onClick={() => setPaletteOpen(true)}
-                className="flex h-touch w-touch shrink-0 items-center justify-center rounded-lg text-neutral-600 transition-colors hover:bg-neutral-100 xl:h-10 xl:w-10"
-                aria-label="Search (Ctrl+K)"
-                title="Search (Ctrl+K)"
-              >
-                <Search className="h-[19px] w-[19px]" strokeWidth={1.75} aria-hidden />
-              </button>
+            <div className="min-w-0 flex-1">
+              {shellScrolled ? (
+                <p className="truncate text-[16px] font-semibold tracking-[-0.015em] text-neutral-900">
+                  {mobilePageTitle || companyName}
+                </p>
+              ) : (
+                <p className="flex items-center gap-2 truncate text-[13.5px] font-medium text-neutral-500">
+                  <span className="truncate text-neutral-700">{companyName}</span>
+                  {mobilePageTitle && mobilePageTitle !== companyName && (
+                    <>
+                      <span className="text-neutral-300" aria-hidden>/</span>
+                      <span className="truncate text-neutral-500">{mobilePageTitle}</span>
+                    </>
+                  )}
+                </p>
+              )}
+            </div>
+            <div className="ml-auto flex shrink-0 items-center gap-1.5 text-neutral-600">
               {assistantEnabled && (
                 <button
                   type="button"
                   onClick={() => setAssistantOpen(true)}
-                  className="hidden h-touch w-touch items-center justify-center rounded-md text-neutral-600 transition-colors hover:bg-neutral-100 xl:flex xl:h-10 xl:w-10"
+                  className="hidden h-9 w-9 items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-black/[0.05] hover:text-neutral-900 xl:flex"
                   aria-label="Open assistant"
-                  title="Assistant"
+                  title="AI Assistant"
                 >
                   <Sparkles className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden />
                 </button>
@@ -659,15 +697,14 @@ const Layout = () => {
                 <button
                   type="button"
                   onClick={() => setShowProfileDropdown(!showProfileDropdown)}
-                  className="flex h-touch w-touch items-center justify-center rounded-full transition-colors hover:bg-black/[0.05] xl:h-10 xl:w-10"
+                  className="flex h-9 w-9 items-center justify-center rounded-full transition-colors hover:bg-black/[0.05]"
                   aria-label="Account menu"
                   aria-haspopup="menu"
                   aria-expanded={showProfileDropdown}
                 >
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-200 text-[13px] font-semibold text-neutral-700" aria-hidden>
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[rgba(118,118,128,0.14)] text-[13px] font-semibold text-neutral-800 ring-1 ring-inset ring-black/[0.06]" aria-hidden>
                     {(user?.name || 'U').charAt(0).toUpperCase()}
                   </span>
-
                 </button>
                 {showProfileDropdown && (
                   <div role="menu" className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-2xl bg-white/95 py-1 shadow-lg backdrop-blur">
@@ -712,8 +749,8 @@ const Layout = () => {
         )}
         {/* Page content — POS has no top header padding for full viewport */}
         <main id="main-content" data-route={isPosRoute ? 'pos' : location.pathname === '/dashboard' ? 'dashboard' : undefined} data-shell-title={shellOwnsTitle ? 'page' : undefined} data-comfort={!isPosRoute && location.pathname !== '/dashboard' && !location.pathname.startsWith('/billing-history') ? 'on' : undefined} className={`flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden bg-transparent ${routeShowsBottomNav ? 'pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:pb-6' : 'pb-[env(safe-area-inset-bottom,0px)] md:pb-6'} ${userIsSystemAdmin && selectedTenantId
- ? (isPosRoute ? 'pt-24 md:pt-10' : 'pt-24 md:pt-[6.5rem]')
- : (isPosRoute ? 'pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] md:pt-0' : 'pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] md:pt-16')
+ ? (isPosRoute ? 'pt-24 md:pt-10' : 'pt-24 md:pt-24')
+ : (isPosRoute ? 'pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] md:pt-0' : 'pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] md:pt-14')
           }`}>
           <div onScroll={isViewportShellRoute ? undefined : (e) => { const on = e.currentTarget.scrollTop > 56; if (on !== shellScrolled) setShellScrolled(on) }} className={`flex-1 min-h-0 ${isViewportShellRoute ? 'overflow-hidden flex flex-col' : 'overflow-auto'}`}>
             <div className={`w-full max-w-[1880px] mx-auto px-4 sm:px-5 xl:px-5 ${isViewportShellRoute ? 'py-3 lg:py-5 min-h-0 flex-1 flex flex-col' : 'min-h-full py-3 lg:py-5'}`}>

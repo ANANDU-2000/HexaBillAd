@@ -78,11 +78,11 @@ export function QuickCreateMenu () {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="btn btn-primary h-touch gap-1 px-3 xl:min-h-[40px]"
+        className="btn btn-primary h-9 min-h-[36px] gap-1.5 rounded-full px-3.5 text-[13.5px] font-semibold"
         aria-haspopup="menu"
         aria-expanded={open}
       >
-        <Plus className="h-4 w-4" aria-hidden /> New <ChevronDown className="h-4 w-4 opacity-80" aria-hidden />
+        <Plus className="h-4 w-4" strokeWidth={2.2} aria-hidden /> New <ChevronDown className="h-3.5 w-3.5 opacity-80" aria-hidden />
       </button>
       {open && (
         <div role="menu" aria-label="Create" className="absolute right-0 z-50 mt-2 w-72 overflow-hidden rounded-2xl bg-white/95 p-1.5 shadow-lg backdrop-blur-xl">
