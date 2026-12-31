@@ -52,29 +52,29 @@ export function SubscriptionGraceBanner() {
 
   return (
     <div
-      className="bg-warning-fg text-warning-fg px-4 py-2 flex items-center justify-center gap-2 text-sm font-medium"
+      className="hb-banner-in flex flex-wrap items-center justify-center gap-2.5 border-b border-warning-border bg-warning-bg px-4 py-2.5 text-[13.5px] font-medium text-warning-fg"
       role="alert"
     >
-      <AlertTriangle className="h-5 w-5 flex-shrink-0" />
-      <span>
+      <AlertTriangle className="h-4 w-4 shrink-0 text-warning-fg" strokeWidth={2.2} aria-hidden />
+      <span className="text-center text-neutral-900">
         Your subscription has expired.
         {daysLeft !== null && (
-          <> You have {daysLeft} day{daysLeft !== 1 ? 's' : ''} of grace period to renew before access is restricted.</>
+          <> You have <strong className="font-semibold tabular-nums">{daysLeft} day{daysLeft !== 1 ? 's' : ''}</strong> of grace period to renew before access is restricted.</>
         )}
       </span>
       <Link
         to="/subscription"
-        className="ml-2 px-3 py-1 bg-warning-fg text-white rounded hover:bg-warning-fg font-medium"
+        className="rounded-full bg-warning-fg px-3.5 py-1 text-[13px] font-semibold text-white transition-colors hover:bg-[#964300]"
       >
         Renew now
       </Link>
       <button
         type="button"
         onClick={() => setDismissed(true)}
-        className="ml-2 p-1 hover:bg-warning-fg/30 rounded"
+        className="flex h-7 w-7 items-center justify-center rounded-full text-warning-fg transition-colors hover:bg-warning-fg/15"
         aria-label="Dismiss"
       >
-        <X className="h-4 w-4" />
+        <X className="h-4 w-4" strokeWidth={2.2} aria-hidden />
       </button>
     </div>
   )

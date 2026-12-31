@@ -6,7 +6,7 @@ import Modal from '../../components/Modal'
 import { salesAPI } from '../../services/index'
 import { mapInvoiceNumberError, sanitizeInvoiceNumberInput, validateInvoiceNumberChange } from '../../utils/invoiceNumberChange'
 
-const inputClass = 'block w-full min-h-11 rounded-md border border-neutral-300 bg-white px-3 py-2 text-base text-neutral-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30'
+const inputClass = 'block w-full min-h-11 rounded-[12px] bg-[rgba(118,118,128,0.12)] px-3.5 py-2.5 text-[15px] text-neutral-900 outline-none transition focus:bg-white focus:ring-2 focus:ring-primary-500/30'
 
 export default function ChangeInvoiceNumberModal ({ isOpen, sale, onClose, onChanged }) {
   const numberId = useId()
@@ -62,16 +62,16 @@ export default function ChangeInvoiceNumberModal ({ isOpen, sale, onClose, onCha
   const footer = step === 'edit'
     ? (
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <button type="button" onClick={onClose} className="min-h-11 rounded-md border border-neutral-300 bg-white px-4 text-sm font-medium text-neutral-800 hover:bg-neutral-100">Cancel</button>
-        <button type="submit" form={`${numberId}-form`} disabled={busy || error?.kind === 'forbidden'} className="min-h-11 rounded-md bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-60">
+        <button type="button" onClick={onClose} className="min-h-[44px] rounded-full bg-[rgba(118,118,128,0.12)] px-5 text-[14.5px] font-semibold text-neutral-900 transition-colors hover:bg-[rgba(118,118,128,0.2)]">Cancel</button>
+        <button type="submit" form={`${numberId}-form`} disabled={busy || error?.kind === 'forbidden'} className="min-h-[44px] rounded-full bg-primary-600 px-5 text-[14.5px] font-semibold text-white transition-colors hover:bg-primary-700 disabled:opacity-60">
           {busy ? 'Checking…' : 'Confirm'}
         </button>
       </div>
       )
     : (
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-        <button type="button" onClick={() => setStep('edit')} disabled={busy} className="min-h-11 rounded-md border border-neutral-300 bg-white px-4 text-sm font-medium text-neutral-800 hover:bg-neutral-100">Back</button>
-        <button type="button" onClick={() => run(false)} disabled={busy} className="min-h-11 rounded-md bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700 disabled:opacity-60">
+        <button type="button" onClick={() => setStep('edit')} disabled={busy} className="min-h-[44px] rounded-full bg-[rgba(118,118,128,0.12)] px-5 text-[14.5px] font-semibold text-neutral-900 transition-colors hover:bg-[rgba(118,118,128,0.2)]">Back</button>
+        <button type="button" onClick={() => run(false)} disabled={busy} className="min-h-[44px] rounded-full bg-primary-600 px-5 text-[14.5px] font-semibold text-white transition-colors hover:bg-primary-700 disabled:opacity-60">
           {busy ? 'Changing…' : 'Change number'}
         </button>
       </div>

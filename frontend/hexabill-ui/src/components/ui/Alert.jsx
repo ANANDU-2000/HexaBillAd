@@ -1,12 +1,31 @@
 import { CheckCircle2, AlertTriangle, XCircle, Info, X } from 'lucide-react'
 
-// Flat ERP notice: white panel, hairline border, a solid status bar on the left, neutral text.
-// Colour is carried only by the bar and the icon so long messages stay readable.
+// Apple-style inline notice: crisp white/tinted surface, 0.5px ring, semantic icon badge, neutral reading ink.
 export const NOTICE_TONES = {
-  info: { bar: '', icon: 'text-info', Icon: Info },
-  success: { bar: '', icon: 'text-success-fg', Icon: CheckCircle2 },
-  warning: { bar: '', icon: 'text-warning-fg', Icon: AlertTriangle },
-  error: { bar: '', icon: 'text-error-fg', Icon: XCircle },
+  info: {
+    bar: 'bg-white ring-1 ring-inset ring-black/[0.06]',
+    icon: 'text-info',
+    chip: 'bg-info-bg text-info',
+    Icon: Info,
+  },
+  success: {
+    bar: 'bg-white ring-1 ring-inset ring-black/[0.06]',
+    icon: 'text-success-fg',
+    chip: 'bg-success-bg text-success-fg',
+    Icon: CheckCircle2,
+  },
+  warning: {
+    bar: 'bg-[#FFFBF2] ring-1 ring-inset ring-warning-border',
+    icon: 'text-warning-fg',
+    chip: 'bg-warning-bg text-warning-fg',
+    Icon: AlertTriangle,
+  },
+  error: {
+    bar: 'bg-[#FFF6F5] ring-1 ring-inset ring-error-border',
+    icon: 'text-error-fg',
+    chip: 'bg-error-bg text-error-fg',
+    Icon: XCircle,
+  },
 }
 
 /**
@@ -14,17 +33,19 @@ export const NOTICE_TONES = {
  * Errors and warnings are announced (role="alert"); info and success are polite.
  */
 export default function Alert({ tone = 'info', title, children, action, onDismiss, className = '' }) {
-  const { bar, icon, Icon } = NOTICE_TONES[tone] || NOTICE_TONES.info
+  const { bar, chip, Icon } = NOTICE_TONES[tone] || NOTICE_TONES.info
   const assertive = tone === 'error' || tone === 'warning'
   return (
     <div
       role={assertive ? 'alert' : 'status'}
-      className={`flex items-start gap-3 rounded-sm border border-neutral-200 bg-white px-3 py-2.5 text-sm text-text-primary ${bar} ${className}`}
+      className={`hb-fade-in flex items-start gap-3 rounded-[14px] px-3.5 py-3 text-[14px] leading-[1.45] text-text-primary shadow-[0_1px_2px_rgba(0,0,0,0.03)] ${bar} ${className}`}
     >
-      <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${icon}`} strokeWidth={2} aria-hidden />
+      <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${chip}`} aria-hidden>
+        <Icon className="h-3.5 w-3.5" strokeWidth={2.2} />
+      </span>
       <div className="min-w-0 flex-1">
-        {title && <p className="font-semibold text-neutral-900">{title}</p>}
-        {children && <div className={title ? 'mt-0.5 text-neutral-700' : 'text-neutral-800'}>{children}</div>}
+        {title && <p className="font-semibold tracking-[-0.01em] text-neutral-900">{title}</p>}
+        {children && <div className={title ? 'mt-0.5 text-neutral-600' : 'text-neutral-700'}>{children}</div>}
       </div>
       {action && <div className="shrink-0 self-center">{action}</div>}
       {onDismiss && (
@@ -32,10 +53,10 @@ export default function Alert({ tone = 'info', title, children, action, onDismis
           type="button"
           onClick={onDismiss}
           data-size="sm"
-          className="-m-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-sm text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
+          className="-mr-1 -mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[rgba(118,118,128,0.1)] text-neutral-500 transition-colors hover:bg-[rgba(118,118,128,0.18)] hover:text-neutral-900"
           aria-label="Dismiss"
         >
-          <X className="h-4 w-4" aria-hidden />
+          <X className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden />
         </button>
       )}
     </div>

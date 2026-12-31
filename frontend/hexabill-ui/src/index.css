@@ -120,14 +120,14 @@
   filter: grayscale(0.85) contrast(0.95) brightness(1.04);
 }
 
-/* Notifications: a short fade and 4px slide, nothing bouncy */
+/* Notifications: smooth Apple-like rise + soft settle, no loud bounce */
 @keyframes hb-toast-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  0% { opacity: 0; transform: translateY(12px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 @keyframes hb-toast-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(6px) scale(0.97); }
 }
 
 /* Respect users who disable motion: neutralize decorative animation */
@@ -459,8 +459,8 @@
   [data-comfort="on"] :not(td):not(th).truncate { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; overflow-wrap: anywhere; }
 }
 
-/* ===== Motion system (UI/UX loop 2026-11-12): calm, 150-300 ms, ease-out, no bounce. All of it off for reduced motion. ===== */
-:root { --hb-ease: cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* ===== Motion system: calm Apple deceleration (160-280ms), no harsh bounce. All off for reduced motion. ===== */
+:root { --hb-ease: cubic-bezier(0.22, 1, 0.36, 1); --hb-ease-out: cubic-bezier(0.16, 1, 0.3, 1); }
 .hb-skeleton { background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%); background-size: 200% 100%; border-radius: 8px; }
 button, a, select, input, textarea, [role="button"], [role="tab"] {
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.12s ease;
@@ -477,11 +477,13 @@ button, a, select, input, textarea, [role="button"], [role="tab"] {
   @keyframes hb-shimmer { to { background-position: -200% 0; } }
   @keyframes hb-rise { from { opacity: 0; transform: translateY(8px); } }
   @keyframes hb-fade { from { opacity: 0; } }
-  @keyframes hb-sheet-up { from { opacity: 0.6; transform: translateY(28px); } }
-  @keyframes hb-scale-in { from { opacity: 0; transform: scale(0.97) translateY(6px); } }
+  @keyframes hb-sheet-up { from { opacity: 0.7; transform: translateY(36px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes hb-scale-in { from { opacity: 0; transform: scale(0.95) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  @keyframes hb-popover-in { from { opacity: 0; transform: translateY(-6px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes hb-banner-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes hb-route-bar { 0% { transform: scaleX(0); opacity: 1; } 70% { transform: scaleX(0.85); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
   .hb-rise { animation: hb-rise 0.3s var(--hb-ease) both; }
-  .hb-fade-in { animation: hb-fade 0.2s ease-out both; }
+  .hb-fade-in { animation: hb-fade 0.22s ease-out both; }
   .hb-stagger > * { animation: hb-rise 0.32s var(--hb-ease) both; }
   .hb-stagger > *:nth-child(2) { animation-delay: 0.05s; }
   .hb-stagger > *:nth-child(3) { animation-delay: 0.1s; }
@@ -489,8 +491,10 @@ button, a, select, input, textarea, [role="button"], [role="tab"] {
   .hb-stagger > *:nth-child(5) { animation-delay: 0.2s; }
   .hb-stagger > *:nth-child(6) { animation-delay: 0.25s; }
   .hb-stagger > *:nth-child(n+7) { animation-delay: 0.3s; }
-  .hb-dialog-in { animation: hb-sheet-up 0.26s var(--hb-ease) both; }
-  @media (min-width: 768px) { .hb-dialog-in { animation-name: hb-scale-in; animation-duration: 0.2s; } }
+  .hb-dialog-in { animation: hb-sheet-up 0.28s var(--hb-ease-out) both; }
+  @media (min-width: 640px) { .hb-dialog-in { animation-name: hb-scale-in; animation-duration: 0.22s; } }
+  .hb-popover-in { transform-origin: top right; animation: hb-popover-in 0.2s var(--hb-ease-out) both; }
+  .hb-banner-in { animation: hb-banner-in 0.22s var(--hb-ease-out) both; }
   .hb-route-bar { transform-origin: left; animation: hb-route-bar 0.8s var(--hb-ease) both; }
 }
 /* UX-E01: the assistant drawer (>=1024px) pushes the page instead of covering it.
@@ -505,8 +509,13 @@ button, a, select, input, textarea, [role="button"], [role="tab"] {
 }
 
 /* Toasts sit at the bottom so they never cover a page's header buttons; above the phone bottom nav. */
-.hb-toaster { bottom: 24px !important; }
+.hb-toaster { bottom: 24px !important; z-index: 80 !important; }
 @media (max-width: 1023px) { .hb-toaster { bottom: calc(env(safe-area-inset-bottom, 0px) + 84px) !important; } }
+
+/* Apple-style dialog focus: only show focus rings on keyboard navigation, never harsh mouse-click or open rings */
+[role="dialog"]:focus { outline: none; }
+[role="dialog"] button:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+[role="dialog"] button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(0 102 204 / 0.32); }
 
 /* Number fields: no tiny spinner arrows on touch widths (they cover the digits and are hard to hit). */
 @media (max-width: 1023px) {

@@ -221,13 +221,13 @@ const AlertNotifications = () => {
       {/* Bell Icon with Badge */}
       <button
         onClick={() => setShowPanel(!showPanel)}
-        className="relative flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md transition-colors hover:bg-neutral-100"
+        className="relative flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full transition-colors hover:bg-[rgba(118,118,128,0.1)]"
         title="Alerts & notifications — low stock, overdue invoices, balance issues"
         aria-label="View alerts and notifications"
       >
         <Bell className="h-5 w-5" strokeWidth={1.75} />
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
+          <span className="absolute right-1.5 top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-error px-1 text-[11px] font-semibold leading-none text-white ring-2 ring-white tabular-nums">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -237,59 +237,60 @@ const AlertNotifications = () => {
       {showPanel && (
         <>
           {/* Backdrop */}
-          <div 
-            className="fixed inset-0 z-40" 
+          <div
+            className="fixed inset-0 z-40"
             onClick={() => setShowPanel(false)}
           />
-          
-          {/* Panel */}
-          {/* Phones: a full-width sheet under the 56 px top bar. From 640 px: a 384 px dropdown under the bell. */}
+
+          {/* Panel: Apple frosted sheet/popover */}
           <div
             data-testid="notifications-panel"
-            className="fixed left-2 right-2 top-14 sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-96 bg-white/95 backdrop-blur-xl rounded-2xl shadow-lg z-50 max-h-[min(600px,80vh)] flex flex-col"
+            className="hb-popover-in fixed left-2 right-2 top-14 z-50 flex max-h-[min(600px,80vh)] flex-col overflow-hidden rounded-[22px] bg-white/[0.98] shadow-[0_0_0_0.5px_rgba(0,0,0,0.06),0_22px_54px_-16px_rgba(0,0,0,0.24),0_8px_18px_-8px_rgba(0,0,0,0.1)] backdrop-blur-2xl sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-[400px]"
           >
             {/* Header */}
-            <div className="flex items-center justify-between p-4 border-b border-neutral-200">
-              <h3 className="text-lg font-bold text-neutral-900">Notifications</h3>
-              <div className="flex items-center space-x-2">
+            <div className="flex items-center justify-between gap-2 border-b border-black/[0.06] px-5 py-3.5">
+              <h3 className="text-[17px] font-semibold tracking-[-0.018em] text-neutral-900">Notifications</h3>
+              <div className="flex items-center gap-1.5">
                 {alerts.length > 0 && (
                   <>
                     <button
                       onClick={handleMarkAllAsRead}
-                      className="text-xs px-2 py-1 bg-primary-100 text-primary-700 rounded hover:bg-primary-200 flex items-center space-x-1"
+                      className="flex items-center gap-1 rounded-full bg-primary-50 px-2.5 py-1 text-[13px] font-medium text-primary-600 transition-colors hover:bg-primary-100"
                       title="Mark all as read"
                     >
-                      <CheckCheck className="h-3 w-3" />
-                      <span>Read All</span>
+                      <CheckCheck className="h-3.5 w-3.5" aria-hidden />
+                      <span>Read all</span>
                     </button>
                     <button
                       onClick={handleDismissAll}
-                      className="text-xs px-2 py-1 bg-neutral-100 text-neutral-700 rounded hover:bg-neutral-200 flex items-center space-x-1"
+                      className="flex items-center gap-1 rounded-full bg-[rgba(118,118,128,0.1)] px-2.5 py-1 text-[13px] font-medium text-neutral-700 transition-colors hover:bg-[rgba(118,118,128,0.18)]"
                       title="Dismiss all notifications"
                     >
-                      <Trash2 className="h-3 w-3" />
-                      <span>Dismiss All</span>
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden />
+                      <span>Clear</span>
                     </button>
                   </>
                 )}
                 <button
+                  type="button"
                   onClick={() => setShowPanel(false)}
-                  className="text-slate-500 hover:text-neutral-600"
+                  aria-label="Close notifications"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-neutral-600 transition-colors hover:bg-[rgba(118,118,128,0.2)] hover:text-neutral-900"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-4 w-4" strokeWidth={2.2} aria-hidden />
                 </button>
               </div>
             </div>
 
             {/* Category Filter Chips */}
-            <div className="flex items-center gap-1.5 px-4 py-2 border-b border-neutral-100 bg-neutral-50 overflow-x-auto text-xs">
+            <div className="flex items-center gap-1.5 overflow-x-auto border-b border-black/[0.05] bg-[#F5F5F7]/70 px-4 py-2.5 text-[13px]">
               {ALERT_CATEGORIES.map((c) => (
                 <button
                   key={c.id}
                   type="button"
                   onClick={() => setActiveCategory(c.id)}
                   aria-pressed={activeCategory === c.id}
-                  className={`px-2.5 py-1 rounded-full font-medium transition-colors ${activeCategory === c.id ? 'bg-primary-600 text-white' : 'bg-white border border-neutral-200 text-neutral-600 hover:bg-neutral-100'}`}
+                  className={`whitespace-nowrap rounded-full px-3 py-1 font-medium transition-colors ${activeCategory === c.id ? 'bg-primary-600 text-white' : 'bg-white text-neutral-600 ring-1 ring-inset ring-black/[0.06] hover:bg-neutral-50'}`}
                 >
                   {c.label} ({categoryCounts[c.id]})
                 </button>

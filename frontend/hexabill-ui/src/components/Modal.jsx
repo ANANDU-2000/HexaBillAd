@@ -73,13 +73,17 @@ const Modal = ({
       document.addEventListener('keydown', handleEscape)
       document.body.style.overflow = 'hidden'
 
-      // Only focus first element ONCE when modal opens
+      // Focus an explicit autofocus control or form input when present; otherwise focus the dialog
+      // container itself so the top-right close button does not open with a loud blue focus ring.
       const timer = setTimeout(() => {
-        const focusableElements = getFocusableElements()
-        if (focusableElements.length > 0) {
-          focusableElements[0].focus()
+        if (!modalRef.current) return
+        const explicitTarget = modalRef.current.querySelector('[data-autofocus], input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled])')
+        if (explicitTarget && explicitTarget.offsetParent !== null) {
+          explicitTarget.focus()
+        } else {
+          modalRef.current.focus()
         }
-      }, 100)
+      }, 60)
       return () => {
         clearTimeout(timer)
         document.removeEventListener('keydown', handleEscape)
@@ -94,7 +98,7 @@ const Modal = ({
   if (!isOpen) return null
 
   const sizeClasses = {
-    sm: 'max-w-md',
+    sm: 'max-w-[420px]',
     md: 'max-w-lg',
     lg: 'max-w-2xl',
     xl: 'max-w-4xl',
@@ -106,50 +110,56 @@ const Modal = ({
   return (
     <div className={`fixed inset-0 z-50 ${isFullscreen ? 'overflow-hidden' : 'overflow-y-auto'}`}>
       {/* Phones: bottom sheet anchored above the safe area. md+: centered dialog. */}
-      <div className={`flex ${isFullscreen ? 'h-full' : 'min-h-full items-end justify-center md:min-h-screen md:items-center md:p-4'}`}>
+      <div className={`flex ${isFullscreen ? 'h-full' : 'min-h-full items-end justify-center md:min-h-screen md:items-center md:p-5'}`}>
         {/* Overlay */}
         <div
-          className="hb-fade-in fixed inset-0 bg-black/30 backdrop-blur-[2px]"
+          className="hb-fade-in fixed inset-0 bg-black/28 backdrop-blur-[8px]"
           onClick={closeOnOverlayClick ? onClose : undefined}
         />
 
         {/* Modal */}
         <div
           ref={modalRef}
-          className={`hb-dialog-in relative bg-white shadow-lg w-full flex flex-col ${isFullscreen ? 'max-w-full h-full max-h-full m-0 rounded-none' : `${sizeClasses[size]} rounded-t-[22px] md:rounded-[20px] max-h-[92dvh] safe-area-bottom md:max-h-[calc(100dvh-2rem)]`}`}
+          tabIndex={-1}
+          className={`hb-dialog-in relative flex w-full flex-col bg-white/[0.97] backdrop-blur-2xl outline-none ${isFullscreen ? 'm-0 h-full max-h-full max-w-full rounded-none shadow-none' : `${sizeClasses[size]} rounded-t-[26px] md:rounded-[24px] max-h-[92dvh] safe-area-bottom md:max-h-[calc(100dvh-2.5rem)] shadow-[0_0_0_0.5px_rgba(0,0,0,0.06),0_28px_70px_-18px_rgba(0,0,0,0.28),0_10px_24px_-12px_rgba(0,0,0,0.14)]`}`}
           onKeyDown={handleKeyDown}
           role="dialog"
           aria-modal="true"
           aria-labelledby={title ? titleId : undefined}
         >
+          {!isFullscreen && (
+            <div className="flex justify-center pt-2.5 md:hidden" aria-hidden>
+              <span className="h-1 w-9 rounded-full bg-neutral-300/90" />
+            </div>
+          )}
           {/* Header */}
           {(title || showCloseButton || allowFullscreen) && (
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-neutral-100 shrink-0">
+            <div className="flex items-center justify-between gap-3 px-6 pb-3.5 pt-4 md:pt-5 border-b border-black/[0.06] shrink-0">
               {title && (
-                <h2 id={titleId} className="min-w-0 truncate text-[17px] font-semibold tracking-tight text-text-primary md:text-[19px]">
+                <h2 id={titleId} className="min-w-0 truncate text-[17px] font-semibold leading-[1.3] tracking-[-0.018em] text-neutral-900 md:text-[18px]">
                   {title}
                 </h2>
               )}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 {allowFullscreen && (
                   <button
                     type="button"
                     aria-label={isFullscreen ? 'Exit full screen' : 'Full screen'}
                     onClick={() => setIsFullscreen(!isFullscreen)}
-                    className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-neutral-600 transition-colors duration-150 hover:bg-[rgba(118,118,128,0.2)] hover:text-neutral-900 max-md:min-h-[44px] max-md:min-w-[44px]"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-neutral-600 transition-colors duration-150 hover:bg-[rgba(118,118,128,0.2)] hover:text-neutral-900 max-md:min-h-[44px] max-md:min-w-[44px]"
                     title={isFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
                   >
-                    {isFullscreen ? <Minimize2 className="h-5 w-5" aria-hidden /> : <Maximize2 className="h-5 w-5" aria-hidden />}
+                    {isFullscreen ? <Minimize2 className="h-4 w-4" aria-hidden /> : <Maximize2 className="h-4 w-4" aria-hidden />}
                   </button>
                 )}
                 {showCloseButton && (
                   <button
                     type="button"
                     onClick={onClose}
-                    className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-neutral-600 transition-colors duration-150 hover:bg-[rgba(118,118,128,0.2)] hover:text-neutral-900 max-md:min-h-[44px] max-md:min-w-[44px]"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-neutral-600 transition-colors duration-150 hover:bg-[rgba(118,118,128,0.2)] hover:text-neutral-900 max-md:min-h-[44px] max-md:min-w-[44px]"
                     aria-label="Close"
                   >
-                    <X className="h-5 w-5" aria-hidden />
+                    <X className="h-4 w-4" strokeWidth={2.2} aria-hidden />
                   </button>
                 )}
               </div>
@@ -157,11 +167,11 @@ const Modal = ({
           )}
 
           {/* Content */}
-          <div className="p-5 overflow-y-auto min-h-0 flex-1">
+          <div className="px-6 py-5 overflow-y-auto min-h-0 flex-1 text-[15px] leading-[1.47] text-neutral-700">
             {children}
           </div>
           {footer && (
-            <div className="px-5 py-3.5 border-t border-neutral-100 shrink-0 bg-white">
+            <div className="px-6 py-4 border-t border-black/[0.06] shrink-0 bg-white/80 rounded-b-[24px]">
               {footer}
             </div>
           )}

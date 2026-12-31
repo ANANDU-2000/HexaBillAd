@@ -2,28 +2,8 @@ import { useState, useEffect } from 'react'
 import { AlertTriangle, Loader2, X } from 'lucide-react'
 
 /**
- * Reusable danger confirmation modal. Replaces window.confirm() for destructive actions.
- * @param {boolean} isOpen
- * @param {function} onClose
- * @param {function} onConfirm - called when user confirms
- * @param {string} title
- * @param {string} message
- * @param {string} [confirmLabel='Confirm'] - label for confirm button
- * @param {string} [requireTypedText] - if set (e.g. 'DELETE'), user must type this to enable confirm
- */
-/**
- * Reusable danger confirmation modal. Replaces window.confirm() and prompt() for destructive or critical actions.
- * @param {boolean} isOpen
- * @param {function} onClose
- * @param {function} onConfirm - called when user confirms. Receives (inputValue) as argument if showInput is true.
- * @param {string} title
- * @param {string} message
- * @param {string} [confirmLabel='Confirm'] - label for confirm button
- * @param {string} [requireTypedText] - if set (e.g. 'DELETE'), user must type this to enable confirm
- * @param {boolean} [showInput] - if true, shows a text input field (replaces window.prompt)
- * @param {string} [inputPlaceholder] - placeholder for the input field
- * @param {string} [inputType='text'] - type of the input (text, number, etc.)
- * @param {string} [defaultValue=''] - default value for the input
+ * Reusable danger confirmation modal (Apple-style alert sheet).
+ * Replaces window.confirm() and prompt() for destructive or critical actions.
  */
 const ConfirmDangerModal = ({
   isOpen,
@@ -53,6 +33,20 @@ const ConfirmDangerModal = ({
     }
   }, [isOpen, defaultValue])
 
+  useEffect(() => {
+    if (!isOpen) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && !busy) onClose()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.body.style.overflow = prevOverflow
+    }
+  }, [isOpen, busy, onClose])
+
   if (!isOpen) return null
 
   const needsTyped = requireTypedText && requireTypedText.length > 0
@@ -72,7 +66,6 @@ const ConfirmDangerModal = ({
 
     const result = onConfirm(showInput ? promptValue : undefined)
     if (result && typeof result.then === 'function') {
-      // Async confirm: keep the dialog open with a busy button; close only when the server succeeded.
       setBusy(true)
       setError('')
       try {
@@ -97,23 +90,51 @@ const ConfirmDangerModal = ({
   }
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" role="dialog" aria-modal="true" aria-labelledby="confirm-danger-title">
-      <div className="bg-white rounded-lg shadow-sm max-w-md w-full border border-red-100 max-h-[90vh] flex flex-col">
-        <div className="flex items-center justify-between p-4 pr-2 border-b border-red-100 bg-error-bg rounded-t-xl">
-          <div className="flex items-center gap-3 min-w-0">
-            <AlertTriangle className="h-6 w-6 text-error-fg flex-shrink-0" />
-            <h2 id="confirm-danger-title" className="text-lg font-bold text-neutral-900 truncate">{title}</h2>
-          </div>
-          <button type="button" onClick={handleClose} disabled={busy} className="p-1 text-slate-500 hover:text-neutral-600 rounded min-h-[44px] min-w-[44px] flex items-center justify-center -mr-2 disabled:opacity-40" aria-label="Close">
-            <X className="h-5 w-5" />
-          </button>
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-5">
+      <div
+        className="hb-fade-in fixed inset-0 bg-black/28 backdrop-blur-[10px]"
+        onClick={handleClose}
+        aria-hidden
+      />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirm-danger-title"
+        className="hb-dialog-in relative flex max-h-[90dvh] w-full max-w-[400px] flex-col overflow-hidden rounded-t-[28px] bg-white/[0.97] px-6 pt-3 pb-[max(1.75rem,calc(env(safe-area-inset-bottom,0px)+1.25rem))] shadow-[0_0_0_0.5px_rgba(0,0,0,0.06),0_28px_72px_-16px_rgba(0,0,0,0.28),0_10px_24px_-12px_rgba(0,0,0,0.12)] backdrop-blur-2xl sm:rounded-[26px] sm:p-7"
+      >
+        <div className="mb-4 flex justify-center sm:hidden" aria-hidden>
+          <span className="h-1 w-9 rounded-full bg-neutral-300/90" />
         </div>
-        <div className="p-4 overflow-y-auto overscroll-contain">
-          <p className="text-neutral-700 text-sm leading-relaxed whitespace-pre-line">{message}</p>
+
+        <button
+          type="button"
+          onClick={handleClose}
+          disabled={busy}
+          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-neutral-600 transition-colors hover:bg-[rgba(118,118,128,0.2)] hover:text-neutral-900 disabled:opacity-40 max-sm:right-3 max-sm:top-3 max-sm:min-h-[44px] max-sm:min-w-[44px]"
+          aria-label="Close"
+        >
+          <X className="h-4 w-4" strokeWidth={2.2} aria-hidden />
+        </button>
+
+        <div className="overflow-y-auto overscroll-contain">
+          <div className="flex flex-col items-center text-center">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-[14px] bg-error-bg text-error-fg">
+              <AlertTriangle className="h-6 w-6" strokeWidth={2} aria-hidden />
+            </div>
+            <h2
+              id="confirm-danger-title"
+              className="text-[19px] font-semibold leading-[1.28] tracking-[-0.02em] text-neutral-900 text-balance"
+            >
+              {title}
+            </h2>
+            <p className="mt-2 whitespace-pre-line text-[14.5px] leading-[1.48] text-neutral-600 text-pretty">
+              {message}
+            </p>
+          </div>
 
           {showInput && (
-            <div className="mt-4">
-              <label className="block text-sm font-medium text-neutral-700 mb-1">
+            <div className="mt-5">
+              <label className="mb-1.5 block text-[13px] font-medium text-neutral-700">
                 {inputPlaceholder}
               </label>
               <input
@@ -121,7 +142,7 @@ const ConfirmDangerModal = ({
                 value={promptValue}
                 onChange={(e) => { setPromptValue(e.target.value); setError('') }}
                 placeholder={inputPlaceholder}
-                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm"
+                className="w-full min-h-[42px] rounded-[12px] bg-[rgba(118,118,128,0.12)] px-3.5 py-2.5 text-[15px] text-neutral-900 outline-none transition focus:bg-white focus:ring-2 focus:ring-error/30"
                 onKeyDown={(e) => e.key === 'Enter' && isInputValid && (!needsTyped || isMatch) && handleConfirm()}
                 autoFocus
               />
@@ -129,45 +150,48 @@ const ConfirmDangerModal = ({
           )}
 
           {needsTyped && (
-            <div className="mt-4">
-              <label className="block text-sm font-medium text-neutral-700 mb-1">
-                Type <span className="font-bold text-error-fg">{requireTypedText}</span> to confirm:
+            <div className="mt-5">
+              <label className="mb-1.5 block text-[13px] font-medium text-neutral-700">
+                Type <span className="font-semibold text-error-fg">{requireTypedText}</span> to confirm
               </label>
               <input
                 type="text"
                 value={typedText}
                 onChange={(e) => { setTypedText(e.target.value); setError('') }}
-                placeholder={`Type ${requireTypedText} here`}
-                className="w-full px-3 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm"
+                placeholder={`Type ${requireTypedText}`}
+                className="w-full min-h-[42px] rounded-[12px] bg-[rgba(118,118,128,0.12)] px-3.5 py-2.5 text-[15px] text-neutral-900 outline-none transition focus:bg-white focus:ring-2 focus:ring-error/30"
                 onKeyDown={(e) => e.key === 'Enter' && isMatch && isInputValid && handleConfirm()}
               />
-              {error && <p className="mt-1 text-sm text-error-fg">{error}</p>}
             </div>
           )}
 
-          {error && !needsTyped && <p role="alert" className="mt-2 text-sm text-error-fg">{error}</p>}
+          {error && (
+            <p role="alert" className="mt-3 rounded-[10px] bg-error-bg px-3 py-2 text-center text-[13px] font-medium text-error-fg">
+              {error}
+            </p>
+          )}
+        </div>
 
-          <div className="flex gap-3 mt-4">
-            <button
-              type="button"
-              onClick={handleConfirm}
-              disabled={busy || (needsTyped && !isMatch) || (showInput && !isInputValid)}
-              aria-busy={busy || undefined}
-              data-testid="confirm-danger-confirm"
-              className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-error text-white rounded-lg hover:bg-red-700 font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-ui"
-            >
-              {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-              {busy ? 'Working…' : confirmLabel}
-            </button>
-            <button
-              type="button"
-              onClick={handleClose}
-              disabled={busy}
-              className="flex-1 px-4 py-2.5 bg-neutral-200 text-neutral-700 rounded-lg hover:bg-neutral-300 font-medium transition-colors disabled:opacity-50"
-            >
-              Cancel
-            </button>
-          </div>
+        <div className="mt-6 flex flex-col-reverse gap-2.5 sm:flex-row">
+          <button
+            type="button"
+            onClick={handleClose}
+            disabled={busy}
+            className="flex min-h-[46px] flex-1 items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] px-5 text-[15px] font-semibold tracking-[-0.01em] text-neutral-900 transition-colors hover:bg-[rgba(118,118,128,0.2)] disabled:opacity-50"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onClick={handleConfirm}
+            disabled={busy || (needsTyped && !isMatch) || (showInput && !isInputValid)}
+            aria-busy={busy || undefined}
+            data-testid="confirm-danger-confirm"
+            className="flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-full bg-error px-5 text-[15px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-[#E03127] disabled:cursor-not-allowed disabled:opacity-45"
+          >
+            {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+            {busy ? 'Working…' : confirmLabel}
+          </button>
         </div>
       </div>
     </div>

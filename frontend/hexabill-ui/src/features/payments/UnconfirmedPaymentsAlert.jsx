@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Alert from '../../components/ui/Alert'
 
-const RETRY_BUTTON = 'min-h-[36px] rounded-sm border border-neutral-300 bg-white px-3 text-sm font-medium text-neutral-900 hover:bg-neutral-50 disabled:opacity-50'
+const RETRY_BUTTON = 'min-h-[36px] rounded-full bg-white px-3.5 text-[13px] font-medium text-neutral-900 ring-1 ring-inset ring-black/[0.1] transition-colors hover:bg-neutral-50 disabled:opacity-50'
 
 /**
  * Unconfirmed payments (UX-A06). One neutral warning block however many payments are waiting.
