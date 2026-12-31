@@ -1230,15 +1230,15 @@ const PaymentsPage = () => {
             />
 
             <Select
-              label="Invoice/Sale (Optional - if not selecting customer)"
+              label="Invoice (optional)"
               options={[
-                { value: '', label: 'Select Invoice' },
+                { value: '', label: 'Unallocated (general payment)' },
                 // PERFORMANCE FIX: Only show outstanding invoices (loads dynamically when customer selected)
                 // Removed fallback to sales list (which was loaded unnecessarily on page load)
                 ...(selectedCustomerId && outstandingInvoices.length > 0
                   ? outstandingInvoices.map(inv => ({
                       value: inv.id,
-                      label: `${inv.invoiceNo} - Balance: ${money(inv.balanceAmount)} ${inv.daysOverdue > 0 ? `(${inv.daysOverdue} days overdue)` : ''}`
+                      label: `Invoice ${inv.invoiceNo} · ${money(inv.balanceAmount)} due${inv.daysOverdue > 0 ? ` (${inv.daysOverdue}d overdue)` : ''}`
                     }))
                   : [])
               ]}
@@ -1292,28 +1292,31 @@ const PaymentsPage = () => {
             {/* Auto-fill amount from selected invoice */}
             {selectedSaleId && outstandingInvoices.length > 0 && (
               <div className="md:col-span-2">
-                <div className="bg-primary-50 border border-primary-200 rounded-lg p-4">
-                  <p className="text-sm font-medium text-primary-900 mb-2">Selected Invoice Details:</p>
+                <div className="rounded-[14px] bg-[#F5F5F7] p-4 ring-1 ring-inset ring-black/[0.04]">
                   {(() => {
                     const selectedInv = outstandingInvoices.find(inv => inv.id === parseInt(selectedSaleId))
                     if (selectedInv) {
                       return (
-                        <div className="space-y-1 text-sm">
-                          <p><span className="font-medium">Invoice:</span> {selectedInv.invoiceNo}</p>
-                          <p><span className="font-medium">Total:</span> {money(selectedInv.grandTotal)}</p>
-                          <p><span className="font-medium">Paid:</span> {money(selectedInv.paidAmount)}</p>
-                          <p className="font-semibold text-text-primary">
-                            <span className="font-medium">Balance due:</span> {money(selectedInv.balanceAmount)}
+                        <div className="space-y-1.5 text-[13.5px]">
+                          <div className="flex items-center justify-between">
+                            <span className="font-semibold text-neutral-900">Invoice {selectedInv.invoiceNo}</span>
                             {selectedInv.daysOverdue > 0 && (
-                              <span className="ml-2 text-error-fg">({selectedInv.daysOverdue} days overdue)</span>
+                              <span className="rounded-full bg-error-bg px-2.5 py-0.5 text-[12px] font-semibold text-error-fg">
+                                {selectedInv.daysOverdue}d overdue
+                              </span>
                             )}
-                          </p>
+                          </div>
+                          <div className="flex flex-wrap gap-x-5 gap-y-1 text-neutral-600 tabular-nums">
+                            <span>Total <strong className="font-medium text-neutral-900">{money(selectedInv.grandTotal)}</strong></span>
+                            <span>Paid <strong className={`font-medium ${Number(selectedInv.paidAmount) > 0 ? 'text-success-fg' : 'text-neutral-500'}`}>{money(selectedInv.paidAmount)}</strong></span>
+                            <span>Due <strong className="font-semibold text-neutral-900">{money(selectedInv.balanceAmount)}</strong></span>
+                          </div>
                           <button
                             type="button"
                             onClick={() => setValue('amount', selectedInv.balanceAmount)}
-                            className="mt-2 text-xs text-primary-600 hover:text-primary-800 underline"
+                            className="mt-1 text-[13px] font-medium text-primary-600 hover:underline"
                           >
-                            Fill Full Balance Amount
+                            Fill full balance ({money(selectedInv.balanceAmount)})
                           </button>
                         </div>
                       )

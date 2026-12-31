@@ -5214,19 +5214,43 @@ const PaymentEntryModal = ({
     }
   }, [selectedSaleId, customer, allAvailableInvoices, setValue, isOpen])
 
+  const selectedInv = selectedSaleId
+    ? allAvailableInvoices.find((inv) => inv.id === parseInt(selectedSaleId, 10))
+    : null
+  const amountNumber = Number(watchedAmount)
+  const validAmount = Number.isFinite(amountNumber) && amountNumber > 0
+  const methodKey = String(watchedMethod || 'CASH').toUpperCase()
+  const refPlaceholder = methodKey === 'CHEQUE'
+    ? 'Cheque number and bank'
+    : methodKey === 'ONLINE'
+      ? 'Transfer reference or transaction ID'
+      : 'Optional note'
+  const totalOutstanding = outstandingInvoices.reduce((s, inv) => s + (Number(inv.balanceAmount) || 0), 0)
+  const invoiceRemaining = selectedInv && selectedInv.balanceAmount > 0 && validAmount
+    ? Math.round((Number(selectedInv.balanceAmount) - amountNumber) * 100) / 100
+    : null
+
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={`Add Payment for Customer – ${customer?.name || ''}`}
-      size="lg"
+      title={payAllOutstandingMode ? 'Pay all outstanding' : 'Record payment'}
+      subtitle={customer?.name || 'Customer'}
+      size="md"
     >
       {unconfirmedPayment && (
-        <div role="alert" className="mb-4 p-3 rounded border border-neutral-200 bg-white text-sm text-neutral-800">
-          {loading
-            ? `Waiting for confirmation of ${formatCurrency(unconfirmedPayment.request.amount)}.`
-            : `Payment confirmation was not received for ${formatCurrency(unconfirmedPayment.request.amount)}. Retry the previous payment to confirm its result.`}
-          <button type="button" disabled={loading} onClick={onRetryPayment} className="mt-2 block min-h-[44px] px-3 rounded bg-warning-fg text-white disabled:opacity-50">
+        <div role="alert" className="mb-4 rounded-[14px] bg-warning-bg p-3.5 text-[13.5px] leading-[1.45] text-neutral-800 ring-1 ring-inset ring-warning-border">
+          <p>
+            {loading
+              ? `Waiting for confirmation of ${formatCurrency(unconfirmedPayment.request.amount)}.`
+              : `Confirmation was not received for ${formatCurrency(unconfirmedPayment.request.amount)}. Retry it before recording another payment.`}
+          </p>
+          <button
+            type="button"
+            disabled={loading}
+            onClick={onRetryPayment}
+            className="mt-2.5 inline-flex min-h-[38px] items-center rounded-full bg-warning-fg px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#964300] disabled:opacity-50"
+          >
             Retry previous payment
           </button>
         </div>
@@ -5234,24 +5258,85 @@ const PaymentEntryModal = ({
       <form onSubmit={handleSubmit((data) => {
         onSubmit(data)
       }, (errors) => {
-        console.log('Payment form validation errors:', errors)
         const errorMessages = Object.values(errors).map(e => e?.message).filter(Boolean)
         if (errorMessages.length > 0) {
           toast.error(errorMessages[0] || 'Please fix the form errors before submitting')
         }
       })} className="space-y-4">
         {payAllOutstandingMode && (
-          <div className="col-span-2 p-4 bg-white border border-neutral-200 rounded-sm">
-            <p className="text-sm font-medium text-emerald-800 flex items-center gap-2">
-              <Wallet className="h-4 w-4" />
-              Pay All Outstanding
-            </p>
-            <p className="text-sm text-success-fg mt-1">
-              Payment will be allocated across {outstandingInvoices.length} invoice(s) — Total: {formatCurrency(outstandingInvoices.reduce((s, inv) => s + (Number(inv.balanceAmount) || 0), 0))}
-            </p>
+          <div className="flex items-center justify-between gap-3 rounded-[14px] bg-[#F5F5F7] px-4 py-3.5 ring-1 ring-inset ring-black/[0.04]">
+            <div className="min-w-0">
+              <p className="flex items-center gap-1.5 text-[13.5px] font-semibold text-neutral-900">
+                <Wallet className="h-4 w-4 text-primary-600" aria-hidden />
+                {outstandingInvoices.length} unpaid invoice{outstandingInvoices.length === 1 ? '' : 's'}
+              </p>
+              <p className="mt-0.5 text-[13px] text-neutral-500">Applied oldest first</p>
+            </div>
+            <span className="shrink-0 text-[17px] font-semibold tracking-[-0.015em] text-neutral-900 tabular-nums">
+              {formatCurrency(totalOutstanding)}
+            </span>
           </div>
         )}
-        <div className="grid grid-cols-2 gap-4">
+
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          {!payAllOutstandingMode && (
+            <div className="sm:col-span-2">
+              <Select
+                label="Invoice (optional)"
+                options={[
+                  { value: '', label: 'Unallocated (general payment)' },
+                  ...allAvailableInvoices.map(inv => ({
+                    value: inv.id,
+                    label: inv.balanceAmount > 0
+                      ? `Invoice ${inv.invoiceNo} · ${formatCurrency(inv.balanceAmount)} due`
+                      : `Invoice ${inv.invoiceNo} · Paid`
+                  }))
+                ]}
+                error={errors.saleId?.message}
+                {...register('saleId')}
+              />
+            </div>
+          )}
+
+          <div>
+            <Input
+              label="Amount"
+              type="number"
+              step="0.01"
+              inputMode="decimal"
+              placeholder="0.00"
+              required
+              className="font-semibold tabular-nums"
+              error={errors.amount?.message}
+              {...register('amount', {
+                required: 'Enter an amount received',
+                min: { value: 0.01, message: 'Amount must be greater than 0' }
+              })}
+            />
+            {!payAllOutstandingMode && selectedInv && selectedInv.balanceAmount > 0 && Math.abs((amountNumber || 0) - Number(selectedInv.balanceAmount)) > 0.005 && (
+              <button
+                type="button"
+                onClick={() => setValue('amount', selectedInv.balanceAmount, { shouldValidate: true })}
+                className="mt-1 text-[12.5px] font-medium text-primary-600 hover:underline"
+              >
+                Fill full balance ({formatCurrency(selectedInv.balanceAmount)})
+              </button>
+            )}
+          </div>
+
+          <Select
+            label="Method"
+            options={[
+              { value: 'CASH', label: 'Cash' },
+              { value: 'CHEQUE', label: 'Cheque' },
+              { value: 'ONLINE', label: 'Bank transfer' },
+              { value: 'CREDIT', label: 'Credit' }
+            ]}
+            required
+            error={errors.method?.message || errors.mode?.message}
+            {...register('method', { required: 'Select a payment method' })}
+          />
+
           <Input
             label="Date"
             type="date"
@@ -5261,51 +5346,30 @@ const PaymentEntryModal = ({
             {...register('paymentDate', { required: 'Date is required' })}
           />
 
-          {!payAllOutstandingMode && (
-            <Select
-              label="Invoice Number (Optional)"
-              options={[
-                { value: '', label: '-- No Invoice (General Payment) --' },
-                ...allAvailableInvoices.map(inv => ({
-                  value: inv.id,
-                  label: `${inv.invoiceNo} - ${formatCurrency(inv.grandTotal)} - ${inv.balanceAmount > 0 ? `Balance: ${formatCurrency(inv.balanceAmount)}` : 'Paid'}`
-                }))
-              ]}
-              error={errors.saleId?.message}
-              {...register('saleId')}
-            />
-          )}
-
           <Input
-            label="Amount"
-            type="number"
-            step="0.01"
-            placeholder="0.00"
-            required
-            error={errors.amount?.message}
-            {...register('amount', {
-              required: 'Amount is required',
-              min: { value: 0.01, message: 'Amount must be greater than 0' }
-            })}
+            label={methodKey === 'CHEQUE' || methodKey === 'ONLINE' ? 'Reference' : 'Reference or note'}
+            placeholder={refPlaceholder}
+            error={errors.ref?.message}
+            {...register('ref')}
           />
 
           {settlementShortfall > 0 && (
-            <div className="col-span-2 p-3 border border-neutral-200 bg-white rounded-sm space-y-2">
-              <p className="text-sm text-warning-fg">
-                Cash is {formatCurrency(settlementShortfall)} short of closing this invoice. An authorized adjustment can close the balance without inflating cash received.
+            <div className="rounded-[14px] bg-warning-bg/70 p-3.5 ring-1 ring-inset ring-warning-border sm:col-span-2 space-y-2.5">
+              <p className="text-[13.5px] leading-[1.45] text-neutral-800">
+                Cash is <strong className="font-semibold tabular-nums">{formatCurrency(settlementShortfall)}</strong> short of closing this invoice. You can record an authorized adjustment instead of counting it as cash.
               </p>
-              <label className="flex items-start gap-2 text-sm text-warning-fg cursor-pointer">
+              <label className="flex cursor-pointer items-start gap-2 text-[13.5px] font-medium text-neutral-900">
                 <input
                   type="checkbox"
-                  className="mt-1"
+                  className="mt-0.5"
                   {...register('applySettlementAdjustment')}
                   disabled={loading}
                 />
-                <span>Close invoice with authorized adjustment of {formatCurrency(settlementShortfall)}</span>
+                <span>Close invoice with {formatCurrency(settlementShortfall)} adjustment</span>
               </label>
               <Input
                 label="Adjustment reason"
-                placeholder="Required when using settlement adjustment"
+                placeholder="Short reason (min 3 characters)"
                 error={errors.settlementAdjustmentReason?.message}
                 {...register('settlementAdjustmentReason', {
                   validate: (value, formValues) => {
@@ -5318,127 +5382,95 @@ const PaymentEntryModal = ({
               />
             </div>
           )}
-
-          <Select
-            label="Payment Mode"
-            options={[
-              { value: 'CASH', label: 'Cash' },
-              { value: 'CHEQUE', label: 'Cheque' },
-              { value: 'ONLINE', label: 'Online Transfer' },
-              { value: 'CREDIT', label: 'Credit' }
-            ]}
-            required
-            error={errors.method?.message || errors.mode?.message}
-            {...register('method', { required: 'Payment method is required' })}
-          />
-
-          <div className="col-span-2">
-            <Input
-              label="Reference / Remarks"
-              placeholder="Cheque number, transaction reference, notes..."
-              error={errors.ref?.message}
-              {...register('ref')}
-            />
-          </div>
         </div>
 
-        {!payAllOutstandingMode && selectedSaleId && (
-          <div className={`border rounded-lg p-4 ${allAvailableInvoices.find(inv => inv.id === parseInt(selectedSaleId))?.isOutstanding
- ? 'bg-primary-50 border-primary-200'
- : 'bg-neutral-50 border-neutral-200'
-            }`}>
-            <p className="text-sm font-medium mb-2 flex items-center gap-2">
-              <FileText className="h-4 w-4" />
-              <span className={allAvailableInvoices.find(inv => inv.id === parseInt(selectedSaleId))?.isOutstanding ? 'text-primary-900' : 'text-neutral-700'}>
-                Selected Invoice Details:
+        {!payAllOutstandingMode && selectedInv && (
+          <div className="rounded-[16px] bg-[#F5F5F7] p-4 ring-1 ring-inset ring-black/[0.04]">
+            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-black/[0.06]">
+              <p className="flex items-center gap-1.5 text-[13.5px] font-semibold text-neutral-900">
+                <FileText className="h-4 w-4 text-neutral-500" aria-hidden />
+                Invoice {selectedInv.invoiceNo}
+              </p>
+              <span className="text-[13px] text-neutral-500">
+                {selectedInv.invoiceDate ? new Date(selectedInv.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
               </span>
-            </p>
-            {(() => {
-              const selectedInv = allAvailableInvoices.find(inv => inv.id === parseInt(selectedSaleId))
-              if (selectedInv) {
-                return (
-                  <div className="space-y-2 text-sm">
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <span className="font-medium text-neutral-600">Invoice No:</span>
-                        <span className="ml-2 font-semibold">{selectedInv.invoiceNo}</span>
-                      </div>
-                      <div>
-                        <span className="font-medium text-neutral-600">Date:</span>
-                        <span className="ml-2">{new Date(selectedInv.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-                      </div>
-                      <div>
-                        <span className="font-medium text-neutral-600">Total Amount:</span>
-                        <span className="ml-2 font-semibold">{formatCurrency(selectedInv.grandTotal)}</span>
-                      </div>
-                      <div>
-                        <span className="font-medium text-neutral-600">Paid:</span>
-                        <span className="ml-2 font-semibold text-success-fg">{formatCurrency(selectedInv.paidAmount)}</span>
-                      </div>
-                    </div>
-                    {selectedInv.balanceAmount > 0 ? (
-                      <div className="pt-2 border-t border-primary-300">
-                        <p className="text-text-primary font-bold text-base">
-                          Balance due: {formatCurrency(selectedInv.balanceAmount)}
-                        </p>
-                        <p className="text-xs text-neutral-600 mt-1">
-                          Payment will be allocated to this invoice
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="pt-2 border-t border-neutral-300">
-                        <p className="text-success-fg font-semibold">
-                          Invoice is fully paid
-                        </p>
-                        <p className="text-xs text-neutral-600 mt-1">
-                          This payment will be recorded as a general payment (not allocated to invoice)
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                )
-              }
-              return null
-            })()}
+            </div>
+            <div className="mt-2.5 space-y-1.5 text-[13.5px]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-neutral-500">Total</span>
+                <span className="font-medium text-neutral-900 tabular-nums">{formatCurrency(selectedInv.grandTotal)}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-neutral-500">Paid</span>
+                <span className={`font-medium tabular-nums ${Number(selectedInv.paidAmount) > 0 ? 'text-success-fg' : 'text-neutral-500'}`}>
+                  {formatCurrency(selectedInv.paidAmount)}
+                </span>
+              </div>
+            </div>
+            {selectedInv.balanceAmount > 0 ? (
+              <div className="mt-3 pt-2.5 border-t border-black/[0.06]">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-[13.5px] font-medium text-neutral-600">Balance due</span>
+                  <span className="text-[17px] font-semibold tracking-[-0.015em] text-neutral-900 tabular-nums">
+                    {formatCurrency(selectedInv.balanceAmount)}
+                  </span>
+                </div>
+                <p className={`mt-1 text-[13px] font-medium ${
+                  invoiceRemaining === 0
+                    ? 'text-success-fg'
+                    : invoiceRemaining != null && invoiceRemaining < 0
+                      ? 'text-warning-fg'
+                      : 'text-neutral-500'
+                }`}>
+                  {invoiceRemaining === 0
+                    ? 'Clears this invoice in full'
+                    : invoiceRemaining != null && invoiceRemaining > 0
+                      ? `Remaining after payment: ${formatCurrency(invoiceRemaining)}`
+                      : invoiceRemaining != null && invoiceRemaining < 0
+                        ? `${formatCurrency(Math.abs(invoiceRemaining))} excess will be added as customer credit`
+                        : 'Applied directly to this invoice'}
+                </p>
+              </div>
+            ) : (
+              <div className="mt-3 pt-2.5 border-t border-black/[0.06]">
+                <p className="text-[13.5px] font-semibold text-success-fg">Already paid in full</p>
+                <p className="mt-0.5 text-[13px] text-neutral-500">
+                  Any new payment will be saved as unallocated customer credit.
+                </p>
+              </div>
+            )}
           </div>
         )}
 
         {!payAllOutstandingMode && !selectedSaleId && (
-          <div className="bg-white border border-neutral-200 rounded-sm p-4">
-            <p className="text-sm text-yellow-800 flex flex-col sm:flex-row sm:items-center gap-2">
-              <span className="font-medium shrink-0">General Payment:</span>
-              <span>This payment will not be allocated to any specific invoice. You can select an invoice above to allocate the payment.</span>
-            </p>
+          <div className="rounded-[14px] bg-[#F5F5F7] px-4 py-3 text-[13px] leading-[1.45] text-neutral-600 ring-1 ring-inset ring-black/[0.04]">
+            <span className="font-semibold text-neutral-900">Unallocated payment.</span>{' '}
+            Not linked to a specific invoice — pick an invoice above to apply it directly.
           </div>
         )}
 
-        <div className="flex justify-end space-x-3 pt-4">
+        <div className="flex flex-col-reverse gap-2.5 pt-2 sm:flex-row sm:justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 border border-neutral-300 rounded-md text-neutral-700 hover:bg-neutral-50"
+            className="flex min-h-[44px] items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] px-5 text-[15px] font-semibold text-neutral-900 transition-colors hover:bg-[rgba(118,118,128,0.2)]"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={loading}
-            className="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors active:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2"
-            style={{
-              pointerEvents: loading ? 'none' : 'auto',
-              cursor: loading ? 'not-allowed' : 'pointer',
-              position: 'relative',
-              zIndex: 10,
-              minWidth: '140px'
-            }}
+            className="flex min-h-[44px] items-center justify-center rounded-full bg-primary-600 px-6 text-[15px] font-semibold tracking-[-0.01em] text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? (
-              <span className="flex items-center">
-                <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
-                Saving...
+              <span className="flex items-center gap-2">
+                <RefreshCw className="h-4 w-4 animate-spin" aria-hidden />
+                Saving…
               </span>
+            ) : validAmount ? (
+              `Record ${formatCurrency(amountNumber)}`
             ) : (
-              'Save Payment'
+              'Record payment'
             )}
           </button>
         </div>

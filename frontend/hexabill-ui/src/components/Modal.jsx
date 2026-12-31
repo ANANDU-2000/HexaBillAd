@@ -5,6 +5,7 @@ const Modal = ({
   isOpen,
   onClose,
   title,
+  subtitle,
   children,
   size = 'md',
   showCloseButton = true,
@@ -134,11 +135,18 @@ const Modal = ({
           )}
           {/* Header */}
           {(title || showCloseButton || allowFullscreen) && (
-            <div className="flex items-center justify-between gap-3 px-6 pb-3.5 pt-4 md:pt-5 border-b border-black/[0.06] shrink-0">
+            <div className="flex items-start justify-between gap-3 px-6 pb-3.5 pt-4 md:pt-5 border-b border-black/[0.06] shrink-0">
               {title && (
-                <h2 id={titleId} className="min-w-0 truncate text-[17px] font-semibold leading-[1.3] tracking-[-0.018em] text-neutral-900 md:text-[18px]">
-                  {title}
-                </h2>
+                <div className="min-w-0 flex-1">
+                  <h2 id={titleId} className="truncate text-[17px] font-semibold leading-[1.28] tracking-[-0.018em] text-neutral-900 md:text-[18px]">
+                    {title}
+                  </h2>
+                  {subtitle && (
+                    <p className="mt-0.5 truncate text-[13.5px] font-normal leading-[1.35] text-neutral-500">
+                      {subtitle}
+                    </p>
+                  )}
+                </div>
               )}
               <div className="flex items-center gap-2 shrink-0">
                 {allowFullscreen && (

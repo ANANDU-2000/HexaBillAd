@@ -202,56 +202,46 @@ export default function EditPaymentModal ({
     <Modal
       isOpen={isOpen}
       onClose={() => { if (!saving) onClose?.() }}
-      title={`${isVoided ? 'Edit cancelled payment' : 'Edit payment'} – ${payment.customerName || payment.customer?.name || 'Customer'}`}
-      size="lg"
+      title={isVoided ? 'Edit cancelled payment' : 'Edit payment'}
+      subtitle={payment.customerName || payment.customer?.name || 'Customer'}
+      size="md"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {isVoided && (
-          <div role="status" className="rounded-lg border border-warning-border bg-warning-bg px-3 py-2 text-sm text-warning-fg">
-            This payment is cancelled. Saving will restore it with the status you choose and recalculate its invoice. The change is recorded in the audit log.
+          <div role="status" className="rounded-[14px] bg-warning-bg px-3.5 py-2.5 text-[13.5px] leading-[1.45] text-neutral-800 ring-1 ring-inset ring-warning-border">
+            This payment is cancelled. Saving restores it with the status below and recalculates its invoice. Recorded in the audit log.
           </div>
         )}
         {isLegacyLinked && (
-          <div className="rounded-lg border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm text-neutral-700">
-            Linked to Invoice #{legacyInvoiceNo} (Starplus). The historical Starplus bill stays read-only.
+          <div className="rounded-[14px] bg-[#F5F5F7] px-3.5 py-2.5 text-[13.5px] text-neutral-700 ring-1 ring-inset ring-black/[0.04]">
+            Linked to Invoice #{legacyInvoiceNo} (Starplus). The historical bill stays read-only.
           </div>
         )}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-sm font-medium text-neutral-700 mb-1">Date *</label>
-            <input aria-label="Date"
-              type="date"
-              required
-              max={localDateString(new Date())}
-              value={form.paymentDate}
-              onChange={(e) => setForm((f) => ({ ...f, paymentDate: e.target.value }))}
-              className="w-full min-h-[44px] border border-neutral-300 rounded-lg px-3 py-2.5"
-              disabled={saving}
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <Select
+              label="Invoice (optional)"
+              value={form.saleId}
+              onChange={(e) => setForm((f) => ({ ...f, saleId: e.target.value }))}
+              disabled={saving || isLegacyLinked}
+              options={[
+                isLegacyLinked
+                  ? { value: '', label: `Invoice #${legacyInvoiceNo} (Starplus) — read-only` }
+                  : { value: '', label: 'Unallocated (general payment)' },
+                ...invoices.map((inv) => ({
+                  value: String(inv.id),
+                  label: inv.balanceAmount > 0.005
+                    ? `Invoice ${inv.invoiceNo} · ${money(inv.balanceAmount)} due`
+                    : `Invoice ${inv.invoiceNo} · Paid`
+                })),
+              ]}
             />
           </div>
 
-          <Select
-            label="Linked invoice (optional)"
-            value={form.saleId}
-            onChange={(e) => setForm((f) => ({ ...f, saleId: e.target.value }))}
-            disabled={saving || isLegacyLinked}
-            options={[
-              isLegacyLinked
-                ? { value: '', label: `Invoice #${legacyInvoiceNo} (Starplus) — read-only` }
-                : { value: '', label: '-- No Invoice (General Payment) --' },
-              ...invoices.map((inv) => ({
-                value: String(inv.id),
-                label: inv.invoiceNo,
-                meta: money(inv.grandTotal),
-                hint: inv.balanceAmount > 0.005 ? `Balance: ${money(inv.balanceAmount)}` : 'Paid',
-                hintClassName: inv.balanceAmount > 0.005 ? 'text-red-600' : 'text-green-700',
-              })),
-            ]}
-          />
-
           <div>
-            <label className="block text-sm font-medium text-neutral-700 mb-1">Amount *</label>
-            <input aria-label="Amount"
+            <label className="mb-1 block text-sm font-medium text-neutral-700">Amount *</label>
+            <input
+              aria-label="Amount"
               type="number"
               step="0.01"
               min="0.01"
@@ -259,78 +249,95 @@ export default function EditPaymentModal ({
               inputMode="decimal"
               value={form.amount}
               onChange={(e) => setForm((f) => ({ ...f, amount: e.target.value }))}
-              className="w-full min-h-[44px] border border-neutral-300 rounded-lg px-3 py-2.5"
+              className="min-h-[42px] w-full rounded-[10px] bg-[rgba(118,118,128,0.12)] px-3.5 py-2 font-semibold text-neutral-900 tabular-nums outline-none transition focus:bg-white focus:ring-2 focus:ring-primary-500/30"
               disabled={saving}
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-neutral-700 mb-1">Payment Mode *</label>
-            <select aria-label="Payment Mode"
+            <label className="mb-1 block text-sm font-medium text-neutral-700">Method *</label>
+            <select
+              aria-label="Method"
               value={form.mode}
               onChange={(e) => setForm((f) => ({ ...f, mode: e.target.value }))}
-              className="w-full min-h-[44px] border border-neutral-300 rounded-lg px-3 py-2.5"
+              className="min-h-[42px] w-full rounded-[10px] bg-[rgba(118,118,128,0.12)] px-3.5 py-2 text-neutral-900 outline-none transition focus:bg-white focus:ring-2 focus:ring-primary-500/30"
               disabled={saving}
             >
               {MODES.map((m) => (
-                <option key={m} value={m}>{m === 'ONLINE' ? 'Online Transfer' : m.charAt(0) + m.slice(1).toLowerCase()}</option>
+                <option key={m} value={m}>{m === 'ONLINE' ? 'Bank transfer' : m.charAt(0) + m.slice(1).toLowerCase()}</option>
               ))}
             </select>
           </div>
 
+          <div>
+            <label className="mb-1 block text-sm font-medium text-neutral-700">Date *</label>
+            <input
+              aria-label="Date"
+              type="date"
+              required
+              max={localDateString(new Date())}
+              value={form.paymentDate}
+              onChange={(e) => setForm((f) => ({ ...f, paymentDate: e.target.value }))}
+              className="min-h-[42px] w-full rounded-[10px] bg-[rgba(118,118,128,0.12)] px-3.5 py-2 text-neutral-900 outline-none transition focus:bg-white focus:ring-2 focus:ring-primary-500/30"
+              disabled={saving}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-neutral-700">Reference or note</label>
+            <input
+              aria-label="Reference or note"
+              type="text"
+              value={form.reference}
+              onChange={(e) => setForm((f) => ({ ...f, reference: e.target.value }))}
+              placeholder={form.mode === 'CHEQUE' ? 'Cheque number and bank' : form.mode === 'ONLINE' ? 'Transfer reference' : 'Optional note'}
+              className="min-h-[42px] w-full rounded-[10px] bg-[rgba(118,118,128,0.12)] px-3.5 py-2 text-neutral-900 outline-none transition focus:bg-white focus:ring-2 focus:ring-primary-500/30"
+              disabled={saving}
+            />
+          </div>
+
           {canSetStatus && (
-            <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-1">Money received?</label>
-              <select aria-label="Payment status"
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-sm font-medium text-neutral-700">Money received?</label>
+              <select
+                aria-label="Payment status"
                 value={form.status}
                 onChange={(e) => setForm((f) => ({ ...f, status: e.target.value }))}
-                className="w-full min-h-[44px] border border-neutral-300 rounded-lg px-3 py-2.5"
+                className="min-h-[42px] w-full rounded-[10px] bg-[rgba(118,118,128,0.12)] px-3.5 py-2 text-neutral-900 outline-none transition focus:bg-white focus:ring-2 focus:ring-primary-500/30"
                 disabled={saving}
               >
                 <option value="CLEARED">Yes, cleared</option>
                 <option value="PENDING">No, pending</option>
                 {currentStatus === 'RETURNED' && <option value="RETURNED">Returned / bounced</option>}
               </select>
-              <p className="mt-1 text-xs text-neutral-500">Cleared counts toward the bill. Pending does not.</p>
+              <p className="mt-1 text-[13px] text-neutral-500">Cleared counts toward the bill. Pending does not.</p>
             </div>
           )}
-
-          <div className="sm:col-span-2">
-            <label className="block text-sm font-medium text-neutral-700 mb-1">Reference / Remarks</label>
-            <input aria-label="Cheque number, transaction reference, notes"
-              type="text"
-              value={form.reference}
-              onChange={(e) => setForm((f) => ({ ...f, reference: e.target.value }))}
-              placeholder="Cheque number, transaction reference, notes..."
-              className="w-full min-h-[44px] border border-neutral-300 rounded-lg px-3 py-2.5"
-              disabled={saving}
-            />
-          </div>
         </div>
 
         {selectedInv ? (
-          <div className={`border rounded-lg p-3 text-sm ${selectedInv.isOutstanding ? 'bg-primary-50 border-primary-200' : 'bg-neutral-50 border-neutral-200'}`}>
-            <p className="font-medium">{selectedInv.invoiceNo}</p>
-            <p className="text-neutral-600 mt-0.5">
+          <div className="rounded-[14px] bg-[#F5F5F7] px-4 py-3 text-[13.5px] ring-1 ring-inset ring-black/[0.04]">
+            <p className="font-semibold text-neutral-900">Invoice {selectedInv.invoiceNo}</p>
+            <p className="mt-0.5 text-neutral-600 tabular-nums">
               Total {money(selectedInv.grandTotal)}
-              {selectedInv.balanceAmount > 0.005 ? ` · Balance ${money(selectedInv.balanceAmount)}` : ' · Paid'}
+              {selectedInv.balanceAmount > 0.005 ? ` · ${money(selectedInv.balanceAmount)} due` : ' · Paid'}
             </p>
           </div>
         ) : isLegacyLinked ? (
-          <div className="border border-neutral-200 bg-white rounded-sm p-3 text-sm text-neutral-800">
+          <div className="rounded-[14px] bg-[#F5F5F7] px-4 py-3 text-[13.5px] text-neutral-700 ring-1 ring-inset ring-black/[0.04]">
             This payment stays linked to Invoice #{legacyInvoiceNo} (Starplus).
           </div>
         ) : (
-          <div className="border border-neutral-200 bg-white rounded-sm p-3 text-sm text-neutral-800">
-            General payment — not linked to a specific invoice.
+          <div className="rounded-[14px] bg-[#F5F5F7] px-4 py-3 text-[13.5px] text-neutral-600 ring-1 ring-inset ring-black/[0.04]">
+            Unallocated payment — not linked to a specific invoice.
           </div>
         )}
 
-        <div className="sticky bottom-0 -mx-4 -mb-4 px-4 py-3 bg-white border-t border-neutral-100 flex flex-wrap gap-2 justify-end">
+        <div className="flex flex-col-reverse gap-2.5 pt-2 sm:flex-row sm:justify-end">
           <button
             type="button"
             onClick={() => { if (!saving) onClose?.() }}
-            className="px-4 min-h-[44px] border border-neutral-300 rounded-lg hover:bg-neutral-50 font-medium"
+            className="flex min-h-[44px] items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] px-5 text-[15px] font-semibold text-neutral-900 transition-colors hover:bg-[rgba(118,118,128,0.2)]"
             disabled={saving}
           >
             Cancel
@@ -338,9 +345,9 @@ export default function EditPaymentModal ({
           <button
             type="submit"
             disabled={saving}
-            className="px-4 min-h-[44px] bg-primary-600 text-white rounded-lg hover:bg-primary-700 disabled:opacity-50 font-medium"
+            className="flex min-h-[44px] items-center justify-center rounded-full bg-primary-600 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-primary-700 disabled:opacity-50"
           >
-            {saving ? 'Saving...' : isVoided ? 'Restore and save' : 'Save payment'}
+            {saving ? 'Saving…' : isVoided ? 'Restore and save' : 'Save payment'}
           </button>
         </div>
       </form>

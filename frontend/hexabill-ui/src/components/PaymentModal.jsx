@@ -1,6 +1,7 @@
 import { playSound } from '../utils/sounds'
 import { useState, useEffect, useRef, useMemo } from 'react'
-import { X, Wallet, DollarSign, Calendar, FileText, AlertTriangle, CheckCircle } from 'lucide-react'
+import { AlertTriangle, CheckCircle } from 'lucide-react'
+import Modal from './Modal'
 import toast from 'react-hot-toast'
 import { paymentsAPI, salesAPI, subscriptionAPI } from '../services'
 import ConfirmDangerModal from './ConfirmDangerModal'
@@ -378,68 +379,83 @@ const PaymentModal = ({ isOpen, onClose, invoiceId, customerId, onPaymentSuccess
 
   if (!isOpen) return null
 
+  const enteredAmount = Number(formData.amount)
+  const validEntered = Number.isFinite(enteredAmount) && enteredAmount > 0
+  const invRemaining = invoice && validEntered
+    ? Math.round((Number(invoice.outstandingAmount || 0) - enteredAmount) * 100) / 100
+    : null
+  const refPlaceholder = formData.mode === 'CHEQUE'
+    ? 'Cheque number and bank'
+    : formData.mode === 'ONLINE'
+      ? 'Transfer reference or transaction ID'
+      : 'Optional note'
+
   return (
   <>
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg shadow-sm max-w-md w-full max-h-[90vh] max-h-[90dvh] overflow-y-auto overscroll-contain" role="dialog" aria-modal="true">
-        {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b">
-          <div className="flex items-center gap-2">
-            <Wallet className="w-5 h-5 text-success-fg" />
-            <h2 className="text-xl font-semibold">
-              {invoiceId ? 'Make Payment' : 'Add Balance Adjustment'}
-            </h2>
-          </div>
-          <button
-            onClick={onClose}
-            className="text-slate-500 hover:text-neutral-600 transition-colors min-h-[44px] min-w-[44px] -mr-2 -my-2 flex items-center justify-center"
-            disabled={loading}
-            aria-label="Close"
-          >
-            <X className="w-5 h-5" />
+    <Modal
+      isOpen={isOpen}
+      onClose={() => { if (!loading) onClose() }}
+      title={invoiceId ? 'Record payment' : 'Balance adjustment'}
+      subtitle={invoice?.invoiceNo ? `Invoice ${invoice.invoiceNo}` : undefined}
+      size="sm"
+      closeOnOverlayClick={!loading}
+    >
+      {paymentRecoveryError && (
+        <p role="alert" className="mb-4 rounded-[10px] bg-error-bg px-3 py-2 text-[13.5px] font-medium text-error-fg">
+          {paymentRecoveryError}
+        </p>
+      )}
+      {unconfirmedPayment && (
+        <div role="status" className="mb-4 rounded-[14px] bg-warning-bg p-3.5 text-[13.5px] leading-[1.45] text-neutral-800 ring-1 ring-inset ring-warning-border">
+          <p>Previous payment of {money(unconfirmedPayment.request.amount)} is unconfirmed. Retry it to confirm before recording another.</p>
+          <button type="button" disabled={loading} onClick={() => doSubmitPayment(unconfirmedPayment)} className="mt-2.5 min-h-[38px] rounded-full bg-warning-fg px-4 text-[13px] font-semibold text-white hover:bg-[#964300] disabled:opacity-50">
+            Retry previous payment
           </button>
         </div>
+      )}
 
-        {paymentRecoveryError && <p role="alert" className="p-4 text-sm text-error-fg">{paymentRecoveryError}</p>}
-        {unconfirmedPayment && (
-          <div role="status" className="p-4 bg-warning-bg border-b border-warning-border text-sm text-warning-fg">
-            <p>Previous payment of {money(unconfirmedPayment.request.amount)} is unconfirmed. Retry it to confirm the result before recording another payment.</p>
-            <button type="button" disabled={loading} onClick={() => doSubmitPayment(unconfirmedPayment)} className="mt-2 min-h-[44px] px-3 border border-warning-border rounded-md font-medium">Retry previous payment</button>
-          </div>
-        )}
-        {/* Invoice Info */}
-        {invoice && (
-          <div className="p-6 bg-neutral-50 border-b">
-            <div className="space-y-2">
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-neutral-600">Invoice Number:</span>
-                <span className="font-medium">{invoice.invoiceNo}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-neutral-600">Total Amount:</span>
-                <span className="font-medium">{money(invoice.totalAmount)}</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-sm text-neutral-600">Paid So Far:</span>
-                <span className="font-medium text-primary-600">{money(invoice.paidAmount)}</span>
-              </div>
-              <div className="flex justify-between items-center pt-2 border-t">
-                <span className="text-sm font-semibold text-neutral-700">Outstanding:</span>
-                <span className="font-bold text-error-fg">{money(invoice.outstandingAmount)}</span>
-              </div>
+      {/* Invoice summary */}
+      {invoice && (
+        <div className="mb-4 rounded-[16px] bg-[#F5F5F7] p-4 ring-1 ring-inset ring-black/[0.04]">
+          <div className="space-y-1.5 text-[13.5px]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-neutral-500">Total</span>
+              <span className="font-medium text-neutral-900 tabular-nums">{money(invoice.totalAmount)}</span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-neutral-500">Paid</span>
+              <span className={`font-medium tabular-nums ${Number(invoice.paidAmount) > 0 ? 'text-success-fg' : 'text-neutral-500'}`}>
+                {money(invoice.paidAmount)}
+              </span>
             </div>
           </div>
-        )}
+          <div className="mt-2.5 border-t border-black/[0.06] pt-2.5">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="text-[13.5px] font-medium text-neutral-600">Balance due</span>
+              <span className="text-[17px] font-semibold tracking-[-0.015em] text-neutral-900 tabular-nums">
+                {money(invoice.outstandingAmount)}
+              </span>
+            </div>
+            {invRemaining != null && !settlementShortfall && (
+              <p className={`mt-1 text-[13px] font-medium ${invRemaining === 0 ? 'text-success-fg' : invRemaining < 0 ? 'text-warning-fg' : 'text-neutral-500'}`}>
+                {invRemaining === 0
+                  ? 'Clears this invoice in full'
+                  : invRemaining > 0
+                    ? `Remaining after payment: ${money(invRemaining)}`
+                    : `${money(Math.abs(invRemaining))} excess becomes customer credit`}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          {/* Amount */}
+      {/* Form */}
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <div>
-            <label className="block text-sm font-medium text-neutral-700 mb-2">
-              <DollarSign className="w-4 h-4 inline mr-1" />
-              Payment Amount *
-            </label>
-            <input aria-label="Number"
+            <label className="mb-1 block text-sm font-medium text-neutral-700">Amount *</label>
+            <input
+              aria-label="Amount"
               type="number"
               step="0.01"
               min="0.01"
@@ -447,188 +463,159 @@ const PaymentModal = ({ isOpen, onClose, invoiceId, customerId, onPaymentSuccess
               inputMode="decimal"
               value={formData.amount}
               onChange={(e) => setFormData(prev => ({ ...prev, amount: parseFloat(e.target.value) || 0 }))}
-              className="w-full px-4 py-2.5 min-h-[44px] border border-neutral-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+              className="min-h-[42px] w-full rounded-[10px] bg-[rgba(118,118,128,0.12)] px-3.5 py-2 font-semibold text-neutral-900 tabular-nums outline-none transition focus:bg-white focus:ring-2 focus:ring-primary-500/30"
               required
               disabled={loading}
             />
-            {invoice && (
-              <p className="mt-1 text-xs text-neutral-500">
-                Outstanding: {money(invoice.outstandingAmount)}
-                {formData.amount > (Number(invoice.outstandingAmount) || 0) + 0.01 && !settlementShortfall && (
-                  <span className="block mt-1 text-warning-fg font-medium">
-                    Excess will be added as customer credit
-                  </span>
-                )}
-              </p>
-            )}
-            {settlementAdjustmentsEnabled && settlementShortfall > 0 && (
-              <div className="mt-3 p-3 border border-neutral-200 bg-white rounded-sm space-y-2">
-                <p className="text-sm text-warning-fg">
-                  Cash is {money(settlementShortfall)} short of closing this invoice. You can record an authorized settlement adjustment (not counted as cash received).
-                </p>
-                <label className="flex items-start gap-2 text-sm text-warning-fg cursor-pointer">
-                  <input
-                    type="checkbox"
-                    className="mt-1"
-                    checked={applySettlementAdjustment}
-                    onChange={(e) => setApplySettlementAdjustment(e.target.checked)}
-                    disabled={loading}
-                  />
-                  <span>Close invoice with authorized adjustment of {money(settlementShortfall)}</span>
-                </label>
-                {applySettlementAdjustment && (
-                  <textarea
-                    className="w-full px-3 py-2 border border-warning-border rounded-lg text-sm min-h-[72px]"
-                    placeholder="Reason for adjustment (required)"
-                    value={settlementAdjustmentReason}
-                    onChange={(e) => setSettlementAdjustmentReason(e.target.value)}
-                    disabled={loading}
-                    maxLength={500}
-                  />
-                )}
-              </div>
-            )}
           </div>
 
-          {/* Payment Mode */}
           <div>
-            <label className="block text-sm font-medium text-neutral-700 mb-2">
-              Payment Mode *
-            </label>
-            <select aria-label="Payment Mode"
+            <label className="mb-1 block text-sm font-medium text-neutral-700">Method *</label>
+            <select
+              aria-label="Method"
               value={formData.mode}
               onChange={(e) => setFormData(prev => ({ ...prev, mode: e.target.value }))}
-              className="w-full px-4 py-2.5 min-h-[44px] border border-neutral-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+              className="min-h-[42px] w-full rounded-[10px] bg-[rgba(118,118,128,0.12)] px-3.5 py-2 text-neutral-900 outline-none transition focus:bg-white focus:ring-2 focus:ring-primary-500/30"
               required
               disabled={loading}
             >
               <option value="CASH">Cash</option>
               <option value="CHEQUE">Cheque</option>
-              <option value="ONLINE">Online Transfer</option>
+              <option value="ONLINE">Bank transfer</option>
               <option value="CREDIT">Credit</option>
             </select>
           </div>
 
-          {/* Reference - required for Cheque and Online Transfer */}
           <div>
-            <label className="block text-sm font-medium text-neutral-700 mb-2">
-              <FileText className="w-4 h-4 inline mr-1" />
-              Reference (Cheque No / Transaction ID) {(formData.mode === 'CHEQUE' || formData.mode === 'ONLINE') && <span className="text-red-500">*</span>}
-            </label>
+            <label className="mb-1 block text-sm font-medium text-neutral-700">Date *</label>
             <input
-              type="text"
-              value={formData.reference}
-              onChange={(e) => setFormData(prev => ({ ...prev, reference: e.target.value }))}
-              className="w-full px-4 py-2.5 min-h-[44px] border border-neutral-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
-              placeholder={(formData.mode === 'CHEQUE' || formData.mode === 'ONLINE') ? 'Required for Cheque/Bank Transfer' : 'Optional'}
-              maxLength={200}
-              disabled={loading}
-            />
-          </div>
-
-          {/* Payment Date */}
-          <div>
-            <label className="block text-sm font-medium text-neutral-700 mb-2">
-              <Calendar className="w-4 h-4 inline mr-1" />
-              Payment Date *
-            </label>
-            <input aria-label="Date"
+              aria-label="Date"
               type="date"
               value={formData.paymentDate}
               onChange={(e) => setFormData(prev => ({ ...prev, paymentDate: e.target.value }))}
-              className="w-full px-4 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+              className="min-h-[42px] w-full rounded-[10px] bg-[rgba(118,118,128,0.12)] px-3.5 py-2 text-neutral-900 outline-none transition focus:bg-white focus:ring-2 focus:ring-primary-500/30"
               required
               disabled={loading}
             />
           </div>
 
-          {/* Actions — sticky so they stay reachable when the form scrolls */}
-          <div className="sticky bottom-0 -mx-6 -mb-6 px-6 py-4 bg-white border-t border-neutral-100 flex gap-3">
-            {!showConfirmation ? (
-              // Initial form buttons
-              <>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="flex-1 px-4 py-2.5 min-h-[44px] border border-neutral-300 rounded-lg text-neutral-700 hover:bg-neutral-50 transition-colors"
-                  disabled={loading}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  ref={submitButtonRef}
-                  className="flex-1 px-4 py-2.5 min-h-[44px] bg-success text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-                  disabled={loading || formData.amount <= 0 || ((formData.mode === 'CHEQUE' || formData.mode === 'ONLINE') && !formData.reference?.trim())}
-                >
-                  {loading ? 'Processing...' : 'Continue'}
-                </button>
-              </>
-            ) : (
-              // Confirmation step buttons
-              <div className="w-full space-y-4">
-                <div className="p-4 bg-white border border-neutral-200 rounded-sm">
-                  <div className="flex items-center gap-2 text-yellow-800 mb-2">
-                    <AlertTriangle className="w-5 h-5" />
-                    <span className="font-semibold">Confirm Payment</span>
-                  </div>
-                  <p className="text-sm text-yellow-700">
-                    You are about to record <strong>{money(formData.amount)} cash received</strong>
-                    {applySettlementAdjustment && settlementShortfall > 0 && (
-                      <> plus <strong>{money(settlementShortfall)} authorized adjustment</strong> (applied {money((formData.amount || 0) + settlementShortfall)})</>
-                    )}
-                    {invoice && <> for invoice <strong>{invoice.invoiceNo}</strong></>}.
-                  </p>
-                  <p className="text-sm text-yellow-700 mt-2">
-                    Payment Mode: <strong>{formData.mode}</strong>
-                    {formData.mode === 'CHEQUE' && <span className="text-slate-700"> (Pending Clearance)</span>}
-                  </p>
-                  {invoice && formData.amount > (Number(invoice.outstandingAmount) || 0) + 0.01 && (
-                    <p className="text-sm text-warning-fg mt-2 font-medium">
-                      This payment exceeds outstanding by {money(formData.amount - (Number(invoice.outstandingAmount) || 0))}. The excess will be added as customer credit.
-                    </p>
-                  )}
-                  <p className="text-xs text-yellow-600 mt-2">
-                    This action cannot be easily undone. Please verify the details before confirming.
-                  </p>
-                </div>
-                <div className="flex gap-3">
-                  <button
-                    type="button"
-                    onClick={handleCancelConfirmation}
-                    className="flex-1 px-4 py-2.5 min-h-[44px] border border-neutral-300 rounded-lg text-neutral-700 hover:bg-neutral-50 transition-colors"
-                    disabled={loading}
-                  >
-                    ← Go Back
-                  </button>
-                  <button
-                    type="submit"
-                    ref={submitButtonRef}
-                    className="flex-1 px-4 py-2.5 min-h-[44px] bg-success text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                    disabled={loading}
-                  >
-                    {loading ? (
-                      <>Processing...</>
-                    ) : (
-                      <><CheckCircle className="w-4 h-4" /> Confirm Payment</>
-                    )}
-                  </button>
-                </div>
-              </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium text-neutral-700">
+              {formData.mode === 'CHEQUE' || formData.mode === 'ONLINE' ? 'Reference' : 'Reference or note'}
+              {(formData.mode === 'CHEQUE' || formData.mode === 'ONLINE') && <span className="ml-0.5 text-error-fg">*</span>}
+            </label>
+            <input
+              type="text"
+              value={formData.reference}
+              onChange={(e) => setFormData(prev => ({ ...prev, reference: e.target.value }))}
+              className="min-h-[42px] w-full rounded-[10px] bg-[rgba(118,118,128,0.12)] px-3.5 py-2 text-neutral-900 outline-none transition focus:bg-white focus:ring-2 focus:ring-primary-500/30"
+              placeholder={refPlaceholder}
+              maxLength={200}
+              disabled={loading}
+            />
+          </div>
+        </div>
+
+        {settlementAdjustmentsEnabled && settlementShortfall > 0 && (
+          <div className="space-y-2.5 rounded-[14px] bg-warning-bg/70 p-3.5 ring-1 ring-inset ring-warning-border">
+            <p className="text-[13.5px] leading-[1.45] text-neutral-800">
+              Cash is <strong className="font-semibold tabular-nums">{money(settlementShortfall)}</strong> short of closing this invoice. You can record an authorized adjustment (not counted as cash received).
+            </p>
+            <label className="flex cursor-pointer items-start gap-2 text-[13.5px] font-medium text-neutral-900">
+              <input
+                type="checkbox"
+                className="mt-0.5"
+                checked={applySettlementAdjustment}
+                onChange={(e) => setApplySettlementAdjustment(e.target.checked)}
+                disabled={loading}
+              />
+              <span>Close invoice with {money(settlementShortfall)} adjustment</span>
+            </label>
+            {applySettlementAdjustment && (
+              <textarea
+                className="min-h-[72px] w-full rounded-[10px] bg-white px-3 py-2 text-[14px] text-neutral-900 outline-none ring-1 ring-inset ring-warning-border focus:ring-2 focus:ring-warning-fg/40"
+                placeholder="Reason for adjustment (required)"
+                value={settlementAdjustmentReason}
+                onChange={(e) => setSettlementAdjustmentReason(e.target.value)}
+                disabled={loading}
+                maxLength={500}
+              />
             )}
           </div>
-        </form>
-      </div>
-    </div>
+        )}
+
+        {/* Actions */}
+        {!showConfirmation ? (
+          <div className="flex flex-col-reverse gap-2.5 pt-2 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex min-h-[44px] items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] px-5 text-[15px] font-semibold text-neutral-900 transition-colors hover:bg-[rgba(118,118,128,0.2)]"
+              disabled={loading}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              ref={submitButtonRef}
+              className="flex min-h-[44px] items-center justify-center rounded-full bg-primary-600 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
+              disabled={loading || formData.amount <= 0 || ((formData.mode === 'CHEQUE' || formData.mode === 'ONLINE') && !formData.reference?.trim())}
+            >
+              {loading ? 'Saving…' : 'Continue'}
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-3 pt-1">
+            <div className="rounded-[14px] bg-warning-bg/75 p-4 ring-1 ring-inset ring-warning-border">
+              <div className="mb-1.5 flex items-center gap-2 text-warning-fg">
+                <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
+                <span className="text-[14px] font-semibold">Confirm payment</span>
+              </div>
+              <p className="text-[13.5px] leading-[1.45] text-neutral-800">
+                Record <strong className="font-semibold tabular-nums">{money(formData.amount)}</strong>
+                {applySettlementAdjustment && settlementShortfall > 0 && (
+                  <> plus <strong className="font-semibold tabular-nums">{money(settlementShortfall)}</strong> adjustment</>
+                )}
+                {invoice && <> for invoice <strong className="font-semibold">{invoice.invoiceNo}</strong></>} via <strong className="font-semibold">{formData.mode === 'ONLINE' ? 'Bank transfer' : formData.mode.charAt(0) + formData.mode.slice(1).toLowerCase()}</strong>
+                {formData.mode === 'CHEQUE' && <span className="text-neutral-600"> (pending clearance)</span>}.
+              </p>
+              {invoice && formData.amount > (Number(invoice.outstandingAmount) || 0) + 0.01 && (
+                <p className="mt-1.5 text-[13px] font-medium text-warning-fg">
+                  Excess of {money(formData.amount - (Number(invoice.outstandingAmount) || 0))} will be added as customer credit.
+                </p>
+              )}
+            </div>
+            <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={handleCancelConfirmation}
+                className="flex min-h-[44px] items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] px-5 text-[15px] font-semibold text-neutral-900 transition-colors hover:bg-[rgba(118,118,128,0.2)]"
+                disabled={loading}
+              >
+                Back
+              </button>
+              <button
+                type="submit"
+                ref={submitButtonRef}
+                className="flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-primary-600 px-6 text-[15px] font-semibold text-white transition-colors hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={loading}
+              >
+                {loading ? 'Saving…' : <><CheckCircle className="h-4 w-4" aria-hidden /> Confirm payment</>}
+              </button>
+            </div>
+          </div>
+        )}
+      </form>
+    </Modal>
 
     {/* Duplicate payment warning — same amount + same day */}
     <ConfirmDangerModal
       isOpen={showDuplicateWarning}
       onClose={() => setShowDuplicateWarning(false)}
       onConfirm={handleConfirmDuplicate}
-      title="Possible Duplicate Payment"
+      title="Possible duplicate payment"
       message={`A payment of ${money(formData.amount)} was already recorded for this customer today. Record another payment anyway?`}
-      confirmLabel="Yes, Record Another"
+      confirmLabel="Record anyway"
     />
   </>
   )

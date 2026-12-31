@@ -517,11 +517,14 @@ button, a, select, input, textarea, [role="button"], [role="tab"] {
 [role="dialog"] button:focus:not(:focus-visible) { outline: none; box-shadow: none; }
 [role="dialog"] button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(0 102 204 / 0.32); }
 
-/* Number fields: no tiny spinner arrows on touch widths (they cover the digits and are hard to hit). */
+/* Number fields: no tiny spinner arrows on touch widths or inside dialogs (they crowd digits and hurt legibility). */
 @media (max-width: 1023px) {
   input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
   input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 }
+[role="dialog"] input[type="number"]::-webkit-inner-spin-button,
+[role="dialog"] input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+[role="dialog"] input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
 /*
  * Checkboxes and radios keep their 20px visual but get a 44px touch area, so a row can stay dense
