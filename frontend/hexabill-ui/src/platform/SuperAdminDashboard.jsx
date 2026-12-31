@@ -4,7 +4,7 @@ import {
   Building2,
   CheckCircle,
   Ban,
-  DollarSign,
+  Banknote,
   Users,
   Database,
   Activity,
@@ -151,7 +151,7 @@ const SuperAdminDashboard = () => {
     {
       title: 'Total Tenant Sales',
       value: formatCurrency(Number(dashboard?.platformRevenue) || 0),
-      icon: DollarSign,
+      icon: Banknote,
       desc: 'All companies\' sales combined (not platform earnings)'
     },
     {
@@ -308,56 +308,59 @@ const SuperAdminDashboard = () => {
               {tenantActivity.map((t, idx) => (
                 <li
                   key={t.tenantId}
-                  className={`flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-xl border p-2.5 transition-colors ${
- t.isHighVolume
- ? 'bg-error-bg border-error-border hover:bg-red-100'
+                  className={`flex flex-col gap-2 rounded-xl border p-3 transition-colors sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-3 sm:gap-y-1.5 ${
+                    t.isHighVolume
+                      ? 'bg-error-bg border-error-border hover:bg-red-100'
                       : 'bg-neutral-50 border-neutral-100 hover:bg-neutral-100'
                   }`}
                 >
-                  <span
-                    className="flex items-center gap-2 flex-1 min-w-0 cursor-pointer"
+                  <button
+                    type="button"
+                    className="flex min-w-0 flex-1 items-center gap-2 text-left"
                     onClick={() => navigate(`/superadmin/tenants/${t.tenantId}`)}
                   >
-                    <span className="text-neutral-500 font-mono text-sm w-6">#{idx + 1}</span>
-                    <span className="font-medium text-neutral-900 truncate">{t.tenantName}</span>
+                    <span className="shrink-0 font-mono text-sm text-neutral-500">#{idx + 1}</span>
+                    <span className="min-w-0 flex-1 truncate font-medium text-neutral-900">{t.tenantName}</span>
                     {t.isHighVolume && (
-                      <span className="text-xs font-medium text-error-fg bg-red-100 px-1.5 py-0.5 rounded flex-shrink-0">
+                      <span className="shrink-0 whitespace-nowrap rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-error-fg">
                         High volume
                       </span>
                     )}
-                  </span>
-                  <span className="order-3 w-full pl-8 text-xs text-neutral-500 sm:order-none sm:mx-2 sm:w-auto sm:shrink-0 sm:pl-0 sm:text-sm">
-                    {t.requestCount} req · last {new Date(t.lastActiveAt).toLocaleTimeString()}
-                  </span>
-                  <div className="flex items-center gap-1 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        const reason = window.prompt(`Reason for read-only support access to ${t.tenantName || 'this tenant'}:`)
-                        if (!reason?.trim()) return
-                        try {
-                          const support = await superAdminAPI.startSupportSession(t.tenantId, reason.trim())
-                          const token = support?.data?.token
-                          const tenant = (await superAdminAPI.getTenant(t.tenantId))?.data
-                          if (!token || !tenant?.loginUrl) throw new Error('Support session could not be started')
-                          window.open(`${tenant.loginUrl}#support=${encodeURIComponent(token)}`, '_blank', 'noopener,noreferrer')
-                          toast.success('Read-only support session opened for 30 minutes')
-                        } catch (err) {
-                          if (!err?._handledByInterceptor) toast.error(err?.response?.data?.message || 'Impersonation failed')
-                        }
-                      }}
-                      className="px-2 py-1 text-xs font-medium bg-primary-600 text-white rounded hover:bg-primary-700"
-                    >
-                      Open read-only support
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigate(`/superadmin/tenants/${t.tenantId}`)}
-                      className="p-1 rounded hover:bg-neutral-200 text-neutral-500 hover:text-neutral-700"
-                      title="Manage"
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </button>
+                  </button>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pl-6 sm:pl-0">
+                    <span className="text-xs text-neutral-500 sm:text-sm">
+                      {t.requestCount} req · last {new Date(t.lastActiveAt).toLocaleTimeString()}
+                    </span>
+                    <div className="flex shrink-0 items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const reason = window.prompt(`Reason for read-only support access to ${t.tenantName || 'this tenant'}:`)
+                          if (!reason?.trim()) return
+                          try {
+                            const support = await superAdminAPI.startSupportSession(t.tenantId, reason.trim())
+                            const token = support?.data?.token
+                            const tenant = (await superAdminAPI.getTenant(t.tenantId))?.data
+                            if (!token || !tenant?.loginUrl) throw new Error('Support session could not be started')
+                            window.open(`${tenant.loginUrl}#support=${encodeURIComponent(token)}`, '_blank', 'noopener,noreferrer')
+                            toast.success('Read-only support session opened for 30 minutes')
+                          } catch (err) {
+                            if (!err?._handledByInterceptor) toast.error(err?.response?.data?.message || 'Impersonation failed')
+                          }
+                        }}
+                        className="whitespace-nowrap rounded-full bg-primary-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-primary-700"
+                      >
+                        Open read-only support
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/superadmin/tenants/${t.tenantId}`)}
+                        className="rounded-full p-1.5 text-neutral-500 hover:bg-neutral-200 hover:text-neutral-700"
+                        title="Manage"
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </button>
+                    </div>
                   </div>
                 </li>
               ))}

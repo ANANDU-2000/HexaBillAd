@@ -5,6 +5,7 @@ Date: 2024
 */
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System.Globalization;
 using HexaBill.Api.Data;
 using HexaBill.Api.Models;
 using HexaBill.Api.Modules.Reports;
@@ -504,7 +505,7 @@ namespace HexaBill.Api.Modules.Expenses
                         TenantId = tenantId, // CRITICAL: Set new TenantId
                         UserId = userId,
                         Action = "Expense Created",
-                        Details = $"Category: {category.Name}, Amount: {request.Amount:C}",
+                        Details = $"Category: {category.Name}, Amount: {FormatAuditAmount(request.Amount, await GetTenantCurrencyCodeAsync(tenantId))}",
                         CreatedAt = DateTime.UtcNow
                     };
 
@@ -661,7 +662,7 @@ namespace HexaBill.Api.Modules.Expenses
                         TenantId = tenantId,
                         UserId = userId,
                         Action = "Expense Updated",
-                        Details = $"Expense ID: {id}, Category: {category.Name}, Amount: {request.Amount:C}",
+                        Details = $"Expense ID: {id}, Category: {category.Name}, Amount: {FormatAuditAmount(request.Amount, await GetTenantCurrencyCodeAsync(tenantId))}",
                         CreatedAt = DateTime.UtcNow
                     };
 
@@ -749,7 +750,7 @@ namespace HexaBill.Api.Modules.Expenses
                         TenantId = tenantId,
                         UserId = userId,
                         Action = "Expense Deleted",
-                        Details = $"Expense ID: {id}, Category: {categoryName}, Amount: {amount:C}",
+                        Details = $"Expense ID: {id}, Category: {categoryName}, Amount: {FormatAuditAmount(amount, await GetTenantCurrencyCodeAsync(tenantId))}",
                         CreatedAt = DateTime.UtcNow
                     };
 
@@ -907,7 +908,7 @@ namespace HexaBill.Api.Modules.Expenses
                                 TenantId = tenantId,
                                 UserId = userId,
                                 Action = "Expense Deleted (Bulk)",
-                                Details = $"Expense ID: {expense.Id}, Category: {categoryName}, Amount: {amount:C}",
+                                Details = $"Expense ID: {expense.Id}, Category: {categoryName}, Amount: {FormatAuditAmount(amount, await GetTenantCurrencyCodeAsync(tenantId))}",
                                 CreatedAt = DateTime.UtcNow
                             });
 
@@ -989,6 +990,19 @@ namespace HexaBill.Api.Modules.Expenses
 
         private static string FormatPaidFrom(ExpensePaidFrom value) =>
             value == ExpensePaidFrom.Bank ? "Bank" : "Cash";
+
+        private async Task<string> GetTenantCurrencyCodeAsync(int tenantId)
+        {
+            var code = await _context.Tenants
+                .AsNoTracking()
+                .Where(t => t.Id == tenantId)
+                .Select(t => t.Currency)
+                .FirstOrDefaultAsync();
+            return string.IsNullOrWhiteSpace(code) ? "AED" : code.Trim().ToUpperInvariant();
+        }
+
+        private static string FormatAuditAmount(decimal amount, string currency) =>
+            $"{amount.ToString("N2", CultureInfo.InvariantCulture)} {currency}";
     }
 }
 

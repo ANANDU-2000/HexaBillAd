@@ -258,7 +258,7 @@ namespace HexaBill.Api.Modules.Customers
                 await _alertService.CreateAlertAsync(
                     AlertType.BalanceMismatch,
                     $"Balance mismatch for customer {customer.Name}",
-                    $"Stored: {customer.PendingBalance:C}, Actual: {actualPendingBalance:C}",
+                    $"Stored: {customer.PendingBalance.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)}, Actual: {actualPendingBalance.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)}",
                     AlertSeverity.Warning,
                     new Dictionary<string, object> {
                         { "CustomerId", customerId },
@@ -365,7 +365,7 @@ namespace HexaBill.Api.Modules.Customers
                 await _alertService.CreateAlertAsync(
                     AlertType.ValidationError,
                     $"Credit limit exceeded for {customer.Name}",
-                    $"Attempted amount: {additionalAmount:C}, Current pending: {customer.PendingBalance:C}, Credit limit: {customer.CreditLimit:C}",
+                    $"Attempted amount: {additionalAmount.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)}, Current pending: {customer.PendingBalance.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)}, Credit limit: {customer.CreditLimit.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)}",
                     AlertSeverity.Warning,
                     new Dictionary<string, object> {
                         { "CustomerId", customerId },

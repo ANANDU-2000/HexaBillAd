@@ -30,7 +30,7 @@ export function getTenantHost() {
   const platformHost = `admin.${baseDomain}`
 
   if (!hostname) return { mode: 'unknown', slug: null }
-  if (hostname === platformHost) return { mode: 'platform', slug: null }
+  if (hostname === platformHost || hostname === 'admin.localhost') return { mode: 'platform', slug: null }
   if (hostname === baseDomain || hostname === `www.${baseDomain}` || hostname === 'localhost' || hostname === '127.0.0.1') {
     return { mode: 'marketing', slug: null }
   }

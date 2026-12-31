@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using HexaBill.Api.Data;
 using HexaBill.Api.Models;
 using System.Text.Json;
+using System.Globalization;
 using HexaBill.Api.Modules.Notifications;
 using HexaBill.Api.Modules.Customers;
 using HexaBill.Api.Modules.Reports;
@@ -996,7 +997,8 @@ namespace HexaBill.Api.Modules.Sales
                     if (newOutstandingBalance > customer.CreditLimit)
                     {
                         creditLimitExceeded = true;
-                        creditLimitWarning = $"Customer credit limit of {customer.CreditLimit:C} exceeded. Current outstanding: {currentOutstanding:C}, New sale amount: {grandTotal:C}, New outstanding balance: {newOutstandingBalance:C}";
+                        var limitCurrency = await GetTenantCurrencyCodeAsync(tenantId);
+                        creditLimitWarning = $"Customer credit limit of {FormatAuditAmount(customer.CreditLimit, limitCurrency)} exceeded. Current outstanding: {FormatAuditAmount(currentOutstanding, limitCurrency)}, New sale amount: {FormatAuditAmount(grandTotal, limitCurrency)}, New outstanding balance: {FormatAuditAmount(newOutstandingBalance, limitCurrency)}";
                         _logger.LogWarning("Credit Limit Warning: {Warning}", creditLimitWarning);
                     }
                 }
@@ -1212,7 +1214,7 @@ namespace HexaBill.Api.Modules.Sales
                     TenantId = tenantId, // CRITICAL: Set new TenantId
                     UserId = userId,
                     Action = "Sale Created",
-                    Details = $"Invoice: {invoiceNo}, Total: {grandTotal:C}",
+                    Details = $"Invoice: {invoiceNo}, Total: {FormatAuditAmount(grandTotal, await GetTenantCurrencyCodeAsync(tenantId))}",
                     CreatedAt = DateTime.UtcNow
                 };
 
@@ -1567,7 +1569,7 @@ namespace HexaBill.Api.Modules.Sales
                     TenantId = tenantId, // CRITICAL: Set new TenantId
                     UserId = userId,
                     Action = "Sale Created (Admin Override)",
-                    Details = $"Invoice: {invoiceNo}, Total: {grandTotal:C}, Reason: {reason}",
+                    Details = $"Invoice: {invoiceNo}, Total: {FormatAuditAmount(grandTotal, await GetTenantCurrencyCodeAsync(tenantId))}, Reason: {reason}",
                     CreatedAt = DateTime.UtcNow
                 };
 
@@ -2110,7 +2112,7 @@ namespace HexaBill.Api.Modules.Sales
                         TenantId = tenantId, // CRITICAL: Set new TenantId
                         UserId = userId,
                         Action = "Invoice Edit - Paid Amount Adjustment",
-                        Details = $"Invoice {saleForUpdate.InvoiceNo}: GrandTotal reduced from {saleForUpdate.GrandTotal + excessAmount:C} to {grandTotal:C}. Excess payment of {excessAmount:C} credited to customer balance.",
+                        Details = $"Invoice {saleForUpdate.InvoiceNo}: GrandTotal reduced from {FormatAuditAmount(saleForUpdate.GrandTotal + excessAmount, await GetTenantCurrencyCodeAsync(tenantId))} to {FormatAuditAmount(grandTotal, await GetTenantCurrencyCodeAsync(tenantId))}. Excess payment of {FormatAuditAmount(excessAmount, await GetTenantCurrencyCodeAsync(tenantId))} credited to customer balance.",
                         CreatedAt = DateTime.UtcNow
                     };
                     _context.AuditLogs.Add(adjustmentLog);
@@ -2401,7 +2403,7 @@ namespace HexaBill.Api.Modules.Sales
                 }
 
                 // Calculate diff summary for better audit trail
-                var diffSummary = CalculateInvoiceDiff(versionSnapshot, request, saleForUpdate, user.Name, newVersion);
+                var diffSummary = CalculateInvoiceDiff(versionSnapshot, request, saleForUpdate, user.Name, newVersion, await GetTenantCurrencyCodeAsync(tenantId));
                 
                 // Save InvoiceVersion snapshot
                 var invoiceVersion = new InvoiceVersion
@@ -2589,7 +2591,7 @@ namespace HexaBill.Api.Modules.Sales
                     Action = "Sale Deleted",
                     EntityType = "Sale",
                     EntityId = sale.Id,
-                    Details = $"Invoice: {sale.InvoiceNo}, Total: {sale.GrandTotal:C}, CustomerId: {sale.CustomerId?.ToString() ?? "Cash"}, " +
+                    Details = $"Invoice: {sale.InvoiceNo}, Total: {FormatAuditAmount(sale.GrandTotal, await GetTenantCurrencyCodeAsync(tenantId))}, CustomerId: {sale.CustomerId?.ToString() ?? "Cash"}, " +
                         $"Voided payments: {(voidedPaymentIds.Count == 0 ? "none" : string.Join(",", voidedPaymentIds))}, Deleted by: {user?.Name ?? "Unknown"}",
                     CreatedAt = DateTime.UtcNow
                 };
@@ -2599,7 +2601,7 @@ namespace HexaBill.Api.Modules.Sales
                 await _alertService.CreateAlertAsync(
                     AlertType.InvoiceDeleted,
                     $"Invoice {sale.InvoiceNo} deleted",
-                    $"Deleted by {user?.Name ?? "Unknown"}. Total: {sale.GrandTotal:C}, Customer: {sale.Customer?.Name ?? "Cash"}",
+                    $"Deleted by {user?.Name ?? "Unknown"}. Total: {FormatAuditAmount(sale.GrandTotal, await GetTenantCurrencyCodeAsync(tenantId))}, Customer: {sale.Customer?.Name ?? "Cash"}",
                     AlertSeverity.Warning,
                     new Dictionary<string, object> {
                         { "InvoiceNo", sale.InvoiceNo },
@@ -2813,7 +2815,20 @@ namespace HexaBill.Api.Modules.Sales
         public Task<bool> LockOldInvoicesAsync(int tenantId)
             => _saleValidation.LockOldInvoicesAsync(tenantId);
 
-        private string CalculateInvoiceDiff(dynamic oldVersion, CreateSaleRequest newRequest, Sale oldSale, string editorName, int newVersion)
+        private async Task<string> GetTenantCurrencyCodeAsync(int tenantId)
+        {
+            var code = await _context.Tenants
+                .AsNoTracking()
+                .Where(t => t.Id == tenantId)
+                .Select(t => t.Currency)
+                .FirstOrDefaultAsync();
+            return string.IsNullOrWhiteSpace(code) ? "AED" : code.Trim().ToUpperInvariant();
+        }
+
+        private static string FormatAuditAmount(decimal amount, string currency) =>
+            $"{amount.ToString("N2", CultureInfo.InvariantCulture)} {currency}";
+
+        private string CalculateInvoiceDiff(dynamic oldVersion, CreateSaleRequest newRequest, Sale oldSale, string editorName, int newVersion, string currency = "AED")
         {
             var changes = new List<string>();
             
@@ -2822,13 +2837,13 @@ namespace HexaBill.Api.Modules.Sales
             var newTotal = (newRequest.Items?.Sum(i => i.UnitPrice * i.Qty) ?? 0m) * 1.05m - newRequest.Discount;
             if (Math.Abs(oldTotal - newTotal) > 0.01m)
             {
-                changes.Add($"GrandTotal: {oldTotal:C} â†’ {newTotal:C}");
+                changes.Add($"GrandTotal: {FormatAuditAmount(oldTotal, currency)} → {FormatAuditAmount(newTotal, currency)}");
             }
             
             // Compare discount
             if (Math.Abs((oldSale.Discount) - newRequest.Discount) > 0.01m)
             {
-                changes.Add($"Discount: {oldSale.Discount:C} â†’ {newRequest.Discount:C}");
+                changes.Add($"Discount: {FormatAuditAmount(oldSale.Discount, currency)} → {FormatAuditAmount(newRequest.Discount, currency)}");
             }
             
             // Compare item counts
@@ -2836,7 +2851,7 @@ namespace HexaBill.Api.Modules.Sales
             var newItemCount = newRequest.Items?.Count ?? 0;
             if (oldItemCount != newItemCount)
             {
-                changes.Add($"Items: {oldItemCount} â†’ {newItemCount}");
+                changes.Add($"Items: {oldItemCount} → {newItemCount}");
             }
             
             // Compare customer

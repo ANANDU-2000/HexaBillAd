@@ -352,7 +352,7 @@ const Login = ({ isSuperAdminLogin = false }) => {
             />
             <SubmitButton loading={loading} disabled={loading || locked} locked={locked}>{submitLabel}</SubmitButton>
             <p className="text-xs leading-[1.4] text-neutral-500 dark:text-[#8B9BB4]">
-              Need password help? Contact your company administrator.
+              Need password help? Contact your {isSuperAdminLogin ? 'platform administrator' : 'company administrator'}.
             </p>
           </form>
         )}

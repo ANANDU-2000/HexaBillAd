@@ -10,13 +10,13 @@
 
 :root {
   /* ---------- Brand / action ---------- */
-  --primary: #0071e3;
-  --primary-hover: #0062c4;
+  --primary: #0066cc;
+  --primary-hover: #0058b0;
 
   --color-primary-50: #eef5ff;
   --color-primary-100: #dcebfd;
   --color-primary-500: #1a82ea;
-  --color-primary-600: #0071e3;
+  --color-primary-600: #0066cc;
   --color-primary-700: #0062c4;
   --color-primary-800: #00539f;
   --color-primary-900: #003f7a;
@@ -27,7 +27,7 @@
   --tenant-brand: #0071e3;
 
   /* ---------- Surfaces & text ---------- */
-  --surface-page: #f5f5f7;     /* app background (Clarity) */
+  --surface-page: #eef1f6;     /* app background (Clarity) */
   --surface-card: #ffffff;     /* cards, tables, dialogs */
   --surface-muted: #f5f5f7;    /* table header, read-only fields */
   --surface-sunken: #ededf0;   /* chips, skeleton base */

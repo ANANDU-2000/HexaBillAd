@@ -92,8 +92,8 @@ export const BrandingProvider = ({ children }) => {
       setBranding(prev => ({ ...prev, companyName: 'HexaBill', companyLogo: null, loading: false }))
       return
     }
-    // UIX-004: the platform host has no tenant to brand. Skip the logo and settings calls unless impersonating.
-    if (getTenantHost().mode === 'platform' && impersonatedTenantId == null) {
+    // UIX-004: the platform host and /superadmin routes have no tenant to brand. Skip the logo and settings calls unless impersonating.
+    if ((getTenantHost().mode === 'platform' || path.startsWith('/superadmin')) && impersonatedTenantId == null) {
       setBranding(prev => ({ ...prev, companyName: 'HexaBill', companyLogo: null, loading: false }))
       return
     }
@@ -186,10 +186,13 @@ export const BrandingProvider = ({ children }) => {
   // After login or refresh: refetch branding when user navigates into the app (so logo/settings show)
   useEffect(() => {
     const path = location.pathname || ''
-    if (path !== '/login' && path !== '/Admin26' && typeof localStorage !== 'undefined' && localStorage.getItem('token')) {
+    if (path !== '/login' && path !== '/Admin26' && !path.startsWith('/superadmin') && typeof localStorage !== 'undefined' && localStorage.getItem('token')) {
+      if (document.title.includes('| Sign in') || document.title.includes('| Set your password')) {
+        document.title = branding.companyName || 'HexaBill'
+      }
       loadBranding()
     }
-  }, [location.pathname, loadBranding])
+  }, [location.pathname, branding.companyName, loadBranding])
 
   // After Super Admin impersonation, clear cache and refetch settings/logo for the selected tenant
   useEffect(() => {

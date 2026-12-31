@@ -4,6 +4,7 @@ Author: AI Assistant
 Date: 2024
 */
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 using Npgsql;
 using HexaBill.Api.Data;
 using HexaBill.Api.Models;
@@ -571,7 +572,7 @@ namespace HexaBill.Api.Modules.Purchases
                     TenantId = tenantId,
                     UserId = userId,
                     Action = "Purchase Created",
-                    Details = $"Supplier: {request.SupplierName}, Invoice: {request.InvoiceNo}, Total: {totalAmount:C}",
+                    Details = $"Supplier: {request.SupplierName}, Invoice: {request.InvoiceNo}, Total: {FormatAuditAmount(totalAmount, await GetTenantCurrencyCodeAsync(tenantId))}",
                     CreatedAt = DateTime.UtcNow
                 };
 
@@ -784,7 +785,7 @@ namespace HexaBill.Api.Modules.Purchases
                     TenantId = tenantId,
                     UserId = userId,
                     Action = "Purchase Updated",
-                    Details = $"Updated Purchase: Supplier={purchase.SupplierName}, Invoice={purchase.InvoiceNo}, Total={totalAmount:C}, Items={request.Items.Count}",
+                    Details = $"Updated Purchase: Supplier={purchase.SupplierName}, Invoice={purchase.InvoiceNo}, Total={FormatAuditAmount(totalAmount, await GetTenantCurrencyCodeAsync(tenantId))}, Items={request.Items.Count}",
                     CreatedAt = DateTime.UtcNow
                 };
                 _context.AuditLogs.Add(auditLog);
@@ -909,7 +910,7 @@ namespace HexaBill.Api.Modules.Purchases
                     TenantId = tenantId, // CRITICAL: Set new TenantId
                     UserId = userId,
                     Action = "Purchase Deleted",
-                    Details = $"Deleted Purchase: Supplier={purchase.SupplierName}, Invoice={purchase.InvoiceNo}, Total={purchase.TotalAmount:C}, Items={purchase.Items.Count}",
+                    Details = $"Deleted Purchase: Supplier={purchase.SupplierName}, Invoice={purchase.InvoiceNo}, Total={FormatAuditAmount(purchase.TotalAmount, await GetTenantCurrencyCodeAsync(tenantId))}, Items={purchase.Items.Count}",
                     CreatedAt = DateTime.UtcNow
                 };
                 _context.AuditLogs.Add(auditLog);
@@ -1120,6 +1121,19 @@ namespace HexaBill.Api.Modules.Purchases
                 OverdueCount = overdueCount
             };
         }
+
+        private async Task<string> GetTenantCurrencyCodeAsync(int tenantId)
+        {
+            var code = await _context.Tenants
+                .AsNoTracking()
+                .Where(t => t.Id == tenantId)
+                .Select(t => t.Currency)
+                .FirstOrDefaultAsync();
+            return string.IsNullOrWhiteSpace(code) ? "AED" : code.Trim().ToUpperInvariant();
+        }
+
+        private static string FormatAuditAmount(decimal amount, string currency) =>
+            $"{amount.ToString("N2", CultureInfo.InvariantCulture)} {currency}";
     }
 
     public class PurchasePendingSummaryDto

@@ -61,8 +61,8 @@ namespace HexaBill.Api.Modules.Reports
                 if (pc > 0 || ec > 0)
                 {
                     var parts = new List<string>();
-                    if (pc > 0) parts.Add($"{pc} purchase(s)");
-                    if (ec > 0) parts.Add($"{ec} expense(s)");
+                    if (pc > 0) parts.Add(pc == 1 ? "1 purchase" : $"{pc} purchases");
+                    if (ec > 0) parts.Add(ec == 1 ? "1 expense" : $"{ec} expenses");
                     issues.Add(new ValidationIssueDto
                     {
                         RuleId = "V-PURCH-EXP-ZERO",

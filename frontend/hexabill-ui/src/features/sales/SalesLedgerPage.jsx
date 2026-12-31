@@ -1080,8 +1080,8 @@ const SalesLedgerPage = () => {
         ]}
       />
 
-      <section aria-label="Ledger entries" className="flex flex-col gap-3 lg:flex-1 lg:min-h-0 lg:gap-0 lg:overflow-hidden lg:rounded-2xl lg:bg-white lg:shadow-card">
-        <div className="shrink-0 lg:border-b lg:border-black/[0.06] lg:px-4 lg:pb-3">
+      <section aria-label="Ledger entries" className="flex flex-col gap-3 md:gap-0 md:overflow-hidden md:rounded-2xl md:bg-white md:shadow-card lg:min-h-0">
+        <div className="shrink-0 md:border-b md:border-black/[0.06] md:px-4 md:pb-3">
           <ListToolbar
             tabs={(
               <Segmented
@@ -1200,11 +1200,11 @@ const SalesLedgerPage = () => {
             <TableSkeleton rows={12} />
           </div>
         ) : (
-          <div className="flex flex-col lg:flex-1 lg:min-h-0 overflow-hidden bg-white w-full max-lg:!overflow-visible max-lg:!bg-transparent">
-            {/* Desktop Table — sticky header; Actions column sticky right. UX-04: below 1024 px (tablet portrait) the card list is used so money columns never sit off-screen. */}
-            <div className="hidden lg:flex lg:flex-col lg:flex-1 lg:min-h-0 w-full">
-              <div className="flex-1 min-h-0 overflow-auto w-full">
-              <table className="w-full min-w-0 xl:min-w-[1100px] text-xs lg:text-sm">
+          <div className="flex flex-col lg:min-h-0 overflow-hidden bg-white w-full max-md:!overflow-visible max-md:!bg-transparent">
+            {/* Tablet & Desktop Table — crisp scannable table from 640px (portrait tablets) up. */}
+            <div className="hidden md:flex md:flex-col md:min-h-0 w-full">
+              <div className="min-h-0 overflow-x-auto w-full">
+              <table className="w-full min-w-0 xl:min-w-[1040px] text-[13px] lg:text-sm">
                 <thead className="bg-white sticky top-0 z-20">
                   <tr>
                     <th className="px-2 2xl:px-3 py-2 text-left text-[13px] font-medium text-neutral-500 whitespace-nowrap" aria-sort={sortOrder === 'oldest' ? 'ascending' : 'descending'}>
@@ -1316,10 +1316,15 @@ const SalesLedgerPage = () => {
                         currentCustomerEntries.push(entry)
 
                         // Single date column - show date only (no time, no plan date)
-                        const dateStr = new Date(entry.date).toLocaleDateString('en-GB', {
+                        const dateObj = new Date(entry.date)
+                        const dateStr = dateObj.toLocaleDateString('en-GB', {
                           day: 'numeric',
                           month: 'short',
                           year: 'numeric'
+                        })
+                        const dateShort = dateObj.toLocaleDateString('en-GB', {
+                          day: 'numeric',
+                          month: 'short'
                         })
 
                         const rowBgColor = 'hover:bg-black/[0.02]'
@@ -1350,7 +1355,7 @@ const SalesLedgerPage = () => {
                         rows.push(
                           <tr key={ledgerRowKey(entry, idx)} className={rowBgColor}>
                           <td className="px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-neutral-900">
-                            <span className="xl:hidden" title={dateStr}>{dateStr.slice(0, 5)}</span>
+                            <span className="xl:hidden" title={dateStr}>{dateShort}</span>
                             <span className="hidden xl:inline">{dateStr}</span>
                           </td>
                           <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm font-medium text-neutral-900">
@@ -1554,8 +1559,8 @@ const SalesLedgerPage = () => {
               </div>
             </div>
 
-            {/* Card View — phones and tablet portrait (no inner horizontal scroll) */}
-            <div className="lg:hidden space-y-2.5">
+            {/* Card View — phones only (< 640px); portrait tablets get the crisp compact table above. */}
+            <div className="md:hidden space-y-2.5">
               {displayedLedger.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-neutral-500">
                   {ledgerLoadFailed ? ledgerLoadFailedNotice : (

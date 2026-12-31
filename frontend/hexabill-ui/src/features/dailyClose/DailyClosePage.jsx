@@ -435,7 +435,9 @@ const DailyClosePage = () => {
                   <div className="flex justify-between"><span>Operating cash paid out</span><strong>{moneyText(money(preview.collectionsCashPaidOut ?? preview.cashPaidOut))}</strong></div>
                   <p className="text-xs text-neutral-500">Settlement adjustments are excluded from cash received.</p>
                   <div className="flex items-baseline justify-between border-t border-black/[0.06] pt-2"><span className="font-semibold">Expected in drawer</span><span className="text-[22px] font-semibold tabular-nums">{moneyText(money(preview.expectedCash))}</span></div>
-                  <p className="text-xs text-neutral-500">{preview.cashReceiptCount} cash receipt(s), {preview.expenseCount} expense(s), {preview.supplierCashPaymentCount} supplier cash payment(s)</p>
+                  <p className="text-xs text-neutral-500">
+                    {preview.cashReceiptCount} {preview.cashReceiptCount === 1 ? 'cash receipt' : 'cash receipts'}, {preview.expenseCount} {preview.expenseCount === 1 ? 'expense' : 'expenses'}, {preview.supplierCashPaymentCount} {preview.supplierCashPaymentCount === 1 ? 'supplier cash payment' : 'supplier cash payments'}
+                  </p>
                   {(preview.ownerCapitalIn > 0 || preview.ownerDrawing > 0 || preview.bankToDrawer > 0 || preview.drawerToBank > 0) && (
                     <div className="pt-2 mt-2 border-t border-dashed space-y-1 text-xs text-neutral-600">
                       <p className="font-medium text-neutral-700">Capital &amp; drawer transfers</p>
@@ -458,7 +460,7 @@ const DailyClosePage = () => {
 
               {preview && unassigned?.count > 0 && (
                 <p className="rounded-lg border border-warning-border bg-warning-bg px-4 py-3 text-sm text-warning-fg" data-testid="unassigned-receipts">
-                  {unassigned.count} cash receipt(s) totalling {moneyText(money(unassigned.amount))} are from customers with no branch.
+                  {unassigned.count} {unassigned.count === 1 ? 'cash receipt' : 'cash receipts'} totalling {moneyText(money(unassigned.amount))} are from customers with no branch.
                   They are not in this branch&apos;s expected cash; they count in the &quot;All branches&quot; close.
                 </p>
               )}
@@ -575,9 +577,9 @@ const DailyClosePage = () => {
               <h2 className="text-[15px] font-semibold text-neutral-900">Owner money and bank moves</h2>
               <p className="text-xs text-neutral-500">Record owner float, drawings, or bank↔drawer moves. These adjust expected cash; they are not sales.</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 xl:grid-cols-1">
-                <label className="block text-sm">
+                <label className="block min-w-0 text-sm">
                   <span className="font-medium text-neutral-700">Type</span>
-                  <select className="mt-1 w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={movementKind} onChange={(e) => setMovementKind(e.target.value)}>
+                  <select className="mt-1 w-full min-w-0 max-w-full min-h-[44px] rounded-xl border-0 bg-[rgba(118,118,128,0.12)] px-3" value={movementKind} onChange={(e) => setMovementKind(e.target.value)}>
                     <option value="OwnerCapitalIn">Owner capital in</option>
                     <option value="OwnerDrawing">Owner drawing</option>
                     <option value="BankToDrawer">Bank → drawer</option>
@@ -634,7 +636,7 @@ const DailyClosePage = () => {
                     <span className="text-neutral-800">
                       {c.name || `User ${c.userId}`}
                       {c.jobTitle && <span className="text-neutral-500 text-xs"> · {c.jobTitle}</span>}
-                      <span className="text-neutral-500 text-xs"> · {c.receiptsCount} receipt(s)</span>
+                      <span className="text-neutral-500 text-xs"> · {c.receiptsCount} {c.receiptsCount === 1 ? 'receipt' : 'receipts'}</span>
                     </span>
                     <strong className="tabular-nums">{moneyText(money(c.cashIn))}</strong>
                   </li>

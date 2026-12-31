@@ -274,8 +274,8 @@ export default function ProfitHistoryPage() {
             <table data-hb-table className="w-full table-fixed border-collapse text-left text-[15px]">
               <thead className="sticky top-0 z-10 bg-white/70 text-[13px] font-medium text-neutral-500 backdrop-blur-xl md:top-16">
                 <tr>
-                  <th className="w-[28%] p-2">Invoice</th>
-                  <th className="hidden p-2 lg:table-cell lg:w-[18%]">Customer</th>
+                  <th className="w-[20%] p-2">Invoice</th>
+                  <th className="hidden p-2 lg:table-cell lg:w-[28%]">Customer</th>
                   <th className="p-2 text-right">Net Sale</th>
                   <th className="p-2 text-right">Cost</th>
                   <th className="p-2 text-right">Profit</th>
@@ -301,7 +301,7 @@ export default function ProfitHistoryPage() {
                             </span>
                           </button>
                         </td>
-                        <td className="hidden truncate p-2 lg:table-cell" title={inv.customerName}>{inv.customerName}</td>
+                        <td className="hidden p-2 lg:table-cell [overflow-wrap:anywhere]" title={inv.customerName}>{inv.customerName}</td>
                         <td className="whitespace-nowrap p-2 text-right tabular-nums">{money(inv.netSalesExclVat)}</td>
                         <td className="whitespace-nowrap p-2 text-right tabular-nums">{money(inv.totalCost)}</td>
                         <td className={`whitespace-nowrap p-2 text-right font-bold tabular-nums ${inv.grossProfit > 0 ? 'text-success-fg' : 'text-error-fg'}`}>{money(inv.grossProfit)}</td>

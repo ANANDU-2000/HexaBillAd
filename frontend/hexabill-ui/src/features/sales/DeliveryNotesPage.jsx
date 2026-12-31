@@ -116,7 +116,7 @@ export default function DeliveryNotesPage() {
             <RefreshCw className="h-4 w-4" aria-hidden />
           </button>
         )}
-        toolbar={<ListToolbar search={<SearchField label="Search invoice #, customer" placeholder="Search invoice number or customer" value={searchTerm} onChange={setSearchTerm} />} />}
+        toolbar={<ListToolbar search={<SearchField label="Search invoice or customer" placeholder="Search invoice or customer" value={searchTerm} onChange={setSearchTerm} />} />}
       >
         {loading ? (
           <TableSkeleton rows={6} />

@@ -1028,7 +1028,7 @@ const SettingsPage = () => {
           <>
             {/* Company settings, one section at a time. Every field stays in the form, so Save keeps all sections. */}
             <div role="tablist" aria-label="Company settings sections" className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
-              {[['set-company', 'Company'], ['set-print', 'Invoice print'], ['set-logo', 'Logo'], ['set-letterhead', 'Letterhead and stamp'], ['set-returns', 'Return note']].map(([id, label]) => (
+              {[['set-company', 'Details'], ['set-print', 'Invoice print'], ['set-logo', 'Logo'], ['set-letterhead', 'Letterhead and stamp'], ['set-returns', 'Return note']].map(([id, label]) => (
                 <button key={id} type="button" role="tab" aria-selected={companySection === id} aria-controls={id} onClick={() => setCompanySection(id)} className={`shrink-0 rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-150 ${companySection === id ? 'bg-neutral-900 text-white' : 'bg-[rgba(118,118,128,0.12)] text-neutral-800 hover:bg-[rgba(118,118,128,0.2)]'}`}>
                   {label}
                 </button>
@@ -1063,7 +1063,7 @@ const SettingsPage = () => {
 
                 <Input
                   label="Company Name (Arabic)"
-                  placeholder="ستار بلس لتجارة المواد الغذائية"
+                  placeholder="اسم الشركة بالعربية"
                   error={errors.companyNameAr?.message}
                   {...register('companyNameAr')}
                 />
@@ -1905,8 +1905,8 @@ const SettingsPage = () => {
           </>
         )}
 
-        {/* Save Button: stays reachable on long pages (sits above the phone bottom nav) */}
-        <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] z-20 -mx-3 flex justify-end border-t border-slate-200 bg-white/95 px-3 py-2 backdrop-blur md:bottom-0 md:mx-0 md:border-0 md:bg-transparent md:px-0 md:backdrop-blur-none">
+        {/* Save Button: stays reachable on long pages (sits above the phone/tablet bottom nav below lg) */}
+        <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] z-20 -mx-3 flex justify-end border-t border-black/[0.06] bg-white/95 px-3 py-2.5 backdrop-blur lg:bottom-3 lg:mx-0 lg:rounded-2xl lg:border lg:px-4 lg:py-3 lg:shadow-card">
           <LoadingButton
             type="submit"
             loading={saving}

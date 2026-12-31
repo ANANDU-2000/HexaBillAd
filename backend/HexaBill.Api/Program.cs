@@ -2214,7 +2214,7 @@ _ = Task.Run(async () =>
             try
             {
                 initLogger.LogInformation("Checking system admin and development seed users...");
-                var allUsers = await context.Users.ToListAsync();
+                var allUsers = await context.Users.IgnoreQueryFilters().ToListAsync();
                 var adminEmail = "admin@hexabill.com".ToLowerInvariant();
                 
                 // Super Admin user - create or update

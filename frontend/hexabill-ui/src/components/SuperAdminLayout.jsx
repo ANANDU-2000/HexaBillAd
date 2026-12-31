@@ -18,7 +18,8 @@ import {
   PanelLeftOpen,
   Search,
   Bell,
-  Sparkles
+  Sparkles,
+  Inbox
 } from 'lucide-react'
 import Logo from './Logo'
 import { connectionManager } from '../services/connectionManager'
@@ -93,6 +94,7 @@ const SuperAdminLayout = () => {
   const navigation = [
     { name: 'Dashboard', color: '#007AFF', href: '/superadmin/dashboard', icon: LayoutDashboard },
     { name: 'Companies', color: '#AF52DE', href: '/superadmin/tenants', icon: Building2 },
+    { name: 'Demo Requests', color: '#FF9500', href: '/superadmin/demo-requests', icon: Inbox },
     { name: 'Global Search', color: '#8E8E93', href: '/superadmin/search', icon: Search },
     { name: 'Audit Logs', color: '#8E8E93', href: '/superadmin/audit-logs', icon: ClipboardList },
     { name: 'Error Logs', color: '#FF3B30', href: '/superadmin/error-logs', icon: AlertCircle },
@@ -100,6 +102,12 @@ const SuperAdminLayout = () => {
     { name: 'AI Control', color: '#5856D6', href: '/superadmin/ai', icon: Sparkles },
     { name: 'Settings', color: '#8E8E93', href: '/superadmin/settings', icon: Shield },
   ]
+
+  useEffect(() => {
+    const match = navigation.find((item) => location.pathname === item.href || location.pathname.startsWith(`${item.href}/`))
+    const titlePrefix = match ? match.name : 'Platform'
+    document.title = `${titlePrefix} · Admin Portal`
+  }, [location.pathname])
 
   const isActive = (href) => location.pathname === href
 
@@ -120,9 +128,9 @@ const SuperAdminLayout = () => {
           >
             <Menu className="h-6 w-6" />
           </button>
-          <div className="flex-1 flex items-center justify-center gap-2">
-            <Logo size="default" showText={false} className="h-6 w-6" />
-            <span className="text-[17px] font-semibold tracking-tight">HexaBill Platform</span>
+          <div className="flex-1 flex items-center justify-center gap-2 min-w-0">
+            <Logo size="small" showText={false} className="shrink-0" />
+            <span className="truncate text-[17px] font-semibold tracking-tight">HexaBill Platform</span>
           </div>
           <button
             type="button"

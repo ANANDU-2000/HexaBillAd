@@ -5,7 +5,7 @@ import { Input, Select } from '../components/Form'
 import { LoadingButton } from '../components/Loading'
 import toast from 'react-hot-toast'
 import api from '../services/api'
-import { CheckCircle, AlertCircle, ArrowRight, ArrowLeft, Building2, User } from 'lucide-react'
+import { CheckCircle, AlertCircle, ArrowRight, ArrowLeft, Building2, User, Eye, EyeOff } from 'lucide-react'
 import Logo from '../components/Logo'
 
 const SignupPage = () => {
@@ -25,6 +25,9 @@ const SignupPage = () => {
     vatNumber: ''
   })
   const [errors, setErrors] = useState({})
+  const [submitError, setSubmitError] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [signupResult, setSignupResult] = useState(null)
 
   const validateStep1 = () => {
@@ -63,6 +66,7 @@ const SignupPage = () => {
 
     try {
       setLoading(true)
+      setSubmitError('')
       const response = await api.post('/auth/signup', {
         name: formData.name,
         email: formData.email,
@@ -77,13 +81,21 @@ const SignupPage = () => {
       if (response.data.success) {
         setSignupResult(response.data.data)
         setStep(3)
-        toast.success('Account created successfully!')
+        toast.success('Account created successfully!', { id: 'signup-status' })
       } else {
-        toast.error(response.data.message || 'Signup failed')
+        const msg = response.data.message || 'Signup failed'
+        setSubmitError(msg)
+        toast.error(msg, { id: 'signup-status' })
       }
     } catch (error) {
-      const errorMessage = error.response?.data?.message || 'Signup failed. Please try again.'
-      toast.error(errorMessage)
+      const status = error.response?.status
+      const errorMessage = error.response?.data?.message || (status === 404
+        ? 'Public signup is currently disabled. Contact HexaBill support to open a workspace.'
+        : 'Signup failed. Please try again.')
+      setSubmitError(errorMessage)
+      if (!error?._handledByInterceptor) {
+        toast.error(errorMessage, { id: 'signup-status' })
+      }
       if (error.response?.data?.errors) {
         setErrors(error.response.data.errors.reduce((acc, err) => {
           acc[Object.keys(acc).length] = err
@@ -177,24 +189,46 @@ const SignupPage = () => {
                   error={errors.email}
                   required
                 />
-                <Input
-                  label="Password"
-                  type="password"
-                  placeholder="Min. 6 characters"
-                  value={formData.password}
-                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                  error={errors.password}
-                  required
-                />
-                <Input
-                  label="Confirm Password"
-                  type="password"
-                  placeholder="Repeat your password"
-                  value={formData.confirmPassword}
-                  onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                  error={errors.confirmPassword}
-                  required
-                />
+                <div className="relative">
+                  <Input
+                    label="Password"
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="Min. 6 characters"
+                    value={formData.password}
+                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                    error={errors.password}
+                    required
+                    className="pr-11"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2 top-[34px] flex h-8 w-8 items-center justify-center rounded-full text-neutral-500 hover:bg-black/[0.05] hover:text-neutral-800"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                  </button>
+                </div>
+                <div className="relative">
+                  <Input
+                    label="Confirm Password"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    placeholder="Repeat your password"
+                    value={formData.confirmPassword}
+                    onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                    error={errors.confirmPassword}
+                    required
+                    className="pr-11"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                    className="absolute right-2 top-[34px] flex h-8 w-8 items-center justify-center rounded-full text-neutral-500 hover:bg-black/[0.05] hover:text-neutral-800"
+                  >
+                    {showConfirmPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                  </button>
+                </div>
               </>
             )}
 
@@ -250,6 +284,13 @@ const SignupPage = () => {
                     <option value="OMR">OMR</option>
                   </Select>
                 </div>
+              </div>
+            )}
+
+            {submitError && (
+              <div role="alert" className="flex items-start gap-2.5 rounded-2xl bg-error-bg px-4 py-3 text-sm text-error-fg">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{submitError}</span>
               </div>
             )}
 

@@ -55,6 +55,8 @@ import { Input } from '../../components/Form'
 import { legacyAPI, reportsAPI, productsAPI, customersAPI, profitAPI, paymentsAPI, adminAPI, returnsAPI } from '../../services/index'
 import { localDateString } from '../../utils/dateFormat'
 import {
+  AreaChart,
+  Area,
   LineChart,
   Line,
   BarChart,
@@ -1690,13 +1692,19 @@ const ReportsPage = () => {
                   <h3 className="mb-3 text-[17px] font-semibold text-neutral-900">Sales trend</h3>
                   {reportData.sales.length > 0 ? (
                     <ResponsiveContainer width="100%" height={chartHeight(reportData.sales.length)}>
-                      <LineChart data={reportData.sales}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#ECECF0" />
+                      <AreaChart data={reportData.sales}>
+                        <defs>
+                          <linearGradient id="hbSalesTrendFill" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stopColor="#0066CC" stopOpacity={0.14} />
+                            <stop offset="100%" stopColor="#0066CC" stopOpacity={0} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#ECECF0" vertical={false} />
                         <XAxis dataKey="date" axisLine={false} tickLine={false} tickFormatter={shortDay} minTickGap={24} tick={{ fontSize: 12, fill: '#6e6e73' }} />
                         <YAxis axisLine={false} tickLine={false} tickFormatter={compactNumber} width={44} tick={{ fontSize: 12, fill: '#6e6e73' }} />
                         <Tooltip formatter={(value) => formatCurrency(value)} />
-                        <Line type="linear" dataKey="amount" stroke="#34C759" strokeWidth={2.5} dot={false} />
-                      </LineChart>
+                        <Area type="monotone" dataKey="amount" stroke="#0066CC" strokeWidth={2} fill="url(#hbSalesTrendFill)" dot={false} activeDot={{ r: 4, fill: '#0066CC', stroke: '#fff', strokeWidth: 2 }} />
+                      </AreaChart>
                     </ResponsiveContainer>
                   ) : (
                     <div className="flex items-center justify-center h-64 text-neutral-500">
@@ -1723,8 +1731,8 @@ const ReportsPage = () => {
                                   <span className="ml-2 text-xs text-neutral-500">{pct}%</span>
                                 </span>
                               </div>
-                              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-neutral-100" aria-hidden="true">
-                                <div className="h-full rounded-full bg-[#AF52DE]" style={{ width: `${pct}%` }} />
+                              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-neutral-100" aria-hidden="true">
+                                <div className="h-full rounded-full bg-[#5E5CE6]" style={{ width: `${pct}%` }} />
                               </div>
                             </li>
                           )

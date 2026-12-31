@@ -1283,7 +1283,7 @@ const VatReturnPage = () => {
               </div>
               {(purchasesExcludedReasons || expensesExcludedReasons) && (
                 <p className="mt-2 text-xs text-warning-fg">
-                  {[purchasesExcludedReasons?.TaxClaimableNo && `${purchasesExcludedReasons.TaxClaimableNo} purchase(s) not tax claimable`, purchasesExcludedReasons?.VatZero && `${purchasesExcludedReasons.VatZero} with zero VAT`, expensesExcludedReasons?.TaxClaimableNo && `${expensesExcludedReasons.TaxClaimableNo} expense(s) not tax claimable`].filter(Boolean).join('; ')}
+                  {[purchasesExcludedReasons?.TaxClaimableNo && `${purchasesExcludedReasons.TaxClaimableNo} ${purchasesExcludedReasons.TaxClaimableNo === 1 ? 'purchase' : 'purchases'} not tax claimable`, purchasesExcludedReasons?.VatZero && `${purchasesExcludedReasons.VatZero} with zero VAT`, expensesExcludedReasons?.TaxClaimableNo && `${expensesExcludedReasons.TaxClaimableNo} ${expensesExcludedReasons.TaxClaimableNo === 1 ? 'expense' : 'expenses'} not tax claimable`].filter(Boolean).join('; ')}
                 </p>
               )}
             </div>
@@ -1564,7 +1564,7 @@ const VatReturnPage = () => {
                 <div className="mt-3 bg-primary-50 border border-primary-200 rounded-lg p-4">
                   <div className="flex items-center justify-between mb-2">
                     <h3 className="text-sm font-semibold text-primary-900">
-                      {expenseCountInPeriod} expense(s) in this period
+                      {expenseCountInPeriod} {expenseCountInPeriod === 1 ? 'expense' : 'expenses'} in this period
                     </h3>
                     <a
                       href={`/expenses?from=${fromDate}&to=${toDate}`}
@@ -1606,7 +1606,7 @@ const VatReturnPage = () => {
                   )}
                   {expenseLines.length > 0 && (
                     <p className="mt-2 text-xs text-success-fg">
-                      <strong>{expenseLines.length}</strong> expense(s) included in VAT Return calculation.
+                      <strong>{expenseLines.length}</strong> {expenseLines.length === 1 ? 'expense' : 'expenses'} included in VAT Return calculation.
                     </p>
                   )}
                 </div>

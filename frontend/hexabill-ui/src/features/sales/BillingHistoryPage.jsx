@@ -522,7 +522,7 @@ const BillingHistoryPage = () => {
                   options={STATUS_OPTIONS.map((o) => ({ value: o.id, label: o.id === 'all' ? 'All' : o.label }))}
                 />
               )}
-              search={<SearchField label="Search invoices" placeholder="Search invoice number or customer" value={searchTerm} onChange={setSearchTerm} />}
+              search={<SearchField label="Search invoices" placeholder="Search invoice or customer" value={searchTerm} onChange={setSearchTerm} />}
               filters={(
                 <>
                   <FilterSelect

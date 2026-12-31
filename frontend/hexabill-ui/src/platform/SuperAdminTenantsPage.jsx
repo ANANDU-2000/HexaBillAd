@@ -531,14 +531,17 @@ const SuperAdminTenantsPage = () => {
       ) : (
         <div>
           {tenants.length > 0 && (
-            <div className="mb-2 px-1 text-sm text-neutral-600">
+            <div className="mb-3 flex items-center justify-between px-0.5">
               <button
                 type="button"
                 onClick={toggleSelectAll}
-                className="text-slate-700 hover:underline"
+                className="inline-flex min-h-[34px] items-center rounded-full bg-white px-3.5 text-[13px] font-medium text-neutral-700 shadow-card transition-colors hover:bg-neutral-50"
               >
                 {selectedIds.size === tenants.length ? 'Clear selection' : 'Select all on this page'}
               </button>
+              {selectedIds.size > 0 && (
+                <span className="text-[13px] text-neutral-500">{selectedIds.size} selected</span>
+              )}
             </div>
           )}
           <ModernTable

@@ -592,7 +592,7 @@ namespace HexaBill.Api.Modules.Notifications
                     {
                         await CreateAlertAsync(AlertType.OverdueInvoice,
                             $"{list.Count} invoices overdue (> {overdueDays} days)",
-                            $"Total overdue amount: {totalOverdue:C}",
+                            $"Total overdue amount: {totalOverdue.ToString("N2", System.Globalization.CultureInfo.InvariantCulture)}",
                             AlertSeverity.Warning,
                             new Dictionary<string, object> {
                                 { "InvoiceIds", list.Select(s => s.Id).ToList() },

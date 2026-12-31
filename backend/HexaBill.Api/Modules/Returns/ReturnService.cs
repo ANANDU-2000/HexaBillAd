@@ -4,6 +4,7 @@ Author: AI Assistant
 Date: 2025
 */
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 using HexaBill.Api.Data;
 using HexaBill.Api.Models;
 using HexaBill.Api.Modules.Customers;
@@ -368,7 +369,7 @@ namespace HexaBill.Api.Modules.Returns
                     TenantId = tenantId, // CRITICAL: Set new TenantId
                     UserId = userId,
                     Action = "Sale Return Created",
-                    Details = $"Return No: {returnNo}, Sale ID: {request.SaleId}, Amount: {grandTotal:C}",
+                    Details = $"Return No: {returnNo}, Sale ID: {request.SaleId}, Amount: {FormatAuditAmount(grandTotal, await GetTenantCurrencyCodeAsync(tenantId))}",
                     CreatedAt = DateTime.UtcNow
                 };
                 _context.AuditLogs.Add(auditLog);
@@ -538,7 +539,7 @@ namespace HexaBill.Api.Modules.Returns
                     TenantId = tenantId, // CRITICAL: Set new TenantId
                     UserId = userId,
                     Action = "Purchase Return Created",
-                    Details = $"Return No: {returnNo}, Purchase ID: {request.PurchaseId}, Amount: {grandTotal:C}",
+                    Details = $"Return No: {returnNo}, Purchase ID: {request.PurchaseId}, Amount: {FormatAuditAmount(grandTotal, await GetTenantCurrencyCodeAsync(tenantId))}",
                     CreatedAt = DateTime.UtcNow
                 };
                 _context.AuditLogs.Add(auditLog);
@@ -1575,6 +1576,19 @@ namespace HexaBill.Api.Modules.Returns
                 Status = purchaseReturn.Status.ToString()
             };
         }
+
+        private async Task<string> GetTenantCurrencyCodeAsync(int tenantId)
+        {
+            var code = await _context.Tenants
+                .AsNoTracking()
+                .Where(t => t.Id == tenantId)
+                .Select(t => t.Currency)
+                .FirstOrDefaultAsync();
+            return string.IsNullOrWhiteSpace(code) ? "AED" : code.Trim().ToUpperInvariant();
+        }
+
+        private static string FormatAuditAmount(decimal amount, string currency) =>
+            $"{amount.ToString("N2", CultureInfo.InvariantCulture)} {currency}";
     }
 }
 

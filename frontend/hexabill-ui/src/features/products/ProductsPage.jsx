@@ -851,7 +851,7 @@ const ProductsPage = () => {
               {p.isActive === false && <span className="ms-2 align-middle text-[12px] font-medium text-neutral-500">Inactive</span>}
             </div>
             <div className="hidden md:block">
-              <div className="truncate text-[13px] text-neutral-500">{[p.sku, p.unitType].filter(Boolean).join(' · ') || 'No SKU'}</div>
+              <div className="truncate text-[13px] text-neutral-500">{p.sku || 'No SKU'}</div>
             </div>
           </div>
         </div>
