@@ -751,7 +751,7 @@ const DashboardTally = () => {
 
             {(hasFigures || showSkeleton) && <h2 className="px-1 pt-1 text-[22px] font-bold tracking-[-0.02em] text-neutral-900">{dateRange === 'today' ? 'Today' : 'This period'}</h2>}
             {(hasFigures || showSkeleton) && (
-            <section className="grid grid-cols-2 gap-2.5 sm:gap-4 md:grid-cols-3 lg:gap-5" aria-label="KPI summary">
+            <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5" aria-label="KPI summary">
                 {canShow('netSalesToday') && (
                     <MetricCard
                         label={dateRange === 'today' ? 'Sales Today' : 'Period Sales'}

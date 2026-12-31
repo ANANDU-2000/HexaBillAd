@@ -200,14 +200,17 @@ export default function SalesAnalyticsCard({ branchId = null, showProfit = false
                 </div>
               )}
               <div className="absolute inset-0 flex items-end gap-[3px] sm:gap-1.5" aria-hidden>
-                {bars.map((b) => {
+                {bars.map((b, idx) => {
                   const h = b.future ? 0 : Math.max(b.sales > 0 ? 3 : 0, (b.sales / max) * 100)
                   const isBest = best && b.key === best.key && b.sales > 0
+                  const nearLeft = idx < Math.max(2, Math.floor(bars.length * 0.2))
+                  const nearRight = idx > bars.length - Math.max(3, Math.ceil(bars.length * 0.22))
+                  const tipAlign = nearRight ? 'right-0' : nearLeft ? 'left-0' : 'left-1/2 -translate-x-1/2'
                   return (
                     <div key={b.key} className="group relative flex h-full min-w-0 flex-1 flex-col justify-end" title={`${b.long}: AED ${formatMoneyNumber(b.sales)}${b.count ? ` · ${b.count} bills` : ''}`}>
                       {isBest && (
-                        <div className="absolute bottom-full left-1/2 z-20 mb-1 hidden -translate-x-1/2 whitespace-nowrap rounded-xl bg-white px-3 py-1.5 text-center shadow-md sm:block" style={{ bottom: `calc(${h}% + 6px)` }}>
-                          <p className="text-[13px] text-neutral-600">Best {unit} · {b.long}</p>
+                        <div className={`absolute z-20 mb-1 hidden whitespace-nowrap rounded-xl bg-white px-3 py-1.5 text-center shadow-md ring-1 ring-inset ring-black/[0.05] sm:block ${tipAlign}`} style={{ bottom: `calc(${h}% + 6px)` }}>
+                          <p className="text-[12.5px] text-neutral-500">Best {unit} · {b.long}</p>
                           <Money value={b.sales} className="text-[15px] font-bold text-neutral-900" />
                         </div>
                       )}

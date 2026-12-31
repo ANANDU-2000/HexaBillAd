@@ -1589,45 +1589,17 @@ const SalesLedgerPage = () => {
                     return status
                   }
                   const displayStatus = normalizeStatusForDisplay(entry.status)
-                  const statusColor = invoiceTone(displayStatus, isSaleOverdueForFilter(entry))
+                  const isCardOverdue = isSaleOverdueForFilter(entry)
+                  const cardOverdueDays = isCardOverdue ? getSaleDaysOutstanding(entry) : null
+                  const statusColor = invoiceTone(displayStatus, isCardOverdue)
+                  const cardStatusLabel = isCardOverdue && displayStatus === 'Unpaid'
+                    ? (cardOverdueDays > 0 ? `Overdue · ${cardOverdueDays}d` : 'Overdue')
+                    : displayStatus
+                  const cardModeRaw = String(entry.paymentMode || '').trim()
+                  const showCardMode = Boolean(cardModeRaw && cardModeRaw !== '-' && cardModeRaw.toUpperCase() !== 'NOT PAID')
 
                   return (
                     <React.Fragment key={ledgerRowKey(entry, idx)}>
-                      {isNewCustomer && idx > 0 && showGroupedSubtotals && (customerGroups.length > 1 || isCustomerFiltered) && (() => {
-                        const prevCustomerName = displayedLedger[idx - 1].customerName || 'Cash Customer'
-                        const prevCustomerGroup = customerGroups.find(g => g.customerName === prevCustomerName)
-                        return prevCustomerGroup ? (
-                          <div className="bg-slate-50 border-2 border-slate-200 rounded-lg p-3 mb-2">
-                            <div className="text-xs font-bold text-slate-700 mb-1">
-                              Subtotal for {prevCustomerName}:
-                            </div>
-                              <div className="grid grid-cols-2 gap-2 text-xs">
-                                <div>
-                                  <div className="text-neutral-600">Sales:</div>
-                                  <div className="font-bold text-primary-700">{fcx(prevCustomerGroup.subtotal.totalSales)}</div>
-                                </div>
-                                <div>
-                                  <div className="text-neutral-600">VAT:</div>
-                                  <div className="font-bold text-slate-700">{fcx(prevCustomerGroup.subtotal.totalVat ?? 0)}</div>
-                                </div>
-                                <div>
-                                  <div className="text-neutral-600">Paid:</div>
-                                  <div className="font-bold text-success-fg">{fcx(prevCustomerGroup.subtotal.totalPayments)}</div>
-                                </div>
-                                <div>
-                                  <div className="text-neutral-600">Pending:</div>
-                                  <div className="font-bold text-error-fg">{fcx(prevCustomerGroup.subtotal.totalPending)}</div>
-                                </div>
-                                <div>
-                                  <div className="text-neutral-600">Balance:</div>
-                                  <div className={`font-bold ${prevCustomerGroup.subtotal.balance < 0 ? 'text-success-fg' : prevCustomerGroup.subtotal.balance > 0 ? 'text-text-primary' : 'text-neutral-700'}`}>
-                                    {fbx(prevCustomerGroup.subtotal.balance)}
-                                  </div>
-                                </div>
-                              </div>
-                          </div>
-                        ) : null
-                      })()}
                       <div
                         className="rounded-2xl bg-white p-3.5 shadow-card"
                       >
@@ -1636,8 +1608,8 @@ const SalesLedgerPage = () => {
                           <div className="flex items-center gap-1.5 mb-1 flex-wrap">
                             <span className="text-[15px] font-semibold text-text-primary">{entry.type} {entry.invoiceNo}</span>
                             {displayStatus && displayStatus !== '-' && (
-                              <span className={`rounded-full px-2 py-px text-[12px] font-medium ${statusColor}`}>
-                                {displayStatus}
+                              <span className={`whitespace-nowrap rounded-full px-2 py-px text-[12px] font-medium ${statusColor}`}>
+                                {cardStatusLabel}
                               </span>
                             )}
                           </div>
@@ -1760,38 +1732,43 @@ const SalesLedgerPage = () => {
                         </button>
                       ) : null}
 
-                      {entry.paymentMode && entry.paymentMode !== '-' && (
-                        <div className="mt-1.5 pt-1.5 border-t border-neutral-200">
-                          <span className="text-xs text-neutral-500">Mode: </span>
-                          <span className="text-xs font-medium text-neutral-700">{entry.paymentMode}</span>
+                      {showCardMode && (
+                        <div className="mt-1.5 pt-1.5 border-t border-black/[0.06]">
+                          <span className="text-xs text-neutral-500">Method: </span>
+                          <span className="text-xs font-medium text-neutral-700">{cardModeRaw}</span>
                         </div>
                       )}
                       </div>
                       {isLastOfCustomer && showGroupedSubtotals && (customerGroups.length > 1 || isCustomerFiltered) && (() => {
                         const customerGroup = customerGroups.find(g => g.customerName === customerName)
                         return customerGroup ? (
-                          <div className="bg-slate-50 border-2 border-slate-200 rounded-lg p-3 mt-2">
-                            <div className="text-xs font-bold text-slate-700 mb-1">
-                              Subtotal for {customerName}:
+                          <div className="rounded-2xl bg-[#F5F5F7] p-3.5 ring-1 ring-inset ring-black/[0.05]">
+                            <div className="mb-2 flex items-center justify-between gap-2">
+                              <span className="truncate text-[13px] font-semibold text-neutral-800">{customerName} subtotal</span>
+                              <span className="shrink-0 text-[12.5px] font-medium text-neutral-500 tabular-nums">
+                                {customerGroup.subtotal.totalInvoices} {customerGroup.subtotal.totalInvoices === 1 ? 'invoice' : 'invoices'}
+                              </span>
                             </div>
-                            <div className="grid grid-cols-2 gap-2 text-xs">
-                              <div>
-                                <div className="text-neutral-600">Sales:</div>
-                                <div className="font-bold text-primary-700">{fcx(customerGroup.subtotal.totalSales)}</div>
+                            <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-[13px] tabular-nums">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-neutral-500">Sales</span>
+                                <span className="font-semibold text-neutral-900">{fcx(customerGroup.subtotal.totalSales)}</span>
                               </div>
-                              <div>
-                                <div className="text-neutral-600">Paid:</div>
-                                <div className="font-bold text-success-fg">{fcx(customerGroup.subtotal.totalPayments)}</div>
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-neutral-500">Paid</span>
+                                <span className={`font-semibold ${Number(customerGroup.subtotal.totalPayments) > 0 ? 'text-success-fg' : 'text-neutral-500'}`}>
+                                  {fcx(customerGroup.subtotal.totalPayments)}
+                                </span>
                               </div>
-                              <div>
-                                <div className="text-neutral-600">Pending:</div>
-                                <div className="font-bold text-error-fg">{fcx(customerGroup.subtotal.totalPending)}</div>
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-neutral-500">Pending</span>
+                                <span className={`font-semibold ${Number(customerGroup.subtotal.totalPending) > 0 ? 'text-neutral-900' : 'text-neutral-500'}`}>
+                                  {fcx(customerGroup.subtotal.totalPending)}
+                                </span>
                               </div>
-                              <div>
-                                <div className="text-neutral-600">Balance:</div>
-                                <div className={`font-bold ${customerGroup.subtotal.balance < 0 ? 'text-success-fg' : customerGroup.subtotal.balance > 0 ? 'text-text-primary' : 'text-neutral-700'}`}>
-                                  {fbx(customerGroup.subtotal.balance)}
-                                </div>
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-neutral-500">VAT</span>
+                                <span className="font-medium text-neutral-700">{fcx(customerGroup.subtotal.totalVat ?? 0)}</span>
                               </div>
                             </div>
                           </div>

@@ -61,7 +61,7 @@ const BottomNav = ({ moreOpen, onOpenMore, onCloseMore, onOpenCreate }) => {
   return (
     <>
       <nav
-        className="hb-frost hb-hairline-t fixed bottom-0 left-0 right-0 z-50 safe-area-bottom md:hidden"
+        className="hb-frost hb-hairline-t fixed bottom-0 left-0 right-0 z-50 safe-area-bottom lg:hidden"
         aria-label="Main navigation"
       >
         <div className="relative max-w-screen-sm mx-auto px-1 pt-2.5 pb-1.5">

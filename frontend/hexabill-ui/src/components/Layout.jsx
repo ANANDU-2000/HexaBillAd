@@ -70,7 +70,7 @@ const Layout = () => {
     }
   })
   const [isDesktopNav, setIsDesktopNav] = useState(() =>
-    typeof window !== 'undefined' && window.matchMedia('(min-width: 640px)').matches
+    typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches
   )
   // Below 1280 the sidebar is a drawer opened from the header menu button (tablet) or the More tab (phone).
   const [sidebarDrawerOpen, setSidebarDrawerOpen] = useState(false)
@@ -150,8 +150,8 @@ const Layout = () => {
   }, [location.pathname, closeMore])
 
   useEffect(() => {
-    // Tablet shell starts at 640px (matches the Tailwind `md` screen): labelled sidebar on every tablet, portrait included.
-    const media = window.matchMedia('(min-width: 640px)')
+    // Full-width bottom nav + slide-over drawer below 1024px so vertical portrait tablets get zero clipped rail and zero double scrollbars.
+    const media = window.matchMedia('(min-width: 1024px)')
     const onChange = () => setIsDesktopNav(media.matches)
     onChange()
     media.addEventListener('change', onChange)
@@ -449,10 +449,9 @@ const Layout = () => {
         </div>
       )}
 
-      {/* Mobile top bar — one title per screen. The menu button appears only where the bottom
-          navigation (and its More sheet) is hidden, so phones never show two menu entry points. */}
+      {/* Mobile & portrait tablet top bar (< 1024px) — one title per screen, zero wasted logo/rail space. */}
       {(
-      <header data-shell-header="mobile" className={`tab:hidden absolute left-0 right-0 z-50 hb-frost hb-hairline-b text-text-primary safe-area-top ${userIsSystemAdmin && selectedTenantId ? 'top-10' : 'top-0'}`}>
+      <header data-shell-header="mobile" className={`lg:hidden absolute left-0 right-0 z-50 hb-frost hb-hairline-b text-text-primary safe-area-top ${userIsSystemAdmin && selectedTenantId ? 'top-10' : 'top-0'}`}>
         <div className="flex h-14 items-center gap-1 px-1">
           {!routeShowsBottomNav ? (
           <button
@@ -470,7 +469,7 @@ const Layout = () => {
               <ArrowLeft className="h-5 w-5" strokeWidth={1.75} aria-hidden />
             </button>
           ) : (!routeShowsBottomNav ? null : <span className="w-3 shrink-0" aria-hidden />)}
-          <p className="min-w-0 flex-1 truncate px-1 text-[17px] font-semibold tracking-tight">{mobilePageTitle || companyName}</p>
+          <p className={`min-w-0 flex-1 truncate px-1 text-[17px] font-semibold tracking-tight transition-opacity duration-200 ${shellOwnsTitle && !shellScrolled ? 'md:opacity-0' : 'opacity-100'}`}>{mobilePageTitle || companyName}</p>
           {assistantEnabled && (
             <button
               type="button"
@@ -495,11 +494,11 @@ const Layout = () => {
       </header>
       )}
 
-      {/* Sidebar: labelled 192px from 640px (tablets), 240px from 1024px; icon rail only when the user collapses it */}
+      {/* Sidebar: slide-over drawer below 1024px; slim 64px/expanded 236px rail on landscape tablets & desktop (>= 1024px). */}
       {!posCompact && sidebarDrawerOpen && (
-        <div className="fixed inset-0 z-[75] bg-black/40 xl:hidden" onClick={closeSidebarDrawer} aria-hidden />
+        <div className="fixed inset-0 z-[75] bg-black/30 backdrop-blur-[2px] xl:hidden" onClick={closeSidebarDrawer} aria-hidden />
       )}
-      <div className={`no-print ${posCompact ? 'hidden xl:flex' : 'flex'} fixed inset-y-0 left-0 z-[80] flex-col transition-transform duration-200 ease-out motion-reduce:transition-none ${sidebarDrawerOpen ? 'translate-x-0 w-72' : `-translate-x-full ${posCompact ? '' : 'w-72 md:w-[var(--hb-nav-w)] md:translate-x-0'}`} xl:w-[var(--hb-nav-w)] xl:translate-x-0 xl:transition-[width] xl:duration-150 ${userIsSystemAdmin && selectedTenantId ? 'top-10' : ''} xl:min-h-0`}>
+      <div className={`no-print ${posCompact ? 'hidden xl:flex' : 'flex'} fixed inset-y-0 left-0 z-[80] flex-col transition-transform duration-200 ease-out motion-reduce:transition-none ${sidebarDrawerOpen ? 'translate-x-0 w-72' : `-translate-x-full ${posCompact ? '' : 'w-72 lg:w-[var(--hb-nav-w)] lg:translate-x-0'}`} xl:w-[var(--hb-nav-w)] xl:translate-x-0 xl:transition-[width] xl:duration-150 ${userIsSystemAdmin && selectedTenantId ? 'top-10' : ''} xl:min-h-0`}>
         <div className={`hb-hairline-r flex h-full min-h-0 w-full flex-col overflow-hidden text-neutral-900 ${sidebarDrawerOpen ? 'bg-[#F7F7F8]/95 backdrop-blur-2xl' : 'hb-glass-side'}`}>
           {/* Brand + collapse/expand header */}
           <div className={`flex shrink-0 items-center ${labelsVisible ? 'h-14 justify-between gap-2 px-3' : 'flex-col justify-center gap-1.5 px-1.5 py-2.5'}`}>
@@ -635,8 +634,8 @@ const Layout = () => {
         </div>
       </div>
 
-      {/* Main content - Full viewport after sidebar; pt-10 when impersonation banner visible so content not covered */}
-      <div className={`flex ${isBoundedListRoute ? 'h-[100dvh]' : 'min-h-screen'} w-full min-w-0 flex-col transition-all duration-150 motion-reduce:transition-none ${posCompact ? '' : 'md:pl-[var(--hb-nav-w)]'} xl:pl-[var(--hb-nav-w)] ${userIsSystemAdmin && selectedTenantId ? 'pt-10' : ''}`}>
+      {/* Main content - Full viewport on phones & portrait tablets; offset for sidebar on >= 1024px */}
+      <div className={`flex ${isBoundedListRoute ? 'h-[100dvh]' : 'min-h-screen'} w-full min-w-0 flex-col transition-all duration-150 motion-reduce:transition-none ${posCompact ? '' : 'lg:pl-[var(--hb-nav-w)]'} xl:pl-[var(--hb-nav-w)] ${userIsSystemAdmin && selectedTenantId ? 'pt-10' : ''}`}>
         {backendUnavailable && (
           <div className="px-4 py-2 bg-warning-bg border-b border-warning-border text-warning-fg text-sm">
             Service temporarily unavailable. Try again in a moment, or contact your company administrator.
@@ -644,9 +643,9 @@ const Layout = () => {
         )}
         <SubscriptionGraceBanner />
         <CloudHostingCostReminder />
-        {/* Desktop/tablet top bar — subtle context on left, compact action cluster on right (search lives in sidebar). */}
+        {/* Desktop top bar (>= 1024px) — subtle context on left, compact action cluster on right (search lives in sidebar). */}
         {!isPosRoute && (
-        <header data-shell-header="desktop" className={`absolute right-0 z-30 hidden h-14 hb-frost hb-hairline-b text-text-primary transition-all duration-150 motion-reduce:transition-none md:left-[var(--hb-nav-w)] md:block xl:left-[var(--hb-nav-w)] ${userIsSystemAdmin && selectedTenantId ? 'top-10' : 'top-0'}`}>
+        <header data-shell-header="desktop" className={`absolute right-0 z-30 hidden h-14 hb-frost hb-hairline-b text-text-primary transition-all duration-150 motion-reduce:transition-none lg:left-[var(--hb-nav-w)] lg:block xl:left-[var(--hb-nav-w)] ${userIsSystemAdmin && selectedTenantId ? 'top-10' : 'top-0'}`}>
           <div className="flex h-full items-center gap-3 px-4 lg:px-5">
             <button
               type="button"
@@ -748,9 +747,9 @@ const Layout = () => {
         </header>
         )}
         {/* Page content — POS has no top header padding for full viewport */}
-        <main id="main-content" data-route={isPosRoute ? 'pos' : location.pathname === '/dashboard' ? 'dashboard' : undefined} data-shell-title={shellOwnsTitle ? 'page' : undefined} data-comfort={!isPosRoute && location.pathname !== '/dashboard' && !location.pathname.startsWith('/billing-history') ? 'on' : undefined} className={`flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden bg-transparent ${routeShowsBottomNav ? 'pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] md:pb-6' : 'pb-[env(safe-area-inset-bottom,0px)] md:pb-6'} ${userIsSystemAdmin && selectedTenantId
- ? (isPosRoute ? 'pt-24 md:pt-10' : 'pt-24 md:pt-24')
- : (isPosRoute ? 'pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] md:pt-0' : 'pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] md:pt-14')
+        <main id="main-content" data-route={isPosRoute ? 'pos' : location.pathname === '/dashboard' ? 'dashboard' : undefined} data-shell-title={shellOwnsTitle ? 'page' : undefined} data-comfort={!isPosRoute && location.pathname !== '/dashboard' && !location.pathname.startsWith('/billing-history') ? 'on' : undefined} className={`flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden bg-transparent ${routeShowsBottomNav ? 'pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:pb-6' : 'pb-[env(safe-area-inset-bottom,0px)] lg:pb-6'} ${userIsSystemAdmin && selectedTenantId
+ ? (isPosRoute ? 'pt-24 lg:pt-10' : 'pt-24 lg:pt-24')
+ : (isPosRoute ? 'pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] lg:pt-0' : 'pt-[calc(env(safe-area-inset-top,0px)+3.5rem)] lg:pt-14')
           }`}>
           <div onScroll={isViewportShellRoute ? undefined : (e) => { const on = e.currentTarget.scrollTop > 56; if (on !== shellScrolled) setShellScrolled(on) }} className={`flex-1 min-h-0 ${isViewportShellRoute ? 'overflow-hidden flex flex-col' : 'overflow-auto'}`}>
             <div className={`w-full max-w-[1880px] mx-auto px-4 sm:px-5 xl:px-5 ${isViewportShellRoute ? 'py-3 lg:py-5 min-h-0 flex-1 flex flex-col' : 'min-h-full py-3 lg:py-5'}`}>
@@ -758,8 +757,8 @@ const Layout = () => {
             </div>
           </div>
         </main>
-        {/* Mobile Bottom Navigation */}
-        <div className="md:hidden">
+        {/* Mobile & portrait tablet Bottom Navigation (< 1024px) */}
+        <div className="lg:hidden">
           {bottomNavVisible && (
             <BottomNav moreOpen={moreOpen || sidebarDrawerOpen} onOpenMore={() => setSidebarDrawerOpen(true)} onCloseMore={closeMore} onOpenCreate={() => setCreateOpen(true)} />
           )}
