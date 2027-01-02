@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "company.hexabill.app",
+      "sha256_cert_fingerprints": ["70:B4:87:96:E9:4C:38:DD:8E:0C:EA:52:B6:13:B6:5A:E1:49:33:C4:D2:23:FF:D2:1D:81:58:E8:B4:1B:C7:13"]
+    }
+  }
+]
