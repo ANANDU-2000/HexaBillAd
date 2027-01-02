@@ -40,6 +40,9 @@ Keep `v*` tags for app releases only, because the Windows updater reads the newe
 
 ### 1. Android signing key (needed before Android can be released)
 
+On Windows, `apps/android/setup-signing.ps1` does all of this for you: it asks for a password, makes the key
+and saves the four secrets. To do it by hand instead:
+
 Android only installs an update if it is signed with the same key as the installed app, so the key must
 never change. Create it once on your own computer (needs Java's `keytool`) and keep a backup somewhere safe:
 
