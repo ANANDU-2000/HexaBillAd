@@ -2,10 +2,11 @@
 // HexaBill for Windows: a secure window onto the company's live HexaBill site,
 // with a company picker, offline screen and automatic app updates from GitHub releases.
 
-const { app, BrowserWindow, Menu, dialog, ipcMain, session, shell } = require('electron')
+const { app, BrowserWindow, Menu, dialog, ipcMain, screen, session, shell } = require('electron')
 const path = require('path')
 const fs = require('fs')
 const { isAllowedAppUrl, normalizeCompanyUrl } = require('./hosts')
+const { fitBounds, MIN_WIDTH, MIN_HEIGHT } = require('./window')
 
 const config = require('../generated/app-config.json')
 const BASE = config.baseDomain
@@ -99,14 +100,12 @@ function guardContents(contents) {
 // ---------- window ----------
 function createWindow() {
   const saved = readSettings()
-  const bounds = saved.bounds || {}
+  const remembered = saved.bounds || {}
+  const display = Number.isFinite(remembered.x) ? screen.getDisplayMatching({ x: 0, y: 0, width: 1, height: 1, ...remembered }) : screen.getPrimaryDisplay()
   win = new BrowserWindow({
-    width: bounds.width || 1360,
-    height: bounds.height || 860,
-    x: bounds.x,
-    y: bounds.y,
-    minWidth: 900,
-    minHeight: 600,
+    ...fitBounds(remembered, display.workArea),
+    minWidth: MIN_WIDTH,
+    minHeight: MIN_HEIGHT,
     show: false,
     title: 'HexaBill',
     icon: ICON,
@@ -290,6 +289,12 @@ if (!app.requestSingleInstanceLock()) {
     })
     buildMenu()
     createWindow()
+    // Turning a tablet changes the screen: keep a window that is not maximised inside it.
+    screen.on('display-metrics-changed', () => {
+      if (!win || win.isMaximized() || win.isFullScreen()) return
+      const bounds = win.getBounds()
+      win.setBounds(fitBounds(bounds, screen.getDisplayMatching(bounds).workArea))
+    })
     setupUpdater()
   })
 
