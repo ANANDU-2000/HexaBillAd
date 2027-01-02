@@ -40,6 +40,16 @@ for (const [label, middleware] of [['frontend', frontendMiddleware], ['root', ro
     })
   })
 
+  test(`${label}: upstream 201 reaches the browser with its body and without Location`, async () => {
+    const json = JSON.stringify({ success: true, data: { payment: { id: 7 } } })
+    await withFetch(async () => new Response(json, { status: 201, headers: { 'content-type': 'application/json', location: 'https://hexabill.onrender.com/api/Payments/7' } }), async () => {
+      const res = await middleware(new Request('https://www.hexabill.company/api/payments', { method: 'POST', body: '{}' }))
+      assert.equal(res.status, 201)
+      assert.equal(res.headers.get('location'), null)
+      assert.deepEqual(await res.json(), JSON.parse(json))
+    })
+  })
+
   test(`${label}: upstream 200 JSON body unchanged`, async () => {
     const json = JSON.stringify({ ok: true })
     await withFetch(async () => new Response(json, { status: 200, headers: { 'content-type': 'application/json', ...cors } }), async () => {

@@ -808,7 +808,11 @@ const PaymentsPage = () => {
     if (Number.isNaN(d.getTime())) return dateString
     return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
   }
-  const amountCell = (value) => <Money value={value} currency={tenantCurrency || 'AED'} />
+  // Money received reads green with a plus; a waiting, bounced or cancelled payment stays plain.
+  const amountCell = (value, payment) => {
+    const received = payment && statusKind(payment.status, 'cheque') === 'success'
+    return <Money value={value} currency={tenantCurrency || 'AED'} kind={received ? 'paid' : undefined} signed={Boolean(received)} />
+  }
 
   const paymentColumns = [
     {
@@ -871,7 +875,7 @@ const PaymentsPage = () => {
       align: 'right',
       mobile: 'trailing',
       width: '9rem',
-      render: (payment) => <span className="font-semibold">{amountCell(payment.amount)}</span>
+      render: (payment) => <span className="font-semibold">{amountCell(payment.amount, payment)}</span>
     },
     {
       key: 'status',

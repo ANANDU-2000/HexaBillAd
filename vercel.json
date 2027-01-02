@@ -3,6 +3,7 @@
   "outputDirectory": "frontend/hexabill-ui/dist",
   "installCommand": "cd frontend/hexabill-ui && npm install",
   "framework": "vite",
+  "regions": ["sin1"],
   "rewrites": [
     {
       "source": "/(.*)",

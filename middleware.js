@@ -91,6 +91,9 @@ export default async function middleware(request) {
       }
     }
     if (!nullBody) outHeaders.set('content-length', String(body.byteLength))
+    // A "201 Created" reply that carries Location reaches the browser with an empty body through this relay, so a saved
+    // payment, customer or product looked like a failure until the page was reloaded. Send 201 without Location.
+    if (upstream.status === 201) outHeaders.delete('location')
     return new Response(body, {
       status: upstream.status,
       statusText: upstream.statusText,

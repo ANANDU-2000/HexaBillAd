@@ -74,6 +74,7 @@ import {
 } from 'recharts'
 import EmptyState from '../../components/ui/EmptyState'
 import LoadingSkeleton from '../../components/ui/LoadingSkeleton'
+import { moneyTone } from '../../utils/moneyTone'
 
 
 // Display helpers: short day labels on chart axes, readable date ranges, compact axis numbers.
@@ -1461,12 +1462,12 @@ const ReportsPage = () => {
             </div>
             <div className="bg-white rounded-xl border border-neutral-200 p-4 shadow-sm">
               <div className="text-xs font-semibold text-neutral-500 ">Historical Collections</div>
-              <div className="mt-1 text-xl font-bold text-emerald-600">{formatCurrency(legacyMetrics?.activePaidTotal ?? 0)}</div>
+              <div className="mt-1 text-xl font-bold text-emerald-600"><span className={moneyTone('paid', legacyMetrics?.activePaidTotal ?? 0)}>{formatCurrency(legacyMetrics?.activePaidTotal ?? 0)}</span></div>
               <div className="mt-0.5 text-xs text-neutral-500">{(legacyMetrics?.clearedPayments ?? 0).toLocaleString()} cleared receipts</div>
             </div>
             <div className="bg-white rounded-xl border border-neutral-200 p-4 shadow-sm">
               <div className="text-xs font-semibold text-neutral-500 ">Cutover Receivables (Pending)</div>
-              <div className="mt-1 text-xl font-bold text-neutral-900">{formatCurrency(legacyMetrics?.positiveOutstandingSum ?? 0)}</div>
+              <div className="mt-1 text-xl font-bold text-neutral-900"><span className={moneyTone('due', legacyMetrics?.positiveOutstandingSum ?? 0)}>{formatCurrency(legacyMetrics?.positiveOutstandingSum ?? 0)}</span></div>
               <div className="mt-0.5 text-xs text-neutral-500">{legacyMetrics?.positiveOutstandingCount ?? 0} pending bills</div>
             </div>
             <div className="bg-white rounded-xl border border-neutral-200 p-4 shadow-sm">
@@ -1502,7 +1503,7 @@ const ReportsPage = () => {
                       <td className="px-4 py-2.5 font-medium text-neutral-900">{r.customerName}</td>
                       <td className="px-4 py-2.5 text-center text-neutral-600">{r.reconciledInvoicesCount} invoices</td>
                       <td className="px-4 py-2.5 text-neutral-500">{new Date(r.cutoffDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
-                      <td className="px-4 py-2.5 text-right font-bold text-neutral-900">{formatCurrency(r.openingBalance)}</td>
+                      <td className="px-4 py-2.5 text-right font-bold text-neutral-900"><span className={moneyTone('due', r.openingBalance)}>{formatCurrency(r.openingBalance)}</span></td>
                     </tr>
                   ))}
                 </tbody>
@@ -1835,11 +1836,11 @@ const ReportsPage = () => {
                                     {formatCurrency(sale.grandTotal || 0)}
                                   </td>
                                   <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-neutral-600">
-                                    {formatCurrency(sale.paidAmount || 0)}
+                                    <span className={moneyTone('paid', sale.paidAmount || 0)}>{formatCurrency(sale.paidAmount || 0)}</span>
                                   </td>
                                   <td className="px-4 py-3 whitespace-nowrap text-sm text-right font-medium">
                                     <span className={sale.balance > 0.01 ? 'text-text-primary' : 'text-success-fg'}>
-                                      {formatCurrency(sale.balance || 0)}
+                                      <span className={moneyTone('due', sale.balance || 0)}>{formatCurrency(sale.balance || 0)}</span>
                                     </span>
                                   </td>
                                   <td className="px-4 py-3 whitespace-nowrap text-center">
@@ -2031,7 +2032,7 @@ const ReportsPage = () => {
                             </div>
                           </div>
                           <div className="text-right">
-                            <p className="font-semibold text-neutral-900">{formatCurrency(expense.totalAmount)}</p>
+                            <p className="font-semibold text-neutral-900"><span className={moneyTone('out', expense.totalAmount)}>{formatCurrency(expense.totalAmount)}</span></p>
                             <p className="text-sm text-neutral-600">
                               {reportData.summary && reportData.summary.totalExpenses > 0
                                 ? ((expense.totalAmount / reportData.summary.totalExpenses) * 100).toFixed(1)
@@ -2044,9 +2045,11 @@ const ReportsPage = () => {
                         <div className="flex items-center justify-between">
                           <p className="font-semibold text-neutral-900">Total Expenses</p>
                           <p className="font-bold text-lg text-neutral-900">
-                            {formatCurrency(
+                            <span className={moneyTone('out', 
                               reportData.expenses.reduce((sum, e) => sum + (e.totalAmount || 0), 0)
-                            )}
+                            )}>{formatCurrency(
+                              reportData.expenses.reduce((sum, e) => sum + (e.totalAmount || 0), 0)
+                            )}</span>
                           </p>
                         </div>
                       </div>
@@ -2107,7 +2110,7 @@ const ReportsPage = () => {
                     <div>
                       <p className="text-sm font-medium text-error-fg">Total Expenses for Selected Period</p>
                       <p className="text-3xl font-bold text-red-900 mt-2">
-                        {formatCurrency(reportData.summary.totalExpenses || 0)}
+                        <span className={moneyTone('out', reportData.summary.totalExpenses || 0)}>{formatCurrency(reportData.summary.totalExpenses || 0)}</span>
                       </p>
                     </div>
                     <TrendingDown className="h-12 w-12 text-error-fg" />
@@ -2198,9 +2201,9 @@ const ReportsPage = () => {
                                   </td>
                                   <td className="px-4 py-3 text-sm text-right text-neutral-900">{formatCurrency(row.totalSales || 0)}</td>
                                   <td className="px-4 py-3 text-sm text-right text-warning-fg">{formatCurrency(row.costOfGoodsSold || 0)}</td>
-                                  <td className="px-4 py-3 text-sm text-right text-error-fg">{formatCurrency(row.totalExpenses || 0)}</td>
+                                  <td className="px-4 py-3 text-sm text-right text-error-fg"><span className={moneyTone('out', row.totalExpenses || 0)}>{formatCurrency(row.totalExpenses || 0)}</span></td>
                                   <td className={`px-4 py-3 text-sm text-right font-medium ${(row.profit || 0) >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>
-                                    {formatCurrency(row.profit || 0)}
+                                    <span className={moneyTone('profit', row.profit || 0)}>{formatCurrency(row.profit || 0)}</span>
                                   </td>
                                   <td className="px-4 py-3 text-right text-sm">
                                     {/* FIX: Add profitability/margin metric instead of just sales volume */}
@@ -2237,9 +2240,9 @@ const ReportsPage = () => {
                                     <td className="px-4 py-2 text-sm text-neutral-700 pl-8">↳ {rt.routeName || rt.name}</td>
                                     <td className="px-4 py-2 text-sm text-right text-neutral-700">{formatCurrency(rt.totalSales || 0)}</td>
                                     <td className="px-4 py-2 text-sm text-right text-warning-fg">{formatCurrency(rt.costOfGoodsSold || 0)}</td>
-                                    <td className="px-4 py-2 text-sm text-right text-error-fg">{formatCurrency(rt.totalExpenses || 0)}</td>
+                                    <td className="px-4 py-2 text-sm text-right text-error-fg"><span className={moneyTone('out', rt.totalExpenses || 0)}>{formatCurrency(rt.totalExpenses || 0)}</span></td>
                                     <td className={`px-4 py-2 text-sm text-right font-medium ${(rt.profit || 0) >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>
-                                      {formatCurrency(rt.profit || 0)}
+                                      <span className={moneyTone('profit', rt.profit || 0)}>{formatCurrency(rt.profit || 0)}</span>
                                     </td>
                                     <td className="px-4 py-2" />
                                   </tr>
@@ -2323,9 +2326,9 @@ const ReportsPage = () => {
                                 <td className="px-4 py-3 text-sm font-medium text-primary-600">{rt.routeName || rt.name}</td>
                                 <td className="px-4 py-3 text-sm text-right text-neutral-900">{formatCurrency(rt.totalSales || 0)}</td>
                                 <td className="px-4 py-3 text-sm text-right text-warning-fg">{formatCurrency(rt.costOfGoodsSold ?? 0)}</td>
-                                <td className="px-4 py-3 text-sm text-right text-error-fg">{formatCurrency(rt.totalExpenses || 0)}</td>
+                                <td className="px-4 py-3 text-sm text-right text-error-fg"><span className={moneyTone('out', rt.totalExpenses || 0)}>{formatCurrency(rt.totalExpenses || 0)}</span></td>
                                 <td className={`px-4 py-3 text-sm text-right font-medium ${(rt.profit ?? 0) >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>
-                                  {formatCurrency(rt.profit ?? 0)}
+                                  <span className={moneyTone('profit', rt.profit ?? 0)}>{formatCurrency(rt.profit ?? 0)}</span>
                                 </td>
                               </tr>
                             ))}
@@ -2428,7 +2431,7 @@ const ReportsPage = () => {
                     </div>
                     <div className="bg-neutral-100 rounded-lg p-4 border border-neutral-200">
                       <p className="text-xs font-medium text-neutral-600">Total Outstanding</p>
-                      <p className="text-lg font-bold text-neutral-900">{formatCurrency(reportData.agingReport.totalOutstanding || 0)}</p>
+                      <p className="text-lg font-bold text-neutral-900"><span className={moneyTone('due', reportData.agingReport.totalOutstanding || 0)}>{formatCurrency(reportData.agingReport.totalOutstanding || 0)}</span></p>
                     </div>
                   </div>
                   <div className="bg-white border border-neutral-200 rounded-lg overflow-hidden">
@@ -2450,7 +2453,7 @@ const ReportsPage = () => {
                               <td className="px-4 py-2 text-sm font-medium">{inv.invoiceNo || inv.invoice_no}</td>
                               <td className="px-4 py-2 text-sm">{inv.customerName || inv.customer_name || '—'}</td>
                               <td className="px-4 py-2 text-sm">{inv.invoiceDate ? new Date(inv.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</td>
-                              <td className="px-4 py-2 text-sm text-right font-medium">{formatCurrency(inv.balanceAmount ?? inv.balance_amount ?? 0)}</td>
+                              <td className="px-4 py-2 text-sm text-right font-medium"><span className={moneyTone('due', inv.balanceAmount ?? inv.balance_amount ?? 0)}>{formatCurrency(inv.balanceAmount ?? inv.balance_amount ?? 0)}</span></td>
                               <td className={`px-4 py-2 text-sm text-right ${(inv.daysOverdue ?? inv.days_overdue ?? 0) > 90 ? 'text-error-fg font-medium' : ''}`}>
                                 {inv.daysOverdue ?? inv.days_overdue ?? 0}
                               </td>
@@ -2528,7 +2531,7 @@ const ReportsPage = () => {
                     </div>
                     <div className="bg-neutral-100 rounded-lg p-4 border border-neutral-200">
                       <p className="text-xs font-medium text-neutral-600">Total Outstanding</p>
-                      <p className="text-lg font-bold text-neutral-900">{formatCurrency(reportData.apAgingReport.totalOutstanding || 0)}</p>
+                      <p className="text-lg font-bold text-neutral-900"><span className={moneyTone('payable', reportData.apAgingReport.totalOutstanding || 0)}>{formatCurrency(reportData.apAgingReport.totalOutstanding || 0)}</span></p>
                     </div>
                   </div>
                   <div className="bg-white border border-neutral-200 rounded-lg overflow-hidden">
@@ -2547,7 +2550,7 @@ const ReportsPage = () => {
                           {(reportData.apAgingReport.items || []).map((item, idx) => (
                             <tr key={item.supplierName + idx}>
                               <td className="px-4 py-2 text-sm font-medium">{item.supplierName}</td>
-                              <td className="px-4 py-2 text-sm text-right font-medium">{formatCurrency(item.balance || 0)}</td>
+                              <td className="px-4 py-2 text-sm text-right font-medium"><span className={moneyTone('payable', item.balance || 0)}>{formatCurrency(item.balance || 0)}</span></td>
                               <td className={`px-4 py-2 text-sm text-right ${(item.daysOverdue ?? 0) > 90 ? 'text-error-fg font-medium' : ''}`}>{item.daysOverdue ?? 0}</td>
                               <td className="px-4 py-2 text-sm">{item.agingBucket || '—'}</td>
                             </tr>
@@ -2624,7 +2627,7 @@ const ReportsPage = () => {
                     <div className="bg-slate-50 rounded-lg p-6 border border-slate-200">
                       <p className="text-sm font-medium text-slate-700">Gross Profit</p>
                       <p className="text-2xl font-bold text-slate-700 mt-2">
-                        {formatCurrency(reportData.profitLoss.grossProfit || 0)}
+                        <span className={moneyTone('profit', reportData.profitLoss.grossProfit || 0)}>{formatCurrency(reportData.profitLoss.grossProfit || 0)}</span>
                       </p>
                       <p className="text-xs text-slate-700 mt-1">
                         Margin: {reportData.profitLoss.grossProfitMargin?.toFixed(1) || (reportData.profitLoss.totalSales > 0
@@ -2635,7 +2638,7 @@ const ReportsPage = () => {
                     <div className="bg-error-bg rounded-lg p-6 border border-error-border">
                       <p className="text-sm font-medium text-error-fg">Total Expenses</p>
                       <p className="text-2xl font-bold text-red-900 mt-2">
-                        {formatCurrency(reportData.profitLoss.totalExpenses || 0)}
+                        <span className={moneyTone('out', reportData.profitLoss.totalExpenses || 0)}>{formatCurrency(reportData.profitLoss.totalExpenses || 0)}</span>
                       </p>
                     </div>
                   </div>
@@ -2646,7 +2649,7 @@ const ReportsPage = () => {
                         <p className="text-sm font-medium text-neutral-600">Net Profit / Loss</p>
                         <p className={`text-4xl font-bold mt-2 ${(reportData.profitLoss.netProfit || 0) >= 0 ? 'text-success-fg' : 'text-error-fg'
  }`}>
-                          {formatCurrency(reportData.profitLoss.netProfit || 0)}
+                          <span className={moneyTone('profit', reportData.profitLoss.netProfit || 0)}>{formatCurrency(reportData.profitLoss.netProfit || 0)}</span>
                         </p>
                         <p className="text-sm text-neutral-600 mt-2">
                           Net Profit Margin: {reportData.profitLoss.netProfitMargin?.toFixed(2) || (reportData.profitLoss.totalSales > 0
@@ -2716,17 +2719,17 @@ const ReportsPage = () => {
                       </div>
                       <div className="flex justify-between items-center py-2 border-b-2 border-neutral-300">
                         <span className="font-semibold text-neutral-900">Gross Profit</span>
-                        <span className="font-bold text-success-fg">{formatCurrency(reportData.profitLoss.grossProfit || 0)}</span>
+                        <span className="font-bold text-success-fg"><span className={moneyTone('profit', reportData.profitLoss.grossProfit || 0)}>{formatCurrency(reportData.profitLoss.grossProfit || 0)}</span></span>
                       </div>
                       <div className="flex justify-between items-center py-2 border-b">
                         <span className="text-neutral-700">Less: Operating Expenses</span>
-                        <span className="font-semibold text-error-fg">-{formatCurrency(reportData.profitLoss.totalExpenses || 0)}</span>
+                        <span className="font-semibold text-error-fg">-<span className={moneyTone('out', reportData.profitLoss.totalExpenses || 0)}>{formatCurrency(reportData.profitLoss.totalExpenses || 0)}</span></span>
                       </div>
                       <div className="flex justify-between items-center py-3 border-t-2 border-neutral-400 bg-neutral-50 rounded px-3">
                         <span className="font-bold text-lg text-neutral-900">Net Profit / Loss</span>
                         <span className={`font-bold text-2xl ${(reportData.profitLoss.netProfit || 0) >= 0 ? 'text-success-fg' : 'text-error-fg'
  }`}>
-                          {formatCurrency(reportData.profitLoss.netProfit || 0)}
+                          <span className={moneyTone('profit', reportData.profitLoss.netProfit || 0)}>{formatCurrency(reportData.profitLoss.netProfit || 0)}</span>
                         </span>
                       </div>
                     </div>
@@ -2765,10 +2768,10 @@ const ReportsPage = () => {
                             <td className="px-4 py-3 text-right text-neutral-600">{row.invoiceCount ?? 0}</td>
                             <td className="px-4 py-3 text-right font-medium text-success-fg">{formatCurrency(row.sales ?? 0)}</td>
                             <td className="px-4 py-3 text-right text-error-fg">{formatCurrency(row.costOfGoodsSold ?? 0)}</td>
-                            <td className="px-4 py-3 text-right font-medium text-primary-700">{formatCurrency(row.grossProfit ?? 0)}</td>
-                            <td className="px-4 py-3 text-right text-error-fg">{formatCurrency(row.expenses ?? 0)}</td>
+                            <td className="px-4 py-3 text-right font-medium text-primary-700"><span className={moneyTone('profit', row.grossProfit ?? 0)}>{formatCurrency(row.grossProfit ?? 0)}</span></td>
+                            <td className="px-4 py-3 text-right text-error-fg"><span className={moneyTone('out', row.expenses ?? 0)}>{formatCurrency(row.expenses ?? 0)}</span></td>
                             <td className={`px-4 py-3 text-right font-bold ${(row.netProfit ?? 0) >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>
-                              {formatCurrency(row.netProfit ?? 0)}
+                              <span className={moneyTone('profit', row.netProfit ?? 0)}>{formatCurrency(row.netProfit ?? 0)}</span>
                             </td>
                             <td className="px-4 py-3 text-right text-neutral-600">
                               {(row.netProfitMarginPercent ?? 0).toFixed(1)}%
@@ -2792,9 +2795,9 @@ const ReportsPage = () => {
                           <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
                             <div className="flex justify-between"><span className="text-neutral-500">Sales</span><span className="font-medium text-success-fg tabular-nums">{formatCurrency(row.sales ?? 0)}</span></div>
                             <div className="flex justify-between"><span className="text-neutral-500">COGS</span><span className="text-error-fg tabular-nums">{formatCurrency(row.costOfGoodsSold ?? 0)}</span></div>
-                            <div className="flex justify-between"><span className="text-neutral-500">Gross profit</span><span className="font-medium text-primary-700 tabular-nums">{formatCurrency(row.grossProfit ?? 0)}</span></div>
-                            <div className="flex justify-between"><span className="text-neutral-500">Expenses</span><span className="text-error-fg tabular-nums">{formatCurrency(row.expenses ?? 0)}</span></div>
-                            <div className="flex justify-between"><span className="text-neutral-500">Net profit</span><span className={`font-bold tabular-nums ${netProfit >= 0 ? 'text-text-primary' : 'text-error-fg'}`}>{formatCurrency(netProfit)}</span></div>
+                            <div className="flex justify-between"><span className="text-neutral-500">Gross profit</span><span className="font-medium text-primary-700 tabular-nums"><span className={moneyTone('profit', row.grossProfit ?? 0)}>{formatCurrency(row.grossProfit ?? 0)}</span></span></div>
+                            <div className="flex justify-between"><span className="text-neutral-500">Expenses</span><span className="text-error-fg tabular-nums"><span className={moneyTone('out', row.expenses ?? 0)}>{formatCurrency(row.expenses ?? 0)}</span></span></div>
+                            <div className="flex justify-between"><span className="text-neutral-500">Net profit</span><span className={`font-bold tabular-nums ${netProfit >= 0 ? 'text-text-primary' : 'text-error-fg'}`}><span className={moneyTone('profit', netProfit)}>{formatCurrency(netProfit)}</span></span></div>
                             <div className="flex justify-between"><span className="text-neutral-500">Net margin</span><span className="text-neutral-700 tabular-nums">{(row.netProfitMarginPercent ?? 0).toFixed(1)}%</span></div>
                           </div>
                         </div>
@@ -2920,10 +2923,10 @@ const ReportsPage = () => {
                               {moneyText(formatCurrency(bill.grandTotal))}
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-neutral-600">
-                              {moneyText(formatCurrency(bill.paidAmount))}
+                              <span className={moneyTone('paid', bill.paidAmount)}>{moneyText(formatCurrency(bill.paidAmount))}</span>
                             </td>
                             <td className={`px-4 py-3 whitespace-nowrap text-sm text-right font-semibold ${(bill.daysOverdue ?? 0) > 0 ? 'text-error-fg' : 'text-text-primary'}`}>
-                              {moneyText(formatCurrency(bill.balanceAmount))}
+                              <span className={moneyTone('due', bill.balanceAmount)}>{moneyText(formatCurrency(bill.balanceAmount))}</span>
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap">
                               <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${bill.paymentStatus === 'Paid' ? 'bg-green-100 text-green-800' :
@@ -2970,10 +2973,10 @@ const ReportsPage = () => {
                             Total Outstanding:
                           </td>
                           <td className="px-4 py-3 text-right text-sm font-semibold text-success-fg">
-                            {moneyText(formatCurrency(reportData.outstandingBills.reduce((sum, b) => sum + b.paidAmount, 0)))}
+                            <span className={moneyTone('paid', reportData.outstandingBills.reduce((sum, b) => sum + b.paidAmount, 0))}>{moneyText(formatCurrency(reportData.outstandingBills.reduce((sum, b) => sum + b.paidAmount, 0)))}</span>
                           </td>
                           <td className="px-4 py-3 text-right text-sm font-bold text-error-fg">
-                            {moneyText(formatCurrency(reportData.outstandingBills.reduce((sum, b) => sum + b.balanceAmount, 0)))}
+                            <span className={moneyTone('due', reportData.outstandingBills.reduce((sum, b) => sum + b.balanceAmount, 0))}>{moneyText(formatCurrency(reportData.outstandingBills.reduce((sum, b) => sum + b.balanceAmount, 0)))}</span>
                           </td>
                           <td colSpan="3"></td>
                         </tr>
@@ -3010,11 +3013,11 @@ const ReportsPage = () => {
                             </div>
                             <div>
                               <p className="text-xs text-neutral-500">Paid</p>
-                              <p className="text-success-fg tabular-nums">{moneyText(formatCurrency(bill.paidAmount))}</p>
+                              <p className="text-success-fg tabular-nums"><span className={moneyTone('paid', bill.paidAmount)}>{moneyText(formatCurrency(bill.paidAmount))}</span></p>
                             </div>
                             <div>
                               <p className="text-xs text-neutral-500">Balance</p>
-                              <p className="font-semibold text-error-fg tabular-nums">{moneyText(formatCurrency(bill.balanceAmount))}</p>
+                              <p className="font-semibold text-error-fg tabular-nums"><span className={moneyTone('due', bill.balanceAmount)}>{moneyText(formatCurrency(bill.balanceAmount))}</span></p>
                             </div>
                           </div>
                           {bill.customerId && (
@@ -3489,7 +3492,7 @@ const ReportsPage = () => {
                       </div>
                       <div className="bg-white rounded-sm p-4 border border-neutral-200 ">
                         <p className="text-sm font-medium text-error-fg">Refunds Paid</p>
-                        <p className="text-2xl font-bold text-red-900 mt-1">{formatCurrency(reportData.netSalesReport.refundsPaid ?? 0)}</p>
+                        <p className="text-2xl font-bold text-red-900 mt-1"><span className={moneyTone('out', reportData.netSalesReport.refundsPaid ?? 0)}>{formatCurrency(reportData.netSalesReport.refundsPaid ?? 0)}</span></p>
                       </div>
                     </div>
                   </div>
@@ -3576,7 +3579,7 @@ const ReportsPage = () => {
                             <td className="px-6 py-4 whitespace-nowrap font-medium text-neutral-900">{c.name || '—'}</td>
                             <td className="px-6 py-4 whitespace-nowrap text-neutral-700">{c.phone || '—'}</td>
                             <td className="px-6 py-4 whitespace-nowrap text-right font-semibold text-error-fg">
-                              {formatCurrency(c.pendingBalance ?? c.balance ?? 0)}
+                              <span className={moneyTone('due', c.pendingBalance ?? c.balance ?? 0)}>{formatCurrency(c.pendingBalance ?? c.balance ?? 0)}</span>
                             </td>
                             <td className="px-6 py-4 text-neutral-600 hidden sm:table-cell max-w-xs truncate">{c.address || '—'}</td>
                             <td className="px-6 py-4 whitespace-nowrap text-center">
@@ -3603,7 +3606,7 @@ const ReportsPage = () => {
                           <td className="px-6 py-4 font-semibold text-neutral-900">Total</td>
                           <td></td>
                           <td className="px-6 py-4 text-right font-bold text-error-fg">
-                            {formatCurrency((reportData.collectionsList || []).reduce((s, c) => s + (Number(c.pendingBalance ?? c.balance) || 0), 0))}
+                            <span className={moneyTone('due', (reportData.collectionsList || []).reduce((s, c) => s + (Number(c.pendingBalance ?? c.balance) || 0), 0))}>{formatCurrency((reportData.collectionsList || []).reduce((s, c) => s + (Number(c.pendingBalance ?? c.balance) || 0), 0))}</span>
                           </td>
                           <td className="hidden sm:table-cell"></td>
                           <td></td>
@@ -3787,7 +3790,7 @@ const ReportsPage = () => {
                             {formatCurrency(staff.totalBilled)}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-success-fg">
-                            {formatCurrency(staff.cashCollected)}
+                            <span className={moneyTone('paid', staff.cashCollected)}>{formatCurrency(staff.cashCollected)}</span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-right">
                             <span className={staff.collectionRatePercent >= 80 ? 'text-success-fg font-medium' : staff.collectionRatePercent >= 50 ? 'text-yellow-600' : 'text-error-fg'}>

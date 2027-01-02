@@ -158,7 +158,6 @@ const Layout = () => {
   // On by default; off with VITE_ENABLE_ASSISTANT=false, localStorage hexabill.assistant=0, or for a platform administrator.
   const assistantEnabled = isAssistantEnabled(import.meta.env, undefined, { platformAdmin: isSystemAdmin(user) })
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
-  const [navTip, setNavTip] = useState(null)
   const closeMore = useCallback(() => setMoreOpen(false), [])
   const [createOpen, setCreateOpen] = useState(false)
   const keyboardOpen = useKeyboardOpen()
@@ -440,12 +439,6 @@ const Layout = () => {
   // an inner box squeezes lists on tablets and breaks sticky toolbars.
   const isViewportShellRoute = isPosRoute || location.pathname === '/route-map'
 
-  const showNavTip = (event, label) => {
-    if (labelsVisible) return
-    const rect = event.currentTarget.getBoundingClientRect()
-    setNavTip({ label, top: rect.top + rect.height / 2, left: rect.right + 8 })
-  }
-
   return (
     <div className="hb-clarity-bg min-h-screen overflow-x-clip" style={{ '--hb-bottom-nav-h': bottomNavVisible ? 'calc(5.25rem + env(safe-area-inset-bottom, 0px))' : '0px', '--hb-nav-w': `${navWidthPx}px`, '--hb-imp': userIsSystemAdmin && selectedTenantId ? '2.5rem' : '0px' }}>
       <div key={location.pathname} aria-hidden="true" className="hb-route-bar pointer-events-none fixed inset-x-0 top-0 z-[70] h-0.5 bg-primary-600" />
@@ -536,7 +529,7 @@ const Layout = () => {
       {!posCompact && sidebarDrawerOpen && (
         <div className="fixed inset-0 z-[75] bg-black/30 backdrop-blur-[2px] xl:hidden" onClick={closeSidebarDrawer} aria-hidden />
       )}
-      <div className={`no-print ${posCompact ? 'hidden xl:flex' : 'flex'} fixed inset-y-0 left-0 z-[80] flex-col transition-transform duration-200 ease-out motion-reduce:transition-none ${sidebarDrawerOpen ? 'translate-x-0 w-72' : `-translate-x-full ${posCompact ? '' : 'w-72 min-[768px]:w-[var(--hb-nav-w)] min-[768px]:translate-x-0'}`} xl:w-[var(--hb-nav-w)] xl:translate-x-0 xl:transition-[width] xl:duration-150 ${userIsSystemAdmin && selectedTenantId ? 'top-10' : ''} xl:min-h-0`}>
+      <div data-side-nav className={`no-print ${posCompact ? 'hidden xl:flex' : 'flex'} fixed inset-y-0 left-0 z-[80] flex-col transition-transform duration-200 ease-out motion-reduce:transition-none ${sidebarDrawerOpen ? 'translate-x-0 w-72' : `-translate-x-full ${posCompact ? '' : 'w-72 min-[768px]:w-[var(--hb-nav-w)] min-[768px]:translate-x-0'}`} xl:w-[var(--hb-nav-w)] xl:translate-x-0 xl:transition-[width] xl:duration-150 ${userIsSystemAdmin && selectedTenantId ? 'top-10' : ''} xl:min-h-0`}>
         <div className={`hb-hairline-r flex h-full min-h-0 w-full flex-col overflow-hidden text-neutral-900 ${sidebarDrawerOpen ? 'bg-[#F7F7F8]/95 backdrop-blur-2xl' : 'hb-glass-side'}`}>
           {/* Brand + collapse/expand header */}
           <div className={`flex shrink-0 items-center ${labelsVisible ? 'h-14 justify-between gap-2 px-3' : 'flex-col justify-center gap-1.5 px-1.5 py-2.5'}`}>
@@ -572,8 +565,7 @@ const Layout = () => {
               onClick={() => setPaletteOpen(true)}
               aria-label="Search pages (Ctrl+K)"
               title="Search (Ctrl+K)"
-              onMouseEnter={(event) => showNavTip(event, 'Search (Ctrl+K)')}
-              onMouseLeave={() => setNavTip(null)}
+              data-tip={labelsVisible ? undefined : 'Search (Ctrl+K)'}
               className={labelsVisible
                 ? 'flex h-9 w-full items-center gap-2 rounded-[10px] bg-[rgba(118,118,128,0.1)] px-2.5 text-[13px] font-medium text-neutral-500 transition-colors hover:bg-[rgba(118,118,128,0.16)] hover:text-neutral-800'
                 : 'flex h-9 w-9 items-center justify-center rounded-[10px] bg-[rgba(118,118,128,0.1)] text-neutral-600 transition-colors hover:bg-[rgba(118,118,128,0.16)] hover:text-neutral-900'}
@@ -624,11 +616,8 @@ const Layout = () => {
                         }`}
                         aria-label={item.label}
                         title={item.label}
+                        data-tip={labelsVisible ? undefined : item.label}
                         aria-current={active ? 'page' : undefined}
-                        onMouseEnter={(event) => showNavTip(event, item.label)}
-                        onMouseLeave={() => setNavTip(null)}
-                        onFocus={(event) => showNavTip(event, item.label)}
-                        onBlur={() => setNavTip(null)}
                       >
                         <NavTile id={item.id} icon={Icon} className={labelsVisible ? 'mr-2.5' : isSlimRail ? '' : 'mb-0.5'} />
                         {labelsVisible && <span className="truncate">{item.label}</span>}
@@ -653,11 +642,8 @@ const Layout = () => {
                 }`}
                 aria-label="More"
                 title="More tools"
+                data-tip={labelsVisible ? undefined : 'More tools'}
                 aria-current={location.pathname === '/more' ? 'page' : undefined}
-                onMouseEnter={(event) => showNavTip(event, 'More')}
-                onMouseLeave={() => setNavTip(null)}
-                onFocus={(event) => showNavTip(event, 'More')}
-                onBlur={() => setNavTip(null)}
               >
                 <NavTile id="more" className={labelsVisible ? 'mr-2.5' : isSlimRail ? '' : 'mb-0.5'} />
                 {labelsVisible && <span className="truncate">More tools</span>}
@@ -808,15 +794,6 @@ const Layout = () => {
         </Suspense>
       )}
       <ShortcutHelp open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
-      {navTip && (
-        <div
-          role="tooltip"
-          className="pointer-events-none fixed z-[70] -translate-y-1/2 whitespace-nowrap rounded-md bg-neutral-900 px-2 py-1 text-xs font-medium text-white shadow-sm"
-          style={{ top: navTip.top, left: navTip.left }}
-        >
-          {navTip.label}
-        </div>
-      )}
     </div>
   )
 }

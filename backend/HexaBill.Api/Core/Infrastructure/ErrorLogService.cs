@@ -16,6 +16,9 @@ public class ErrorLogService : IErrorLogService
     {
         try
         {
+            message = ErrorTextScrubber.Message(message);
+            stackTrace = ErrorTextScrubber.Stack(stackTrace);
+            path = ErrorTextScrubber.Path(path);
             var entry = new ErrorLog
             {
                 TraceId = traceId.Length > 64 ? traceId[..64] : traceId,

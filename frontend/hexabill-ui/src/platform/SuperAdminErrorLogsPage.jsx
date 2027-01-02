@@ -1,192 +1,217 @@
-import { useState, useEffect } from 'react'
-import { RefreshCw, AlertCircle, FileText, CheckCircle } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { AlertCircle, CheckCircle, ChevronDown, Copy, RefreshCw, Send } from 'lucide-react'
+import toast from 'react-hot-toast'
 import { superAdminAPI } from '../services/index'
 import { LoadingCard } from '../components/Loading'
-import toast from 'react-hot-toast'
 import EmptyState from '../components/ui/EmptyState'
+import Segmented from '../components/ui/Segmented'
+import { copyText } from '../utils/clipboard'
+
+const KIND_TONE = {
+  'Screen crash': 'bg-error-bg text-error-fg',
+  'Server crash': 'bg-error-bg text-error-fg',
+  'Save failed': 'bg-warning-bg text-warning-fg',
+  'Did not load': 'bg-warning-bg text-warning-fg'
+}
+
+const when = (value) => (value
+  ? new Date(value).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  : '—')
+
+const companies = (names = []) => {
+  if (names.length === 0) return 'Platform'
+  return names.length <= 2 ? names.join(', ') : `${names.length} companies`
+}
 
 const SuperAdminErrorLogsPage = () => {
-  const [loading, setLoading] = useState(true)
-  const [refreshing, setRefreshing] = useState(false)
-  const [logs, setLogs] = useState([])
-  const [totalCount, setTotalCount] = useState(0)
+  const [view, setView] = useState('open')
+  const [days, setDays] = useState(7)
+  const [items, setItems] = useState(null)
+  const [truncated, setTruncated] = useState(false)
   const [error, setError] = useState(null)
-  const [limit] = useState(100)
-  const [includeResolved, setIncludeResolved] = useState(false)
-  const [resolvingId, setResolvingId] = useState(null)
+  const [busy, setBusy] = useState('')
+  const [openKey, setOpenKey] = useState(null)
+  const [report, setReport] = useState('')
+  const [hookOpen, setHookOpen] = useState(false)
+  const [hook, setHook] = useState({ url: '', lastSentAt: null })
 
-  const fetchLogs = async (isRefresh = false) => {
+  const load = useCallback(async () => {
+    setError(null)
+    setBusy('load')
     try {
-      setError(null)
-      if (isRefresh) setRefreshing(true)
-      else setLoading(true)
-      const data = await superAdminAPI.getErrorLogs(limit, includeResolved)
-      const items = data?.items ?? []
-      setLogs(items)
-      setTotalCount(data?.count ?? items.length)
+      const data = await superAdminAPI.getErrorGroups(days, view === 'fixed')
+      setItems(data?.items ?? [])
+      setTruncated(Boolean(data?.truncated))
     } catch (err) {
-      console.error('Error logs fetch error:', err)
-      setError(err?.response?.data?.message || 'Failed to load error logs')
-      setLogs([])
-      toast.error('Failed to load error logs')
+      setError(err?.response?.data?.message || 'Could not load the error list.')
+      setItems([])
     } finally {
-      setLoading(false)
-      setRefreshing(false)
+      setBusy('')
     }
-  }
+  }, [days, view])
 
-  const handleRefresh = () => fetchLogs(true)
-
-  const handleResolve = async (logId) => {
-    try {
-      setResolvingId(logId)
-      await superAdminAPI.resolveErrorLog(logId)
-      toast.success('Marked as resolved')
-      if (!includeResolved) setLogs((prev) => prev.filter((l) => l.id !== logId))
-      else fetchLogs(true)
-    } catch (err) {
-      toast.error(err?.response?.data?.message || 'Failed to mark as resolved')
-    } finally {
-      setResolvingId(null)
-    }
-  }
+  useEffect(() => { load() }, [load])
 
   useEffect(() => {
-    fetchLogs()
-  }, [includeResolved])
+    superAdminAPI.getErrorWebhook()
+      .then((data) => setHook({ url: data?.url || '', lastSentAt: data?.lastSentAt || null }))
+      .catch(() => {})
+  }, [])
 
-  if (loading) {
-    return (
-      <div className="p-4 sm:p-6 lg:p-8 bg-neutral-50 min-h-screen">
-        <LoadingCard />
-      </div>
-    )
+  const markFixed = async (group) => {
+    setBusy(group.key)
+    try {
+      await superAdminAPI.resolveErrorGroup(group.key, days)
+      setItems((list) => list.filter((g) => g.key !== group.key))
+      toast.success('Marked as fixed')
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Could not mark it as fixed')
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const copyReport = async () => {
+    setBusy('copy')
+    try {
+      const data = await superAdminAPI.getErrorReport(days)
+      const text = data?.text || ''
+      setReport(text)
+      try {
+        await copyText(text)
+        toast.success('Report copied. Paste it into your coding tool.')
+      } catch {
+        toast('Select the text below and copy it.')
+      }
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Could not make the report')
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const saveHook = async (event) => {
+    event.preventDefault()
+    setBusy('hook')
+    try {
+      await superAdminAPI.saveErrorWebhook(hook.url.trim())
+      toast.success(hook.url.trim() ? 'Saved. It will be sent every week.' : 'Weekly sending is off.')
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Could not save the address')
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const sendNow = async () => {
+    setBusy('send')
+    try {
+      await superAdminAPI.sendErrorWebhook()
+      toast.success('Report sent')
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'The report was not sent')
+    } finally {
+      setBusy('')
+    }
   }
 
   return (
     <div className="w-full">
-      <div className="mb-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[28px]">Error Logs</h1>
-          <p className="text-neutral-500 mt-1">Recent server errors and client-reported errors (e.g. connection refused, service unavailable) for easier identification and resolution</p>
+          <p className="mt-1 text-neutral-500">Crashes and failed saves from every company. The same problem shows once.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <label className="inline-flex items-center gap-2 cursor-pointer text-sm text-neutral-700">
-            <input
-              type="checkbox"
-              checked={includeResolved}
-              onChange={(e) => setIncludeResolved(e.target.checked)}
-              className="rounded border-neutral-300"
-            />
-            Include resolved
-          </label>
-          <button
-            onClick={handleRefresh}
-            disabled={refreshing}
-            className="btn btn-secondary disabled:opacity-60"
-          >
-            <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
-            <span>{refreshing ? 'Refreshing…' : 'Refresh'}</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <button type="button" onClick={copyReport} disabled={busy === 'copy'} className="btn btn-primary min-h-[44px] disabled:opacity-60">
+            <Copy className="h-4 w-4" aria-hidden />{busy === 'copy' ? 'Making report…' : `Copy ${days}-day report`}
+          </button>
+          <button type="button" onClick={() => setHookOpen((v) => !v)} aria-expanded={hookOpen} className="btn btn-secondary min-h-[44px]">
+            <Send className="h-4 w-4" aria-hidden />Send automatically
           </button>
         </div>
       </div>
 
-      {error && (
-        <div className="mb-6 p-4 bg-white border border-neutral-200 rounded-sm flex items-start gap-3">
-          <AlertCircle className="h-6 w-6 text-error-fg flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="font-semibold text-red-800">Error</p>
-            <p className="text-error-fg text-sm">{error}</p>
+      {hookOpen && (
+        <form onSubmit={saveHook} className="mb-4 rounded-2xl bg-white p-4 shadow-card">
+          <label htmlFor="error-hook" className="block text-[14px] font-medium text-text-primary">Web address that receives the report every week</label>
+          <p className="mt-0.5 text-[13px] text-neutral-500">From Slack, Make, Zapier or your own tool. Must start with https://. Leave empty to turn it off.</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <input id="error-hook" type="url" inputMode="url" value={hook.url} onChange={(e) => setHook((h) => ({ ...h, url: e.target.value }))} placeholder="https://" className="input min-h-[44px] min-w-0 flex-1 basis-64" />
+            <button type="submit" disabled={busy === 'hook'} className="btn btn-primary min-h-[44px] disabled:opacity-60">Save</button>
+            <button type="button" onClick={sendNow} disabled={busy === 'send' || !hook.url} className="btn btn-secondary min-h-[44px] disabled:opacity-60">{busy === 'send' ? 'Sending…' : 'Send now'}</button>
           </div>
+        </form>
+      )}
+
+      {report && (
+        <div className="mb-4 rounded-2xl bg-white p-4 shadow-card">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <p className="text-[14px] font-medium text-text-primary">Report text</p>
+            <button type="button" onClick={() => setReport('')} className="btn btn-secondary min-h-[36px] px-3 text-[13px]">Close</button>
+          </div>
+          <textarea readOnly aria-label="Report text" value={report} onFocus={(e) => e.target.select()} className="input h-56 w-full font-mono text-[12px] leading-relaxed" />
         </div>
       )}
 
-      <div className="bg-white rounded-2xl shadow-card overflow-hidden">
-        <ul className="divide-y divide-black/[0.06] md:hidden" aria-label="Error logs">
-          {logs.length === 0 && !error && <li><EmptyState compact title="No error logs in the last batch" /></li>}
-          {logs.map((log) => (
-            <li key={log.id} className="px-4 py-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="rounded bg-red-100 px-2 py-0.5 text-[12px] font-medium text-red-800">{log.errorCode || '—'}</span>
-                <span className="text-[12px] text-neutral-500">{log.createdAt ? new Date(log.createdAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'}</span>
-              </div>
-              <p className="mt-1 line-clamp-2 text-[14px] text-text-primary">{log.message || '—'}</p>
-              <p className="mt-0.5 truncate font-mono text-[12px] text-neutral-500">{log.method || ''} {log.path || ''}{log.tenantName ? ` · ${log.tenantName}` : ''}</p>
-              {log.resolvedAt ? <p className="mt-1 text-[12px] text-neutral-500">Resolved</p> : (
-                <button type="button" onClick={() => handleResolve(log.id)} disabled={resolvingId === log.id} className="btn btn-secondary mt-2 min-h-[36px] px-3 text-[13px] disabled:opacity-50">
-                  <CheckCircle className="h-4 w-4" aria-hidden />{resolvingId === log.id ? 'Resolving…' : 'Resolve'}
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-        <div className="overflow-x-auto max-md:hidden">
-          <table className="min-w-full divide-y divide-neutral-200">
-            <thead className="bg-neutral-50">
-              <tr>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-neutral-600 ">Time</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-neutral-600 ">TraceId</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-neutral-600 ">Code</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-neutral-600 ">Message</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-neutral-600 ">Path</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-neutral-600 ">Method</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-neutral-600 ">Tenant</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-neutral-600 ">User ID</th>
-                <th className="px-4 py-3 text-left text-xs font-semibold text-neutral-600 ">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-neutral-200">
-              {logs.length === 0 && !error && (
-                <tr>
-                  <td colSpan={9} className="px-4">
-                    <EmptyState compact icon={FileText} title="No error logs in the last batch" />
-                  </td>
-                </tr>
-              )}
-              {logs.map((log) => (
-                <tr key={log.id} className="hover:bg-neutral-50">
-                  <td className="px-4 py-3 text-sm text-neutral-600 whitespace-nowrap">
-                    {log.createdAt ? new Date(log.createdAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'}
-                  </td>
-                  <td className="px-4 py-3 text-sm font-mono text-neutral-700 truncate max-w-[120px]" title={log.traceId}>{log.traceId || '—'}</td>
-                  <td className="px-4 py-3 text-sm">
-                    <span className="px-2 py-0.5 rounded bg-red-100 text-red-800 font-medium">{log.errorCode || '—'}</span>
-                  </td>
-                  <td className="px-4 py-3 text-sm text-neutral-700 max-w-[200px] truncate" title={log.message}>{log.message || '—'}</td>
-                  <td className="px-4 py-3 text-sm text-neutral-600 font-mono max-w-[150px] truncate" title={log.path}>{log.path || '—'}</td>
-                  <td className="px-4 py-3 text-sm text-neutral-600">{log.method || '—'}</td>
-                  <td className="px-4 py-3 text-sm text-neutral-600" title={log.tenantId != null ? `ID: ${log.tenantId}` : ''}>
-                    {log.tenantName ? `${log.tenantName} (${log.tenantId})` : (log.tenantId != null ? log.tenantId : '—')}
-                  </td>
-                  <td className="px-4 py-3 text-sm text-neutral-600">{log.userId != null ? log.userId : '—'}</td>
-                  <td className="px-4 py-3 text-sm">
-                    {log.resolvedAt ? (
-                      <span className="text-neutral-500 text-xs">Resolved</span>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => handleResolve(log.id)}
-                        disabled={resolvingId === log.id}
-                        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-success-fg bg-success-bg rounded hover:bg-green-100 disabled:opacity-50"
-                        title="Mark as resolved (hide from default list)"
-                      >
-                        <CheckCircle className="h-4 w-4" />
-                        {resolvingId === log.id ? '…' : 'Resolve'}
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        <Segmented label="Show" value={view} onChange={setView} options={[{ value: 'open', label: 'Open' }, { value: 'fixed', label: 'Fixed' }]} />
+        <Segmented label="Period" value={days} onChange={(v) => setDays(Number(v))} options={[{ value: 7, label: '7 days' }, { value: 30, label: '30 days' }]} />
+        <button type="button" onClick={load} disabled={busy === 'load'} className="btn btn-secondary ms-auto min-h-[40px] disabled:opacity-60">
+          <RefreshCw className={`h-4 w-4 ${busy === 'load' ? 'animate-spin' : ''}`} aria-hidden />Refresh
+        </button>
+      </div>
+
+      {error && (
+        <div role="alert" className="mb-3 flex items-center gap-2 rounded-2xl bg-error-bg p-4 text-[14px] text-error-fg">
+          <AlertCircle className="h-5 w-5 shrink-0" aria-hidden />{error}
+        </div>
+      )}
+
+      {items === null ? <LoadingCard /> : (
+        <div className="overflow-hidden rounded-2xl bg-white shadow-card">
+          <p className="border-b border-neutral-200 px-4 py-2.5 text-[13px] font-medium text-neutral-600">
+            {items.length} {view === 'fixed' ? 'fixed' : 'open'} problem{items.length === 1 ? '' : 's'} in {days} days
+            {truncated ? ' (newest 5,000 entries only)' : ''}
+          </p>
+          {items.length === 0 && !error && <EmptyState compact title={view === 'fixed' ? 'Nothing marked as fixed' : 'No open problems'} />}
+          <ul className="divide-y divide-neutral-200" aria-label="Problems">
+            {items.map((group) => {
+              const expanded = openKey === group.key
+              return (
+                <li key={group.key} className="px-4 py-3">
+                  <div className="flex flex-wrap items-start gap-3">
+                    <button type="button" onClick={() => setOpenKey(expanded ? null : group.key)} aria-expanded={expanded} className="min-w-0 flex-1 basis-72 whitespace-normal text-left">
+                      <span className="flex flex-wrap items-center gap-2">
+                        <span className={`rounded-full px-2 py-0.5 text-[12px] font-semibold ${KIND_TONE[group.kind] || 'bg-neutral-100 text-neutral-700'}`}>{group.kind}</span>
+                        <span className="text-[13px] font-semibold tabular-nums text-text-primary">{group.count} time{group.count === 1 ? '' : 's'}</span>
+                        <ChevronDown className={`h-4 w-4 text-neutral-400 transition-transform ${expanded ? 'rotate-180' : ''}`} aria-hidden />
+                      </span>
+                      <span className={`mt-1 break-words text-[15px] font-medium text-text-primary ${expanded ? 'block' : 'line-clamp-2'}`}>{group.message}</span>
+                      <span className="mt-0.5 block break-words text-[13px] text-neutral-500">
+                        {group.page ? `${group.page} · ` : ''}{companies(group.companies)} · last {when(group.lastSeen)}
+                      </span>
+                    </button>
+                    {!group.resolved && (
+                      <button type="button" onClick={() => markFixed(group)} disabled={busy === group.key} className="btn btn-secondary min-h-[40px] disabled:opacity-50">
+                        <CheckCircle className="h-4 w-4 text-success-fg" aria-hidden />{busy === group.key ? 'Saving…' : 'Fixed'}
                       </button>
                     )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </div>
+                  {expanded && (
+                    <div className="mt-2 space-y-2 text-[13px] text-neutral-600">
+                      <p>First seen {when(group.firstSeen)}{group.companies.length > 2 ? ` · ${group.companies.join(', ')}` : ''} · ref {group.traceId}</p>
+                      {group.stack && <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-xl bg-neutral-100 p-3 font-mono text-[12px] text-text-primary">{group.stack}</pre>}
+                    </div>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
         </div>
-        <div className="px-4 py-2 bg-neutral-50 border-t border-neutral-200 text-sm text-neutral-500">
-          Showing up to {limit} most recent entries. Total in this load: {totalCount}
-        </div>
-      </div>
+      )}
     </div>
   )
 }
 
 export default SuperAdminErrorLogsPage
-

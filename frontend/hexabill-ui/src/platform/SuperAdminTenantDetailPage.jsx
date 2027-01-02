@@ -61,6 +61,7 @@ import ErrorState from '../components/ui/ErrorState'
 import { copyText } from '../utils/clipboard.js'
 import LoadingSkeleton from '../components/ui/LoadingSkeleton'
 import EmptyState from '../components/ui/EmptyState'
+import { moneyTone } from '../utils/moneyTone'
 
 const SuperAdminTenantDetailPage = () => {
   const { id } = useParams()
@@ -1387,7 +1388,7 @@ const SuperAdminTenantDetailPage = () => {
                 </div>
                 <div>
                   <label className="text-sm font-medium text-neutral-500">Total Outstanding</label>
-                  <p className="text-xl font-bold text-text-primary mt-1">{formatCurrency(tenant.usageMetrics.totalOutstanding || 0)}</p>
+                  <p className={`text-xl font-bold mt-1 ${moneyTone('due', tenant.usageMetrics.totalOutstanding)}`}>{formatCurrency(tenant.usageMetrics.totalOutstanding || 0)}</p>
                 </div>
               </div>
             </div>

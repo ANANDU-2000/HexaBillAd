@@ -489,7 +489,7 @@ namespace HexaBill.Api.Modules.Payments
                                 && p.Status != PaymentStatus.VOID && p.CreatedAt >= DateTime.UtcNow.AddMinutes(-2))
                             .FirstOrDefaultAsync();
                         if (recentDuplicatePayment != null)
-                            throw new ArgumentException($"A payment of {request.Amount:F2} AED was already recorded for historical invoice {legacyInvoice.LegacyInvoiceNumber} just now. Please refresh and verify before trying again.");
+                            throw new ArgumentException($"A payment of {request.Amount:F2} AED was already recorded for historical invoice {legacyInvoice.LegacyInvoiceNumber} just now, so nothing new was saved. If this is a second payment, enter it again after two minutes.");
 
                         // Amount limits only. Passing the customer here would run the live-Sales "no outstanding invoices"
                         // check, which ignores historical balances; the legacy checks above already cover ownership and balance.
@@ -548,7 +548,7 @@ namespace HexaBill.Api.Modules.Payments
                                 && p.Status != PaymentStatus.VOID && p.CreatedAt >= DateTime.UtcNow.AddMinutes(-2))
                             .FirstOrDefaultAsync();
                         if (recentDuplicatePayment != null)
-                            throw new ArgumentException($"A payment of {request.Amount:F2} AED was already recorded for invoice {invoiceSale.InvoiceNo} just now. Please refresh and verify before trying again.");
+                            throw new ArgumentException($"A payment of {request.Amount:F2} AED was already recorded for invoice {invoiceSale.InvoiceNo} just now, so nothing new was saved. If this is a second payment, enter it again after two minutes.");
 
                         var validationResult = await _validationService.ValidatePaymentAmountAsync(request.SaleId, request.CustomerId, request.Amount, tenantId);
                         if (!validationResult.IsValid)

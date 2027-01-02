@@ -38,6 +38,7 @@ import LoadStatusNotice from '../../components/LoadStatusNotice'
 import { ListToolbar, SearchField, Segmented, FilterChip, FilterSelect, StatStrip, Money, OverflowMenu, RowMenu } from '../../components/ui'
 import { moneyText } from '../../components/ui/Money'
 import EmptyState from '../../components/ui/EmptyState'
+import { moneyTone } from '../../utils/moneyTone'
 
 // Literal class names so Tailwind keeps them in the build.
 const SALES_KPI_ACCENT = {
@@ -1078,8 +1079,8 @@ const SalesLedgerPage = () => {
         items={[
           { label: 'Sales', value: <Money value={kpi('sales')} />, hint: 'Billed in this period' },
           { label: 'Received', value: <Money value={kpi('received')} />, hint: 'Payments in this period', tone: Number(kpi('received')) > 0.005 ? 'positive' : 'muted' },
-          { label: 'Still to collect', value: <Money value={kpi('unpaid')} />, hint: 'Unpaid on these invoices', tone: Number(kpi('unpaid')) > 0.005 ? 'warning' : undefined },
-          Math.abs(kpi('balance') - kpi('unpaid')) > 0.005 ? { label: 'Customer balances', value: <Money value={kpi('balance')} />, hint: 'What customers owe after credits' } : null,
+          { label: 'Still to collect', value: <Money value={kpi('unpaid')} kind="due" />, hint: 'Unpaid on these invoices' },
+          Math.abs(kpi('balance') - kpi('unpaid')) > 0.005 ? { label: 'Customer balances', value: <Money value={kpi('balance')} kind="due" />, hint: 'What customers owe after credits' } : null,
         ]}
       />
 
@@ -1291,13 +1292,13 @@ const SalesLedgerPage = () => {
                                   {fcx(prevCustomerGroup.subtotal.totalVat ?? 0)}
                                 </td>
                                 <td className="hidden xl:table-cell whitespace-nowrap px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-text-primary">
-                                  {fcx(prevCustomerGroup.subtotal.totalPayments)}
+                                  <span className={moneyTone('paid', prevCustomerGroup.subtotal.totalPayments)}>{fcx(prevCustomerGroup.subtotal.totalPayments)}</span>
                                 </td>
                                 <td className="hidden 2xl:table-cell whitespace-nowrap px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-700">
                                   {fcx(prevCustomerGroup.subtotal.totalReturns)}
                                 </td>
                                 <td className="whitespace-nowrap px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-text-primary">
-                                  {fcx(prevCustomerGroup.subtotal.totalPending)}
+                                  <span className={moneyTone('due', prevCustomerGroup.subtotal.totalPending)}>{fcx(prevCustomerGroup.subtotal.totalPending)}</span>
                                 </td>
                                 <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-500">
                                   —
@@ -1375,7 +1376,7 @@ const SalesLedgerPage = () => {
                             {modeDisplay}
                           </td>
                           {/* Bill Amount - Sales: GrandTotal; Return: -; Payment: credit amount */}
-                          <td className="px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-semibold tabular-nums text-text-primary">
+                          <td className={`px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-semibold tabular-nums ${entry.type === 'Payment' ? moneyTone('paid', entry.realGotPayment) : 'text-text-primary'}`}>
                             {entry.type === 'Sale'
                               ? fcx(entry.grandTotal || 0)
                               : entry.type === 'Return'
@@ -1389,7 +1390,7 @@ const SalesLedgerPage = () => {
                             {entry.type === 'Payment' ? '-' : (entry.vatTotal > 0 ? fcx(entry.vatTotal) : '-')}
                           </td>
                           {/* Paid Amount excludes returned goods, which have their own column. */}
-                          <td className="hidden xl:table-cell px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right tabular-nums text-neutral-700">
+                          <td className={`hidden xl:table-cell px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right tabular-nums ${moneyTone('paid', entry.type === 'Sale' ? entry.paidAmount : entry.type === 'Payment' ? entry.realGotPayment : 0)}`}>
                             {entry.type === 'Sale'
                               ? (entry.paidAmount > 0 ? fcx(entry.paidAmount) : '-')
                               : entry.type === 'Return'
@@ -1402,7 +1403,7 @@ const SalesLedgerPage = () => {
                             {entry.type === 'Return' ? fcx(entry.grandTotal || 0) : '-'}
                           </td>
                           {/* Pending - Show only for Sales (unpaid amount) */}
-                          <td className={`px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-semibold ${isSaleOverdueForFilter(entry) ? 'text-error-fg' : 'text-text-primary'}`}>
+                          <td className={`px-2 2xl:px-3 py-1.5 lg:py-2 whitespace-nowrap text-xs lg:text-sm text-right font-semibold ${moneyTone('due', entry.type === 'Sale' ? Math.max(0, entry.realPending || 0) : 0)}`}>
                             {entry.type === 'Sale' && entry.realPending > 0
                               ? fcx(entry.realPending)
                               : '-'}
@@ -1482,13 +1483,13 @@ const SalesLedgerPage = () => {
                                 {fcx(lastCustomerGroup.subtotal.totalVat ?? 0)}
                               </td>
                               <td className="hidden xl:table-cell whitespace-nowrap px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-text-primary">
-                                {fcx(lastCustomerGroup.subtotal.totalPayments)}
+                                <span className={moneyTone('paid', lastCustomerGroup.subtotal.totalPayments)}>{fcx(lastCustomerGroup.subtotal.totalPayments)}</span>
                               </td>
                               <td className="hidden 2xl:table-cell whitespace-nowrap px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-700">
                                 {fcx(lastCustomerGroup.subtotal.totalReturns)}
                               </td>
                               <td className="whitespace-nowrap px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-text-primary">
-                                {fcx(lastCustomerGroup.subtotal.totalPending)}
+                                <span className={moneyTone('due', lastCustomerGroup.subtotal.totalPending)}>{fcx(lastCustomerGroup.subtotal.totalPending)}</span>
                               </td>
                               <td className="hidden 2xl:table-cell px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-500">
                                 —
@@ -1538,7 +1539,7 @@ const SalesLedgerPage = () => {
                       {fcx(filteredSummary.totalVat ?? 0)}
                     </td>
                     <td className="hidden xl:table-cell whitespace-nowrap px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-text-primary">
-                      {fcx(filteredSummary.totalPayments)}
+                      <span className={moneyTone('paid', filteredSummary.totalPayments)}>{fcx(filteredSummary.totalPayments)}</span>
                     </td>
                     <td className="hidden 2xl:table-cell whitespace-nowrap px-2 2xl:px-3 py-2 text-right text-xs lg:text-sm font-bold text-neutral-700">
                       {fcx(filteredSummary.totalReturns)}
@@ -1680,7 +1681,7 @@ const SalesLedgerPage = () => {
                       <div className="flex items-end justify-between gap-3">
                         <div className="min-w-0">
                           <div className="text-[12.5px] text-neutral-500">{entry.type === 'Return' ? 'Returns' : 'Bill'}</div>
-                          <div className="text-[17px] font-semibold tabular-nums text-text-primary">
+                          <div className={`text-[17px] font-semibold tabular-nums ${entry.type === 'Payment' ? moneyTone('paid', entry.realGotPayment) : 'text-text-primary'}`}>
                             {entry.type === 'Sale'
                               ? fcx(entry.grandTotal || 0)
                               : entry.type === 'Return'
@@ -1690,10 +1691,7 @@ const SalesLedgerPage = () => {
                         </div>
                         <div className="text-right">
                           <div className="text-[12.5px] text-neutral-500">Balance</div>
-                          <div className={`text-[17px] font-semibold tabular-nums ${(entry.type === 'Sale' ? (entry.realPending ?? 0) : (entry.customerBalance ?? 0)) < 0 ? 'text-success-fg' :
-   (entry.type === 'Sale' ? (entry.realPending ?? 0) : (entry.customerBalance ?? 0)) > 0 ? 'text-text-primary' :
-   'text-neutral-900'
-                            }`}>
+                          <div className={`text-[17px] font-semibold tabular-nums ${moneyTone('due', entry.type === 'Sale' ? (entry.realPending ?? 0) : (entry.customerBalance ?? 0))}`}>
                             {fbx(entry.type === 'Sale' ? (entry.realPending ?? 0) : (entry.customerBalance ?? 0))}
                           </div>
                         </div>
@@ -1759,13 +1757,13 @@ const SalesLedgerPage = () => {
                               <div className="flex items-center justify-between gap-2">
                                 <span className="text-neutral-500">Paid</span>
                                 <span className={`font-semibold ${Number(customerGroup.subtotal.totalPayments) > 0 ? 'text-success-fg' : 'text-neutral-500'}`}>
-                                  {fcx(customerGroup.subtotal.totalPayments)}
+                                  <span className={moneyTone('paid', customerGroup.subtotal.totalPayments)}>{fcx(customerGroup.subtotal.totalPayments)}</span>
                                 </span>
                               </div>
                               <div className="flex items-center justify-between gap-2">
                                 <span className="text-neutral-500">Pending</span>
                                 <span className={`font-semibold ${Number(customerGroup.subtotal.totalPending) > 0 ? 'text-neutral-900' : 'text-neutral-500'}`}>
-                                  {fcx(customerGroup.subtotal.totalPending)}
+                                  <span className={moneyTone('due', customerGroup.subtotal.totalPending)}>{fcx(customerGroup.subtotal.totalPending)}</span>
                                 </span>
                               </div>
                               <div className="flex items-center justify-between gap-2">

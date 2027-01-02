@@ -22,6 +22,7 @@ import { nearestOrder, sameOrder, moveBefore } from './routeOrder'
 import EmptyState from '../../components/ui/EmptyState'
 import { PageLoading } from '../../components/Loading'
 import LoadingSkeleton from '../../components/ui/LoadingSkeleton'
+import { moneyTone } from '../../utils/moneyTone'
 
 const EXPENSE_CATEGORIES = ['Fuel', 'Staff', 'Delivery', 'Vehicle Maintenance', 'Toll/Parking', 'Misc']
 const ROUTE_TABS = ['overview', 'customers', 'sales', 'expenses', 'staff', 'performance', 'stops']
@@ -709,19 +710,19 @@ const RouteDetailPage = () => {
               </div>
               <div className="bg-white rounded-2xl shadow-card px-4 py-3">
                 <p className="text-sm text-neutral-500">Paid</p>
-                <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-success-fg">{moneyText(formatCurrency(summary.totalPayments ?? 0))}</p>
+                <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-success-fg"><span className={moneyTone('paid', summary.totalPayments ?? 0)}>{moneyText(formatCurrency(summary.totalPayments ?? 0))}</span></p>
               </div>
               <div className="bg-white rounded-2xl shadow-card px-4 py-3">
                 <p className="text-sm text-neutral-500">Unpaid / Pending</p>
-                <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-warning-fg">{moneyText(formatCurrency(summary.unpaidAmount ?? 0))}</p>
+                <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-warning-fg"><span className={moneyTone('due', summary.unpaidAmount ?? 0)}>{moneyText(formatCurrency(summary.unpaidAmount ?? 0))}</span></p>
               </div>
               <div className="bg-white rounded-2xl shadow-card px-4 py-3">
                 <p className="text-sm text-neutral-500">Total Expenses</p>
-                <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{moneyText(formatCurrency(summary.totalExpenses))}</p>
+                <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900"><span className={moneyTone('out', summary.totalExpenses)}>{moneyText(formatCurrency(summary.totalExpenses))}</span></p>
               </div>
               <div className="bg-white rounded-2xl shadow-card px-4 py-3">
                 <p className="text-sm text-neutral-500">Profit</p>
-                <p className={`mt-0.5 text-[19px] font-semibold tracking-tight ${summary.profit >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>{formatCurrency(summary.profit)}</p>
+                <p className={`mt-0.5 text-[19px] font-semibold tracking-tight ${summary.profit >= 0 ? 'text-success-fg' : 'text-error-fg'}`}><span className={moneyTone('profit', summary.profit)}>{formatCurrency(summary.profit)}</span></p>
               </div>
             </div>
           )}
@@ -898,7 +899,7 @@ const RouteDetailPage = () => {
             )}
             {expenses.length > 0 && (
               <p className="text-sm text-neutral-600 mt-2">
-                Route Expenses Total: <span className="font-semibold">{formatCurrency(expenses.reduce((sum, e) => sum + (e.amount || 0), 0))}</span>
+                Route Expenses Total: <span className="font-semibold"><span className={moneyTone('out', expenses.reduce((sum, e) => sum + (e.amount || 0), 0))}>{formatCurrency(expenses.reduce((sum, e) => sum + (e.amount || 0), 0))}</span></span>
               </p>
             )}
           </div>
@@ -929,7 +930,7 @@ const RouteDetailPage = () => {
                     ))}
                   </ul>
                   <p className="text-sm text-neutral-600 mt-2">
-                    Branch Expenses Total: <span className="font-semibold">{formatCurrency(generalExpenses.reduce((sum, e) => sum + (e.amount || 0), 0))}</span>
+                    Branch Expenses Total: <span className="font-semibold"><span className={moneyTone('out', generalExpenses.reduce((sum, e) => sum + (e.amount || 0), 0))}>{formatCurrency(generalExpenses.reduce((sum, e) => sum + (e.amount || 0), 0))}</span></span>
                   </p>
                 </>
               )}
@@ -941,10 +942,13 @@ const RouteDetailPage = () => {
             <div className="bg-primary-50 rounded-lg border border-primary-200 p-4">
               <p className="text-sm font-medium text-neutral-700 mb-1">Combined Expenses Total</p>
               <p className="text-xl font-semibold text-primary-700">
-                {formatCurrency(
+                <span className={moneyTone('out', 
                   expenses.reduce((sum, e) => sum + (e.amount || 0), 0) +
                   generalExpenses.reduce((sum, e) => sum + (e.amount || 0), 0)
-                )}
+                )}>{formatCurrency(
+                  expenses.reduce((sum, e) => sum + (e.amount || 0), 0) +
+                  generalExpenses.reduce((sum, e) => sum + (e.amount || 0), 0)
+                )}</span>
               </p>
               <p className="text-xs text-neutral-500 mt-1">
                 Note: Route expenses are specific to this route. Branch expenses are shared across all routes in the branch.
@@ -1077,14 +1081,14 @@ const RouteDetailPage = () => {
                     <DollarSign className="h-4 w-4 text-primary-600" />
                     <p className="text-sm text-neutral-500">Total Expenses</p>
                   </div>
-                  <p className="text-xl font-semibold text-neutral-900">{formatCurrency(summary.totalExpenses)}</p>
+                  <p className="text-xl font-semibold text-neutral-900"><span className={moneyTone('out', summary.totalExpenses)}>{formatCurrency(summary.totalExpenses)}</span></p>
                 </div>
                 <div className="bg-white rounded-lg border border-neutral-200 p-4">
                   <div className="flex items-center gap-2 mb-1">
                     <BarChart3 className="h-4 w-4 text-primary-600" />
                     <p className="text-sm text-neutral-500">Net Profit</p>
                   </div>
-                  <p className={`text-xl font-semibold ${summary.profit >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>{formatCurrency(summary.profit)}</p>
+                  <p className={`text-xl font-semibold ${summary.profit >= 0 ? 'text-success-fg' : 'text-error-fg'}`}><span className={moneyTone('profit', summary.profit)}>{formatCurrency(summary.profit)}</span></p>
                 </div>
                 <div className="bg-white rounded-lg border border-neutral-200 p-4">
                   <div className="flex items-center gap-2 mb-1">
@@ -1472,7 +1476,7 @@ const RouteDetailPage = () => {
                       <td className="py-2 px-2 print:py-1 print:px-1">{i + 1}</td>
                       <td className="py-2 px-2 print:py-1 print:px-1 font-medium">{c.customerName}</td>
                       <td className="py-2 px-2 print:py-1 print:px-1">{c.phone || '—'}</td>
-                      <td className="py-2 px-2 print:py-1 print:px-1 text-right font-medium">{formatCurrency(c.outstandingBalance)}</td>
+                      <td className="py-2 px-2 print:py-1 print:px-1 text-right font-medium"><span className={moneyTone('due', c.outstandingBalance)}>{formatCurrency(c.outstandingBalance)}</span></td>
                       <td className="py-2 px-2 print:py-1 print:px-1 text-right">{c.todayInvoiceAmount != null ? formatCurrency(c.todayInvoiceAmount) : '—'}</td>
                       <td className="py-2 px-2 print:py-1 print:px-1 text-center print:hidden">
                         <div className="flex flex-col items-center gap-1">
@@ -1553,7 +1557,7 @@ const RouteDetailPage = () => {
               <tfoot>
                 <tr className="border-t-2 border-neutral-400 bg-neutral-100 print:bg-neutral-200 font-semibold">
                   <td colSpan="5" className="py-2 px-2 print:py-1 print:px-1 text-right">Total Outstanding:</td>
-                  <td colSpan="2" className="py-2 px-2 print:py-1 print:px-1 text-right">{formatCurrency(collectionSheet.totalOutstanding)}</td>
+                  <td colSpan="2" className="py-2 px-2 print:py-1 print:px-1 text-right"><span className={moneyTone('due', collectionSheet.totalOutstanding)}>{formatCurrency(collectionSheet.totalOutstanding)}</span></td>
                 </tr>
                 <tr className="border-t border-neutral-300 bg-neutral-50 print:bg-neutral-100">
                   <td colSpan="7" className="py-2 px-2 print:py-1 print:px-1 text-xs text-neutral-600 print:text-xs">

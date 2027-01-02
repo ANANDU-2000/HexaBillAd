@@ -12,6 +12,7 @@ import { LoadingCard } from '../../components/Loading'
 import { Input } from '../../components/Form'
 import { reportsAPI } from '../../services/index'
 import { toYYYYMMDD } from '../../utils/dateFormat'
+import { moneyTone } from '../../utils/moneyTone'
 
 const PRESETS = [
   { id: 'week', label: 'This week' },
@@ -339,7 +340,7 @@ const WorksheetPage = () => {
               <p className="mt-0.5 whitespace-nowrap text-[26px] font-bold leading-8 tracking-[-0.02em] tabular-nums text-text-primary">{moneyText(formatCurrency(net))}</p>
             </div>
             <p className="min-w-[14rem] flex-1 text-[14px] text-neutral-600">
-              Received {formatCurrency(received)} minus purchases and expenses of {formatCurrency(outflow)}.
+              Received <span className={moneyTone('paid', received)}>{formatCurrency(received)}</span> minus purchases and expenses of {formatCurrency(outflow)}.
               {' '}{net >= 0 ? 'What came in covers what went out.' : 'More went out than came in.'}
             </p>
             {collectedPct !== null && (

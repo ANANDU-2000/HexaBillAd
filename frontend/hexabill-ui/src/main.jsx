@@ -6,10 +6,12 @@ import { BrowserRouter } from 'react-router-dom'
 import { AuthProvider } from './hooks/useAuth'
 import { BrandingProvider } from './tenant/TenantBrandingContext'
 import AppToaster from './components/ui/AppToaster'
+import TooltipLayer from './components/ui/Tooltip'
 import App from './app/App.jsx'
 import './index.css'
 import { applyTheme, getTheme } from './utils/theme'
 import { registerServiceWorker } from './pwa/registerServiceWorker'
+import { watchForCodeErrors } from './pwa/watchForCodeErrors'
 
 // Apply saved language preference before first paint (RTL for Arabic).
 try {
@@ -48,6 +50,7 @@ const updateFavicon = () => {
 updateFavicon()
 applyTheme(getTheme())
 registerServiceWorker()
+watchForCodeErrors()
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -58,6 +61,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         </BrandingProvider>
       </AuthProvider>
       <AppToaster />
+      <TooltipLayer />
     </BrowserRouter>
   </React.StrictMode>,
 )

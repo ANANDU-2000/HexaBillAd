@@ -33,6 +33,8 @@ const scheduleLoginRedirect = () => {
 // API base URL: single source of truth so production never uses localhost
 import { getApiBaseUrl } from './apiConfig'
 import { resolveDevTenantHeaders } from '../utils/devTenantHeaders.js'
+import { createErrorReporter, describeRequestFailure } from '../utils/errorReport.js'
+import { setErrorSink } from '../utils/errorReportBus.js'
 const API_BASE_URL = getApiBaseUrl()
 
 // Error throttling to prevent flooding
@@ -44,23 +46,18 @@ const SERVER_ERROR_THROTTLE_MS = 12000 // Show max 1 server (500) toast per 12 s
 const NETWORK_ERROR_THROTTLE_MS = 15000 // Show max 1 network error toast per 15 seconds
 let lastServerErrorToast = null
 
-// Client-reported errors: queue when backend is down, send to backend when it's back (Super Admin sees in Error Logs)
-const clientErrorQueue = []
-const MAX_QUEUED_CLIENT_ERRORS = 50
-function queueClientError(message, path) {
-  const p = path || (typeof window !== 'undefined' ? window.location?.pathname : '') || ''
-  clientErrorQueue.push({ message, path: p, scope: requestSession.current() })
-  if (clientErrorQueue.length > MAX_QUEUED_CLIENT_ERRORS) clientErrorQueue.shift()
-}
-function flushClientErrorsToBackend() {
-  if (clientErrorQueue.length === 0) return
-  const scope = requestSession.current()
-  const items = clientErrorQueue.splice(0, clientErrorQueue.length).filter((item) => item.scope === scope)
-  if (items.length === 0) return
-  const message = items[0]?.message || 'Service temporarily unavailable'
-  const path = items.length === 1 ? (items[0]?.path || '') : `multiple (${items.length} requests failed)`
-  api.post('/error-logs/client', { message, path, count: items.length }).catch(() => {})
-}
+// Screen crashes, code errors and failed requests are filed for the platform owner (utils/errorReport.js).
+// They wait here while the server is unreachable and go out with the next answer that arrives.
+const errorReporter = createErrorReporter({
+  scope: () => requestSession.current(),
+  send: async (payload) => {
+    if (typeof localStorage === 'undefined' || !localStorage.getItem('token')) return false
+    await api.post('/error-logs/client', payload, { silent: true })
+    return true
+  }
+})
+const currentPage = () => (typeof window !== 'undefined' ? window.location?.pathname : '') || ''
+setErrorSink((details) => errorReporter.report({ page: currentPage(), ...details }))
 
 // Request deduplication and throttling to prevent 429 errors
 const pendingRequests = new Map()
@@ -132,7 +129,6 @@ const resetRequestSession = () => {
   clearAllCache()
   requestThrottle.clear()
   pendingRequests.clear()
-  clientErrorQueue.length = 0
   requestSession.reset()
 }
 
@@ -747,7 +743,7 @@ api.interceptors.response.use(
     // Mark connection as successful on any successful response
     connectionManager.markConnected()
     // Send any client-reported errors (e.g. connection refused) to backend so Super Admin can see them
-    flushClientErrorsToBackend()
+    errorReporter.flush()
 
     // Clean up pending request tracking
     if (response.config?._requestKey) {
@@ -962,9 +958,6 @@ api.interceptors.response.use(
 
       if (!isLoginRequest) reportError(errorMsg, true)
       error._handledByInterceptor = true
-      // Queue so Super Admin sees it in Error Logs when backend is back
-      queueClientError(errorMsg, error.config?.url || (typeof window !== 'undefined' ? window.location?.pathname : ''))
-
       return Promise.reject(error)
     }
 
@@ -1044,7 +1037,6 @@ api.interceptors.response.use(
     // Handle 502 Bad Gateway - show retry
     if (error.response?.status === 502) {
       connectionManager.markConnected()
-      queueClientError('Server 502 Bad Gateway', error.config?.url)
       const msg = error.response?.data?.message || 'Server temporarily unavailable. Please try again.'
       reportError(msg, false, { isServerError: true })
       error._handledByInterceptor = true
@@ -1164,9 +1156,7 @@ api.interceptors.response.use(
         error._handledByInterceptor = true
         return Promise.reject(error)
       }
-      // Queue so Super Admin sees in Error Logs
       const baseMessage = error.response?.data?.message || 'Server error (500)'
-      queueClientError(`Server 500: ${baseMessage}`, error.config?.url)
       // Server errors - throttle heavily to avoid repeated toasts for branches/routes/reports
       const now = Date.now()
       if (lastServerErrorToast && (now - lastServerErrorToast) < SERVER_ERROR_THROTTLE_MS) {
@@ -1212,6 +1202,13 @@ api.interceptors.response.use(
     return Promise.reject(error)
   }
 )
+
+// Runs after the handler above, so retries are over: what arrives here is what the person was told.
+api.interceptors.response.use(undefined, (error) => {
+  const failure = describeRequestFailure(error, currentPage())
+  if (failure) errorReporter.report(failure)
+  return Promise.reject(error)
+})
 
 export default api
 

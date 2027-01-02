@@ -468,8 +468,8 @@ const SuppliersPage = () => {
     },
     { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (s) => [`${s.invoiceCount ?? 0} invoice${s.invoiceCount === 1 ? '' : 's'}`, s.lastPurchaseDate ? `last ${formatDate(s.lastPurchaseDate)}` : ''].filter(Boolean).join(' · ') },
     { key: 'totalPurchases', label: 'Purchases', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (s) => <span className="text-neutral-600"><Money value={s.totalPurchases} /></span> },
-    { key: 'totalPaid', label: 'Paid', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (s) => <span className="text-neutral-600"><Money value={s.totalPaid} /></span> },
-    { key: 'netPayable', label: 'Outstanding', align: 'right', mobile: 'trailing', render: (s) => <span className={Number(s.netPayable) ? 'font-semibold' : 'text-neutral-500'}><Money value={s.netPayable} /></span> },
+    { key: 'totalPaid', label: 'Paid', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (s) => <Money value={s.totalPaid} kind="paid" /> },
+    { key: 'netPayable', label: 'Outstanding', align: 'right', mobile: 'trailing', render: (s) => <span className={Number(s.netPayable) ? 'font-semibold' : ''}><Money value={s.netPayable} kind="payable" /></span> },
     {
       key: 'overdue',
       label: 'Overdue',
@@ -480,7 +480,7 @@ const SuppliersPage = () => {
         return (
           <>
             <span className="md:hidden">{od > 0 ? <Badge variant="error" plain>Overdue</Badge> : (Number(s.netPayable) > 0 ? <Badge variant="neutral" plain>Due</Badge> : <Badge variant="neutral" plain>Settled</Badge>)}</span>
-            <span className={`hidden md:inline ${od > 0 ? 'font-medium text-error-fg' : 'text-neutral-500'}`}><Money value={od} /></span>
+            <span className={`hidden md:inline ${od > 0 ? 'font-medium' : ''}`}><Money value={od} kind="overdue" /></span>
           </>
         )
       }
@@ -526,7 +526,7 @@ const SuppliersPage = () => {
         {!loading && !loadError && (
           <StatStrip
             items={[
-              { label: 'Pending to pay', value: <Money value={pendingTotal} />, tone: pendingTotal > 0 ? 'warning' : 'muted' },
+              { label: 'Pending to pay', value: <Money value={pendingTotal} kind="payable" /> },
               { label: 'Suppliers with a balance', value: withBalance },
             ]}
           />

@@ -11,6 +11,7 @@ import { LoadingCard } from '../../components/Loading'
 import CountUp from '../../components/ui/CountUp'
 import Segmented from '../../components/ui/Segmented'
 import EmptyState from '../../components/ui/EmptyState'
+import { moneyTone } from '../../utils/moneyTone'
 
 /** UAE business date (Asia/Dubai, UTC+4, no DST) as YYYY-MM-DD, independent of the device time zone. */
 const dubaiToday = () => new Date(Date.now() + 4 * 3600 * 1000).toISOString().slice(0, 10)
@@ -196,7 +197,7 @@ export default function ProfitHistoryPage() {
         <div className="min-w-0">
           <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[28px]">Profit and Margin</h1>
           <p className="mt-0.5 text-[14px] text-neutral-500 md:text-[15px]">
-            {summary ? <><span className="font-semibold tabular-nums text-neutral-900">{money(summary.grossProfit)}</span> gross profit · {summary.grossMarginPercent}% margin{(summary.anomalousMarginCount ?? 0) > 0 && <button type="button" onClick={() => setIssuesOnly(true)} className="font-medium text-error-fg hover:underline"> · {summary.anomalousMarginCount} margin issues</button>}</> : 'Product costs, sales margins and 5% profit VAT'}
+            {summary ? <><span className="font-semibold tabular-nums text-neutral-900"><span className={moneyTone('profit', summary.grossProfit)}>{money(summary.grossProfit)}</span></span> gross profit · {summary.grossMarginPercent}% margin{(summary.anomalousMarginCount ?? 0) > 0 && <button type="button" onClick={() => setIssuesOnly(true)} className="font-medium text-error-fg hover:underline"> · {summary.anomalousMarginCount} margin issues</button>}</> : 'Product costs, sales margins and 5% profit VAT'}
           </p>
         </div>
         <div className="flex flex-wrap gap-2 print:hidden">
@@ -249,7 +250,7 @@ export default function ProfitHistoryPage() {
               <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-bold ${summary.grossProfit < 0 ? 'bg-red-100 text-red-800' : 'bg-neutral-100 text-neutral-700'}`}>{summary.grossMarginPercent}% Margin</span>
             </SummaryCard>
             <SummaryCard title="Net profit (after expenses)" amount={summary.netProfit} valueClass={summary.netProfit < 0 ? 'text-error-fg' : 'text-slate-900'}>
-              Expenses: {summary.totalExpenses > 0 ? '-' : ''}{money(summary.totalExpenses)} · 5% Profit VAT: {money(summary.vatOnNetProfit5Percent)}
+              Expenses: {summary.totalExpenses > 0 ? '-' : ''}<span className={moneyTone('out', summary.totalExpenses)}>{money(summary.totalExpenses)}</span> · 5% Profit VAT: {money(summary.vatOnNetProfit5Percent)}
             </SummaryCard>
           </div>
           {(data.notes || []).map((n) => (
@@ -305,7 +306,7 @@ export default function ProfitHistoryPage() {
                         <td className="hidden p-2 lg:table-cell [overflow-wrap:anywhere]" title={inv.customerName}>{inv.customerName}</td>
                         <td className="whitespace-nowrap p-2 text-right tabular-nums">{money(inv.netSalesExclVat)}</td>
                         <td className="whitespace-nowrap p-2 text-right tabular-nums">{money(inv.totalCost)}</td>
-                        <td className={`whitespace-nowrap p-2 text-right font-bold tabular-nums ${inv.grossProfit > 0 ? 'text-success-fg' : 'text-error-fg'}`}>{money(inv.grossProfit)}</td>
+                        <td className={`whitespace-nowrap p-2 text-right font-bold tabular-nums ${inv.grossProfit > 0 ? 'text-success-fg' : 'text-error-fg'}`}><span className={moneyTone('profit', inv.grossProfit)}>{money(inv.grossProfit)}</span></td>
                         <td className="p-2 text-right">
                           <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-bold ${marginTone(inv.marginPercent, inv.hasMarginWarning)}`}>{inv.marginPercent}%</span>
                           {label && <span className="mt-0.5 block text-xs font-bold text-error-fg">{label}</span>}

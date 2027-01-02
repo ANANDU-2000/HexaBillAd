@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { moneyText } from '../../components/ui/Money'
+import Money, { moneyText } from '../../components/ui/Money'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { ArrowLeft , RefreshCw } from 'lucide-react'
 import { useRequestControl } from '../../hooks/useRequestControl'
@@ -52,6 +52,8 @@ const DailyClosePage = () => {
   const { user } = useAuth()
   const { currency: tenantCurrency = 'AED' } = useBranding()
   const money = (value) => formatCurrency(value, tenantCurrency)
+  // Money in reads green with a plus, money out red with a minus.
+  const flow = (value, kind) => <Money value={value} currency={tenantCurrency} kind={kind} signed={kind === 'paid'} />
   const cashUnit = getCurrencySymbol(tenantCurrency)
   const { branches } = useBranchesRoutes()
   const location = useLocation()
@@ -433,8 +435,8 @@ const DailyClosePage = () => {
               )}
               {loading && !preview ? <LoadingCard message="Calculating expected cash…" /> : preview && (
                 <div className="rounded-2xl bg-white p-4 shadow-card space-y-2 text-sm">
-                  <div className="flex justify-between"><span>Customer cash (cleared)</span><strong>{moneyText(money(preview.collectionsCashReceived ?? preview.cashReceived))}</strong></div>
-                  <div className="flex justify-between"><span>Operating cash paid out</span><strong>{moneyText(money(preview.collectionsCashPaidOut ?? preview.cashPaidOut))}</strong></div>
+                  <div className="flex justify-between"><span>Customer cash (cleared)</span><strong>{flow(preview.collectionsCashReceived ?? preview.cashReceived, 'paid')}</strong></div>
+                  <div className="flex justify-between"><span>Operating cash paid out</span><strong>{flow(preview.collectionsCashPaidOut ?? preview.cashPaidOut, 'out')}</strong></div>
                   <p className="text-xs text-neutral-500">Settlement adjustments are excluded from cash received.</p>
                   <div className="flex items-baseline justify-between border-t border-black/[0.06] pt-2"><span className="font-semibold">Expected in drawer</span><span className="text-[22px] font-semibold tabular-nums">{moneyText(money(preview.expectedCash))}</span></div>
                   <p className="text-xs text-neutral-500">
@@ -443,17 +445,17 @@ const DailyClosePage = () => {
                   {(preview.ownerCapitalIn > 0 || preview.ownerDrawing > 0 || preview.bankToDrawer > 0 || preview.drawerToBank > 0) && (
                     <div className="pt-2 mt-2 border-t border-dashed space-y-1 text-xs text-neutral-600">
                       <p className="font-medium text-neutral-700">Capital &amp; drawer transfers</p>
-                      {preview.ownerCapitalIn > 0 && <div className="flex justify-between"><span>Owner capital in</span><span>{moneyText(money(preview.ownerCapitalIn))}</span></div>}
-                      {preview.ownerDrawing > 0 && <div className="flex justify-between"><span>Owner drawing</span><span>{moneyText(money(preview.ownerDrawing))}</span></div>}
-                      {preview.bankToDrawer > 0 && <div className="flex justify-between"><span>Bank → drawer</span><span>{moneyText(money(preview.bankToDrawer))}</span></div>}
-                      {preview.drawerToBank > 0 && <div className="flex justify-between"><span>Drawer → bank</span><span>{moneyText(money(preview.drawerToBank))}</span></div>}
+                      {preview.ownerCapitalIn > 0 && <div className="flex justify-between"><span>Owner capital in</span><span>{flow(preview.ownerCapitalIn, 'paid')}</span></div>}
+                      {preview.ownerDrawing > 0 && <div className="flex justify-between"><span>Owner drawing</span><span>{flow(preview.ownerDrawing, 'out')}</span></div>}
+                      {preview.bankToDrawer > 0 && <div className="flex justify-between"><span>Bank → drawer</span><span>{flow(preview.bankToDrawer, 'paid')}</span></div>}
+                      {preview.drawerToBank > 0 && <div className="flex justify-between"><span>Drawer → bank</span><span>{flow(preview.drawerToBank, 'out')}</span></div>}
                     </div>
                   )}
                   {(preview.bankReceived > 0 || preview.bankPaidOut > 0) && (
                     <div className="pt-2 mt-2 border-t border-dashed space-y-1 text-xs text-neutral-600">
                       <p className="font-medium text-neutral-700">Bank / transfer (not in drawer count)</p>
-                      <div className="flex justify-between"><span>Received</span><span>{moneyText(money(preview.bankReceived))}</span></div>
-                      <div className="flex justify-between"><span>Paid out</span><span>{moneyText(money(preview.bankPaidOut))}</span></div>
+                      <div className="flex justify-between"><span>Received</span><span>{flow(preview.bankReceived, 'paid')}</span></div>
+                      <div className="flex justify-between"><span>Paid out</span><span>{flow(preview.bankPaidOut, 'out')}</span></div>
                     </div>
                   )}
                   {loading && <p className="text-xs text-neutral-500" role="status">Updating…</p>}
@@ -602,7 +604,7 @@ const DailyClosePage = () => {
                 <ul className="text-sm divide-y divide-black/[0.06] rounded-xl bg-black/[0.03]">
                   {movements.map((m) => (
                     <li key={m.id} className="px-3 py-2 flex justify-between gap-2 items-center">
-                      <span>{m.kind} · {moneyText(money(m.amount))}</span>
+                      <span>{m.kind} · {flow(m.amount, ['OwnerCapitalIn', 'BankToDrawer'].includes(m.kind) ? 'paid' : 'out')}</span>
                       <button type="button" className="text-error-fg text-xs min-h-[44px] px-2 disabled:opacity-50" disabled={saving} onClick={() => removeMovement(m.id)}>Remove</button>
                     </li>
                   ))}
@@ -620,7 +622,7 @@ const DailyClosePage = () => {
                     <span className="text-neutral-800">{tenderLabel(t)} <span className="text-neutral-500 text-xs">· {t.count}</span></span>
                     <span className="flex items-baseline gap-2">
                       <span className={`text-xs ${t.inDrawer ? 'text-success-fg' : 'text-neutral-500'}`}>{t.inDrawer ? 'in drawer' : 'not in drawer count'}</span>
-                      <strong className="tabular-nums">{moneyText(money(t.amount))}</strong>
+                      <strong className="tabular-nums">{flow(t.amount, 'paid')}</strong>
                     </span>
                   </li>
                 ))}
@@ -640,7 +642,7 @@ const DailyClosePage = () => {
                       {c.jobTitle && <span className="text-neutral-500 text-xs"> · {c.jobTitle}</span>}
                       <span className="text-neutral-500 text-xs"> · {c.receiptsCount} {c.receiptsCount === 1 ? 'receipt' : 'receipts'}</span>
                     </span>
-                    <strong className="tabular-nums">{moneyText(money(c.cashIn))}</strong>
+                    <strong className="tabular-nums">{flow(c.cashIn, 'paid')}</strong>
                   </li>
                 ))}
               </ul>

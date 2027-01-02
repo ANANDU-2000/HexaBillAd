@@ -1203,7 +1203,7 @@ const ExpensesPage = () => {
         const incl = expense.vatInclusive ?? expense.VatInclusive
         return (
           <span className="text-neutral-700">
-            <Money value={expense.amount} />
+            <Money value={expense.amount} kind="out" />
             {expense.vatAmount != null && expense.vatAmount > 0 && (incl === true || incl === false) && <span className="ms-1 text-[12px] text-neutral-500" title={incl ? 'Amount was entered VAT-inclusive' : 'Amount was entered VAT-exclusive'}>{incl ? 'incl.' : 'excl.'}</span>}
           </span>
         )
@@ -1213,7 +1213,7 @@ const ExpensesPage = () => {
       { key: 'vatAmount', label: 'VAT', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (e) => (e.vatAmount != null && e.vatAmount !== 0 ? <span className="text-neutral-600"><Money value={e.vatAmount} /></span> : <span className="text-neutral-500">—</span>) },
       { key: 'claimableVat', label: 'Claimable', align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (e) => (e.claimableVat != null || e.ClaimableVat != null ? <span className="text-neutral-600"><Money value={e.claimableVat ?? e.ClaimableVat} />{e.isEntertainment && <span className="ms-1 text-[12px] text-warning-fg" title="50% cap">50%</span>}</span> : <span className="text-neutral-500">—</span>) },
     ] : []),
-    { key: 'totalAmount', label: 'Total', align: 'right', mobile: 'trailing', render: (e) => <span className="font-semibold"><Money value={expenseTotal(e)} /></span> },
+    { key: 'totalAmount', label: 'Total', align: 'right', mobile: 'trailing', render: (e) => <span className="font-semibold"><Money value={expenseTotal(e)} kind="out" /></span> },
     { key: 'date', label: 'Date', mobile: 'hidden', render: (e) => <span className="whitespace-nowrap text-neutral-600">{e.date ? new Date(e.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}</span> },
     { key: 'vatPeriod', label: 'VAT period', hideBelow: '2xl', mobile: 'hidden', render: (e) => <span className="text-neutral-600">{e.date ? getVatQuarter(e.date).label : '—'}</span> },
     {
@@ -1363,7 +1363,7 @@ const ExpensesPage = () => {
           <div className="flex flex-col gap-2">
             <StatStrip
               items={[
-                { label: 'Total', value: <Money value={expenseSummary.total} /> },
+                { label: 'Total', value: <Money value={expenseSummary.total} kind="out" /> },
                 { label: 'Average per day', value: <Money value={averagePerDay} /> },
                 showVatCols && { label: 'VAT', value: <Money value={expenseSummary.totalVat || 0} /> },
                 showVatCols && { label: 'Claimable VAT', value: <Money value={expenseSummary.totalClaimableVat || 0} /> },
@@ -1381,7 +1381,7 @@ const ExpensesPage = () => {
                     <li key={row.id}>
                       <div className="flex items-center justify-between gap-3 text-[14px]">
                         <span className="truncate text-text-primary">{row.name}</span>
-                        <span className="shrink-0 font-semibold"><Money value={row.total} /></span>
+                        <span className="shrink-0 font-semibold"><Money value={row.total} kind="out" /></span>
                       </div>
                       <div className="mt-1.5 h-1.5 rounded-full bg-[rgba(118,118,128,0.14)]">
                         <div className="h-1.5 rounded-full bg-primary-600" style={{ width: `${width}%` }} />

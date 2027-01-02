@@ -37,9 +37,13 @@ Use only these. They live in `src/styles/tokens.css` and `tailwind.config.js`.
 **Banned:** `violet`, `purple`, `indigo`, `teal`, `orange`, `pink`, raw `amber-*`, gradients, colored `border-l-4` cards, colored tile backgrounds for KPIs, and `shadow` on cards.
 
 ### Money colors
-- Value owed to you (customer Dr balance, overdue): `text-error-fg`.
-- Money received or a credit: `text-success-fg`.
-- Everything else (sales totals, VAT, purchases): `text-primary`, not colored.
+The rule lives in `src/utils/moneyTone.js`; show amounts with `<Money kind="...">`.
+- A customer owes you (balance due, overdue), or you owe a supplier: `text-error-fg`, with a word (Due, Overdue, To pay).
+- Money received, paid amounts and profit: `text-success-fg`, with `+` where money moves.
+- Money going out (daily close, expenses, payments out): `text-error-fg` with a minus sign. A loss says Loss.
+- Credit or advance: `text-success-fg`, with the word Credit.
+- Totals, prices, sales, VAT, purchases, stock and counts: `text-primary`, not colored. Zero is grey.
+- Printed bills stay black.
 - **Status pills:**
   - Paid: success.
   - Pending or Partial: warning.

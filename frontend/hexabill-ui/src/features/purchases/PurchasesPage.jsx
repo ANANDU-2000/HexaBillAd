@@ -27,6 +27,7 @@ import { archiveTabLabel } from '../../utils/legacyArchive'
 import LegacyPurchaseDetailModal from '../../components/LegacyPurchaseDetailModal'
 import { savePurchaseDraft, loadPurchaseDraft, clearPurchaseDraft } from '../../utils/purchaseDraft'
 import EmptyState from '../../components/ui/EmptyState'
+import { moneyTone } from '../../utils/moneyTone'
 
 const tallyInputClass = 'w-full max-w-full px-3 py-1.5 min-h-[44px] text-base md:text-sm border border-neutral-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:opacity-50'
 const tallySelectClass = tallyInputClass
@@ -971,8 +972,8 @@ const PurchasesPage = () => {
     { key: 'itc', label: 'ITC', hideBelow: 'xl', mobile: 'hidden', render: (p) => <span className="text-neutral-600" title="VAT Return: Input Tax Credit claimable">{(p.isTaxClaimable ?? p.IsTaxClaimable) !== false ? 'Yes' : 'No'}</span> },
     { key: 'totalAmount', label: 'Total', align: 'right', mobile: 'trailing', render: (p) => <span className="font-semibold"><Money value={p.totalAmount} /></span> },
     { key: 'vendorDiscountAmount', label: 'Discount', align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (p) => ((p.vendorDiscountAmount ?? 0) > 0 ? <span className="text-neutral-600"><Money value={p.vendorDiscountAmount} /></span> : <span className="text-neutral-500">—</span>) },
-    { key: 'paidAmount', label: 'Paid', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (p) => <span className="text-neutral-600"><Money value={p.paidAmount ?? 0} /></span> },
-    { key: 'balanceAmount', label: 'Balance', align: 'right', hideBelow: 'lg', mobile: 'hidden', render: (p) => { const b = p.balanceAmount ?? p.totalAmount ?? 0; return <span className={b > 0 ? 'font-medium' : 'text-neutral-500'}><Money value={b} /></span> } },
+    { key: 'paidAmount', label: 'Paid', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (p) => <Money value={p.paidAmount ?? 0} kind="paid" /> },
+    { key: 'balanceAmount', label: 'Balance', align: 'right', hideBelow: 'lg', mobile: 'hidden', render: (p) => { const b = p.balanceAmount ?? p.totalAmount ?? 0; return <span className={b > 0 ? 'font-medium' : ''}><Money value={b} kind="payable" /></span> } },
     {
       key: 'paymentStatus',
       label: 'Status',
@@ -1092,7 +1093,7 @@ const PurchasesPage = () => {
             {pendingSummary && (
               <StatStrip
                 items={[
-                  { label: 'Pending to pay', value: <Money value={pendingSummary.totalPendingToPay ?? 0} />, tone: (pendingSummary.totalPendingToPay ?? 0) > 0.005 ? 'warning' : 'muted' },
+                  { label: 'Pending to pay', value: <Money value={pendingSummary.totalPendingToPay ?? 0} kind="payable" /> },
                   { label: 'Unpaid bills', value: pendingSummary.unpaidCount ?? 0 },
                   { label: 'Overdue bills', value: pendingSummary.overdueCount ?? 0, tone: (pendingSummary.overdueCount ?? 0) > 0 ? 'danger' : 'muted' },
                 ]}
@@ -1248,9 +1249,9 @@ const PurchasesPage = () => {
               {formData.supplierName.trim() && supplierBalance != null && (
                 <div className="mb-4 sm:mb-6 p-3 bg-warning-bg rounded-lg border-2 border-warning-border">
                   <h3 className="text-sm font-bold text-warning-fg mb-2">Supplier Balance</h3>
-                  <p className="text-sm text-warning-fg">Current due: {formatCurrency(supplierBalance?.netPayable || 0)}</p>
+                  <p className="text-sm text-warning-fg">Current due: <span className={moneyTone('payable', supplierBalance?.netPayable || 0)}>{formatCurrency(supplierBalance?.netPayable || 0)}</span></p>
                   <p className="text-sm text-warning-fg mt-1">
-                    After this purchase: {formatCurrency((supplierBalance?.netPayable || 0) + (calculateTotal() * (1 + vatPercent / 100)))}
+                    After this purchase: <span className={moneyTone('payable', (supplierBalance?.netPayable || 0) + (calculateTotal() * (1 + vatPercent / 100)))}>{formatCurrency((supplierBalance?.netPayable || 0) + (calculateTotal() * (1 + vatPercent / 100)))}</span>
                   </p>
                 </div>
               )}
@@ -1557,8 +1558,8 @@ const PurchasesPage = () => {
                   {expandedPurchase.subtotal != null && <div><dt className="text-neutral-500">Subtotal</dt><dd className="font-medium tabular-nums">{formatCurrency(expandedPurchase.subtotal)}</dd></div>}
                   {expandedPurchase.vatTotal != null && <div><dt className="text-neutral-500">VAT ({vatPercent}%)</dt><dd className="font-medium tabular-nums">{formatCurrency(expandedPurchase.vatTotal)}</dd></div>}
                   <div><dt className="text-neutral-500">Total</dt><dd className="font-semibold tabular-nums">{formatCurrency(expandedPurchase.totalAmount || 0)}</dd></div>
-                  <div><dt className="text-neutral-500">Paid</dt><dd className="font-medium tabular-nums">{formatCurrency(expandedPurchase.paidAmount ?? 0)}</dd></div>
-                  <div><dt className="text-neutral-500">Balance</dt><dd className="font-medium tabular-nums">{formatCurrency(expandedPurchase.balanceAmount ?? expandedPurchase.totalAmount ?? 0)}</dd></div>
+                  <div><dt className="text-neutral-500">Paid</dt><dd className="font-medium tabular-nums"><span className={moneyTone('paid', expandedPurchase.paidAmount ?? 0)}>{formatCurrency(expandedPurchase.paidAmount ?? 0)}</span></dd></div>
+                  <div><dt className="text-neutral-500">Balance</dt><dd className="font-medium tabular-nums"><span className={moneyTone('payable', expandedPurchase.balanceAmount ?? expandedPurchase.totalAmount ?? 0)}>{formatCurrency(expandedPurchase.balanceAmount ?? expandedPurchase.totalAmount ?? 0)}</span></dd></div>
                   <div><dt className="text-neutral-500">Claimable VAT (ITC)</dt><dd className="font-medium">{(expandedPurchase.isTaxClaimable ?? expandedPurchase.IsTaxClaimable) !== false ? 'Yes' : 'No'}</dd></div>
                 </dl>
                 <div className="flex flex-wrap justify-end gap-2">

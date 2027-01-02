@@ -18,6 +18,7 @@ namespace HexaBill.Api.Modules.SuperAdmin
         private readonly IConfiguration _config;
         private readonly IFontService _fontService;
         private readonly IErrorLogService _errorLogService;
+        private static readonly ClientErrorLimit _clientErrorLimit = new();
 
         public DiagnosticsController(AppDbContext db, IConfiguration config, IFontService fontService, IErrorLogService errorLogService)
         {
@@ -339,16 +340,27 @@ namespace HexaBill.Api.Modules.SuperAdmin
             {
                 return BadRequest(new { success = false, message = "Message is required." });
             }
-            var message = request.Message.Length > 1900 ? request.Message[..1900] : request.Message;
-            var path = (request.Path ?? "").Length > 450 ? request.Path[..450] : request.Path;
-            var traceId = "client-" + Guid.NewGuid().ToString("N")[..12];
             int? tenantId = User?.GetTenantIdOrNullForSystemAdmin();
             int? userId = int.TryParse(User?.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var uid) ? uid : (int?)null;
-            var fullMessage = request.Count > 1
-                ? $"[Client] {message} (occurred {request.Count} times)"
-                : $"[Client] {message}";
-            await _errorLogService.LogAsync(traceId, "CLIENT", fullMessage, null, path, request.Method ?? "GET", tenantId, userId);
-            return Ok(new { success = true, traceId });
+
+            // One broken screen must not fill the table. Answered as success so the browser does not retry.
+            if (!_clientErrorLimit.Allow(tenantId, userId)) return Ok(new { success = true, stored = false });
+
+            var kind = request.Kind?.Trim().ToLowerInvariant();
+            var code = kind is "screen" or "code" or "save" or "load" ? "CLIENT-" + kind.ToUpperInvariant() : "CLIENT";
+            var message = request.Message.Length > 1500 ? request.Message[..1500] : request.Message;
+            if (!string.IsNullOrWhiteSpace(request.Request))
+            {
+                var address = request.Request.Length > 200 ? request.Request[..200] : request.Request;
+                var answer = request.Status is > 0 ? request.Status.Value.ToString() : "no answer";
+                var method = string.IsNullOrWhiteSpace(request.Method) ? "GET" : request.Method.Trim().ToUpperInvariant();
+                message = $"{method} {ErrorTextScrubber.Path(address)} -> {answer}: {message}";
+            }
+            var path = (request.Path ?? "").Length > 450 ? request.Path![..450] : request.Path;
+            var stack = request.Stack is { Length: > 3000 } ? request.Stack[..3000] : request.Stack;
+            var traceId = "client-" + Guid.NewGuid().ToString("N")[..12];
+            await _errorLogService.LogAsync(traceId, code, message, stack, path, request.Method ?? "GET", tenantId, userId);
+            return Ok(new { success = true, stored = true, traceId });
         }
 
         /// <summary>Platform-wide audit logs for Super Admin. Optional filters: tenantId, userId, action, fromDate, toDate. SystemAdmin only.</summary>
@@ -676,6 +688,30 @@ namespace HexaBill.Api.Modules.SuperAdmin
         public string? Path { get; set; }
         public string? Method { get; set; }
         public int Count { get; set; } = 1;
+        /// <summary>screen, code, save or load.</summary>
+        public string? Kind { get; set; }
+        public string? Stack { get; set; }
+        /// <summary>The failed API address, for save and load.</summary>
+        public string? Request { get; set; }
+        public int? Status { get; set; }
+    }
+
+    /// <summary>At most 30 browser reports per person in ten minutes.</summary>
+    public sealed class ClientErrorLimit
+    {
+        private readonly System.Collections.Concurrent.ConcurrentDictionary<(int?, int?), (DateTime Start, int Count)> _windows = new();
+        private readonly Func<DateTime> _now;
+
+        public ClientErrorLimit(Func<DateTime>? now = null) => _now = now ?? (() => DateTime.UtcNow);
+
+        public bool Allow(int? tenantId, int? userId)
+        {
+            var now = _now();
+            if (_windows.Count > 5000) _windows.Clear();
+            var window = _windows.AddOrUpdate((tenantId, userId), _ => (now, 1),
+                (_, w) => now - w.Start >= TimeSpan.FromMinutes(10) ? (now, 1) : (w.Start, w.Count + 1));
+            return window.Count <= 30;
+        }
     }
 }
 

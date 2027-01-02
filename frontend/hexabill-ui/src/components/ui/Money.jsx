@@ -1,3 +1,4 @@
+import { moneyTone, moneyWord } from '../../utils/moneyTone.js'
 /**
  * Clarity money display: small grey currency code before a tabular figure with thousands separators.
  * Presentation only; the value passed in is shown exactly (2 decimals unless `decimals` says otherwise).
@@ -27,15 +28,22 @@ export function moneyText(node) {
   )
 }
 
-export default function Money({ value, currency = 'AED', decimals = 2, className = '', codeClassName = '', signed = false }) {
+/**
+ * kind: what the figure means ('due' | 'overdue' | 'payable' | 'paid' | 'out' | 'profit' | 'credit'); it sets the
+ * colour from utils/moneyTone.js. Leave it out for totals, prices and sales, which stay black.
+ * word adds the matching word ("Due", "To pay", "Loss"...) where nothing nearby already says it.
+ */
+export default function Money({ value, currency = 'AED', decimals = 2, className = '', codeClassName = '', signed = false, kind, word = false }) {
   const n = Number(value)
   const safe = Number.isFinite(n) ? n : 0
-  const negative = safe < 0
+  const negative = safe < 0 || (kind === 'out' && safe > 0)
+  const label = word ? moneyWord(kind, safe) : ''
   return (
-    <span className={`hb-num whitespace-nowrap ${className}`}>
+    <span className={`hb-num whitespace-nowrap ${className} ${kind ? moneyTone(kind, safe) : ''}`}>
       <span className={`me-[0.25em] align-baseline text-[max(0.56em,10px)] font-semibold tracking-normal text-neutral-500 ${codeClassName}`}>{currency}</span>
       {negative ? '\u2212' : signed && safe > 0 ? '+' : ''}
       {formatMoneyNumber(Math.abs(safe), decimals)}
+      {label ? <span className="ms-1 text-[max(0.56em,11px)] font-semibold tracking-normal">{label}</span> : null}
     </span>
   )
 }

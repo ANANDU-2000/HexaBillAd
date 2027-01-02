@@ -2,6 +2,7 @@ import api from './api'
 import { toYYYYMMDD } from '../utils/dateFormat'
 import { idempotencyHeaders } from './serviceErrors.js'
 import { generateUUID } from '../utils/uuid.js'
+import { confirmPaymentReply } from '../utils/confirmPaymentReply'
 
 /** Normalize fromDate/toDate in params to YYYY-MM-DD for API compatibility */
 const normalizeDateParams = (params = {}) => {
@@ -809,7 +810,7 @@ export const paymentsAPI = {
 
     try {
       const response = await api.post('/payments', payment, { headers })
-      return response.data
+      return await confirmPaymentReply(response.data, () => paymentsAPI.findPaymentByIdempotencyKey(key))
     } catch (error) {
       // Handle HTTP 409 Conflict (concurrent modification)
       if (error.response?.status === 409) {
@@ -852,7 +853,7 @@ export const paymentsAPI = {
   allocatePayment: async (allocation, idempotencyKey = null) => {
     const key = idempotencyKey || generateUUID()
     const response = await api.post('/payments/allocate', allocation, { headers: { 'Idempotency-Key': key } })
-    return response.data
+    return confirmPaymentReply(response.data, () => paymentsAPI.findPaymentByIdempotencyKey(key))
   },
 
   updatePayment: async (id, paymentData) => {
@@ -2354,6 +2355,14 @@ export const superAdminAPI = {
     const response = await api.get('/superadmin/alert-summary')
     return response.data
   },
+
+  // Grouped errors for the platform owner: list, close, weekly report and its web address.
+  getErrorGroups: async (days = 7, resolved = false) => (await api.get('/superadmin/errors', { params: { days, resolved } })).data,
+  resolveErrorGroup: async (key, days) => (await api.post('/superadmin/errors/resolve', { key, days })).data,
+  getErrorReport: async (days = 7) => (await api.get('/superadmin/errors/report', { params: { days } })).data,
+  getErrorWebhook: async () => (await api.get('/superadmin/errors/webhook')).data,
+  saveErrorWebhook: async (url) => (await api.put('/superadmin/errors/webhook', { url })).data,
+  sendErrorWebhook: async () => (await api.post('/superadmin/errors/webhook/send')).data,
 
   resolveErrorLog: async (id) => {
     const response = await api.patch(`/error-logs/${id}/resolve`)

@@ -6,6 +6,7 @@ import { formatCurrency } from '../utils/currency'
 import { billKey, filterPendingRows, isLiveBill, overdueLabel, paySelectedPath, receivePaymentPath, selectedBillsTotal, totalOutstanding } from '../utils/pendingBills'
 import LoadingSkeleton from './ui/LoadingSkeleton'
 import EmptyState from './ui/EmptyState'
+import { moneyTone } from '../utils/moneyTone'
 
 // Customers with open bills. Dense rows so a full screen of customers is visible, and every action stays on screen
 // (no sideways scroll). "Pay" opens the customer ledger on the Payments tab with Receive Payment open, which runs the
@@ -33,7 +34,7 @@ const CustomerPendingBillsTable = ({ rows = [], loading = false, error = null, o
         <div className="min-w-0">
           {leading}
           <p className="mt-0.5 text-[14px] text-neutral-500 md:text-[15px]">
-            <span className="font-semibold tabular-nums text-neutral-900">{formatCurrency(totalOutstanding(visible))}</span> due from {visible.length} {visible.length === 1 ? 'customer' : 'customers'}
+            <span className="font-semibold tabular-nums text-neutral-900"><span className={moneyTone('due', totalOutstanding(visible))}>{formatCurrency(totalOutstanding(visible))}</span></span> due from {visible.length} {visible.length === 1 ? 'customer' : 'customers'}
             {overdueCount > 0 && <span className="text-error-fg"> · {overdueCount} overdue</span>}
           </p>
         </div>
@@ -121,7 +122,7 @@ const CustomerPendingBillsTable = ({ rows = [], loading = false, error = null, o
                     </td>
                     <td className="hidden px-3 py-2 text-neutral-600 xl:table-cell">{contact || '—'}</td>
                     <td className="hidden px-2 py-2 text-right tabular-nums sm:table-cell">{row.pendingBillCount}</td>
-                    <td className="whitespace-nowrap px-2 py-2.5 text-right font-medium tabular-nums sm:px-3">{moneyText(formatCurrency(row.totalOutstanding))}</td>
+                    <td className="whitespace-nowrap px-2 py-2.5 text-right font-medium tabular-nums sm:px-3"><span className={moneyTone('due', row.totalOutstanding)}>{moneyText(formatCurrency(row.totalOutstanding))}</span></td>
                     <td className={`hidden whitespace-nowrap px-3 py-2 lg:table-cell ${overdue ? 'text-error-fg' : 'text-neutral-600'}`}>{overdueLabel(row.overdueDays)}</td>
                     <td className="px-2 py-2 sm:px-3">
                       <div className="flex items-center justify-end gap-2">
@@ -146,7 +147,7 @@ const CustomerPendingBillsTable = ({ rows = [], loading = false, error = null, o
                           </label>
                           {selBills.length > 0 ? (
                             <div className="flex flex-wrap items-center gap-2">
-                              <p className="text-xs font-semibold tabular-nums">{selBills.length} selected · Total {formatCurrency(selectedBillsTotal(row.bills, sel))}</p>
+                              <p className="text-xs font-semibold tabular-nums">{selBills.length} selected · Total <span className={moneyTone('due', selectedBillsTotal(row.bills, sel))}>{formatCurrency(selectedBillsTotal(row.bills, sel))}</span></p>
                               <button type="button" onClick={() => setCustomerSelection(row.customerId, [])} className="min-h-[36px] rounded-full bg-[rgba(118,118,128,0.12)] px-3.5 text-sm font-medium text-neutral-800">Clear</button>
                               <Link to={paySelectedPath(row.customerId, selBills)} className="inline-flex min-h-[36px] items-center rounded-full bg-primary-600 px-4 text-sm font-semibold text-white hover:bg-primary-700">Pay selected</Link>
                             </div>
@@ -186,8 +187,8 @@ const CustomerPendingBillsTable = ({ rows = [], loading = false, error = null, o
                                 <td className="hidden whitespace-nowrap px-2 py-1 md:table-cell">{new Date(bill.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
                                 <td className="whitespace-nowrap px-2 py-1">{new Date(bill.dueDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
                                 <td className="hidden px-2 py-1 text-right tabular-nums sm:table-cell">{Number(bill.grandTotal).toFixed(2)}</td>
-                                <td className="hidden px-2 py-1 text-right tabular-nums sm:table-cell">{Number(bill.paidAmount).toFixed(2)}</td>
-                                <td className="px-2 py-1 text-right font-semibold tabular-nums">{Number(bill.balanceDue).toFixed(2)}</td>
+                                <td className={`hidden px-2 py-1 text-right tabular-nums sm:table-cell ${moneyTone('paid', bill.paidAmount)}`}>{Number(bill.paidAmount).toFixed(2)}</td>
+                                <td className={`px-2 py-1 text-right font-semibold tabular-nums ${moneyTone('due', bill.balanceDue)}`}>{Number(bill.balanceDue).toFixed(2)}</td>
                               </tr>
                             ))}
                           </tbody>

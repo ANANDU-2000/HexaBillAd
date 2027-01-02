@@ -84,6 +84,9 @@ import { getReturnLabel, showReturnToPrompt } from '../../utils/returnNavigation
 import { customerLedgerScrollKey, readCustomerLedgerScroll, writeCustomerLedgerScroll } from '../../utils/customerLedgerScroll'
 import { copyText } from '../../utils/clipboard.js'
 import LoadingSkeleton from '../../components/ui/LoadingSkeleton'
+import { moneyTone } from '../../utils/moneyTone'
+import { oldestUnpaidDays } from '../../utils/oldestUnpaidDays'
+import { describeSameDayPayment } from '../../utils/sameDayPayment'
 
 // CRITICAL: Define status property name constants at top level to prevent minifier from creating 'st' variable
 // These must be defined before any component code to avoid TDZ errors
@@ -275,7 +278,10 @@ const CustomerLedgerPage = () => {
         if (intent.scope !== paymentScopeRef.current) return
         if (outcome.state === 'saved') {
           setUnconfirmedPayment(null)
-          toast(`Previous payment of ${formatCurrency(intent.request.amount)} was already saved.`, { id: 'payment-previous-saved', duration: 4000 })
+          toast.success(`Payment of ${formatCurrency(intent.request.amount)} is saved. Bill updated.`, { id: 'payment-previous-saved', duration: 5000 })
+          // The form still holds this same payment: close it, and let every open screen reload its figures.
+          if (Number(paymentForm.getValues('amount')) === Number(intent.request.amount)) setShowPaymentModal(false)
+          window.dispatchEvent(new CustomEvent('dataUpdated'))
         } else if (outcome.state === 'not_saved') {
           setUnconfirmedPayment(null)
         }
@@ -283,7 +289,8 @@ const CustomerLedgerPage = () => {
         autoReconcileInFlightRef.current.delete(key)
       }
     })()
-  }, [unconfirmedPayment, paymentScope, paymentJournal])
+    // paymentLoading: a check skipped while the save was running must run once it ends, not only after leaving the page.
+  }, [unconfirmedPayment, paymentScope, paymentJournal, paymentLoading])
 
   // Keyboard shortcuts refs
   const searchInputRef = useRef(null)
@@ -2048,7 +2055,7 @@ const CustomerLedgerPage = () => {
           if (scope !== paymentScopeRef.current) return
           if (check?.data?.hasDuplicate || check?.hasDuplicate) {
             pendingPaymentRef.current = { scope, draft }
-            setDuplicatePaymentModal({ isOpen: true, amount: request.amount })
+            setDuplicatePaymentModal({ isOpen: true, amount: request.amount, earlier: describeSameDayPayment(customerPayments, { amount: request.amount, date: request.paymentDate }) })
             return
           }
         } catch (error) { console.warn('Duplicate check failed:', error.message) }
@@ -2139,6 +2146,10 @@ const CustomerLedgerPage = () => {
       } catch (sendError) {
         if (isDefinitivePaymentRejection(sendError)) throw sendError
         response = await settleUnknownPaymentOutcome({ idempotencyKey, scope, sendError })
+      }
+      // A reply that is neither success nor refusal is not an answer: look the payment up before saying anything.
+      if (typeof response?.success !== 'boolean') {
+        response = await settleUnknownPaymentOutcome({ idempotencyKey, scope, sendError: new Error('Payment is unconfirmed. Retry the previous payment.') })
       }
       if (!response?.success) {
         if (scope === paymentScopeRef.current) toast.error(response?.message || 'Payment is unconfirmed. Retry the previous payment.')
@@ -2238,6 +2249,8 @@ const CustomerLedgerPage = () => {
       }
       if (!error?._handledByInterceptor) toast.error(error?.response?.data?.message || error.message || 'Payment is unconfirmed. Retry the previous payment.',
         { id: 'payment-error', duration: 5000 })
+      // The server refused it (already paid, just recorded, over the balance): the figures on screen may be old, so reload them.
+      if (intent?.request?.customerId && isDefinitivePaymentRejection(error)) loadCustomerData(intent.request.customerId).catch(() => {})
     } finally {
       clearTimeout(timer)
       paymentLoadingRef.current = false
@@ -2905,9 +2918,9 @@ const CustomerLedgerPage = () => {
                     {customer.phone && <span className="block truncate text-[13px] text-neutral-500">{customer.phone}</span>}
                   </span>
                   <span className="shrink-0 text-right" title={formatBalancePlain(customer.balance ?? 0)}>
-                    <span className="block text-[15px] font-semibold tabular-nums text-text-primary"><Money value={Math.abs(Number(customer.balance) || 0)} /></span>
-                    <span className={`flex items-center justify-end gap-1 text-[12.5px] font-medium ${(customer.balance ?? 0) > 0 ? 'text-warning-fg' : (customer.balance ?? 0) < 0 ? 'text-info-fg' : 'text-success-fg'}`}>
-                      <span className={`h-1.5 w-1.5 rounded-full ${(customer.balance ?? 0) > 0 ? 'bg-warning' : (customer.balance ?? 0) < 0 ? 'bg-info' : 'bg-success'}`} aria-hidden />
+                    <span className="block text-[15px] font-semibold tabular-nums"><Money value={Math.abs(Number(customer.balance) || 0)} kind={(customer.balance ?? 0) < 0 ? 'credit' : 'due'} /></span>
+                    <span className={`flex items-center justify-end gap-1 text-[12.5px] font-medium ${(customer.balance ?? 0) > 0 ? 'text-error-fg' : 'text-success-fg'}`}>
+                      <span className={`h-1.5 w-1.5 rounded-full ${(customer.balance ?? 0) > 0 ? 'bg-error' : 'bg-success'}`} aria-hidden />
                       {(customer.balance ?? 0) > 0 ? 'Owes you' : (customer.balance ?? 0) < 0 ? 'In credit' : 'Settled'}
                     </span>
                   </span>
@@ -2981,11 +2994,14 @@ const CustomerLedgerPage = () => {
                         <span className="skeleton mt-1 block h-6 w-28" role="status" aria-label="Refreshing balance" />
                       ) : (
                         <span className="mt-1 flex items-baseline gap-2">
-                          <span className="text-[20px] font-semibold tabular-nums tracking-[-0.02em] text-text-primary sm:text-[24px]"><Money value={Math.abs(selectedCustomer.balance ?? 0)} /></span>
-                          <span className={`text-[13px] font-medium ${(selectedCustomer.balance ?? 0) > 0 ? 'text-neutral-600' : (selectedCustomer.balance ?? 0) < 0 ? 'text-info-fg' : 'text-success-fg'}`}>
+                          <span className="text-[20px] font-semibold tabular-nums tracking-[-0.02em] sm:text-[24px]"><Money value={Math.abs(selectedCustomer.balance ?? 0)} kind={(selectedCustomer.balance ?? 0) < 0 ? 'credit' : 'due'} /></span>
+                          <span className={`text-[13px] font-medium ${(selectedCustomer.balance ?? 0) > 0 ? 'text-error-fg' : 'text-success-fg'}`}>
                             {(selectedCustomer.balance ?? 0) < 0 ? 'We owe customer' : (selectedCustomer.balance ?? 0) > 0 ? 'Customer owes' : 'Settled'}
                           </span>
                         </span>
+                      )}
+                      {!balanceRefreshSkeleton && (selectedCustomer.balance ?? 0) > 0 && oldestUnpaidDays(outstandingInvoices) > 0 && (
+                        <span className="mt-0.5 block text-[12.5px] text-neutral-500">Oldest unpaid bill: {oldestUnpaidDays(outstandingInvoices)} day{oldestUnpaidDays(outstandingInvoices) === 1 ? '' : 's'}</span>
                       )}
                     </div>
                     {outstandingInvoices.length > 0 && (
@@ -4193,7 +4209,7 @@ const CustomerLedgerPage = () => {
       <ConfirmDangerModal
         isOpen={duplicatePaymentModal.isOpen}
         title="Possible Duplicate Payment"
-        message={`A payment of ${formatCurrency(duplicatePaymentModal.amount)} was already recorded for this customer today. Record another payment anyway?`}
+        message={`A payment of ${formatCurrency(duplicatePaymentModal.amount)} was already recorded for this customer today${duplicatePaymentModal.earlier ? ` (${duplicatePaymentModal.earlier})` : ''}. Record another payment anyway?`}
         confirmLabel="Yes, Record Another"
         onConfirm={async () => {
           if (pendingPaymentRef.current) {
@@ -4487,7 +4503,7 @@ const LedgerStatementTab = ({ ledgerEntries, customer, onExportExcel, onGenerate
           { label: 'Total billed', value: <Money value={Number(totalDebit) || 0} /> },
           { label: 'Total received', value: <Money value={Number(totalCredit) || 0} />, tone: Number(totalCredit) > 0.005 ? 'positive' : undefined },
           { label: 'Period net', value: <Money value={(Number(totalDebit) || 0) - (Number(totalCredit) || 0)} /> },
-          { label: (Number(closingBalance) || 0) > 0 ? 'Closing balance · owes' : (Number(closingBalance) || 0) < 0 ? 'Closing balance · we owe' : 'Closing balance', value: <Money value={Math.abs(Number(closingBalance) || 0)} /> },
+          { label: (Number(closingBalance) || 0) > 0 ? 'Closing balance · owes' : (Number(closingBalance) || 0) < 0 ? 'Closing balance · we owe' : 'Closing balance', value: <Money value={Math.abs(Number(closingBalance) || 0)} kind={(Number(closingBalance) || 0) < 0 ? 'credit' : 'due'} /> },
         ]}
       />
 
@@ -4651,11 +4667,11 @@ const InvoicesTab = ({ invoices, outstandingInvoices, dateRange, onShowAllDates,
         {invoice.isLocked ? <span className="rounded-full bg-neutral-100 px-1.5 py-px text-[11px] text-neutral-600" title="Invoice locked after 48 hours">Locked</span> : null}
       </span>
     ) },
-    { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (invoice) => [fmt(invoice.invoiceDate || invoice.date), shape(invoice).balance > 0 ? `due ${formatCurrency(shape(invoice).balance)}` : null].filter(Boolean).join(' · ') },
+    { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (invoice) => <>{fmt(invoice.invoiceDate || invoice.date)}{shape(invoice).balance > 0 ? <span className="text-error-fg"> · due {formatCurrency(shape(invoice).balance)}</span> : null}</> },
     { key: 'date', label: 'Date', mobile: 'hidden', render: (invoice) => <span className="whitespace-nowrap text-neutral-600">{fmt(invoice.invoiceDate || invoice.date)}</span> },
     { key: 'amount', label: 'Amount', align: 'right', mobile: 'trailing', render: (invoice) => <Money value={shape(invoice).grandTotal} className="font-semibold md:font-normal" /> },
-    { key: 'paid', label: 'Paid', align: 'right', mobile: 'hidden', hideBelow: 'lg', render: (invoice) => <Money value={shape(invoice).paidAmount} className="text-neutral-600" /> },
-    { key: 'balance', label: 'Balance', align: 'right', mobile: 'hidden', render: (invoice) => <Money value={shape(invoice).balance} className={shape(invoice).balance > 0 ? 'font-semibold' : 'text-neutral-500'} /> },
+    { key: 'paid', label: 'Paid', align: 'right', mobile: 'hidden', hideBelow: 'lg', render: (invoice) => <Money value={shape(invoice).paidAmount} kind="paid" /> },
+    { key: 'balance', label: 'Balance', align: 'right', mobile: 'hidden', render: (invoice) => <Money value={shape(invoice).balance} kind="due" className={shape(invoice).balance > 0 ? 'font-semibold' : ''} /> },
     { key: 'status', label: 'Status', mobile: 'trailingSub', render: statusBadge },
   ]
   const payButton = (invoice, small) => (shape(invoice).balance > 0 && onPayInvoice ? (
@@ -4667,7 +4683,7 @@ const InvoicesTab = ({ invoices, outstandingInvoices, dateRange, onShowAllDates,
       {sortedInvoices.length > 0 && (
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-2xl bg-white px-4 py-3 shadow-card sm:px-5">
           <p className="text-[14px] text-neutral-500">{totalInvoices} invoice{totalInvoices === 1 ? '' : 's'} · paid <span className="font-semibold tabular-nums text-success-fg">{formatCurrency(totalPaid)}</span></p>
-          <p className="text-[14px] text-neutral-500">Pending <span className={`ms-1 text-[20px] font-semibold tabular-nums tracking-[-0.02em] text-text-primary`}><Money value={totalPending} /></span></p>
+          <p className="text-[14px] text-neutral-500">Pending <span className={`ms-1 text-[20px] font-semibold tabular-nums tracking-[-0.02em]`}><Money value={totalPending} kind="due" /></span></p>
         </div>
       )}
       <ModernTable
@@ -4807,7 +4823,7 @@ const PaymentsTab = ({ payments, user, onViewReceipt, onViewLegacyReceipt, onEdi
     { key: 'mode', label: 'Mode', mobile: 'trailingSub', render: (payment) => (isVoided(payment)
       ? <Badge plain variant="neutral">Cancelled</Badge>
       : <span className="text-[13px] text-neutral-600 md:text-[14px]">{String(payment.method || payment.mode || '—').replace(/_/g, ' ')}</span>) },
-    { key: 'amount', label: 'Amount', align: 'right', mobile: 'trailing', render: (payment) => <Money value={Number(payment.amount || 0)} className={`font-semibold ${isVoided(payment) ? 'text-neutral-500 line-through' : ''}`} /> },
+    { key: 'amount', label: 'Amount', align: 'right', mobile: 'trailing', render: (payment) => <Money value={Number(payment.amount || 0)} kind={isVoided(payment) ? undefined : 'paid'} signed={!isVoided(payment)} className={`font-semibold ${isVoided(payment) ? 'text-neutral-500 line-through' : ''}`} /> },
   ]
 
   return (
@@ -4924,11 +4940,11 @@ const PendingPartialTab = ({ outstandingInvoices, onPayInvoice, onViewInvoice, o
         {shape(inv).paid > 0 ? <span className="hidden rounded-full bg-warning-bg px-2 py-px text-[12px] font-medium text-warning-fg md:inline">Partial</span> : null}
       </span>
     ) },
-    { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (inv) => [fmtDate(inv.invoiceDate || inv.date), shape(inv).paid > 0 ? `paid ${formatCurrency(shape(inv).paid)}` : null].filter(Boolean).join(' · ') },
+    { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (inv) => <>{fmtDate(inv.invoiceDate || inv.date)}{shape(inv).paid > 0 ? <span className="text-success-fg"> · paid {formatCurrency(shape(inv).paid)}</span> : null}</> },
     { key: 'date', label: 'Date', mobile: 'hidden', render: (inv) => <span className="whitespace-nowrap text-neutral-600">{fmtDate(inv.invoiceDate || inv.date)}</span> },
     { key: 'total', label: 'Total', align: 'right', mobile: 'hidden', hideBelow: 'lg', render: (inv) => <Money value={shape(inv).total} className="text-neutral-600" /> },
-    { key: 'paid', label: 'Paid', align: 'right', mobile: 'hidden', hideBelow: 'lg', render: (inv) => <Money value={shape(inv).paid} className="text-neutral-600" /> },
-    { key: 'balance', label: 'Balance due', align: 'right', mobile: 'trailing', render: (inv) => <Money value={shape(inv).balance} className="font-semibold" /> },
+    { key: 'paid', label: 'Paid', align: 'right', mobile: 'hidden', hideBelow: 'lg', render: (inv) => <Money value={shape(inv).paid} kind="paid" /> },
+    { key: 'balance', label: 'Balance due', align: 'right', mobile: 'trailing', render: (inv) => <Money value={shape(inv).balance} kind="due" className="font-semibold" /> },
     { key: 'status', label: 'Status', mobile: 'trailingSub', render: statusOf },
   ]
 
@@ -4936,7 +4952,7 @@ const PendingPartialTab = ({ outstandingInvoices, onPayInvoice, onViewInvoice, o
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 rounded-2xl bg-white px-4 py-3 shadow-card sm:px-5">
         <p className="text-[14px] text-neutral-500">{rows.length} unpaid invoice{rows.length === 1 ? '' : 's'}, oldest first</p>
-        <p className="text-[14px] text-neutral-500">Total due <span className="ms-1 text-[20px] font-semibold tabular-nums tracking-[-0.02em] text-text-primary"><Money value={totalDue} /></span></p>
+        <p className="text-[14px] text-neutral-500">Total due <span className="ms-1 text-[20px] font-semibold tabular-nums tracking-[-0.02em]"><Money value={totalDue} kind="due" /></span></p>
       </div>
       <ModernTable
         mobileCards
@@ -5054,10 +5070,10 @@ const ReportsTab = ({ customer, summary, invoices, payments, outstandingInvoices
                     <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-neutral-900">
                       {formatCurrency(Number(inv.grandTotal) || 0)}
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-sm text-right text-emerald-700">
+                    <td className={`px-4 py-3 whitespace-nowrap text-sm text-right ${moneyTone('paid', inv.paidAmount)}`}>
                       {formatCurrency(Number(inv.paidAmount) || 0)}
                     </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-sm text-right font-medium text-error-fg">
+                    <td className={`px-4 py-3 whitespace-nowrap text-sm text-right font-medium ${moneyTone('due', inv.balanceAmount)}`}>
                       {formatCurrency(Number(inv.balanceAmount) || 0)}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-center">
@@ -5279,7 +5295,7 @@ const PaymentEntryModal = ({
               </p>
               <p className="mt-0.5 text-[13px] text-neutral-500">Applied oldest first</p>
             </div>
-            <span className="shrink-0 text-[17px] font-semibold tracking-[-0.015em] text-neutral-900 tabular-nums">
+            <span className={`shrink-0 text-[17px] font-semibold tracking-[-0.015em] tabular-nums ${moneyTone('due', totalOutstanding)}`}>
               {formatCurrency(totalOutstanding)}
             </span>
           </div>
@@ -5418,7 +5434,7 @@ const PaymentEntryModal = ({
               <div className="mt-3 pt-2.5 border-t border-black/[0.06]">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-[13.5px] font-medium text-neutral-600">Balance due</span>
-                  <span className="text-[17px] font-semibold tracking-[-0.015em] text-neutral-900 tabular-nums">
+                  <span className={`text-[17px] font-semibold tracking-[-0.015em] tabular-nums ${moneyTone('due', selectedInv.balanceAmount)}`}>
                     {formatCurrency(selectedInv.balanceAmount)}
                   </span>
                 </div>

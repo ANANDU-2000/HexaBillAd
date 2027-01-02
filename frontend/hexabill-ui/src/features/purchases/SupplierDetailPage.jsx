@@ -17,6 +17,7 @@ import EmptyState from '../../components/ui/EmptyState'
 import TableSkeleton from '../../components/ui/TableSkeleton'
 import ListSkeleton from '../../components/mobile/ListSkeleton'
 import { TableRowSkeleton } from '../../components/ui/LoadingSkeleton'
+import { moneyTone } from '../../utils/moneyTone'
 
 const DISCOUNT_TYPES = ['Cash Discount', 'Free Products', 'Promotional Offer', 'Negotiated Discount']
 const tabs = [
@@ -449,7 +450,7 @@ const SupplierDetailPage = () => {
       <div className="flex flex-wrap gap-x-6 gap-y-2 mb-3 text-sm">
         <div>
           <p className="text-xs text-neutral-500">Outstanding</p>
-          <p className={`tabular-nums font-semibold ${(balance?.netPayable || 0) > 0 ? 'text-warning-fg' : 'text-neutral-900'}`}>{formatCurrency(balance?.netPayable || 0)}</p>
+          <p className={`tabular-nums font-semibold ${moneyTone('payable', balance?.netPayable)}`}><span className={moneyTone('payable', balance?.netPayable || 0)}>{formatCurrency(balance?.netPayable || 0)}</span></p>
         </div>
         <div>
           <p className="text-xs text-neutral-500">Unpaid bills</p>
@@ -489,7 +490,7 @@ const SupplierDetailPage = () => {
               </div>
               {recordEntryType === 'payment' ? (
                 <p className="text-xs text-neutral-500">
-                  Applied to the oldest unpaid bills first. Outstanding {formatCurrency(balance?.netPayable || 0)}.
+                  Applied to the oldest unpaid bills first. Outstanding <span className={moneyTone('payable', balance?.netPayable || 0)}>{formatCurrency(balance?.netPayable || 0)}</span>.
                   {preFillPayment.reference ? ` Amount is filled for invoice ${preFillPayment.reference}.` : ''}
                 </p>
               ) : (
@@ -562,11 +563,11 @@ const SupplierDetailPage = () => {
                 </div>
                 <div>
                   <p className="text-xs text-neutral-500">Payments</p>
-                  <p className={`tabular-nums font-medium ${(balance?.totalPayments || 0) > 0 ? 'text-success-fg' : 'text-neutral-900'}`}>{formatCurrency(balance?.totalPayments || 0)}</p>
+                  <p className={`tabular-nums font-medium ${(balance?.totalPayments || 0) > 0 ? 'text-success-fg' : 'text-neutral-900'}`}><span className={moneyTone('paid', balance?.totalPayments || 0)}>{formatCurrency(balance?.totalPayments || 0)}</span></p>
                 </div>
                 <div>
                   <p className="text-xs text-neutral-500">Outstanding</p>
-                  <p className={`tabular-nums font-medium ${(balance?.netPayable || 0) > 0 ? 'text-warning-fg' : 'text-neutral-900'}`}>{formatCurrency(balance?.netPayable || 0)}</p>
+                  <p className={`tabular-nums font-medium ${moneyTone('payable', balance?.netPayable)}`}><span className={moneyTone('payable', balance?.netPayable || 0)}>{formatCurrency(balance?.netPayable || 0)}</span></p>
                 </div>
                 <div>
                   <p className="text-xs text-neutral-500">Last payment</p>
@@ -580,7 +581,7 @@ const SupplierDetailPage = () => {
             <div className="bg-white border border-neutral-200 rounded-lg overflow-hidden">
               <div className="flex flex-wrap items-end gap-2 px-3 py-2 border-b border-neutral-200 text-sm">
                 <span className="text-xs text-neutral-600 mr-auto">
-                  Purchases {formatCurrency(balance?.totalPurchases || 0)} · Paid {formatCurrency(balance?.totalPayments || 0)} · Outstanding {formatCurrency(balance?.netPayable || 0)}
+                  Purchases {formatCurrency(balance?.totalPurchases || 0)} · Paid <span className={moneyTone('paid', balance?.totalPayments || 0)}>{formatCurrency(balance?.totalPayments || 0)}</span> · Outstanding <span className={moneyTone('payable', balance?.netPayable || 0)}>{formatCurrency(balance?.netPayable || 0)}</span>
                 </span>
                 <label className="text-xs text-neutral-600">
                   From
@@ -616,7 +617,7 @@ const SupplierDetailPage = () => {
                     <div className="grid grid-cols-3 gap-2 mt-2 text-xs">
                       <div><p className="text-neutral-500">Debit</p><p className="tabular-nums">{(t.debit || 0) > 0 ? formatCurrency(t.debit) : '—'}</p></div>
                       <div><p className="text-neutral-500">Credit</p><p className={`tabular-nums ${(t.credit || 0) > 0 ? 'text-success-fg' : ''}`}>{(t.credit || 0) > 0 ? formatCurrency(t.credit) : '—'}</p></div>
-                      <div><p className="text-neutral-500">Balance</p><p className={`tabular-nums font-medium ${t.balance < 0 ? 'text-error-fg' : 'text-neutral-900'}`}>{formatCurrency(t.balance || 0)}</p></div>
+                      <div><p className="text-neutral-500">Balance</p><p className={`tabular-nums font-medium ${moneyTone('payable', t.balance)}`}><span className={moneyTone('payable', t.balance || 0)}>{formatCurrency(t.balance || 0)}</span></p></div>
                     </div>
                   </div>
                 ))}
@@ -645,7 +646,7 @@ const SupplierDetailPage = () => {
                         <td className="px-2 h-10">{t.reference || '—'}</td>
                         <td className="px-2 h-10 text-right tabular-nums">{(t.debit || 0) > 0 ? formatCurrency(t.debit) : '—'}</td>
                         <td className={`px-2 h-10 text-right tabular-nums ${(t.credit || 0) > 0 ? 'text-success-fg' : ''}`}>{(t.credit || 0) > 0 ? formatCurrency(t.credit) : '—'}</td>
-                        <td className={`px-2 h-10 text-right tabular-nums font-medium ${t.balance < 0 ? 'text-error-fg' : 'text-neutral-900'}`}>{formatCurrency(t.balance || 0)}</td>
+                        <td className={`px-2 h-10 text-right tabular-nums font-medium ${moneyTone('payable', t.balance)}`}><span className={moneyTone('payable', t.balance || 0)}>{formatCurrency(t.balance || 0)}</span></td>
                       </tr>
                     ))}
                   </tbody>
@@ -671,7 +672,7 @@ const SupplierDetailPage = () => {
                     <div className="grid grid-cols-3 gap-2 mt-2 text-xs">
                       <div><p className="text-neutral-500">Total</p><p className="tabular-nums">{formatCurrency(p.totalAmount || 0)}</p></div>
                       <div><p className="text-neutral-500">Paid</p><p className={`tabular-nums ${(p.paidAmount || 0) > 0 ? 'text-success-fg' : ''}`}>{(p.paidAmount || 0) > 0 ? formatCurrency(p.paidAmount) : formatCurrency(0)}</p></div>
-                      <div><p className="text-neutral-500">Balance</p><p className="tabular-nums text-warning-fg">{formatCurrency(p.balanceAmount || 0)}</p></div>
+                      <div><p className="text-neutral-500">Balance</p><p className={`tabular-nums ${moneyTone('payable', p.balanceAmount)}`}><span className={moneyTone('payable', p.balanceAmount || 0)}>{formatCurrency(p.balanceAmount || 0)}</span></p></div>
                     </div>
                     {canPay && (
                       <button type="button" onClick={() => startPay(p.balanceAmount || 0, p.invoiceNo || '')} className={`${btnPrimary} mt-2 w-full`}>Pay</button>
@@ -700,8 +701,8 @@ const SupplierDetailPage = () => {
                         <td className="px-2 h-10 font-medium">{p.invoiceNo}</td>
                         <td className="px-2 h-10">{formatDate(p.purchaseDate)}</td>
                         <td className="px-2 h-10 text-right tabular-nums">{formatCurrency(p.totalAmount || 0)}</td>
-                        <td className={`px-2 h-10 text-right tabular-nums ${(p.paidAmount || 0) > 0 ? 'text-success-fg' : ''}`}>{formatCurrency(p.paidAmount || 0)}</td>
-                        <td className="px-2 h-10 text-right tabular-nums text-warning-fg">{formatCurrency(p.balanceAmount || 0)}</td>
+                        <td className={`px-2 h-10 text-right tabular-nums ${(p.paidAmount || 0) > 0 ? 'text-success-fg' : ''}`}><span className={moneyTone('paid', p.paidAmount || 0)}>{formatCurrency(p.paidAmount || 0)}</span></td>
+                        <td className={`px-2 h-10 text-right tabular-nums ${moneyTone('payable', p.balanceAmount)}`}><span className={moneyTone('payable', p.balanceAmount || 0)}>{formatCurrency(p.balanceAmount || 0)}</span></td>
                         <td className="px-2 h-10">{p.paymentStatus || 'Unpaid'}</td>
                         {canPay && (
                           <td className="px-2 h-10 text-right">
@@ -728,7 +729,7 @@ const SupplierDetailPage = () => {
                       <p className="text-xs text-neutral-500">{formatDate(t.date)}</p>
                     </div>
                     <p className="text-xs text-neutral-600 mt-1">{t.reference || '—'} · {t.mode || '—'}</p>
-                    <p className="text-xs text-neutral-500 mt-1">Balance after {formatCurrency(t.balance || 0)}</p>
+                    <p className="text-xs text-neutral-500 mt-1">Balance after <span className={moneyTone('payable', t.balance)}><span className={moneyTone('payable', t.balance || 0)}>{formatCurrency(t.balance || 0)}</span></span></p>
                     {canPay && t.paymentId != null && (
                       <div className="flex gap-2 mt-2">
                         <button type="button" onClick={() => openEditPayment(t)} className={btnOutline}><Pencil className="h-4 w-4" /> Edit</button>
@@ -759,7 +760,7 @@ const SupplierDetailPage = () => {
                         <td className="px-2 h-10">{t.reference || '—'}</td>
                         <td className="px-2 h-10">{t.mode || '—'}</td>
                         <td className="px-2 h-10 text-right tabular-nums text-success-fg">{formatCurrency(t.credit || 0)}</td>
-                        <td className="px-2 h-10 text-right tabular-nums">{formatCurrency(t.balance || 0)}</td>
+                        <td className={`px-2 h-10 text-right tabular-nums ${moneyTone('payable', t.balance)}`}><span className={moneyTone('payable', t.balance || 0)}>{formatCurrency(t.balance || 0)}</span></td>
                         {canPay && (
                           <td className="px-2 h-10 text-right">
                             {t.paymentId != null ? (

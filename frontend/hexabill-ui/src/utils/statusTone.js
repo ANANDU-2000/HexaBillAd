@@ -1,9 +1,9 @@
 // One colour per status meaning, using the design-system tokens (docs/uiux/DESIGN-SYSTEM.md).
 //   success (green)  paid, cleared, received
-//   warning (amber)  partly paid, returned goods, cheque waiting
+//   warning (amber)  unpaid or partly paid, returned goods, cheque waiting
 //   error   (red)    overdue, bounced cheque
-//   neutral (grey)   unpaid but not yet due, void, draft, unknown
-// Red is kept for money that is late or failed; an invoice that is simply not paid yet is grey.
+//   neutral (grey)   void, draft, unknown
+// Red is kept for money that is late or failed; an invoice that is simply not paid yet is amber.
 // context 'invoice': "pending" means not yet paid.  context 'cheque': "pending" means waiting to clear.
 const TONES = {
   success: 'bg-success-bg text-success-fg',
@@ -22,8 +22,7 @@ export function statusKind (status, context = 'invoice') {
   const s = String(status || '').trim().toLowerCase()
   if (['paid', 'cleared', 'received', 'settled', 'posted'].includes(s)) return 'success'
   if (['partial', 'partially paid', 'returned'].includes(s) && !(context === 'cheque' && s === 'returned')) return 'warning'
-  if (s === 'pending') return context === 'cheque' ? 'warning' : 'neutral'
-  if (s === 'unpaid') return 'neutral'
+  if (s === 'pending' || s === 'unpaid') return 'warning'
   if (['overdue', 'bounced', 'failed', 'returned'].includes(s)) return 'error'
   return 'neutral'
 }
@@ -33,7 +32,7 @@ export function statusTone (status, context = 'invoice', { border = false } = {}
   return border ? `${TONES[kind]} ${BORDERS[kind]}` : TONES[kind]
 }
 
-/** Plain label for an invoice payment status: grey Unpaid, amber Partial, green Paid, red Overdue. */
+/** Plain label for an invoice payment status: amber Unpaid and Partial, green Paid, red Overdue. */
 export function statusLabel (status, context = 'invoice') {
   const kind = statusKind(status, context)
   const raw = String(status || '').trim()

@@ -63,7 +63,7 @@ const Chip = ({ status }) => (status ? (
     <span className={`inline-flex max-w-full items-center rounded-full px-2 py-0.5 text-[12px] font-semibold leading-tight ${CHIP[status.tone] || CHIP.neutral}`}>{status.text}</span>
 ) : null)
 
-const MetricCard = ({ label, value, icon: Icon, color = '#8E8E93', status = null, facts = [], valueClass = '', onClick, loading, tooltip = null }) => {
+const MetricCard = ({ label, value, icon: Icon, color = '#8E8E93', status = null, facts = [], valueClass = '', kind, onClick, loading, tooltip = null }) => {
     const body = (
         <>
             <span className="flex w-full min-w-0 items-center gap-1.5">
@@ -72,7 +72,7 @@ const MetricCard = ({ label, value, icon: Icon, color = '#8E8E93', status = null
                 {tooltip && <span className="shrink-0 cursor-help text-neutral-400" title={tooltip} aria-label={tooltip}><Info className="h-3.5 w-3.5" aria-hidden /></span>}
             </span>
             {loading ? <span className="skeleton mt-2 block h-7 w-28 rounded-md" aria-hidden /> : (
-                <span data-kpi-value className={`mt-1.5 block text-[21px] font-bold leading-tight tracking-[-0.02em] tabular-nums 2xl:text-[26px] ${!Number(value) ? 'text-neutral-500' : valueClass || 'text-neutral-900'}`}><Money value={value} /></span>
+                <span data-kpi-value className={`mt-1.5 block text-[21px] font-bold leading-tight tracking-[-0.02em] tabular-nums 2xl:text-[26px] ${!Number(value) ? 'text-neutral-500' : valueClass || 'text-neutral-900'}`}><Money value={value} kind={kind} /></span>
             )}
             {!loading && status ? <span className="mt-1.5 block max-w-full"><Chip status={status} /></span> : null}
             {!loading && facts.map(([name, figure]) => (
@@ -723,7 +723,7 @@ const DashboardTally = () => {
                         ]}
                         color="#FF2D55"
                         icon={Wallet}
-                        valueClass="text-neutral-900"
+                        kind="out"
                         loading={showSkeleton}
                         onClick={canOpenExpenses ? () => navigate('/expenses') : undefined}
                     />
@@ -740,7 +740,7 @@ const DashboardTally = () => {
                         color="#5856D6"
                         icon={TrendingUp}
                         className="cursor-pointer"
-                        valueClass={stats.profitToday < 0 ? 'text-error-fg' : ''}
+                        kind="profit"
                         tooltip={profitNote}
                         loading={showSkeleton}
                         onClick={canOpenReports ? () => { const r = getDateRange(); navigate(`/profit-history?preset=${dateRange}&from=${r.from}&to=${r.to}`) } : undefined}
@@ -775,7 +775,7 @@ const DashboardTally = () => {
                         ]}
                         color="#FF9500"
                         icon={DollarSign}
-                        valueClass="text-neutral-900"
+                        kind="due"
                         loading={showSkeleton}
                         onClick={canOpenReports ? () => navigate('/reports?tab=outstanding') : undefined}
                     />
@@ -791,7 +791,7 @@ const DashboardTally = () => {
                         ]}
                         color="#007AFF"
                         icon={Banknote}
-                        valueClass="text-neutral-900"
+                        kind="paid"
                         loading={showSkeleton}
                         onClick={canReceivePayment ? () => navigate('/payments') : undefined}
                     />
@@ -825,7 +825,7 @@ const DashboardTally = () => {
                                             </span>
                                             <span className="min-w-0 flex-1">
                                                 <span className="block truncate text-[15px] font-medium text-neutral-900">{x.label}</span>
-                                                <span className="block truncate text-[13px] text-neutral-500">{[[x.count, x.unit].filter((v) => v != null && v !== '').join(' '), x.amount, x.detail].filter(Boolean).join(' · ')}</span>
+                                                <span className="block truncate text-[13px] text-neutral-500">{[[x.count, x.unit].filter((v) => v != null && v !== '').join(' '), x.detail].filter(Boolean).join(' · ')}{x.amount ? <span className="font-medium text-error-fg"> · {x.amount}</span> : null}</span>
                                             </span>
                                             {x.onClick && <span className="shrink-0 whitespace-nowrap rounded-full bg-primary-50 px-3.5 py-2 text-[13px] font-semibold text-primary-700">{x.button}</span>}
                                         </>

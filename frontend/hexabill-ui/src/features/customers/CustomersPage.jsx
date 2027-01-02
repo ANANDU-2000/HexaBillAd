@@ -108,15 +108,15 @@ function isOverdueCustomer (c) {
 function balanceState (customer) {
   const balance = Number(customer.balance) || 0
   if (balance === 0) return { label: 'Settled', variant: 'success' }
-  if (balance < 0) return { label: moneyWord('due', balance), variant: 'info' }
+  if (balance < 0) return { label: moneyWord('due', balance), variant: 'success' }
   return isOverdueCustomer(customer)
     ? { label: 'Overdue 30+ days', variant: 'error' }
-    : { label: moneyWord('due', balance), variant: 'warning' }
+    : { label: moneyWord('due', balance), variant: 'error' }
 }
 
 function BalanceAmount ({ customer }) {
   const balance = Number(customer.balance) || 0
-  return <Money value={Math.abs(balance)} className={balance === 0 ? 'text-neutral-500' : 'font-semibold text-text-primary'} />
+  return <Money value={Math.abs(balance)} kind={balance < 0 ? 'credit' : 'due'} className={balance === 0 ? '' : 'font-semibold'} />
 }
 
 function initialsOf (name) {

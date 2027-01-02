@@ -1,6 +1,7 @@
 import React from 'react'
 import { RefreshCw } from 'lucide-react'
 import { isStaleChunkError, shouldAutoReloadForStaleChunk } from '../utils/staleChunk'
+import { reportClientError, claimScreenCrash } from '../utils/errorReportBus'
 
 const readSessionStorage = () => {
   try {
@@ -27,6 +28,10 @@ class ErrorBoundary extends React.Component {
     if (online && isStaleChunkError(error) && shouldAutoReloadForStaleChunk(readSessionStorage())) {
       window.location.reload()
       return
+    }
+    if (online && !isStaleChunkError(error)) {
+      claimScreenCrash(error?.message)
+      reportClientError({ kind: 'screen', message: `${error?.name || 'Error'}: ${error?.message || 'Screen failed to draw'}`, stack: `${error?.stack || ''}\n${errorInfo?.componentStack || ''}` })
     }
     this.setState({
       error,

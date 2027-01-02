@@ -233,7 +233,7 @@ const SuperAdminLayout = () => {
 
       {/* Desktop sidebar - Premium Blue Theme (collapsible) */}
       <div className={`hidden lg:fixed lg:inset-y-0 lg:flex lg:flex-col transition-all duration-300 ${sidebarCollapsed ? 'lg:w-20' : 'lg:w-60'}`}>
-        <div className="flex flex-col flex-grow hb-frost-side hb-hairline-r text-neutral-900">
+        <div data-side-nav className="flex flex-col flex-grow hb-frost-side hb-hairline-r text-neutral-900">
           {/* Logo Section + Toggle */}
           <div className={`flex items-center hb-hairline-b py-4 ${sidebarCollapsed ? 'flex-col gap-3 px-2' : 'justify-between px-4'}`}>
             <div className={`flex items-center overflow-hidden ${sidebarCollapsed ? 'justify-center' : 'flex-1 min-w-0'}`}>

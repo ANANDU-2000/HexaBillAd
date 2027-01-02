@@ -427,6 +427,7 @@ builder.Services.AddSingleton<HexaBill.Api.Core.Tenancy.ITenantActivityService, 
 
 // Background services
 builder.Services.AddHostedService<DailyBackupScheduler>();
+builder.Services.AddHostedService<HexaBill.Api.Modules.SuperAdmin.ErrorReportWeeklyJob>();
 builder.Services.AddHostedService<AlertCheckBackgroundService>();
 builder.Services.AddHostedService<HexaBill.Api.Core.Infrastructure.TrialExpiryCheckJob>();
 builder.Services.AddHostedService<HexaBill.Api.Core.Infrastructure.BalanceReconciliationJob>();
