@@ -277,7 +277,7 @@ const PrintOptionsModal = ({ saleId, invoiceNo, onClose, onPrint }) => {
                 Copies
               </label>
               <input
-                type="number"
+                type="number" inputMode="numeric"
                 min="1"
                 max="10"
                 value={copies}

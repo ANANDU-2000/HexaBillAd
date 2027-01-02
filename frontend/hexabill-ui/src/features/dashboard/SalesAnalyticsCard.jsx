@@ -155,7 +155,7 @@ export default function SalesAnalyticsCard({ branchId = null, showProfit = false
               {win.title}
             </h2>
             {state.loading && !cur ? (
-              <div className="mt-3 h-10 w-56 animate-pulse rounded-lg bg-neutral-100" aria-hidden />
+              <div className="skeleton mt-3 h-10 w-56 rounded-lg" aria-hidden />
             ) : (
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
                 <Money value={total} className="text-[32px] font-bold leading-[1.15] tracking-tight text-neutral-900 sm:text-[40px]" />
@@ -181,7 +181,7 @@ export default function SalesAnalyticsCard({ branchId = null, showProfit = false
           <p className="mt-6 text-sm text-neutral-600">Could not load the chart. Use refresh to try again.</p>
         ) : (
           <div
-            className="relative mt-6"
+            className="relative mt-6 sm:pt-14"
             role="img"
             aria-label={`${win.title}: AED ${formatMoneyNumber(total)}. ${best ? `Best ${unit} ${best.long}, AED ${formatMoneyNumber(best.sales)}.` : ''} ${unit === 'day' ? 'Daily' : 'Monthly'} average AED ${formatMoneyNumber(avg, 0)}.`}
           >
@@ -245,8 +245,8 @@ export default function SalesAnalyticsCard({ branchId = null, showProfit = false
         </h2>
         {state.loading && !cur ? (
           <div className="mt-4 space-y-3" aria-hidden>
-            <div className="h-3 animate-pulse rounded-full bg-neutral-100" />
-            <div className="h-24 animate-pulse rounded-xl bg-neutral-100" />
+            <div className="skeleton h-3 rounded-full" />
+            <div className="skeleton h-24 rounded-xl" />
           </div>
         ) : (
           <>
@@ -257,8 +257,8 @@ export default function SalesAnalyticsCard({ branchId = null, showProfit = false
             </div>
             <ul className="mt-3 divide-y divide-neutral-100">
               {[
-                { label: 'Paid', sub: `${num(cur?.paidBills)} bills`, value: paid, color: '#34C759' },
-                { label: 'Not paid yet', sub: `${num(cur?.pendingBills)} bills`, value: due, color: '#FF9500' },
+                { label: 'Paid', sub: `${num(cur?.paidBills)} ${num(cur?.paidBills) === 1 ? 'bill' : 'bills'}`, value: paid, color: '#34C759' },
+                { label: 'Not paid yet', sub: `${num(cur?.pendingBills)} ${num(cur?.pendingBills) === 1 ? 'bill' : 'bills'}`, value: due, color: '#FF9500' },
                 { label: 'Overdue', sub: `${num(cur?.overdueCustomersCount)} customers`, value: overdue, color: '#FF3B30' },
               ].map((r) => (
                 <li key={r.label} className="flex items-center justify-between gap-3 py-2.5">

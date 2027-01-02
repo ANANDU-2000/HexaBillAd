@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
+import { LoadingOverlay } from '../../components/Loading'
 import { useSearchParams, Link, useNavigate } from 'react-router-dom'
 import { useCreateIntent } from '../../hooks/useCreateIntent'
 import { Plus, Edit, Trash2, Package, AlertTriangle, Search, Filter, RefreshCw, Download, Upload, MoreVertical, RotateCw, Tag, Image as ImageIcon, X, History, ArrowUpCircle, ArrowDownCircle, Eye, ScanBarcode, Printer, Share2, Wand2, CalendarDays } from 'lucide-react'
@@ -22,6 +23,8 @@ import { readProductsStateFromParams, syncProductsSearchParams } from '../../uti
 import { saveOutcomeIsUncertain, uncertainSaveMessage } from '../../utils/apiError'
 import { useBranding } from '../../tenant/TenantBrandingContext'
 import { scheduler } from '../../services/scheduler'
+import EmptyState from '../../components/ui/EmptyState'
+import { useRememberChoice } from '../../hooks/useRememberChoice'
 
 const ProductsPage = () => {
   const { currency = 'AED' } = useBranding()
@@ -30,6 +33,7 @@ const ProductsPage = () => {
   const canManageInventory = isAdminOrOwner(user)
   const canAdjustStock = !!user
   const [searchParams, setSearchParams] = useSearchParams()
+  const remember = useRememberChoice('products')
 
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
@@ -237,7 +241,7 @@ const ProductsPage = () => {
           <span>{msg}</span>
           <button
             type="button"
-            className="self-start font-semibold text-primary-700 underline hover:text-primary-900"
+            className="self-start font-semibold text-sky-300 underline hover:text-sky-200"
             onClick={async () => {
               toast.dismiss(t.id)
               try {
@@ -865,7 +869,7 @@ const ProductsPage = () => {
       render: (p) => [p.sku, p.categoryName].filter(Boolean).join(' · ') || p.unitType || ''
     },
     { key: 'categoryName', label: 'Category', sortable: true, hideBelow: 'lg', mobile: 'hidden', width: '10rem', render: (p) => <span className="text-neutral-600">{p.categoryName || '—'}</span> },
-    { key: 'barcode', label: 'Barcode', hideBelow: 'xl', mobile: 'hidden', width: '10rem', render: (p) => <span className="font-mono text-[13px] text-neutral-500">{p.barcode || '—'}</span> },
+    { key: 'barcode', label: 'Barcode', hideBelow: 'xl', mobile: 'hidden', width: '10rem', render: (p) => <span className="whitespace-nowrap font-mono text-[13px] text-neutral-500">{p.barcode || '—'}</span> },
     {
       key: 'stockQty',
       label: 'Stock',
@@ -932,6 +936,7 @@ const ProductsPage = () => {
 
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col">
+      <LoadingOverlay show={importing} keepOpen message="Importing products…" note="Keep this page open until it finishes." />
       <ListPage
         fill
         title="Products"
@@ -939,7 +944,7 @@ const ProductsPage = () => {
           ? `${movementsTotalCount} movement${movementsTotalCount !== 1 ? 's' : ''}`
           : (
             <>
-              {`${totalCount} product${totalCount === 1 ? '' : 's'}`}
+              {loadError && products.length === 0 ? 'Count not available' : loading && products.length === 0 ? 'Loading…' : `${totalCount} product${totalCount === 1 ? '' : 's'}`}
               {tabs[1].badge > 0 && activeTab !== 'lowStock' && (
                 <> · <button type="button" onClick={() => { setActiveTab('lowStock'); setCurrentPage(1) }} className="font-medium text-warning-fg hover:underline">{tabs[1].badge} low on stock</button></>
               )}
@@ -994,7 +999,7 @@ const ProductsPage = () => {
         )}
         toolbar={activeTab === 'movements' ? (
           <ListToolbar
-            tabs={<Segmented label="Product lists" value={activeTab} onChange={(tab) => { setActiveTab(tab); setCurrentPage(1) }} options={productTabs} />}
+            tabs={<Segmented label="Product lists" value={activeTab} onChange={(tab) => { setActiveTab(tab); setCurrentPage(1); remember({ tab: tab === 'all' ? '' : tab }) }} options={productTabs} />}
             filters={(
               <>
                 <FilterSelect
@@ -1038,10 +1043,16 @@ const ProductsPage = () => {
           />
         ) : (
           <ListToolbar
-            tabs={<Segmented label="Product lists" value={activeTab} onChange={(tab) => { setActiveTab(tab); setCurrentPage(1) }} options={productTabs} />}
+            tabs={<Segmented label="Product lists" value={activeTab} onChange={(tab) => { setActiveTab(tab); setCurrentPage(1); remember({ tab: tab === 'all' ? '' : tab }) }} options={productTabs} />}
             search={(
               <div data-sticky-toolbar>
                 <SearchField label="Search products" placeholder="Search name or SKU" value={searchTerm} onChange={(v) => { setSearchTerm(v); setCurrentPage(1) }} />
+              </div>
+            )}
+            chips={(
+              /* Phones show the list tabs as a dropdown, so the one watched most is a chip there. */
+              <div className="flex shrink-0 gap-2 sm:hidden">
+                <FilterChip active={activeTab === 'lowStock'} aria-pressed={activeTab === 'lowStock'} onClick={() => { const next = activeTab === 'lowStock' ? 'all' : 'lowStock'; setActiveTab(next); setCurrentPage(1); remember({ tab: next === 'all' ? '' : next }) }}>Low stock</FilterChip>
               </div>
             )}
             filters={(
@@ -1478,7 +1489,7 @@ const ProductsPage = () => {
             <div>
               <h3 className="text-sm font-medium text-neutral-700 mb-4">Existing Categories</h3>
               {categories.length === 0 ? (
-                <p className="text-sm text-neutral-500 text-center py-4">No categories created yet</p>
+                <EmptyState compact title="No categories created yet" />
               ) : (
                 <div className="space-y-2">
                   {categories.map(cat => (

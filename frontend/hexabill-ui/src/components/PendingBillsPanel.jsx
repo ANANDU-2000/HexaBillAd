@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react'
 import { Search, Filter, Eye, DollarSign, Calendar } from 'lucide-react'
 import { formatCurrency } from '../utils/currency'
+import EmptyState from './ui/EmptyState'
 
 const PendingBillsPanel = ({ bills, searchTerm, onSearchChange, filter, onFilterChange, onBillClick }) => {
   const filteredBills = useMemo(() => {
@@ -56,9 +57,7 @@ const PendingBillsPanel = ({ bills, searchTerm, onSearchChange, filter, onFilter
       {/* Bills List */}
       <div className="flex-1 overflow-y-auto" style={{ maxHeight: '70vh' }}>
         {filteredBills.length === 0 ? (
-          <div className="text-center py-8 text-neutral-500">
-            <p>No pending bills found</p>
-          </div>
+          <EmptyState compact title="No pending bills found" />
         ) : (
           <div className="space-y-2">
             {filteredBills.map((bill) => (

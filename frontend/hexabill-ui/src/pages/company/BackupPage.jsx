@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { LoadingOverlay } from '../../components/Loading'
 import { backupAPI } from '../../services'
 import { useAuth } from '../../hooks/useAuth'
 import {
@@ -8,6 +9,7 @@ import toast from 'react-hot-toast'
 import { isAdminOrOwner } from '../../utils/roles'
 import ConfirmDangerModal from '../../components/ConfirmDangerModal'
 import { scheduler } from '../../services/scheduler'
+import EmptyState from '../../components/ui/EmptyState'
 
 const ZONES = [
   { id: 'Asia/Kolkata', label: 'India Standard Time' },
@@ -249,9 +251,10 @@ const BackupPage = () => {
 
   return (
     <div className="w-full py-2">
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <LoadingOverlay show={loading || restoring} keepOpen message={restoring ? 'Restoring backup…' : 'Creating backup…'} note="Do not close or refresh this page." />
+      <div data-page-header className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 data-keep-size className="text-[22px] font-bold leading-7 tracking-[-0.02em] text-text-primary md:text-[28px] md:leading-[34px] md:tracking-[-0.022em]">Backup and restore</h1>
+          <h1 data-keep-size className="text-[22px] font-bold leading-7 tracking-[-0.02em] text-text-primary md:text-[28px] md:leading-[34px] md:tracking-[-0.022em]">Backup & Restore</h1>
           <p className="mt-0.5 text-[15px] text-neutral-500">Company data only. A paired PC saves the scheduled copy.</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -382,10 +385,7 @@ const BackupPage = () => {
           </button>
         </div>
         {history.length === 0 ? (
-          <div className="px-4 py-10 text-center">
-            <p className="text-[15px] font-medium text-text-primary">No backups yet</p>
-            <p className="mt-1 text-[14px] text-neutral-500">Use Backup now to make the first copy of your company data.</p>
-          </div>
+          <EmptyState title="No backups yet" description="Use Backup now to make the first copy of your company data." />
         ) : (
           <>
             <div className="hidden overflow-x-auto md:block">

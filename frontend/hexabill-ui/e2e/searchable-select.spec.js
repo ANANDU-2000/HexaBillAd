@@ -12,7 +12,7 @@ test('customer picker: search, keyboard, Esc, not clipped', async ({ page }) => 
   expect(await ensureCustomerCount(SLUG, 12)).toBeGreaterThan(8)
   await signIn(page, SLUG)
   await page.goto(`${feOrigin(SLUG)}/payments`, { waitUntil: 'networkidle' })
-  await page.getByRole('button', { name: 'Bulk Payment', exact: true }).filter({ visible: true }).first().click()
+  await page.getByRole('button', { name: 'Bulk payment', exact: true }).filter({ visible: true }).first().click()
   const dialog = page.getByRole('dialog').filter({ hasText: 'Bulk Payment Entry' }).first()
   await expect(dialog).toBeVisible()
 

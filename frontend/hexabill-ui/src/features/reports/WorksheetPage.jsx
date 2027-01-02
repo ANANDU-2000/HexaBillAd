@@ -109,7 +109,7 @@ const SplitDonut = ({ title, subtitle, slices, centerLabel, centerValue, emptyTe
       <h2 className="whitespace-nowrap text-[17px] font-semibold tabular-nums text-text-primary">{title}</h2>
       <p className="text-sm text-neutral-500 mb-3">{subtitle}</p>
       {total > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-4 items-center">
           <div
             className="relative h-56"
             role="img"
@@ -161,7 +161,7 @@ const SplitDonut = ({ title, subtitle, slices, centerLabel, centerValue, emptyTe
                     onFocus={() => onHover(s.key)}
                     onBlur={() => onHover(null)}
                     onClick={() => onPin(s.key)}
-                    className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-sm transition-colors hover:bg-neutral-50 ${
+                    className={`w-full flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2 rounded-lg text-sm transition-colors hover:bg-neutral-50 ${
  isActive ? '' : 'opacity-40'
  }`}
                   >
@@ -169,7 +169,7 @@ const SplitDonut = ({ title, subtitle, slices, centerLabel, centerValue, emptyTe
                       <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: s.color }} />
                       {s.name}
                     </span>
-                    <span className="tabular-nums text-neutral-900">
+                    <span className="ml-auto whitespace-nowrap tabular-nums text-neutral-900">
                       {moneyText(formatCurrency(s.value))}
                       <span className="ml-2 text-neutral-500">{share ?? 0}%</span>
                     </span>

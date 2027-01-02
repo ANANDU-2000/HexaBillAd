@@ -1,11 +1,13 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import serviceWorker from './pwa/swPlugin.js'
 import { resolveProxyOriginalHost } from './src/utils/devTenantHeaders.js'
 
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     react(),
+    serviceWorker(),
     // Stale browser tabs request index.html?html-proxy&index=N.js after HMR/git
     // pulls. Vite then throws "No matching HTML proxy module". Serve the same
     // React Refresh preamble Vite injects so the overlay does not block the app.

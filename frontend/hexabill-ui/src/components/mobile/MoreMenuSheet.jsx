@@ -1,4 +1,4 @@
-import { navTileColor } from '../../navigation/navTiles'
+import NavTile from '../ui/NavTile'
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { ChevronRight, Search } from 'lucide-react'
@@ -145,9 +145,7 @@ const MoreMenuSheet = ({ open, onClose }) => {
                           onClick={() => (isSignOut ? signOut() : go(item.href))}
                           className={`${box(active)} w-full text-left`}
                         >
-                          <span className="hb-navtile hb-tile-lg" style={{ '--c': navTileColor(item.id) }}>
-                            <Icon className="h-[17px] w-[17px]" strokeWidth={2.2} aria-hidden />
-                          </span>
+                          <NavTile id={item.id} icon={Icon} className="hb-tile-lg" />
                           <span className="min-w-0 flex-1">
                             <span
                               className={`block text-[15px] ${isSignOut ? 'font-medium text-error-fg' : active ? 'font-semibold text-primary-700' : 'font-normal text-text-primary'}`}

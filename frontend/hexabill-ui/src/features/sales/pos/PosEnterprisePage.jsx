@@ -2390,7 +2390,7 @@ const PosEnterprisePage = () => {
               type="text"
               value={customInvoiceNo}
               onChange={(e) => setCustomInvoiceNo(e.target.value)}
-              className="font-mono text-xs sm:text-sm bg-[rgba(118,118,128,0.12)] border border-transparent rounded-[8px] px-2 py-1 w-16 min-w-0 sm:w-20 md:h-touch xl:h-9 lg:w-24 text-neutral-900 placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
+              className="font-mono text-xs sm:text-sm bg-[rgba(118,118,128,0.12)] border border-transparent rounded-[8px] px-2 py-1 w-16 shrink-0 sm:w-20 md:h-touch xl:h-9 lg:w-24 text-neutral-900 placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-primary-500/40"
               title="Invoice # (editable before save). Tab to continue · Enter to move to next field."
               placeholder={nextInvoiceNumberPreview || 'Auto'}
               maxLength={32}
@@ -2431,7 +2431,7 @@ const PosEnterprisePage = () => {
             </button>
           )}
           {!staffHasNoAssignments && (
-            <div className="hidden md:flex items-center gap-1.5">
+            <div className="hidden min-w-0 md:flex items-center gap-1.5">
               <div className="relative inline-flex min-w-0 w-[9rem] xl:w-[10rem] items-center">
                 <select
                   aria-label="Branch"
@@ -2818,7 +2818,7 @@ const PosEnterprisePage = () => {
   const posToolbar = (
       <>
       {/* Compact meta toolbar 48px */}
-      <div className="bg-white border-b border-[#E5E7EB] px-2 sm:px-3 min-h-12 flex items-center flex-shrink-0">
+      <div data-pos-topbar className="bg-white border-b border-[#E5E7EB] px-2 sm:px-3 min-h-12 flex items-center flex-shrink-0">
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full py-1">
           <div className="relative min-w-[10rem] flex-1 sm:flex-none sm:w-52">
             {selectedCustomer ? (
@@ -2953,7 +2953,7 @@ const PosEnterprisePage = () => {
   const posBody = (
       <>
         {/* Invoice table scroll region only */}
-        <div className="flex-1 flex flex-col min-h-0 overflow-hidden w-full bg-neutral-50">
+        <div data-pos-work className="flex-1 flex flex-col min-h-0 overflow-hidden w-full bg-neutral-50">
           <div className="flex-1 flex flex-col min-h-0 overflow-hidden relative">
           <div ref={tableScrollRef} className="flex-1 min-w-0 overflow-y-auto px-1 py-0.5 md:pb-0">
             {lastPricesUnavailable && (
@@ -3107,7 +3107,7 @@ const PosEnterprisePage = () => {
                           {/* Qty */}
                           <td className="px-1 sm:px-1.5 py-0.5 border-r border-neutral-200 align-middle w-20 lg:w-28">
                             <input
-                              type="number"
+                              type="number" inputMode="decimal"
                               min="0"
                               step="0.01"
                               ref={(el) => { if (item.rowId) qtyInputRefsByRowId.current[item.rowId] = el }}
@@ -3149,7 +3149,7 @@ const PosEnterprisePage = () => {
                           <td className="px-1 sm:px-1.5 py-0.5 border-r border-neutral-200 align-middle w-24 lg:w-32">
                             <div className="flex flex-col gap-0.5">
                               <input
-                                type="number"
+                                type="number" inputMode="decimal"
                                 min="0"
                                 step="0.01"
                                 ref={(el) => { if (item.rowId) unitPriceInputRefsByRowId.current[item.rowId] = el }}
@@ -3185,7 +3185,7 @@ const PosEnterprisePage = () => {
                           </td>
                           <td className="hidden lg:table-cell px-1 sm:px-1.5 py-0.5 border-r border-neutral-200 align-middle w-20 lg:w-28">
                             <input
-                              type="number"
+                              type="number" inputMode="decimal"
                               min="0"
                               step="0.01"
                               ref={(el) => { if (item.rowId) discountInputRefsByRowId.current[item.rowId] = el }}
@@ -3357,7 +3357,7 @@ const PosEnterprisePage = () => {
                       <div>
                         <label className="mb-1 block text-xs font-semibold text-neutral-600">Qty</label>
                         <input
-                          type="number"
+                          type="number" inputMode="decimal"
                           min="0"
                           step="0.01"
                           ref={(el) => { /* mobile: do not overwrite desktop cell refs */ }}
@@ -3392,7 +3392,7 @@ const PosEnterprisePage = () => {
                       <div>
                         <label className="mb-1 block text-xs font-semibold text-neutral-600">Price ({currency})</label>
                         <input
-                          type="number"
+                          type="number" inputMode="decimal"
                           min="0"
                           step="0.01"
                           ref={(el) => { /* mobile: do not overwrite desktop cell refs */ }}
@@ -3464,7 +3464,7 @@ const PosEnterprisePage = () => {
             disabled={isFormDisabled}
           />
 
-          <div className="hidden lg:block px-2 py-1 shrink-0">
+          <div className="hidden lg:[@media(pointer:fine)]:block px-2 py-1 shrink-0">
             <p className="text-xs text-neutral-600 leading-relaxed" aria-label="Keyboard shortcuts">
               <span className="font-semibold text-neutral-700">Shortcuts:</span>{' '}
               F2 customer · F3/Ctrl+L products · Tab/Enter next field · F4 payment · F6 hold · F8 discount · F9/Ctrl+S save · F10 new · Del row · Ctrl+\ menu · Scan toggle for camera
@@ -3653,7 +3653,7 @@ const PosEnterprisePage = () => {
                       <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-neutral-400">{currency}</span>
                       <input
                         id="pos-sheet-amount"
-                        type="number"
+                        type="number" inputMode="decimal"
                         min="0"
                         step="0.01"
                         disabled={isFormDisabled}
@@ -3663,7 +3663,7 @@ const PosEnterprisePage = () => {
                         onChange={(e) => setPaymentAmount(e.target.value)}
                       />
                     </div>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
+                    <div className="mt-2 flex flex-wrap gap-1.5 lg:grid lg:grid-cols-5">
                       {[100, 500, 1000, 2000, 5000].map(amount => (
                         <button
                           key={amount}
@@ -3674,7 +3674,7 @@ const PosEnterprisePage = () => {
                             const maxAmount = Math.min(amount, t.grandTotal)
                             setPaymentAmount(maxAmount.toFixed(2))
                           }}
-                          className="h-10 min-w-[3.25rem] rounded-lg border border-neutral-200 bg-white px-2.5 text-sm font-bold text-neutral-800 tabular-nums shadow-sm transition-all hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700 active:scale-95 disabled:opacity-50"
+                          className="h-10 min-w-[3.25rem] rounded-lg border border-neutral-200 bg-white px-2.5 lg:min-w-0 lg:px-0 text-sm font-bold text-neutral-800 tabular-nums shadow-sm transition-all hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700 active:scale-95 disabled:opacity-50"
                         >
                           {amount}
                         </button>
@@ -4004,7 +4004,7 @@ const PosEnterprisePage = () => {
                     <div className="relative">
                       <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-neutral-400">{currency}</span>
                       <input
-                        type="number"
+                        type="number" inputMode="decimal"
                         min="0"
                         step="0.01"
                         id="pos-mobile-amount"
@@ -4014,7 +4014,7 @@ const PosEnterprisePage = () => {
                         onChange={(e) => setPaymentAmount(e.target.value)}
                       />
                     </div>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
+                    <div className="mt-2 flex flex-wrap gap-1.5 lg:grid lg:grid-cols-5">
                       {[100, 500, 1000, 2000, 5000].map(amount => (
                         <button
                           key={amount}
@@ -4024,7 +4024,7 @@ const PosEnterprisePage = () => {
                             const maxAmount = Math.min(amount, totals.grandTotal)
                             setPaymentAmount(maxAmount.toFixed(2))
                           }}
-                          className="h-10 min-w-[3.25rem] rounded-lg border border-neutral-200 bg-white px-2.5 text-sm font-bold tabular-nums text-neutral-800 shadow-sm transition-all hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700 active:scale-95"
+                          className="h-10 min-w-[3.25rem] rounded-lg border border-neutral-200 bg-white px-2.5 lg:min-w-0 lg:px-0 text-sm font-bold tabular-nums text-neutral-800 shadow-sm transition-all hover:border-primary-300 hover:bg-primary-50 hover:text-primary-700 active:scale-95"
                         >
                           {amount}
                         </button>

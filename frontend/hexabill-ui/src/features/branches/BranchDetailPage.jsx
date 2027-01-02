@@ -14,6 +14,9 @@ import { useBranchesRoutes } from '../../contexts/BranchesRoutesContext'
 import { useAuth } from '../../hooks/useAuth'
 import { localDateString } from '../../utils/dateFormat'
 import ErrorState from '../../components/ui/ErrorState'
+import EmptyState from '../../components/ui/EmptyState'
+import { PageLoading } from '../../components/Loading'
+import LoadingSkeleton from '../../components/ui/LoadingSkeleton'
 
 const TABS = ['overview', 'routes', 'staff', 'customers', 'expenses', 'performance', 'report']
 
@@ -492,9 +495,7 @@ const BranchDetailPage = () => {
 
   if (loading && !summary && !branch) {
     return (
-      <div className="p-6 flex items-center justify-center min-h-[200px]">
-        <div className="animate-spin rounded-full h-10 w-10 border-2 border-primary-600 border-t-transparent" />
-      </div>
+      <PageLoading />
     )
   }
 
@@ -531,7 +532,7 @@ const BranchDetailPage = () => {
               className="inline-flex items-center gap-1 px-3 py-1.5 bg-primary-600 text-white rounded-lg hover:bg-primary-700 text-sm font-medium"
             >
               <Plus className="h-4 w-4" />
-              Add Route
+              Add route
             </button>
           </div>
         )}
@@ -580,27 +581,27 @@ const BranchDetailPage = () => {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-3">
             <div className="bg-white rounded-2xl shadow-card px-4 py-3">
               <p className="text-xs text-neutral-500">Total Sales</p>
-              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{moneyText(formatCurrency(summary?.totalSales ?? 0))}</p>}
+              {loading ? <div className="skeleton mt-1 h-5 w-20" /> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{moneyText(formatCurrency(summary?.totalSales ?? 0))}</p>}
             </div>
             <div className="bg-white rounded-2xl shadow-card px-4 py-3">
               <p className="text-xs text-neutral-500">Paid</p>
-              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-success-fg">{moneyText(formatCurrency(summary?.totalPayments ?? 0))}</p>}
+              {loading ? <div className="skeleton mt-1 h-5 w-20" /> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-success-fg">{moneyText(formatCurrency(summary?.totalPayments ?? 0))}</p>}
             </div>
             <div className="bg-white rounded-2xl shadow-card px-4 py-3">
               <p className="text-xs text-neutral-500">Unpaid</p>
-              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-warning-fg">{moneyText(formatCurrency(summary?.unpaidAmount ?? 0))}</p>}
+              {loading ? <div className="skeleton mt-1 h-5 w-20" /> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-warning-fg">{moneyText(formatCurrency(summary?.unpaidAmount ?? 0))}</p>}
             </div>
             <div className="bg-white rounded-2xl shadow-card px-4 py-3">
               <p className="text-xs text-neutral-500">COGS</p>
-              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{moneyText(formatCurrency(summary?.costOfGoodsSold ?? 0))}</p>}
+              {loading ? <div className="skeleton mt-1 h-5 w-20" /> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{moneyText(formatCurrency(summary?.costOfGoodsSold ?? 0))}</p>}
             </div>
             <div className="bg-white rounded-2xl shadow-card px-4 py-3">
               <p className="text-xs text-neutral-500">Expenses</p>
-              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{moneyText(formatCurrency(summary?.totalExpenses ?? 0))}</p>}
+              {loading ? <div className="skeleton mt-1 h-5 w-20" /> : <p className="mt-0.5 text-[19px] font-semibold tracking-tight text-neutral-900">{moneyText(formatCurrency(summary?.totalExpenses ?? 0))}</p>}
             </div>
             <div className="bg-white rounded-2xl shadow-card px-4 py-3">
               <p className="text-xs text-neutral-500">Profit / Loss</p>
-              {loading ? <div className="h-6 flex items-center"><div className="animate-spin rounded-full h-3 w-3 border-2 border-primary-600 border-t-transparent" /></div> : <p className={`mt-0.5 text-[19px] font-semibold tracking-tight ${(summary?.profit ?? 0) >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>{formatCurrency(summary?.profit ?? 0)}</p>}
+              {loading ? <div className="skeleton mt-1 h-5 w-20" /> : <p className={`mt-0.5 text-[19px] font-semibold tracking-tight ${(summary?.profit ?? 0) >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>{formatCurrency(summary?.profit ?? 0)}</p>}
             </div>
           </div>
           <p className="text-xs text-neutral-500 mb-1">Date range: {fromDate} to {toDate}</p>
@@ -612,7 +613,7 @@ const BranchDetailPage = () => {
           </div>
           <h2 className="mt-2 text-[17px] font-semibold tracking-tight text-neutral-900 mb-2">Routes</h2>
           {(!summary?.routes || summary.routes.length === 0) ? (
-            <p className="text-sm text-neutral-500">No routes in this branch.{canManage && ' Click "Add Route" to create one.'}</p>
+            <EmptyState compact title="No routes in this branch" description={canManage ? 'Click "Add route" to create one.' : undefined} />
           ) : (
             <ul className="space-y-1.5">
               {summary.routes?.map((r) => (
@@ -646,7 +647,7 @@ const BranchDetailPage = () => {
             <button type="button" onClick={applyDateRange} className="inline-flex items-center gap-1 min-h-[36px] px-4 bg-primary-600 text-white text-sm font-semibold rounded-full hover:bg-primary-700"><Filter className="h-3 w-3" />Apply</button>
           </div>
           {(!summary?.routes || summary.routes.length === 0) ? (
-            <p className="text-sm text-neutral-500 py-4">No routes yet. {canManage && 'Click "Add Route" above.'}</p>
+            <EmptyState compact title="No routes yet" description={canManage ? 'Click "Add route" above.' : undefined} />
           ) : (
             <div className="overflow-x-auto rounded-2xl bg-white shadow-card">
               <table className="min-w-full divide-y divide-neutral-200 text-sm">
@@ -762,7 +763,7 @@ const BranchDetailPage = () => {
               size="md"
             >
               {assignStaffLoading ? (
-                <div className="py-8 flex justify-center"><div className="animate-spin rounded-full h-8 w-8 border-2 border-primary-600 border-t-transparent" /></div>
+                <div className="py-4"><LoadingSkeleton variant="line" count={3} label="Loading" /></div>
               ) : assignStaffLoadError ? (
                 <div className="py-4">
                   <p className="text-error-fg mb-4">{assignStaffLoadError}</p>
@@ -797,11 +798,11 @@ const BranchDetailPage = () => {
         <div>
           <p className="text-sm text-neutral-500 mb-4">Customers in this branch (from branch/route assignment).</p>
           {branchCustomersLoading ? (
-            <div className="py-8 flex justify-center"><div className="animate-spin rounded-full h-8 w-8 border-2 border-primary-600 border-t-transparent" /></div>
+            <div className="py-4"><LoadingSkeleton variant="line" count={3} label="Loading" /></div>
           ) : branchCustomersFailed ? (
             <ErrorState compact title="Customers could not be loaded" message="Check your connection and try again. Nothing was changed." onAction={() => setBranchTabReload(n => n + 1)} />
           ) : branchCustomers.length === 0 ? (
-            <p className="text-neutral-500 py-6">No customers in this branch. Add customers and assign them to a route in this branch.</p>
+            <EmptyState compact title="No customers in this branch" description="Add customers and assign them to a route in this branch." />
           ) : (
             <div className="overflow-x-auto rounded-2xl bg-white shadow-card">
               <table className="min-w-full divide-y divide-neutral-200">
@@ -877,13 +878,13 @@ const BranchDetailPage = () => {
           Branch-level overhead (rent, utilities, etc.) for {displayBranch.name}. Monthly total: {formatCurrency(branchExpensesTotal)}
         </p>
         {branchExpensesLoading ? (
-          <div className="flex items-center justify-center py-8">
-            <div className="animate-spin rounded-full h-8 w-8 border-2 border-primary-600 border-t-transparent" />
+          <div className="py-4">
+            <LoadingSkeleton variant="line" count={3} label="Loading expenses" />
           </div>
         ) : branchExpenses.length === 0 ? (
-          <p className="text-neutral-500 py-4 bg-white rounded-lg border border-neutral-200 text-center">
-            No branch expenses in this period. {canManage && 'Click "Add Expense" to record rent, utilities, etc.'}
-          </p>
+          <div className="bg-white rounded-lg border border-neutral-200">
+            <EmptyState compact title="No branch expenses in this period" description={canManage ? 'Click "Add Expense" to record rent, utilities, etc.' : undefined} />
+          </div>
         ) : (
           <div className="overflow-x-auto rounded-2xl bg-white shadow-card">
             <table className="min-w-full divide-y divide-neutral-200">
@@ -950,7 +951,7 @@ const BranchDetailPage = () => {
                 <p className="text-sm text-neutral-500">Growth %</p>
               </div>
               {loading ? (
-                <div className="h-7 flex items-center"><div className="animate-spin rounded-full h-4 w-4 border-2 border-primary-600 border-t-transparent" /></div>
+                <div className="skeleton h-6 w-24" />
               ) : (
                 <p className={`text-lg font-semibold ${(summary?.growthPercent ?? 0) >= 0 ? 'text-success-fg' : 'text-error-fg'}`}>
                   {summary?.growthPercent != null ? `${summary.growthPercent >= 0 ? '+' : ''}${summary.growthPercent.toFixed(1)}%` : '—'}
@@ -963,7 +964,7 @@ const BranchDetailPage = () => {
                 <p className="text-sm text-neutral-500">Collections Ratio</p>
               </div>
               {loading ? (
-                <div className="h-7 flex items-center"><div className="animate-spin rounded-full h-4 w-4 border-2 border-primary-600 border-t-transparent" /></div>
+                <div className="skeleton h-6 w-24" />
               ) : (
                 <p className="text-lg font-semibold text-neutral-900">
                   {summary?.collectionsRatio != null ? `${summary.collectionsRatio.toFixed(1)}%` : '—'}
@@ -981,7 +982,7 @@ const BranchDetailPage = () => {
                 <p className="text-sm text-neutral-500">Avg Invoice Size</p>
               </div>
               {loading ? (
-                <div className="h-7 flex items-center"><div className="animate-spin rounded-full h-4 w-4 border-2 border-primary-600 border-t-transparent" /></div>
+                <div className="skeleton h-6 w-24" />
               ) : (
                 <p className="text-lg font-semibold text-neutral-900">
                   {summary?.averageInvoiceSize != null ? formatCurrency(summary.averageInvoiceSize) : '—'}
@@ -1076,7 +1077,7 @@ const BranchDetailPage = () => {
               </table>
             </div>
           ) : (
-            <p className="text-sm text-neutral-500 py-4">No routes in this branch to report on.</p>
+            <EmptyState compact title="No routes in this branch to report on." />
           )}
         </div>
       )}
@@ -1137,7 +1138,7 @@ const BranchDetailPage = () => {
             </div>
             <Input
               label="Amount"
-              type="number"
+              type="number" inputMode="decimal"
               step="0.01"
               min="0.01"
               value={expenseForm.amount}

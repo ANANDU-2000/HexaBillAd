@@ -1,5 +1,9 @@
 import { Link, useLocation } from 'react-router-dom'
-import { Home, Plus, BookOpen, MoreHorizontal, ShoppingCart } from 'lucide-react'
+import { BookOpen } from '@phosphor-icons/react/dist/csr/BookOpen'
+import { DotsThreeCircle } from '@phosphor-icons/react/dist/csr/DotsThreeCircle'
+import { House } from '@phosphor-icons/react/dist/csr/House'
+import { Plus } from '@phosphor-icons/react/dist/csr/Plus'
+import { ShoppingCart } from '@phosphor-icons/react/dist/csr/ShoppingCart'
 import { useAuth } from '../hooks/useAuth'
 import { canAccessPage } from '../utils/roles'
 
@@ -12,11 +16,11 @@ import { canAccessPage } from '../utils/roles'
  * and while the on-screen keyboard is up (navigation/quickCreate.shouldShowBottomNav).
  */
 const NAV_ITEMS = [
-  { id: 'home', name: 'Home', href: '/dashboard', icon: Home, pageId: null },
+  { id: 'home', name: 'Home', href: '/dashboard', icon: House, pageId: null },
   { id: 'pos', name: 'Sale', href: '/pos', icon: ShoppingCart, pageId: 'pos' },
   { id: 'new', name: 'New', icon: Plus, center: true, isCreate: true },
   { id: 'ledger', name: 'Ledger', href: '/ledger', icon: BookOpen, pageId: 'invoices' },
-  { id: 'more', name: 'More', icon: MoreHorizontal, isMore: true },
+  { id: 'more', name: 'More', icon: DotsThreeCircle, isMore: true },
 ]
 
 // Routes owned by a real tab — everything else counts as "More" territory.
@@ -87,11 +91,7 @@ const BottomNav = ({ moreOpen, onOpenMore, onCloseMore, onOpenCreate }) => {
                     aria-current={moreActive ? 'page' : undefined}
                   >
                     <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${moreActive ? 'bg-transparent' : ''}`}>
-                      <Icon
-                        className={`h-6 w-6 shrink-0 ${moreActive ? 'text-primary-600' : 'text-neutral-500'}`}
-                        strokeWidth={moreActive ? 2.2 : 1.9}
-                        aria-hidden
-                      />
+                      <Icon className={`h-[26px] w-[26px] shrink-0 ${moreActive ? 'text-primary-600' : 'text-neutral-500'}`} weight={moreActive ? 'fill' : 'regular'} aria-hidden />
                     </span>
                     <span
                       className={`text-[12.5px] leading-tight text-center truncate max-w-full ${
@@ -116,7 +116,7 @@ const BottomNav = ({ moreOpen, onOpenMore, onCloseMore, onOpenCreate }) => {
                     aria-haspopup="dialog"
                   >
                     <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-600 text-white shadow-[0_6px_16px_-4px_rgba(0,113,227,0.55)] transition-colors duration-150 active:bg-primary-700">
-                      <Icon className="h-6 w-6 shrink-0" strokeWidth={2.4} aria-hidden />
+                      <Icon className="h-6 w-6 shrink-0" weight="bold" aria-hidden />
                     </span>
                     <span className="max-w-full truncate px-0.5 text-[12.5px] font-medium leading-tight text-neutral-600">
                       {item.name}
@@ -135,11 +135,7 @@ const BottomNav = ({ moreOpen, onOpenMore, onCloseMore, onOpenCreate }) => {
                   aria-current={active ? 'page' : undefined}
                 >
                   <span className={`flex h-7 w-12 items-center justify-center rounded-full transition-colors ${active ? 'bg-transparent' : ''}`}>
-                    <Icon
-                      className={`h-6 w-6 shrink-0 ${active ? 'text-primary-600' : 'text-neutral-500'}`}
-                      strokeWidth={active ? 2.2 : 1.9}
-                      aria-hidden
-                    />
+                    <Icon className={`h-[26px] w-[26px] shrink-0 ${active ? 'text-primary-600' : 'text-neutral-500'}`} weight={active ? 'fill' : 'regular'} aria-hidden />
                   </span>
                   <span
                     className={`text-[12.5px] leading-tight text-center truncate max-w-full ${

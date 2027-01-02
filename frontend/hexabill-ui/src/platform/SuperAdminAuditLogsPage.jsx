@@ -3,6 +3,7 @@ import { RefreshCw, FileText, ChevronLeft, ChevronRight, Filter } from 'lucide-r
 import { superAdminAPI } from '../services/index'
 import { LoadingCard } from '../components/Loading'
 import toast from 'react-hot-toast'
+import EmptyState from '../components/ui/EmptyState'
 
 const PAGE_SIZE = 50
 
@@ -206,7 +207,7 @@ const SuperAdminAuditLogsPage = () => {
 
       <div className="bg-white rounded-2xl shadow-card overflow-hidden">
         <ul className="divide-y divide-black/[0.06] md:hidden" aria-label="Audit logs">
-          {logs.length === 0 && !error && <li className="px-4 py-10 text-center text-[14px] text-neutral-500">No audit logs yet</li>}
+          {logs.length === 0 && !error && <li><EmptyState compact title="No audit logs yet" /></li>}
           {logs.map((log) => (
             <li key={log.id} className="px-4 py-3">
               <div className="flex items-center justify-between gap-2">
@@ -234,9 +235,8 @@ const SuperAdminAuditLogsPage = () => {
             <tbody className="divide-y divide-neutral-200">
               {logs.length === 0 && !error && (
                 <tr>
-                  <td colSpan={7} className="px-4 py-12 text-center text-neutral-500">
-                    <FileText className="h-12 w-12 mx-auto text-slate-500 mb-2" />
-                    <p>No audit logs yet</p>
+                  <td colSpan={7} className="px-4">
+                    <EmptyState compact icon={FileText} title="No audit logs yet" />
                   </td>
                 </tr>
               )}

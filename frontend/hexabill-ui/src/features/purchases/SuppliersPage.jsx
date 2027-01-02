@@ -19,6 +19,7 @@ import ErrorState from '../../components/ui/ErrorState'
 import LoadStatusNotice from '../../components/LoadStatusNotice'
 import { useRequestControl } from '../../hooks/useRequestControl'
 import { readSuppliersStateFromParams, syncSuppliersSearchParams } from '../../utils/suppliersUrl'
+import { useRememberChoice } from '../../hooks/useRememberChoice'
 
 const PAGE_SIZE = 25
 const fieldClass = 'w-full h-11 sm:h-9 px-3 text-sm border border-neutral-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-primary-500'
@@ -44,6 +45,7 @@ function safeMessage(err, fallback) {
 const SuppliersPage = () => {
   const navigate = useNavigate()
   const { user } = useAuth()
+  const remember = useRememberChoice('suppliers')
   const canManage = isAdminOrOwner(user)
   const [searchParams, setSearchParams] = useSearchParams()
   const [suppliers, setSuppliers] = useState([])
@@ -499,17 +501,21 @@ const SuppliersPage = () => {
             <button type="button" onClick={loadSuppliers} disabled={loading} className="flex h-10 w-10 items-center justify-center rounded-full bg-[rgba(118,118,128,0.12)] text-neutral-700 hover:bg-[rgba(118,118,128,0.18)] max-md:!px-0" title="Refresh" aria-label="Refresh suppliers">
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             </button>
-            <button type="button" onClick={() => setShowCreateModal(true)} className="btn btn-primary" aria-label="Add Supplier">
-              <Plus className="h-4 w-4" /> Add Supplier
+            <button type="button" onClick={() => setShowCreateModal(true)} className="btn btn-primary" aria-label="Add supplier">
+              <Plus className="h-4 w-4" /> Add supplier
             </button>
           </>
         )}
         toolbar={(
           <ListToolbar
             search={<SearchField label="Search suppliers" placeholder="Search suppliers" value={searchTerm} onChange={setSearchTerm} />}
+            chips={(
+              <div className="flex shrink-0 gap-2">
+                <FilterChip active={overdueOnly} aria-pressed={overdueOnly} onClick={() => { remember({ overdue: overdueOnly ? '' : '1' }); setOverdueOnly(v => !v) }}>Overdue only</FilterChip>
+              </div>
+            )}
             filters={(
               <>
-                <FilterChip active={overdueOnly} aria-pressed={overdueOnly} onClick={() => setOverdueOnly(v => !v)}>Overdue only</FilterChip>
                 <FilterChip active={showDeactivated} aria-pressed={showDeactivated} onClick={() => setShowDeactivated(v => !v)}>Include deactivated</FilterChip>
                 {filtersOn && <button type="button" onClick={clearFilters} className="shrink-0 px-2 text-[14px] font-medium text-primary-600 hover:underline">Clear</button>}
               </>
@@ -520,7 +526,7 @@ const SuppliersPage = () => {
         {!loading && !loadError && (
           <StatStrip
             items={[
-              { label: 'Pending to pay', value: <Money value={pendingTotal} />, tone: pendingTotal > 0 ? undefined : 'muted' },
+              { label: 'Pending to pay', value: <Money value={pendingTotal} />, tone: pendingTotal > 0 ? 'warning' : 'muted' },
               { label: 'Suppliers with a balance', value: withBalance },
             ]}
           />
@@ -554,7 +560,7 @@ const SuppliersPage = () => {
             onPageChange={setPage}
             pageSize={PAGE_SIZE}
             emptyTitle={suppliers.length === 0 ? 'No suppliers yet' : 'No suppliers match these filters'}
-            emptyAction={suppliers.length === 0 ? { label: 'Add Supplier', icon: Plus, onClick: () => setShowCreateModal(true) } : { label: 'Clear filters', onClick: clearFilters }}
+            emptyAction={suppliers.length === 0 ? { label: 'Add supplier', icon: Plus, onClick: () => setShowCreateModal(true) } : { label: 'Clear filters', onClick: clearFilters }}
           />
         )}
       </ListPage>

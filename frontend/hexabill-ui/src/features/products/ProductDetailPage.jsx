@@ -23,6 +23,7 @@ import StockAdjustmentModal from '../../components/StockAdjustmentModal'
 import ConfirmDangerModal from '../../components/ConfirmDangerModal'
 import { useAuth } from '../../hooks/useAuth'
 import { isAdminOrOwner } from '../../utils/roles'
+import EmptyState from '../../components/ui/EmptyState'
 
 const ProductDetailPage = () => {
   const { id } = useParams()
@@ -373,7 +374,7 @@ const ProductDetailPage = () => {
         {movementsLoading ? (
           <TableSkeleton rows={5} className="border-0 rounded-none" />
         ) : movements.length === 0 ? (
-          <p className="text-sm text-neutral-500 py-6 text-center">No movements recorded yet.</p>
+          <EmptyState compact title="No movements recorded yet." />
         ) : (
           <>
             <div className="hidden md:block overflow-x-auto max-w-full">

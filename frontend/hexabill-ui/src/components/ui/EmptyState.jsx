@@ -1,9 +1,9 @@
 import { Inbox } from 'lucide-react'
-import EmptyStateIllustration, { resolveEmptyIllustration } from './EmptyStateIllustrations'
+import EmptyStateIllustration, { EMPTY_TINTS, resolveEmptyIllustration } from './EmptyStateIllustrations'
 
 /**
  * Empty state: custom crisp SVG illustration on full-page views, compact icon inside dense tables/cards.
- * `illustration` accepts: 'documents' | 'payments' | 'people' | 'products' | 'search' (auto-detected from title if omitted).
+ * `illustration` accepts: 'documents' | 'payments' | 'people' | 'products' | 'search' | 'delivery' (auto-detected from title if omitted).
  */
 export default function EmptyState({
   icon: Icon = Inbox,
@@ -17,16 +17,17 @@ export default function EmptyState({
 }) {
   const PrimaryIcon = primaryAction?.icon
   const artKind = resolveEmptyIllustration(illustration, title)
+  const tint = EMPTY_TINTS[artKind] || EMPTY_TINTS.documents
   return (
     <div
       className={`flex flex-col items-center justify-center text-center ${compact ? 'px-4 py-8' : 'px-6 py-16'} ${className}`}
     >
       {compact ? (
-        <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-2xl bg-[#EEF2F7] text-neutral-500" aria-hidden="true">
+        <div className="hb-empty-tile mb-3 flex h-11 w-11 items-center justify-center rounded-2xl" style={{ background: tint.block, color: tint.ink }} aria-hidden="true">
           {typeof Icon === 'string' ? <span className="text-lg">{Icon}</span> : <Icon className="h-5 w-5" strokeWidth={1.75} />}
         </div>
       ) : (
-        <div className="mb-4" aria-hidden="true">
+        <div className="hb-art mb-4" aria-hidden="true">
           <EmptyStateIllustration kind={artKind} />
         </div>
       )}

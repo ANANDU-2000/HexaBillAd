@@ -30,7 +30,7 @@ import { moneyTone, moneyWord } from '../../utils/moneyTone'
 import { isAdminOrOwner, canAccessPage } from '../../utils/roles'  // CRITICAL: Multi-tenant role checking
 import { validateEmail } from '../../utils/validation'
 import { useBranchesRoutes } from '../../contexts/BranchesRoutesContext'
-import { LoadingCard, LoadingButton } from '../../components/Loading'
+import { LoadingCard, LoadingButton, LoadingOverlay } from '../../components/Loading'
 import { Input, Select, TextArea } from '../../components/Form'
 import Modal from '../../components/Modal'
 import { customersAPI, routesAPI } from '../../services/index'
@@ -46,6 +46,10 @@ import { localDateString } from '../../utils/dateFormat'
 import { saveOutcomeIsUncertain, uncertainSaveMessage } from '../../utils/apiError'
 import { readCustomersStateFromParams, syncCustomersSearchParams } from '../../utils/customersUrl'
 import { buildCustomerLedgerHref } from '../../utils/customerLedgerUrl'
+import RemindButton from './RemindButton'
+import { useBranding } from '../../tenant/TenantBrandingContext'
+import { useRememberChoice } from '../../hooks/useRememberChoice'
+import FilterChip from '../../components/ui/FilterChip'
 
 function buildCustomerPayload(data) {
   return {
@@ -122,6 +126,8 @@ function initialsOf (name) {
 
 const CustomersPage = () => {
   const { user } = useAuth()
+  const { companyName } = useBranding()
+  const remember = useRememberChoice('customers')
   const { branches, routes } = useBranchesRoutes()
   const navigate = useNavigate()
   const location = useLocation()
@@ -147,6 +153,7 @@ const CustomersPage = () => {
   const [selectedCustomer, setSelectedCustomer] = useState(null)
   const [ledgerData, setLedgerData] = useState([])
   const [saving, setSaving] = useState(false)
+  const [importProgress, setImportProgress] = useState('')
   const [dangerModal, setDangerModal] = useState({
     isOpen: false,
     title: '',
@@ -536,6 +543,7 @@ const CustomersPage = () => {
       let errorCount = 0
 
       for (let i = 1; i < lines.length; i++) {
+        setImportProgress(`Customer ${i} of ${lines.length - 1}`)
         const values = lines[i].split(',').map(v => v.trim().replace(/^"|"$/g, ''))
         const name = values[nameIndex]
         const phone = values[phoneIndex]
@@ -585,6 +593,8 @@ const CustomersPage = () => {
       console.error('Failed to import customers:', error)
       toast.error('Failed to import customers')
       event.target.value = ''
+    } finally {
+      setImportProgress('')
     }
   }
 
@@ -794,7 +804,7 @@ const CustomersPage = () => {
           <span aria-hidden className="hb-avatar hidden h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold md:flex">
             {initialsOf(c.name)}
           </span>
-          <div className="min-w-0">
+          <div className="min-w-0 md:min-w-[11rem] lg:min-w-[13rem]">
             <div className="font-medium text-text-primary [overflow-wrap:anywhere]" title={c.name}>{c.name}</div>
             {c.phone && <div className="hidden md:block"><div className="text-[13px] tabular-nums text-neutral-500">{c.phone}</div></div>}
           </div>
@@ -821,7 +831,7 @@ const CustomersPage = () => {
       key: 'balanceState',
       label: 'Status',
       mobile: 'trailingSub',
-      width: '11rem',
+      width: '7rem',
       render: (c) => {
         const s = balanceState(c)
         return (
@@ -848,25 +858,32 @@ const CustomersPage = () => {
       render: (c) => { const seen = seenLabel(c.lastPaymentDate); return <span className="text-neutral-600" title={seen.title}>{c.lastPaymentDate ? seen.text : 'None yet'}</span> }
     },
     { key: 'totalSales', label: 'Total sales', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (c) => <Money value={c.totalSales} className="text-neutral-700" /> },
-    { key: 'creditLimit', label: 'Credit limit', align: 'right', hideBelow: 'xl', mobile: 'hidden', render: (c) => (Number(c.creditLimit) > 0 ? <Money value={c.creditLimit} className="text-neutral-700" /> : <span className="text-neutral-500">No limit</span>) }
+    { key: 'creditLimit', label: 'Credit limit', align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (c) => (Number(c.creditLimit) > 0 ? <Money value={c.creditLimit} className="text-neutral-700" /> : <span className="text-neutral-500">No limit</span>) }
   ]
 
   const menuWithLedger = (c) => [
     { label: 'Open ledger', icon: BookOpen, onClick: () => openLedgerPage(c) },
     ...customerMenuItems(c),
   ]
-  // The one step a row waits for (collect money owed) stays visible; the rest is in the row menu.
+  const owesMoney = (c) => (Number(c.balance) || 0) > 0
+  const collectButtons = (c) => (
+    <>
+      <button type="button" onClick={(e) => { e.stopPropagation(); openCollectInLedger(c) }} className="btn btn-secondary min-h-[32px] px-3 text-[13px] max-xl:min-h-[40px]" aria-label={`Collect payment from ${c.name}`}>
+        Collect
+      </button>
+      <RemindButton customer={c} companyName={companyName} />
+    </>
+  )
+  // The steps a row waits for (collect money owed, or remind them) stay visible; the rest is in the row menu.
   const renderActions = (c) => (
     <div className="flex items-center justify-end gap-1">
-      {(Number(c.balance) || 0) > 0 && (
-        <button type="button" onClick={() => openCollectInLedger(c)} className="btn btn-secondary min-h-[32px] px-3 text-[13px] max-xl:min-h-[40px]" aria-label={`Collect payment from ${c.name}`}>
-          Collect
-        </button>
-      )}
+      {owesMoney(c) && collectButtons(c)}
       <RowMenu label={`More actions for ${c.name}`} items={menuWithLedger(c)} />
     </div>
   )
   const renderMobileActions = (c) => <RowMenu label={`Actions for ${c.name}`} items={menuWithLedger(c)} />
+  // Phone cards: the same two steps sit under a customer who owes money, so the name keeps its width.
+  const renderMobileFooter = (c) => (owesMoney(c) ? <div className="-mt-1 flex justify-end gap-2 pb-3 pe-4">{collectButtons(c)}</div> : null)
 
   if (loading && !hasLoadedOnce) {
     return <div className="p-4"><TableSkeleton rows={10} /></div>
@@ -877,6 +894,7 @@ const CustomersPage = () => {
 
   return (
     <div className="flex min-h-0 max-w-full flex-1 flex-col">
+      <LoadingOverlay show={!!importProgress} keepOpen message="Importing customers…" note={`${importProgress}. Keep this page open.`} />
       <ListPage
         fill
         title="Customers"
@@ -912,8 +930,14 @@ const CustomersPage = () => {
         )}
         toolbar={(
           <ListToolbar
-            tabs={<Segmented label="Customer lists" value={activeTab} onChange={(id) => { setActiveTab(id); setCurrentPage(1) }} options={tabs} />}
+            tabs={<Segmented label="Customer lists" value={activeTab} onChange={(id) => { setActiveTab(id); setCurrentPage(1); remember({ tab: id === 'all' ? '' : id }) }} options={tabs} />}
             search={<SearchField label="Search customers" placeholder="Search name or phone" value={searchTerm} onChange={setSearchTerm} />}
+            chips={(
+              /* Phones show the list tabs as a dropdown, so the one chased most is a chip there. */
+              <div className="flex shrink-0 gap-2 sm:hidden">
+                <FilterChip active={activeTab === 'overdue'} aria-pressed={activeTab === 'overdue'} onClick={() => { const next = activeTab === 'overdue' ? 'all' : 'overdue'; setActiveTab(next); setCurrentPage(1); remember({ tab: next === 'all' ? '' : next }) }}>Overdue</FilterChip>
+              </div>
+            )}
             filters={(
               /* Phones have no column headers to click, so they keep a sort menu. */
               <div className="md:hidden">
@@ -957,6 +981,7 @@ const CustomersPage = () => {
           onRowClick={openDetails}
           actions={renderActions}
           mobileActions={renderMobileActions}
+          mobileFooter={renderMobileFooter}
           sort={tableSort}
           onSortChange={handleSortChange}
           totalCount={totalCount}
@@ -1029,7 +1054,7 @@ const CustomersPage = () => {
 
             <Input
               label="Credit Limit"
-              type="number"
+              type="number" inputMode="decimal"
               min="0"
               step="0.01"
               placeholder="50000"
@@ -1268,7 +1293,7 @@ const CustomersPage = () => {
 
             <Input
               label="Credit Limit"
-              type="number"
+              type="number" inputMode="decimal"
               min="0"
               step="0.01"
               placeholder="50000"

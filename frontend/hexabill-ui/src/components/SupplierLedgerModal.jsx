@@ -8,6 +8,8 @@ import { formatCurrency, getCurrencySymbol } from '../utils/currency'
 import { useBranding } from '../tenant/TenantBrandingContext'
 import toast from 'react-hot-toast'
 import { localDateString } from '../utils/dateFormat'
+import { LoadingCard } from './Loading'
+import EmptyState from './ui/EmptyState'
 
 const SupplierLedgerModal = ({ isOpen, onClose, supplierName, onPaymentRecorded, initialShowRecordPayment }) => {
   const { currency: tenantCurrency = 'AED' } = useBranding()
@@ -134,7 +136,7 @@ const SupplierLedgerModal = ({ isOpen, onClose, supplierName, onPaymentRecorded,
     <Modal isOpen={isOpen} onClose={onClose} title={`Supplier Ledger: ${supplierName}`} size="lg" allowFullscreen>
       <div className="space-y-4">
         {loading ? (
-          <div className="py-8 text-center text-primary-500">Loading...</div>
+          <LoadingCard message="Loading supplier ledger…" />
         ) : (
           <>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -178,7 +180,7 @@ const SupplierLedgerModal = ({ isOpen, onClose, supplierName, onPaymentRecorded,
                 <form onSubmit={handleRecordPayment} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-primary-700 mb-1">Amount ({cashUnit}) *</label>
-                    <input aria-label="Number" type="number" step="0.01" min="0.01" required value={paymentForm.amount} onChange={e => setPaymentForm({ ...paymentForm, amount: e.target.value })} className="w-full border rounded px-3 py-2" />
+                    <input aria-label="Number" type="number" inputMode="decimal" step="0.01" min="0.01" required value={paymentForm.amount} onChange={e => setPaymentForm({ ...paymentForm, amount: e.target.value })} className="w-full border rounded px-3 py-2" />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-primary-700 mb-1">Date *</label>
@@ -227,7 +229,7 @@ const SupplierLedgerModal = ({ isOpen, onClose, supplierName, onPaymentRecorded,
                 </thead>
                 <tbody>
                   {transactions.length === 0 ? (
-                    <tr><td colSpan={6} className="p-4 text-center text-primary-500">No transactions</td></tr>
+                    <tr><td colSpan={6} className="px-4"><EmptyState compact title="No transactions" /></td></tr>
                   ) : (
                     transactions.map((t, i) => (
                       <tr key={i} className="border-t border-primary-100 hover:bg-primary-50">

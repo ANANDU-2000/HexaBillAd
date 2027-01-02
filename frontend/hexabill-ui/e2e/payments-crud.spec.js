@@ -44,14 +44,14 @@ test('add customer payment -> persisted -> refresh -> void -> kept as a voided r
   const amount = Math.floor(balanceCents * (0.3 + ((Date.now() % 1000) / 10000))) / 100
 
   await page.goto(`${feOrigin(SLUG)}/payments`, { waitUntil: 'networkidle' })
-  await page.getByRole('button', { name: 'Add Payment' }).first().click()
+  await page.getByRole('button', { name: 'Add payment' }).first().click()
   const dialog = page.getByRole('dialog').first()
   await expect(dialog).toBeVisible()
   await pickValue(page, dialog.locator('[name="customerId"]'), customer.id)
   await dialog.locator('input[name="amount"]').fill(amount.toFixed(2))
 
   const saved = page.waitForResponse((r) => r.request().method() === 'POST' && /\/api\/payments$/.test(r.url()))
-  await dialog.getByRole('button', { name: 'Add Payment', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Add payment', exact: true }).click()
   const savedRes = await saved
   if (savedRes.status() >= 300) throw new Error(`POST /api/payments ${savedRes.status()}: ${await savedRes.text()}`)
   await expect(dialog).toBeHidden()

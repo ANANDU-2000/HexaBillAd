@@ -8,7 +8,7 @@ const SLUG = process.env.HEXABILL_E2E_SLUG || 'gulfharvest'
 async function openPicker (page, term) {
   await signIn(page, SLUG)
   await page.goto(`${feOrigin(SLUG)}/purchases`, { waitUntil: 'networkidle' })
-  await page.getByRole('button', { name: /^New Purchase$/ }).click()
+  await page.getByRole('button', { name: /^New purchase$/ }).click()
   const input = page.getByRole('combobox', { name: /add product/i })
   await input.scrollIntoViewIfNeeded()
   await input.fill(term)

@@ -70,7 +70,7 @@ const PendingBillsPage = () => {
         error={error}
         onRetry={() => load()}
         leading={(
-          <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[28px]">Pending bills</h1>
+          <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[28px]">Pending Bills</h1>
         )}
         trailing={(
           <>

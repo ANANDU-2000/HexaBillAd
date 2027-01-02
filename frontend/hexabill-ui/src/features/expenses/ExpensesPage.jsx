@@ -44,6 +44,7 @@ import { Loader2 } from 'lucide-react'
 import { buildDailyCloseHref, readExpensesStateFromParams, syncExpensesSearchParams } from '../../utils/expensesUrl'
 import { fixMoney } from '../../utils/productFields'
 import { saveOutcomeIsUncertain, uncertainSaveMessage } from '../../utils/apiError'
+import EmptyState from '../../components/ui/EmptyState'
 
 function expenseAttachmentPath(url) {
   if (!url) return ''
@@ -1273,7 +1274,7 @@ const ExpensesPage = () => {
           <div className="min-w-0">
             <h1 data-keep-size className="sr-only md:not-sr-only md:text-[28px] md:font-bold md:leading-[34px] md:tracking-[-0.022em] md:text-text-primary">Expenses</h1>
             <p className="text-[15px] text-neutral-500 md:mt-0.5">
-              {user && !isAdminOrOwner(user) ? 'Totals and list are for your assigned branch(es).' : `${displayExpenses.length} expense${displayExpenses.length === 1 ? '' : 's'} on this page`}
+              {user && !isAdminOrOwner(user) ? 'Totals and list are for your assigned branch(es).' : listError && !displayExpenses.length ? 'Count not available' : loading && !displayExpenses.length ? 'Loading…' : `${displayExpenses.length} expense${displayExpenses.length === 1 ? '' : 's'} on this page`}
               {isAdminOrOwner(user) && dateRange.to && (
                 <>
                   <span aria-hidden className="max-md:hidden"> · </span>
@@ -1776,7 +1777,7 @@ const ExpensesPage = () => {
                       <input type="checkbox" id="isEntertainment" {...register('isEntertainment')} className="rounded border-neutral-300" />
                       <label htmlFor="isEntertainment" className="text-xs text-neutral-700">Entertainment (50%)</label>
                     </div>
-                    <Input label="Partial %" type="number" min={0} max={100} step={1} placeholder="100" {...register('partialCreditPct')} className="py-1.5" />
+                    <Input label="Partial %" type="number" inputMode="numeric" min={0} max={100} step={1} placeholder="100" {...register('partialCreditPct')} className="py-1.5" />
                   </div>
                 )}
               </>
@@ -2027,7 +2028,7 @@ const ExpensesPage = () => {
                       <input type="checkbox" id="editIsEntertainment" {...register('isEntertainment')} className="rounded border-neutral-300" />
                       <label htmlFor="editIsEntertainment" className="text-sm text-neutral-700">Entertainment (50% cap)</label>
                     </div>
-                    <Input label="Partial credit %" type="number" min={0} max={100} step={1} placeholder="100" {...register('partialCreditPct')} />
+                    <Input label="Partial credit %" type="number" inputMode="numeric" min={0} max={100} step={1} placeholder="100" {...register('partialCreditPct')} />
                   </div>
                 )}
               </>
@@ -2167,7 +2168,7 @@ const ExpensesPage = () => {
             {recurringExpenses.length === 0 ? (
               <div className="text-center py-8 text-neutral-500">
                 <Repeat className="h-12 w-12 mx-auto mb-4 text-slate-500" />
-                <p>No recurring expenses configured</p>
+                <EmptyState compact title="No recurring expenses configured" />
               </div>
             ) : (
               <div className="space-y-2">
@@ -2197,7 +2198,7 @@ const ExpensesPage = () => {
         title="Bulk VAT update"
       >
         {noVatCount === 0 ? (
-          <p className="text-neutral-600">No expenses with missing VAT data.</p>
+          <EmptyState compact title="No expenses with missing VAT data." />
         ) : (
           <BulkVatForm
             noVatExpenses={noVatExpenses}
@@ -2250,7 +2251,7 @@ const ExpensesPage = () => {
               </button>
             </div>
           ))}
-          {categories.length === 0 && <p className="text-neutral-500 text-sm">No categories yet.</p>}
+          {categories.length === 0 && <EmptyState compact title="No categories yet" />}
         </div>
       </Modal>
 

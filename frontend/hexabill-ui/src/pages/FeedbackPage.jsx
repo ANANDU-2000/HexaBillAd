@@ -57,8 +57,8 @@ const FeedbackPage = () => {
   return (
     <div className="pb-8">
       <div className="w-full max-w-3xl space-y-4">
-        <header>
-          <h1 className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary">Send feedback</h1>
+        <header data-page-header>
+          <h1 className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary">Send Feedback</h1>
           <p className="mt-0.5 text-[15px] text-neutral-500">Tell us what works, what is broken or what you would like next.</p>
         </header>
 
@@ -177,7 +177,7 @@ const FeedbackPage = () => {
               className="bg-primary-600 hover:bg-primary-700 text-white"
             >
               <Send className="h-4 w-4 mr-2" />
-              Submit Feedback
+              Submit feedback
             </LoadingButton>
           </div>
         </form>

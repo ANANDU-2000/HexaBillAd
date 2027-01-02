@@ -30,7 +30,7 @@ async function owingCustomer () {
 async function openForm (page, customer) {
   await signIn(page, SLUG)
   await page.goto(`${feOrigin(SLUG)}/payments`, { waitUntil: 'networkidle' })
-  await page.getByRole('button', { name: 'Add Payment' }).first().click()
+  await page.getByRole('button', { name: 'Add payment' }).first().click()
   const dialog = page.getByRole('dialog').first()
   await expect(dialog).toBeVisible()
   await pickValue(page, dialog.locator('[name="customerId"]'), customer.id)
@@ -45,7 +45,7 @@ test('an amount with extra decimals is rounded and recorded once', async ({ page
   const expected = Math.round(Number(typed) * 100) / 100
   await dialog.locator('input[name="amount"]').fill(typed)
   const saved = page.waitForResponse(r => r.request().method() === 'POST' && /\/api\/payments$/.test(r.url()))
-  await dialog.getByRole('button', { name: 'Add Payment', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Add payment', exact: true }).click()
   const res = await saved
   expect(res.status()).toBeLessThan(300)
   expect(res.request().postDataJSON().amount).toBe(expected)
@@ -55,11 +55,11 @@ test('an amount with extra decimals is rounded and recorded once', async ({ page
 test('a missing amount and a too large amount say exactly what to type', async ({ page }) => {
   const customer = await owingCustomer()
   const dialog = await openForm(page, customer)
-  await dialog.getByRole('button', { name: 'Add Payment', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Add payment', exact: true }).click()
   await expect(dialog.getByText('Type the amount received, for example 250.00')).toBeVisible()
   const tooMuch = Math.ceil(Number(customer.balance)) + 500
   await dialog.locator('input[name="amount"]').fill(String(tooMuch))
-  await dialog.getByRole('button', { name: 'Add Payment', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Add payment', exact: true }).click()
   await expect(page.getByText(/is more than the customer owes/).first()).toBeVisible()
   await expect(dialog).toBeVisible()
 })
@@ -81,7 +81,7 @@ test('a lost server answer never records the payment twice', async ({ page }) =>
     return route.fulfill({ status: 502, contentType: 'text/html', body: '<html>Bad gateway</html>' })
   })
   await dialog.locator('input[name="amount"]').fill(amount.toFixed(2))
-  await dialog.getByRole('button', { name: 'Add Payment', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Add payment', exact: true }).click()
   // The page confirms the unconfirmed payment with the server (same idempotency key) and clears its warning.
   await expect(page.getByText(/is unconfirmed/)).toHaveCount(0, { timeout: 20000 })
   await expect.poll(() => paymentCount(customer.id, amount), { timeout: 15000 }).toBe(1)

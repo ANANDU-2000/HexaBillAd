@@ -16,6 +16,9 @@ import StopCard from './StopCard'
 import StopDetail from './StopDetail'
 import MapBottomSheet from './MapBottomSheet'
 import { scheduler } from '../../services/scheduler'
+import EmptyState from '../../components/ui/EmptyState'
+import ListSkeleton from '../../components/mobile/ListSkeleton'
+import { LoadingCard } from '../../components/Loading'
 
 const unwrap = (res) => res?.data ?? res
 const selectClass = 'block h-10 w-full border border-neutral-300 bg-white px-2 text-sm text-neutral-900 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30'
@@ -276,10 +279,10 @@ export default function RouteMapPage() {
 
   const list = (
     <div data-testid="route-map-list">
-      {stopsLoading && <p className="px-3 py-6 text-sm text-neutral-600">Loading stops…</p>}
+      {stopsLoading && <div className="p-3"><ListSkeleton count={3} /></div>}
       {!stopsLoading && stopsError && <div className="p-3"><Alert tone="error" action={<button type="button" onClick={() => loadStops(false)} className="min-h-[36px] border border-neutral-300 bg-white px-3 text-sm font-medium text-neutral-900 hover:bg-neutral-50">Try again</button>}>{stopsError}</Alert></div>}
-      {!stopsLoading && !stopsError && stops.length === 0 && <p className="px-3 py-6 text-sm text-neutral-600">This route has no customers yet.</p>}
-      {!stopsLoading && !stopsError && stops.length > 0 && visible.length === 0 && <p className="px-3 py-6 text-sm text-neutral-600">No stops match. Clear the search or choose “All stops”.</p>}
+      {!stopsLoading && !stopsError && stops.length === 0 && <EmptyState compact illustration="delivery" title="This route has no customers yet." />}
+      {!stopsLoading && !stopsError && stops.length > 0 && visible.length === 0 && <EmptyState compact title="No stops match" description="Clear the search or choose “All stops”." />}
       {visible.map((stop) => (
         <div key={stop.customerId} ref={(el) => { cardRefs.current[stop.customerId] = el }}>
           <StopCard stop={stop} selected={stop.customerId === selectedId} onSelect={select} />
@@ -315,11 +318,12 @@ export default function RouteMapPage() {
     />
   )
 
-  if (routesLoading) return <p className="p-4 text-sm text-neutral-600" data-testid="route-map-page">Loading routes…</p>
+  if (routesLoading) return <div className="p-4" data-testid="route-map-page"><LoadingCard message="Loading routes…" /></div>
   if (routesError) return <div className="p-4" data-testid="route-map-page"><Alert tone="error">{routesError}</Alert></div>
   if (!routes.length) {
     return (
       <div className="p-4" data-testid="route-map-page">
+        <h1 data-page-header className="mb-3 text-h1 font-bold text-text-primary">Route Map</h1>
         <RoutesSetupGuide branchCount={undefined} routeCount={0} />
         <p className="mt-2 text-sm text-neutral-700">Routes you can see appear here with their customers on a map.</p>
       </div>
@@ -334,7 +338,7 @@ export default function RouteMapPage() {
       <div data-testid="route-map-page" className="flex min-h-0 flex-1 overflow-hidden border border-neutral-300 bg-white">
         <aside className="flex w-[360px] shrink-0 flex-col border-r border-neutral-300">
           <div className="space-y-2 border-b border-neutral-200 p-3">
-            <h1 className="text-base font-semibold text-neutral-900">Route map</h1>
+            <h1 className="text-base font-semibold text-neutral-900">Route Map</h1>
             {routeSelect}
             {searchBox}
             {filters}

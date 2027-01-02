@@ -11,6 +11,7 @@ import { useBranding } from '../tenant/TenantBrandingContext'
 import { useAuth } from '../hooks/useAuth'
 import ChangeInvoiceNumberModal from '../features/sales/ChangeInvoiceNumberModal'
 import { canChangeInvoiceNumber, isRenumberableSale } from '../utils/invoiceNumberChange'
+import { LoadingCard } from './Loading'
 
 const InvoicePreviewModal = ({ saleId, invoiceNo, customerPhone, onClose, onPrint, onNew, onReturnItems, onInvoiceNumberChanged }) => {
   const { user } = useAuth()
@@ -314,7 +315,7 @@ const InvoicePreviewModal = ({ saleId, invoiceNo, customerPhone, onClose, onPrin
         {/* Invoice Content */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6">
           {loading ? (
-            <div className="text-center py-8">Loading invoice...</div>
+            <LoadingCard message="Loading invoice..." />
           ) : invoice ? (
             <div className="space-y-4">
               {/* Invoice Header */}

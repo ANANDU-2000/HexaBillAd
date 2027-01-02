@@ -32,6 +32,8 @@ beforeEach(() => {
   globalThis.window = { location: { origin: 'http://gulfharvest-test.localhost:5186' }, sessionStorage: {
     getItem: key => rows.get(key) ?? null, setItem: (key,value) => rows.set(key,value), removeItem: key => rows.delete(key),
   } }
+  // The shared Modal reads document for Escape handling and scroll lock; react-test-renderer has no DOM.
+  globalThis.document = { activeElement: null, body: { style: {} }, addEventListener () {}, removeEventListener () {} }
   globalThis.paymentModalFixture = { user: {id:2,tenantId:1}, loseResponse:true, paymentsAPI: {
     checkDuplicatePayment: async () => ({hasDuplicate:false}),
     getInvoiceAmount: async () => ({success:true,data:{invoiceNo:'ZZ-TEST-003',totalAmount:60,paidAmount:0,outstandingAmount:60}}),
@@ -43,7 +45,7 @@ beforeEach(() => {
     },
   } }
 })
-afterEach(() => { if(renderer) act(()=>renderer.unmount()); renderer=null; delete globalThis.window; delete globalThis.paymentModalFixture })
+afterEach(() => { if(renderer) act(()=>renderer.unmount()); renderer=null; delete globalThis.window; delete globalThis.document; delete globalThis.paymentModalFixture })
 async function mount() {
   await act(async()=>{renderer=create(React.createElement(PaymentModal,{isOpen:true,customerId:1,onClose:()=>{}}))})
   await act(async()=>{renderer.root.findByProps({type:'number'}).props.onChange({target:{value:'20'}})})

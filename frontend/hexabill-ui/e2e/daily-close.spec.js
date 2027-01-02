@@ -10,7 +10,7 @@ const SLUG = process.env.HEXABILL_E2E_SLUG || 'gulfharvest'
 async function openDailyClose (page) {
   await signIn(page, SLUG)
   await page.goto(`${feOrigin(SLUG)}/daily-close`, { waitUntil: 'networkidle' })
-  await expect(page.getByRole('heading', { name: 'Daily close' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Daily Close' })).toBeVisible()
 }
 
 test('phones: the bottom nav is hidden and the close actions stay on screen', async ({ page }, info) => {

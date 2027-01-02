@@ -265,18 +265,18 @@ const OnboardingWizard = () => {
               
               return (
                 <div key={step.number} className="flex flex-col items-center flex-1">
-                  <div className={`w-12 h-12 rounded-full flex items-center justify-center mb-2 ${
+                  <div className={`w-9 h-9 sm:w-12 sm:h-12 rounded-full flex items-center justify-center mb-2 ${
  isCompleted ? 'bg-success text-white' :
  isCurrent ? 'bg-primary-600 text-white' :
                     'bg-neutral-200 text-neutral-500'
                   }`}>
                     {isCompleted ? (
-                      <CheckCircle className="h-6 w-6" />
+                      <CheckCircle className="h-4 w-4 sm:h-6 sm:w-6" />
                     ) : (
-                      <Icon className="h-6 w-6" />
+                      <Icon className="h-4 w-4 sm:h-6 sm:w-6" />
                     )}
                   </div>
-                  <span className={`text-xs font-medium ${
+                  <span className={`hidden sm:block text-center text-xs font-medium ${
  isCurrent ? 'text-primary-600' : 'text-neutral-500'
  }`}>
                     {step.title}
@@ -302,7 +302,7 @@ const OnboardingWizard = () => {
             {currentStep === 1 && 'Let\'s start by setting up your company information.'}
             {currentStep === 2 && 'Configure VAT settings for your business.'}
             {currentStep === 3 && 'Add a branch (e.g. main office or warehouse). You can add more later.'}
-            {currentStep === 4 && createdBranchId ? 'Add a route under your branch for delivery or field sales. You can add more later.' : 'You skipped adding a branch. Add branches and routes later from the dashboard.'}
+            {currentStep === 4 && (createdBranchId ? 'Add a route under your branch for delivery or field sales. You can add more later.' : 'You skipped adding a branch. Add branches and routes later from the dashboard.')}
             {currentStep === 5 && 'Add your first product to get started.'}
             {currentStep === 6 && 'Add your first customer.'}
             {currentStep === 7 && 'Create your first invoice to complete setup.'}
@@ -312,7 +312,7 @@ const OnboardingWizard = () => {
           {currentStep === 1 && (
             <div className="space-y-4">
               <Input
-                label="Company Name *"
+                label="Company Name"
                 value={companyInfo.companyName}
                 onChange={(e) => setCompanyInfo({ ...companyInfo, companyName: e.target.value })}
                 required
@@ -428,7 +428,7 @@ const OnboardingWizard = () => {
               />
               <Input
                 label="Price *"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={productInfo.price}
                 onChange={(e) => setProductInfo({ ...productInfo, price: e.target.value })}
@@ -436,7 +436,7 @@ const OnboardingWizard = () => {
               />
               <Input
                 label="Initial Stock"
-                type="number"
+                type="number" inputMode="decimal"
                 value={productInfo.stock}
                 onChange={(e) => setProductInfo({ ...productInfo, stock: e.target.value })}
               />

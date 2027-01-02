@@ -28,6 +28,7 @@ function trackVatEvent(eventType, data = {}) {
   reportsAPI.trackVatEvent({ eventType, page: 'VatReturn', ...data }).catch(() => {})
 }
 import { LoadingCard } from '../../components/Loading'
+import EmptyState from '../../components/ui/EmptyState'
 
 /** Format date as YYYY-MM-DD using local date (avoid toISOString() which shifts day in some timezones). */
 function toLocalDateStr(d) {
@@ -574,9 +575,9 @@ const VatReturnPage = () => {
 
   return (
     <div className="w-full space-y-5">
-      <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+      <div data-page-header className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
       <div className="min-w-0">
-        <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[28px]">VAT report</h1>
+        <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[28px]">VAT Report</h1>
         <p className="mt-0.5 text-[14px] text-neutral-500 md:text-[15px]">Output and input VAT for a period, with checks. A management report, not an FTA filing.</p>
       </div>
       {vatReturn && !loadError && !(loading && !vatReturn) && (
@@ -963,7 +964,7 @@ const VatReturnPage = () => {
         </div>
       ) : !vatReturn ? (
         <div className="py-12 text-center bg-white rounded-lg border border-neutral-200">
-          <p className="text-neutral-500">No VAT data for this period. Set date range or quarter/year and load.</p>
+          <EmptyState compact title="No VAT data for this period" description="Set date range or quarter/year and load." />
           <button
             type="button"
             onClick={() => fromDate && toDate && fetchVatReturn(fromDate, toDate)}
@@ -1338,7 +1339,7 @@ const VatReturnPage = () => {
                 <div className="rounded-lg border bg-white p-3"><p className="text-xs text-neutral-500">Net VAT payable</p><p className="text-xl font-semibold">{formatCurrency(netVatPayable)}</p></div>
               </div>
               {!outputLines.length && !inputLines.length && !creditNoteLines.length && (
-                <p className="text-neutral-600 py-4 rounded-lg bg-neutral-50 border border-neutral-200 px-4 mb-4">No data for this period.</p>
+                <EmptyState compact title="No data for this period." />
               )}
               <div className="overflow-x-auto">
                 <table className="min-w-full text-sm border border-neutral-200 rounded-lg max-sm:text-[13px] max-sm:[&_td]:px-2 max-sm:[&_th]:px-2">
@@ -1421,7 +1422,7 @@ const VatReturnPage = () => {
               <h2 className="text-[15px] font-semibold text-neutral-900">All VAT Transactions</h2>
               <p className="text-xs text-neutral-500 mb-2">Combined view of sales outputs and purchase/expense inputs used in this VAT period.</p>
               {!outputLines.length && !inputLines.length && (
-                <p className="text-neutral-600 py-4 rounded-lg bg-neutral-50 border border-neutral-200 px-4">No data for this period.</p>
+                <EmptyState compact title="No data for this period." />
               )}
               <div className="overflow-x-auto">
                 <table className="min-w-full text-sm tabular-nums">
@@ -1463,7 +1464,7 @@ const VatReturnPage = () => {
             <div className="!mt-0 bg-white rounded-b-2xl p-4">
               <h2 className="text-[15px] font-semibold text-neutral-900">Sales Invoices (Output VAT)</h2>
               {salesLinesForTotal.length === 0 && (
-                <p className="mt-2 text-neutral-600 py-4 rounded-lg bg-neutral-50 border border-neutral-200 px-4">No data for this period.</p>
+                <EmptyState compact title="No data for this period." />
               )}
               <div className="overflow-x-auto mt-2">
                 <table className="min-w-full text-sm tabular-nums">
@@ -1506,7 +1507,7 @@ const VatReturnPage = () => {
               <h2 className="text-[15px] font-semibold text-neutral-900">Purchases (Input VAT)</h2>
               {purchaseLines.length === 0 && (
                 <>
-                  <p className="mt-2 text-neutral-600 py-4 rounded-lg bg-neutral-50 border border-neutral-200 px-4">No data for this period.</p>
+                  <EmptyState compact title="No data for this period." />
                   <p className="mt-2 text-xs text-neutral-600">Only purchases in this period with <strong>Tax claimable</strong> and VAT &gt; 0 appear. Check that purchase dates fall in {fromDate} – {toDate} and that items are marked tax claimable on the Purchases page.</p>
                   {purchaseCountInPeriod > 0 && purchasesExcludedReasons && Object.keys(purchasesExcludedReasons).length > 0 && (
                     <p className="mt-2 text-xs text-warning-fg bg-warning-bg border border-warning-border rounded-md px-3 py-2">
@@ -1557,7 +1558,7 @@ const VatReturnPage = () => {
               <h2 className="text-[15px] font-semibold text-neutral-900">Expenses (Input VAT)</h2>
               {expenseLines.length === 0 && (
                 <>
-                  <p className="mt-2 text-neutral-600 py-4 rounded-lg bg-neutral-50 border border-neutral-200 px-4">No claimable expenses found for this period.</p>
+                  <EmptyState compact title="No claimable expenses found for this period." />
                 </>
               )}
               {expenseCountInPeriod > 0 && (
@@ -1651,7 +1652,7 @@ const VatReturnPage = () => {
             <div className="!mt-0 bg-white rounded-b-2xl p-4">
               <h2 className="text-[15px] font-semibold text-neutral-900">Credit Notes (Sales & Purchases)</h2>
               {creditNoteLines.length === 0 && (
-                <p className="mt-2 text-neutral-600 py-4 rounded-lg bg-neutral-50 border border-neutral-200 px-4">No data for this period.</p>
+                <EmptyState compact title="No data for this period." />
               )}
               <div className="overflow-x-auto mt-2">
                 <table className="min-w-full text-sm tabular-nums">

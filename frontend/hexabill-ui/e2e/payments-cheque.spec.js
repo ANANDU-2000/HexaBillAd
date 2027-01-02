@@ -30,14 +30,14 @@ test('cheque: pending keeps the balance, cleared reduces it by the amount, void 
   const reference = `UX-CHQ-${Date.now()}`
 
   await page.goto(`${feOrigin(SLUG)}/payments`, { waitUntil: 'networkidle' })
-  await page.getByRole('button', { name: 'Add Payment' }).first().click()
+  await page.getByRole('button', { name: 'Add payment' }).first().click()
   const dialog = page.getByRole('dialog').first()
   await pickValue(page, dialog.locator('[name="customerId"]'), customer.id)
   await dialog.locator('select[name="method"]').selectOption({ label: 'Cheque' })
   await dialog.locator('input[name="amount"]').fill(amount.toFixed(2))
   await dialog.locator('input[name="ref"], input[name="reference"]').first().fill(reference)
   const saved = page.waitForResponse((r) => r.request().method() === 'POST' && /\/api\/payments$/.test(r.url()))
-  await dialog.getByRole('button', { name: 'Add Payment', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Add payment', exact: true }).click()
   const res = await saved
   if (res.status() >= 300) throw new Error(`POST /api/payments ${res.status()}: ${await res.text()}`)
   await expect(dialog).toBeHidden()

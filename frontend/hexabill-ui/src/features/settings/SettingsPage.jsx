@@ -45,6 +45,8 @@ import { useBranding } from '../../tenant/TenantBrandingContext'
 import ConfirmDangerModal from '../../components/ConfirmDangerModal'
 import StampSignaturePlacementPreview from '../../components/StampSignaturePlacementPreview'
 import { addInvoiceHeaderStyleForUpdate, addInvoiceSeriesStartForUpdate, validateInvoiceSeriesStart, addInvoiceNumberWidthForUpdate, validateInvoiceNumberWidth, autoWidthForStart, previewFirstInvoice, validateInvoiceBankIban, invoiceBankReadiness } from './settingsUpdatePayload'
+import LoadingSkeleton from '../../components/ui/LoadingSkeleton'
+import EmptyState from '../../components/ui/EmptyState'
 
 const SettingsPage = () => {
   const { user } = useAuth()
@@ -948,7 +950,7 @@ const SettingsPage = () => {
   return (
     <div className="space-y-6">
       {/* Header (on phones the top bar already says Settings, so it shows only when there are unsaved changes) */}
-      <div className={`${hasUnsavedChanges ? 'flex' : 'hidden sm:flex'} flex-col sm:flex-row sm:items-center sm:justify-between`}>
+      <div data-page-header className={`${hasUnsavedChanges ? 'flex' : 'hidden sm:flex'} flex-col sm:flex-row sm:items-center sm:justify-between`}>
         <div>
           <h1 className="text-xl font-semibold text-neutral-900">Settings</h1>
           <p className="hidden text-neutral-600 sm:block">Manage your company settings and preferences</p>
@@ -1459,7 +1461,7 @@ const SettingsPage = () => {
 
                 <Input
                   label="VAT Percentage"
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   min="0"
                   max="100"
@@ -1514,7 +1516,7 @@ const SettingsPage = () => {
                 </div>
                 <Input
                   label="Low stock global threshold (optional)"
-                  type="number"
+                  type="number" inputMode="decimal"
                   min={0}
                   placeholder="e.g. 10"
                   error={errors.lowStockGlobalThreshold?.message}
@@ -1826,10 +1828,10 @@ const SettingsPage = () => {
                 </div>
 
                 {loadingBackups ? (
-                  <div className="text-center py-4 text-neutral-500">Loading backups...</div>
+                  <LoadingSkeleton variant="line" count={3} label="Loading backups" />
                 ) : backups.length === 0 ? (
-                  <div className="text-center py-8 text-neutral-500 border-2 border-dashed border-neutral-300 rounded-lg">
-                    No backups found. Create your first backup.
+                  <div className="border-2 border-dashed border-neutral-300 rounded-lg">
+                    <EmptyState compact title="No backups found" description="Create your first backup." />
                   </div>
                 ) : (
                   <div className="space-y-2 max-h-64 overflow-y-auto">
@@ -1913,7 +1915,7 @@ const SettingsPage = () => {
             className="w-full px-8 py-3 sm:w-auto"
           >
             <Save className="h-4 w-4 mr-2" />
-            Save Settings
+            Save settings
           </LoadingButton>
         </div>
       </form>

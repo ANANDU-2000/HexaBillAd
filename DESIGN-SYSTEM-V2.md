@@ -140,10 +140,11 @@ The report picker (left list ≥1024, sheet on phone), then the toolbar, then th
 
 ---
 
-## 6. Icons: modern ERP set (lucide-react only)
+## 6. Icons: solid tiles in navigation, outline inside pages
 
-- **Sizes:** 16 in rows, buttons and inputs · 18 in nav · 20 in empty states and headers · stroke 1.75 (set once via a wrapper `<Icon>`).
-- **Color:** inherit the text color. Never color an icon on its own except a status icon.
+- **Navigation** (side menu, rail, More, search results, bottom tabs): Phosphor "fill" glyphs, mapped in `src/navigation/navGlyphs.js`; white on the area colour from `navTiles.js` (`NavTile`). Bottom tabs are filled when active, regular when not.
+- **Inside pages:** lucide-react, one stroke of 1.75 (set once in `index.css`). Sizes: 16 in rows, buttons and inputs · 20 in empty states and headers.
+- **Color:** inside pages, icons inherit the text color. Never color one on its own except a status icon.
 - **Same concept means the same icon everywhere.**
 
 | Business concept | Icon | Concept | Icon |
@@ -186,7 +187,7 @@ The report picker (left list ≥1024, sheet on phone), then the toolbar, then th
 
 | Component | Spec |
 |---|---|
-| `Button` | Variants: `primary` (filled blue), `secondary` (white + border), `ghost`, `danger` (red filled, only in confirm), `link`. Sizes sm 32 / md 36 / lg 44. States: hover, active, focus ring 2 px primary-500/40, disabled 40 % opacity, loading spinner that keeps the width. **One primary per view.** |
+| `Button` / `LoadingButton` | Variants: `primary` (filled blue), `secondary`, `ghost`, `danger` (red filled, only in confirm), `link`. States: hover, active, focus ring, 40 % disabled, and loading: a spinner, "Saving…", and the button keeps its width. **One primary per view.** |
 | `IconButton` | Square, ghost, with a `title` and `aria-label`. Size follows the hit area in §4. |
 | `ListToolbar` | Search (debounced 300 ms) · DatePreset · FiltersPopover · right-side slots. |
 | `DatePreset` | Today, Yesterday, This week, This month, Last month, This quarter, This year, All, Custom… Shows `01 Nov – 07 Nov`. |
@@ -201,9 +202,11 @@ The report picker (left list ≥1024, sheet on phone), then the toolbar, then th
 | `Modal` | Only for confirm or short forms (≤ 6 fields). Use Drawer or a route for anything longer. |
 | `ConfirmDangerModal` | Title, consequence sentence, red confirm, optional typed confirmation. |
 | `Alert` | Inline: info, success, warning, error. 1 px border + tinted bg + icon + text + optional action. Dismissible unless it is blocking. |
-| `Toast` | Bottom-center on phone, top-right on desktop. 1 line. Success auto-hides in 3 s; errors stay until closed. |
-| `EmptyState` | 20 px icon, 1 sentence, 1 button. No illustrations. |
-| `Skeleton` | Rows for tables, blocks for cards. Show after 200 ms (avoid flicker). |
+| `Toast` | Dark pill, bottom center, above the tab bar on phone. Success draws a tick and hides in 3 s; errors in 5 s; all can be dismissed. Actions inside use light text. |
+| `EmptyState` | Full page: a small flat drawing on the area's soft colour block, 1 title, 1 sentence, 1 button. `compact` inside tables and cards: a tinted icon tile. Drawings are HexaBill's own. |
+| `Skeleton` | `.skeleton` / `.hb-skeleton`: one soft shimmer. Rows for tables, blocks for cards. |
+| `LoadingOverlay keepOpen` | The "do not close" panel for imports and backups: blocks the screen and asks before the tab is closed or refreshed. |
+| Motion | `hb-*` classes only, no library, all off under reduced motion: page rise, sheet and popover, artwork arrival, tick draw, new-row tint (`ModernTable`, off on Billing History). |
 | `MoneyText` | `value`, `dr/cr`, `currency`. Formats `4,961.00`, tabular, colored per §2. |
 
 ---

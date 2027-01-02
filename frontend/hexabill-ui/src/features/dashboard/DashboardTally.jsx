@@ -3,17 +3,17 @@ import { useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import { buildCustomerLedgerHref } from '../../utils/customerLedgerUrl'
 import {
     ShoppingCart, Truck, FileText, Wallet, BarChart3,
-    ChevronRight, RefreshCw, CheckCircle, X,
-    Banknote, DollarSign, TrendingUp, AlertTriangle, Package, Database, BookOpen, Info
+    ChevronRight, RefreshCw, CheckCircle,
+    Banknote, DollarSign, TrendingUp, AlertTriangle, Package, Database, BookOpen, Info, CalendarCheck
 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
-import { formatCurrencyLegacy as formatCurrency } from '../../utils/currency'
 import { reportsAPI } from '../../services/index'
 import { canAccessPage, canManagePayments, isAdminOrOwner, isOwner } from '../../utils/roles'
 import { useBranchesRoutes } from '../../contexts/BranchesRoutesContext'
 import { mobilePageShellClass } from '../../components/tallyFormClasses'
 import Button from '../../components/ui/Button'
-import DailyCloseStatusCard from './DailyCloseStatusCard'
+import DailyCloseStatusCard, { useDailyCloseStatus } from './DailyCloseStatusCard'
+import { dayCloseAttention } from './dailyCloseStatus'
 import LoadStatusNotice from '../../components/LoadStatusNotice'
 import { useRequestControl } from '../../hooks/useRequestControl'
 import { localDateString } from '../../utils/dateFormat'
@@ -35,84 +35,58 @@ const num = (value) => {
 }
 
 import SalesAnalyticsCard from './SalesAnalyticsCard'
-import Money from '../../components/ui/Money'
+import Money, { formatMoneyNumber } from '../../components/ui/Money'
+
+// Same shape as the large figures: "AED 1,984.50".
+const formatCurrency = (value) => `AED ${formatMoneyNumber(value)}`
+import SetupGuideCard from './SetupGuideCard'
+import { previousRange, compare, billStats, share } from './dashboardInsights'
 
 // Clarity: white cards with a soft shadow; a quiet grey icon and label, the figure carries the weight.
 const surfaceClass = 'rounded-2xl bg-white shadow-card text-neutral-900'
 const focusClass = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2'
 
 // Each figure keeps one soft tint so it is easy to find at a glance (Dec 26, owner: colour carries meaning).
-const TINTS = [['sales', '#34C759'], ['expense', '#FF2D55'], ['profit', '#5856D6'], ['purchase', '#30B0C7'], ['pending', '#FF9500'], ['received', '#007AFF']]
 const softTint = (color) => ({ '--c': color })
 // Apple icon tile: white glyph on the area colour (class hb-navtile in index.css).
 const tileClass = 'hb-navtile !h-10 !w-10 !rounded-[11px]'
 
-// Activity-style rings: each ring is a real share of today's figures (no invented targets).
-const Ring = ({ r, pct, color, track }) => {
-    const c = 2 * Math.PI * r
-    const p = Math.max(0, Math.min(1, pct || 0))
-    return (
-        <>
-            <circle cx="60" cy="60" r={r} fill="none" stroke={track} strokeWidth="11.5" />
-            <circle cx="60" cy="60" r={r} fill="none" stroke={color} strokeWidth="11" strokeLinecap="round" strokeDasharray={`${c * p} ${c}`} transform="rotate(-90 60 60)" style={{ transition: 'stroke-dasharray 600ms ease' }} />
-        </>
-    )
+// Status words and their colours: green is good, red needs action, orange needs watching.
+const CHIP = {
+    good: 'bg-[#E3F6E8] text-[#17692D]',
+    bad: 'bg-[#FFE9E7] text-[#B3140A]',
+    warn: 'bg-[#FFF0DD] text-[#8F4700]',
+    info: 'bg-primary-50 text-primary-700',
+    neutral: 'bg-neutral-100 text-neutral-600',
 }
-const TodayRings = ({ rings }) => (
-    <svg viewBox="0 0 120 120" className="h-24 w-24 shrink-0 sm:h-36 sm:w-36 lg:row-span-2 lg:h-48 lg:w-48" role="img" aria-label={rings.map((x) => `${x.label} ${Math.round((x.pct || 0) * 100)}%`).join(', ')}>
-        {rings.map((x, i) => <Ring key={x.label} r={52 - i * 13} pct={x.pct} color={x.color} track={`${x.color}2E`} />)}
-    </svg>
-)
-const tintFor = (label) => (TINTS.find(([k]) => String(label || '').toLowerCase().includes(k)) || [null, '#8E8E93'])[1]
+const Chip = ({ status }) => (status ? (
+    <span className={`inline-flex max-w-full items-center rounded-full px-2 py-0.5 text-[12px] font-semibold leading-tight ${CHIP[status.tone] || CHIP.neutral}`}>{status.text}</span>
+) : null)
 
-// On phones the helper line is hidden to keep the cards short (it returns from sm up).
-const MetricCard = ({
-    label,
-    value,
-    helper,
-    icon: Icon,
-    valueClass = '',
-    onClick,
-    loading,
-    emphasis = false,
-    className = '',
-    accent = '',
-    tooltip = null,
-}) => {
-    const accentClass = '' // no colored side bars; the value colour carries the meaning
-
+const MetricCard = ({ label, value, icon: Icon, color = '#8E8E93', status = null, facts = [], valueClass = '', onClick, loading, tooltip = null }) => {
     const body = (
         <>
-            <div className="flex items-center gap-1.5 min-w-0">
-                {Icon && <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={2.2} style={{ color: tintFor(label) }} aria-hidden />}
-                <p className="min-w-0 flex-1 truncate text-[13px] font-semibold leading-tight sm:text-[15px]" style={{ color: tintFor(label) }}>{label}</p>
-                {tooltip && (
-                    <span className="cursor-help text-neutral-400 hover:text-neutral-600 shrink-0" title={tooltip} aria-label={tooltip}>
-                        <Info className="h-3.5 w-3.5" aria-hidden />
-                    </span>
-                )}
-                {onClick && <ChevronRight className="hidden h-4 w-4 shrink-0 text-neutral-300 sm:block" strokeWidth={2.4} aria-hidden />}
-            </div>
-            {loading ? (
-                <div className="mt-3 h-8 w-full max-w-40 animate-pulse rounded-lg bg-neutral-100" aria-hidden />
-            ) : (
-                <p className={`mt-2.5 font-bold leading-tight tracking-[-0.025em] tabular-nums ${emphasis ? 'text-[24px] sm:text-[30px]' : 'text-[22px] sm:text-[26px] xl:text-[30px]'} ${valueClass || 'text-neutral-900'}`}><Money value={value} /></p>
+            <span className="flex w-full min-w-0 items-center gap-1.5">
+                <span className="hb-navtile !h-5 !w-5 !rounded-[6px]" style={{ '--c': color }} aria-hidden><Icon className="h-3 w-3" strokeWidth={2.6} /></span>
+                <span className="min-w-0 truncate text-[13px] font-semibold text-neutral-600">{label}</span>
+                {tooltip && <span className="shrink-0 cursor-help text-neutral-400" title={tooltip} aria-label={tooltip}><Info className="h-3.5 w-3.5" aria-hidden /></span>}
+            </span>
+            {loading ? <span className="skeleton mt-2 block h-7 w-28 rounded-md" aria-hidden /> : (
+                <span data-kpi-value className={`mt-1.5 block text-[21px] font-bold leading-tight tracking-[-0.02em] tabular-nums 2xl:text-[26px] ${!Number(value) ? 'text-neutral-500' : valueClass || 'text-neutral-900'}`}><Money value={value} /></span>
             )}
-            {helper ? <p className="mt-1 line-clamp-2 text-[12.5px] leading-snug text-neutral-500 sm:truncate sm:text-[13px]" title={helper}>{helper}</p> : null}
+            {!loading && status ? <span className="mt-1.5 block max-w-full"><Chip status={status} /></span> : null}
+            {!loading && facts.map(([name, figure]) => (
+                <span key={name} className="mt-1 flex w-full flex-wrap justify-between gap-x-2 text-[12px] leading-snug">
+                    <span className="text-neutral-500">{name}</span>
+                    <span className="font-semibold tabular-nums text-neutral-800">{figure}</span>
+                </span>
+            ))}
         </>
     )
-    if (!onClick) {
-        return <div className={`${surfaceClass} ${accentClass} min-w-0 p-3 sm:p-5 ${className}`}>{body}</div>
-    }
-    return (
-        <button
-            type="button"
-            onClick={onClick}
-            className={`${surfaceClass} ${accentClass} flex min-w-0 flex-col justify-start p-3 text-left transition-[transform,box-shadow] duration-150 active:scale-[0.99] motion-reduce:transition-none sm:p-5 ${focusClass} ${className}`}
-        >
-            {body}
-        </button>
-    )
+    const cell = 'flex min-w-0 flex-col items-start justify-start bg-white p-3 text-left shadow-[0_0_0_0.5px_rgba(0,0,0,0.09)] sm:px-4'
+    return onClick
+        ? <button type="button" onClick={onClick} className={`${cell} transition-colors hover:bg-neutral-50 motion-reduce:transition-none ${focusClass}`}>{body}</button>
+        : <div className={cell}>{body}</div>
 }
 
 const AttentionRow = ({ label, count, unit, amount, action, tone = 'warning', onClick }) => {
@@ -183,6 +157,7 @@ const DashboardTally = () => {
     const [selectedBranchId, setSelectedBranchId] = useState(null)
     const availableBranches = branches || []
     const [setupStatus, setSetupStatus] = useState(null)
+    const dailyCloseView = useDailyCloseStatus(selectedBranchId, !!user && isAdminOrOwner(user))
     const [getStartedDismissed, setGetStartedDismissed] = useState(() => typeof localStorage !== 'undefined' && localStorage.getItem(GET_STARTED_DISMISSED_KEY) === 'true')
     const [stats, setStats] = useState({
         salesToday: 0,
@@ -290,6 +265,7 @@ const DashboardTally = () => {
                     pendingBillsAmount: num(data.pendingBillsAmount ?? data.PendingBillsAmount),
                     purchasesToday: num(data.purchasesToday ?? data.PurchasesToday),
                     lowStockCount: Array.isArray(data.lowStockProducts || data.LowStockProducts) ? (data.lowStockProducts || data.LowStockProducts).length : 0,
+                    lowStockNames: (data.lowStockProducts || data.LowStockProducts || []).map((p) => p.nameEn ?? p.NameEn).filter(Boolean),
                     cashCollectionsTotal: num(data.cashCollectionsTotal ?? data.CashCollectionsTotal),
                     creditInvoicedTotal: num(data.creditInvoicedTotal ?? data.CreditInvoicedTotal),
                     overdueCustomersCount: parseInt(data.overdueCustomersCount ?? data.OverdueCustomersCount, 10) || 0,
@@ -318,6 +294,35 @@ const DashboardTally = () => {
             ticket.finish()
         }
     }
+
+    // The earlier period, only for the "vs yesterday" style figures. If it fails, the cards simply omit them.
+    const [earlier, setEarlier] = useState(null)
+    const range = getDateRange()
+    useEffect(() => {
+        setEarlier(null)
+        const before = previousRange(dateRange, range.from, range.to)
+        if (!user || !before) return undefined
+        const controller = new AbortController()
+        const params = { fromDate: before.from, toDate: before.to }
+        if (selectedBranchId && !isAdminOrOwner(user)) params.branchId = selectedBranchId
+        reportsAPI.getSummaryReport(params, { signal: controller.signal })
+            .then((response) => {
+                const data = response?.data
+                if (controller.signal.aborted || !response?.success || !data) return
+                const net = data.netSalesToday ?? data.NetSalesToday
+                setEarlier({
+                    label: before.label,
+                    title: before.title,
+                    sales: num(net ?? data.salesToday ?? data.SalesToday),
+                    expenses: num(data.expensesToday ?? data.ExpensesToday),
+                    profit: num(data.profitToday ?? data.ProfitToday),
+                    purchases: num(data.purchasesToday ?? data.PurchasesToday),
+                    received: num(data.cashCollectionsTotal ?? data.CashCollectionsTotal)
+                })
+            })
+            .catch(() => undefined)
+        return () => controller.abort()
+    }, [user?.id, dateRange, range.from, range.to, selectedBranchId, refreshTick])
 
     const handleRefresh = async () => {
         if (isFetchingRef.current) return
@@ -543,6 +548,7 @@ const DashboardTally = () => {
             unit: 'customers',
             amount: formatCurrency(stats.overdueAmountTotal),
             action: canOpenReports ? 'View outstanding' : undefined,
+            button: 'View',
             tone: 'danger',
             onClick: canOpenReports ? () => navigate('/reports?tab=outstanding') : undefined
         })
@@ -555,6 +561,7 @@ const DashboardTally = () => {
             unit: stats.pendingBills === 1 ? 'bill' : 'bills',
             amount: formatCurrency(stats.pendingBillsAmount),
             action: canOpenReports ? 'Review unpaid' : undefined,
+            button: 'Review',
             tone: 'warning',
             onClick: canOpenReports ? () => navigate('/reports?tab=outstanding') : undefined
         })
@@ -565,11 +572,15 @@ const DashboardTally = () => {
             label: 'Low stock',
             count: stats.lowStockCount,
             unit: stats.lowStockCount === 1 ? 'item' : 'items',
+            detail: stats.lowStockNames?.slice(0, 2).join(', '),
             action: canOpenProducts ? 'View products' : undefined,
+            button: 'View',
             tone: 'warning',
             onClick: canOpenProducts ? () => navigate('/products?tab=lowStock') : undefined
         })
     }
+    const dayRow = dayCloseAttention(dailyCloseView)
+    if (dayRow) attention.push({ ...dayRow, button: dayRow.action, onClick: () => navigate('/daily-close') })
     if (canShow('damageLossToday') !== false && stats.damageLossToday > 0) {
         attention.push({
             key: 'damage',
@@ -579,6 +590,11 @@ const DashboardTally = () => {
             tone: 'danger'
         })
     }
+
+    const sold = Number(stats.netSalesToday || stats.salesToday || 0)
+    // Owners and admins only: the daily trend is not limited to a staff member's routes.
+    const bills = hasFigures && isAdminOrOwner(user) ? billStats(dailySalesTrend, range.from, range.to, localDateString(new Date())) : null
+    const periodWord = { today: 'today', week: 'in 7 days', last30: 'in 30 days', month: 'this month', lastMonth: 'last month', allTime: 'in total' }[dateRange] || 'in this period'
 
     const profitClass = stats.profitToday > 0 ? 'text-[var(--success)]' : stats.profitToday < 0 ? 'text-[var(--error)]' : ''
     const profitHelper = [
@@ -602,23 +618,14 @@ const DashboardTally = () => {
         ? `Includes ${stats.estimatedCostLineCount} ${stats.estimatedCostLineCount === 1 ? 'line' : 'lines'} using current product cost.`
         : null
 
-    const setupSteps = [
-        { done: setupStatus?.hasBranch, label: 'Add branch', path: '/branches' },
-        { done: setupStatus?.hasRoute, label: 'Add route', path: '/routes' },
-        { done: setupStatus?.hasStaff, label: 'Add staff', path: '/users' },
-        { done: setupStatus?.productCount > 0, label: 'Add products', path: '/products' },
-        { done: setupStatus?.hasPurchase, label: 'Add purchase', path: '/purchases' },
-        { done: setupStatus?.customerCount > 0, label: 'Add customers', path: '/customers' },
-        { done: setupStatus?.hasInvoice, label: 'Create first invoice', path: '/pos' }
-    ]
-
     return (
-        <div className={`${mobilePageShellClass} max-w-[1600px] space-y-4 lg:space-y-5`}>
-            <div className="hidden md:block">
-                <p className="text-[13px] font-semibold uppercase tracking-[0.06em] text-neutral-600">
-                    {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
+        <div className={`${mobilePageShellClass} max-w-[1600px] space-y-3`}>
+            <div className="flex flex-col gap-2 min-[1400px]:flex-row min-[1400px]:items-center min-[1400px]:gap-5">
+            <div data-page-header className="hidden items-baseline gap-2.5 md:flex md:min-h-[44px] md:content-center md:pr-[250px] min-[1400px]:pr-0">
+                <h1 data-keep-size className="self-center text-[24px] font-bold leading-8 tracking-tight text-neutral-900">Dashboard</h1>
+                <p className="self-center text-[13px] font-medium text-neutral-500">
+                    {new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}
                 </p>
-                <h1 data-keep-size className="mt-0.5 text-[30px] font-bold leading-[36px] tracking-tight text-neutral-900 xl:text-[34px] xl:leading-[41px]">Dashboard</h1>
             </div>
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <h1 className="sr-only md:hidden">Dashboard</h1>
@@ -656,6 +663,7 @@ const DashboardTally = () => {
                     </Button>
                 </div>
             </div>
+            </div>
             {dateRange === 'custom' && (
                 <div className="flex items-center gap-2">
                     <input
@@ -685,80 +693,20 @@ const DashboardTally = () => {
                 </div>
             )}
 
-            {/* Apple style hero (Dec 26, owner picked): rings for today's real shares, the sales figure, then what needs you. */}
-            {hasFigures && (() => {
-                const sold = Number(stats.netSalesToday || stats.salesToday || 0)
-                const collectedPct = sold > 0 ? Number(stats.cashCollectionsTotal || 0) / sold : 0
-                const marginPct = showProfit && sold > 0 ? Number(stats.profitToday || 0) / sold : null
-                const rings = [
-                    { label: 'Sales', pct: sold > 0 ? 1 : 0, color: '#34C759' },
-                    { label: 'Collected', pct: collectedPct, color: '#007AFF' },
-                    ...(marginPct != null ? [{ label: 'Margin', pct: Math.max(0, marginPct), color: '#5856D6' }] : []),
-                ]
-                const pctText = (v) => `${Math.round(v * 100)}%`
-                return (
-                    <section aria-label="Today at a glance" className={`${surfaceClass} grid gap-4 p-4 sm:p-6 lg:grid-cols-[1fr_minmax(260px,340px)] lg:items-center lg:gap-8`}>
-                        <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 sm:gap-x-6 lg:gap-x-8">
-                            {canShow('netSalesToday') && <TodayRings rings={rings} />}
-                            <div className="min-w-0">
-                                <p className="flex items-center gap-1.5 text-[15px] font-semibold text-[#248A3D]"><ShoppingCart className="h-[18px] w-[18px]" strokeWidth={2.2} aria-hidden />{dateRange === 'today' ? 'Sold today' : 'Sold this period'}</p>
-                                <p className="mt-1 text-[28px] font-bold leading-none tracking-[-0.03em] text-neutral-900 sm:text-[44px]"><Money value={sold} /></p>
-                            </div>
-                                <dl className="col-span-2 grid grid-cols-3 gap-x-4 lg:col-span-1 lg:col-start-2 lg:flex lg:gap-x-8">
-                                    <div><dt className="text-[13px] font-semibold text-[#007AFF]">Collected</dt><dd className="text-[20px] font-bold tabular-nums leading-tight sm:text-[24px]">{pctText(collectedPct)}</dd><dd className="text-[12px] text-neutral-500">of sales</dd></div>
-                                    {marginPct != null && <div><dt className="text-[13px] font-semibold text-[#5856D6]">Margin</dt><dd className={`text-[20px] font-bold tabular-nums leading-tight sm:text-[24px] ${marginPct < 0 ? 'text-error-fg' : ''}`}>{pctText(marginPct)}</dd><dd className="text-[12px] text-neutral-500">profit on sales</dd></div>}
-                                    {canShow('pendingAmount') !== false && <div><dt className="text-[13px] font-semibold text-[#C93400]">Unpaid</dt><dd className="text-[20px] font-bold tabular-nums leading-tight sm:text-[24px]">{stats.pendingBills}</dd><dd className="text-[12px] text-neutral-500">{stats.pendingBills === 1 ? 'bill' : 'bills'}</dd></div>}
-                                </dl>
-                        </div>
-                        <div className="min-w-0 border-t border-black/[0.06] pt-3 lg:border-l lg:border-t-0 lg:pl-6 lg:pt-0">
-                            <p className="mb-1.5 text-[13px] font-semibold text-neutral-500">
-                                {attention.length === 0 ? 'All clear' : `${attention.length} ${attention.length === 1 ? 'thing needs' : 'things need'} you`}
-                            </p>
-                            {attention.length === 0 ? (
-                                <p className="flex items-center gap-2 py-1.5 text-[14px] text-neutral-600"><CheckCircle className="h-4 w-4 text-[#34C759]" aria-hidden />Nothing overdue, unpaid or low on stock.</p>
-                            ) : (
-                                <ul className="divide-y divide-black/[0.06] sm:grid sm:grid-cols-2 sm:gap-3 sm:divide-y-0 lg:block lg:divide-y lg:divide-black/[0.06] lg:gap-0">
-                                    {attention.map((x) => {
-                                        const color = x.tone === 'danger' ? '#FF3B30' : x.key === 'stock' ? '#FFCC00' : '#FF9500'
-                                        const Inner = (
-                                            <>
-                                                <span className="hb-navtile !h-7 !w-7 !rounded-[8px]" style={{ '--c': color }} aria-hidden>
-                                                    {x.key === 'stock' ? <Package className="h-4 w-4" strokeWidth={2.3} /> : <AlertTriangle className="h-4 w-4" strokeWidth={2.3} />}
-                                                </span>
-                                                <span className="min-w-0 flex-1">
-                                                    <span className="block truncate text-[15px] font-medium text-neutral-900">{x.label}</span>
-                                                    <span className="block truncate text-[13px] text-neutral-500">{[[x.count, x.unit].filter((v) => v != null && v !== '').join(' '), x.amount].filter(Boolean).join(' · ')}</span>
-                                                </span>
-                                                {x.onClick && <ChevronRight className="h-4 w-4 shrink-0 text-neutral-300" strokeWidth={2.4} aria-hidden />}
-                                            </>
-                                        )
-                                        return (
-                                            <li key={x.key}>
-                                                {x.onClick ? (
-                                                    <button type="button" onClick={x.onClick} title={x.action} className={`flex w-full items-center gap-3 py-2 text-left ${focusClass}`}>{Inner}</button>
-                                                ) : (
-                                                    <div className="flex items-center gap-3 py-2">{Inner}</div>
-                                                )}
-                                            </li>
-                                        )
-                                    })}
-                                </ul>
-                            )}
-                        </div>
-                    </section>
-                )
-            })()}
+            {showGetStarted && <SetupGuideCard status={setupStatus} onDismiss={handleDismissGetStarted} />}
 
-            {(hasFigures || showSkeleton) && <h2 className="px-1 pt-1 text-[22px] font-bold tracking-[-0.02em] text-neutral-900">{dateRange === 'today' ? 'Today' : 'This period'}</h2>}
             {(hasFigures || showSkeleton) && (
-            <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5" aria-label="KPI summary">
+            <section className="grid grid-cols-2 overflow-hidden rounded-2xl bg-white shadow-card sm:grid-cols-3 xl:grid-cols-6" aria-label="KPI summary">
                 {canShow('netSalesToday') && (
                     <MetricCard
                         label={dateRange === 'today' ? 'Sales Today' : 'Period Sales'}
                         value={stats.netSalesToday || stats.salesToday}
-                        helper={`Gross ${formatCurrency(stats.salesToday)} · Returns ${formatCurrency(stats.returnsToday)} (${stats.returnsCountToday})`}
+                        status={earlier && compare(sold, earlier.sales, earlier.label)}
+                        facts={bills
+                            ? [['Bills', bills.count], stats.returnsToday > 0 ? ['Returns', formatCurrency(stats.returnsToday)] : ['Average', formatCurrency(bills.average)]]
+                            : [['Gross', formatCurrency(stats.salesToday)], ['Returns', formatCurrency(stats.returnsToday)]]}
+                        color="#34C759"
                         icon={ShoppingCart}
-                        accent="success"
                         valueClass="text-neutral-900"
                         loading={showSkeleton}
                         onClick={canOpenSalesLedger ? () => navigate('/sales-ledger') : undefined}
@@ -768,9 +716,13 @@ const DashboardTally = () => {
                     <MetricCard
                         label={dateRange === 'today' ? 'Expenses Today' : 'Period Expenses'}
                         value={stats.expensesToday}
-                        helper="Branch & company"
+                        status={stats.expensesToday > 0 ? earlier && compare(stats.expensesToday, earlier.expenses, earlier.label, 'down') : { tone: 'neutral', text: 'None recorded' }}
+                        facts={[
+                            ...(earlier ? [[earlier.title, formatCurrency(earlier.expenses)]] : []),
+                            ['Of sales', share(stats.expensesToday, sold)],
+                        ]}
+                        color="#FF2D55"
                         icon={Wallet}
-                        accent="error"
                         valueClass="text-neutral-900"
                         loading={showSkeleton}
                         onClick={canOpenExpenses ? () => navigate('/expenses') : undefined}
@@ -780,9 +732,13 @@ const DashboardTally = () => {
                     <MetricCard
                         label={dateRange === 'today' ? 'Profit Today' : 'Period Profit'}
                         value={stats.profitToday}
-                        helper="View Breakdown"
+                        status={stats.profitToday < 0 ? { tone: 'bad', text: 'Loss' } : earlier && compare(stats.profitToday, earlier.profit, earlier.label)}
+                        facts={[
+                            ['Margin', share(stats.profitToday, sold)],
+                            ...(earlier ? [[earlier.title, formatCurrency(earlier.profit)]] : []),
+                        ]}
+                        color="#5856D6"
                         icon={TrendingUp}
-                        accent="primary"
                         className="cursor-pointer"
                         valueClass={stats.profitToday < 0 ? 'text-error-fg' : ''}
                         tooltip={profitNote}
@@ -794,9 +750,13 @@ const DashboardTally = () => {
                     <MetricCard
                         label={dateRange === 'today' ? 'Purchase Today' : 'Period Purchases'}
                         value={stats.purchasesToday}
-                        helper="Supplier stock-in"
+                        status={stats.purchasesToday > 0 ? earlier && compare(stats.purchasesToday, earlier.purchases, earlier.label, null) : { tone: 'neutral', text: 'No stock bought' }}
+                        facts={[
+                            ...(earlier ? [[earlier.title, formatCurrency(earlier.purchases)]] : []),
+                            ['Of sales', share(stats.purchasesToday, sold)],
+                        ]}
+                        color="#30B0C7"
                         icon={Truck}
-                        accent="warning"
                         valueClass="text-neutral-900"
                         loading={showSkeleton}
                         onClick={canOpenPurchases ? () => navigate('/purchases') : undefined}
@@ -806,9 +766,15 @@ const DashboardTally = () => {
                     <MetricCard
                         label="Pending Amount"
                         value={stats.pendingBillsAmount}
-                        helper={`${stats.pendingBills} ${stats.pendingBills === 1 ? 'bill' : 'bills'}${stats.overdueAmountTotal > 0 ? ` · Overdue ${formatCurrency(stats.overdueAmountTotal)}` : ''}`}
+                        status={stats.overdueAmountTotal > 0
+                            ? { tone: 'bad', text: `${stats.overdueCustomersCount} ${stats.overdueCustomersCount === 1 ? 'customer' : 'customers'} overdue` }
+                            : stats.pendingBills > 0 ? { tone: 'warn', text: 'Waiting for payment' } : { tone: 'good', text: 'All paid' }}
+                        facts={[
+                            ['Bills, any date', stats.pendingBills],
+                            ['Over 30 days', formatCurrency(stats.overdueAmountTotal)],
+                        ]}
+                        color="#FF9500"
                         icon={DollarSign}
-                        accent="amber"
                         valueClass="text-neutral-900"
                         loading={showSkeleton}
                         onClick={canOpenReports ? () => navigate('/reports?tab=outstanding') : undefined}
@@ -818,15 +784,65 @@ const DashboardTally = () => {
                     <MetricCard
                         label={dateRange === 'today' ? 'Received Today' : 'Period Received'}
                         value={stats.cashCollectionsTotal}
-                        helper={stats.creditInvoicedTotal > 0 ? `Credit ${formatCurrency(stats.creditInvoicedTotal)}` : 'Cash & collections'}
+                        status={earlier && compare(stats.cashCollectionsTotal, earlier.received, earlier.label)}
+                        facts={[
+                            ['On credit', formatCurrency(stats.creditInvoicedTotal)],
+                            ['Of sales', share(stats.cashCollectionsTotal, sold)],
+                        ]}
+                        color="#007AFF"
                         icon={Banknote}
-                        accent="emerald"
                         valueClass="text-neutral-900"
                         loading={showSkeleton}
                         onClick={canReceivePayment ? () => navigate('/payments') : undefined}
                     />
                 )}
             </section>
+            )}
+
+            {hasFigures && (
+                <section aria-label="Today at a glance" className={`${surfaceClass} px-4 py-2.5 sm:px-5`}>
+                    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                        <h2 className="text-[13px] font-semibold text-neutral-500">{attention.length === 0 ? 'All clear' : `${attention.length} ${attention.length === 1 ? 'thing needs' : 'things need'} you`}</h2>
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-neutral-600">
+                            {isAdminOrOwner(user) && !dayRow && <DailyCloseStatusCard view={dailyCloseView} compact />}
+                            {isOwner(user) && stats.netVatPayablePeriod !== 0 && (
+                                <button type="button" onClick={() => navigate('/vat-return')} className={`min-h-[32px] font-semibold text-primary-700 ${focusClass}`}>
+                                    VAT estimate <span className="tabular-nums">{formatCurrency(stats.netVatPayablePeriod)}</span> ›
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                        {attention.length === 0 ? (
+                            <p className="flex items-center gap-2 py-1.5 text-[14px] text-neutral-600"><CheckCircle className="h-4 w-4 text-[#34C759]" aria-hidden />Nothing overdue, unpaid or low on stock.</p>
+                        ) : (
+                            <ul className="grid sm:grid-cols-2 sm:gap-x-6 lg:grid-cols-3">
+                                {attention.map((x) => {
+                                    const color = x.tone === 'danger' ? '#FF3B30' : x.key === 'stock' ? '#FFCC00' : '#FF9500'
+                                    const Inner = (
+                                        <>
+                                            <span className="hb-navtile !h-7 !w-7 !rounded-[8px]" style={{ '--c': color }} aria-hidden>
+                                                {x.key === 'stock' ? <Package className="h-4 w-4" strokeWidth={2.3} /> : x.key === 'dayclose' ? <CalendarCheck className="h-4 w-4" strokeWidth={2.3} /> : <AlertTriangle className="h-4 w-4" strokeWidth={2.3} />}
+                                            </span>
+                                            <span className="min-w-0 flex-1">
+                                                <span className="block truncate text-[15px] font-medium text-neutral-900">{x.label}</span>
+                                                <span className="block truncate text-[13px] text-neutral-500">{[[x.count, x.unit].filter((v) => v != null && v !== '').join(' '), x.amount, x.detail].filter(Boolean).join(' · ')}</span>
+                                            </span>
+                                            {x.onClick && <span className="shrink-0 whitespace-nowrap rounded-full bg-primary-50 px-3.5 py-2 text-[13px] font-semibold text-primary-700">{x.button}</span>}
+                                        </>
+                                    )
+                                    return (
+                                        <li key={x.key}>
+                                            {x.onClick ? (
+                                                <button type="button" onClick={x.onClick} title={x.action} className={`flex w-full items-center gap-3 py-2 text-left ${focusClass}`}>{Inner}</button>
+                                            ) : (
+                                                <div className="flex items-center gap-3 py-2">{Inner}</div>
+                                            )}
+                                        </li>
+                                    )
+                                })}
+                            </ul>
+                        )}
+                </section>
             )}
 
             {/* Clarity: sales bar chart and bill status for the week, month or year (client asked for the missing sales chart). */}
@@ -840,7 +856,7 @@ const DashboardTally = () => {
 
             {/* Quick Actions — StarPlus 4-card action strip */}
             {canShow('quickActions') && (
-            <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5" aria-label="Quick actions">
+            <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:hidden" aria-label="Quick actions">
                 {canOpenPos && (
                     <button
                         type="button"
@@ -853,7 +869,7 @@ const DashboardTally = () => {
                                 <ShoppingCart className="h-5 w-5" strokeWidth={2.1} />
                             </span>
                             <div className="min-w-0">
-                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 truncate">New Invoice</p>
+                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 sm:truncate">New Invoice</p>
                                 <p className="mt-0.5 text-[13px] text-neutral-600">POS checkout</p>
                             </div>
                         </div>
@@ -872,7 +888,7 @@ const DashboardTally = () => {
                                 <Truck className="h-5 w-5" strokeWidth={2.1} />
                             </span>
                             <div className="min-w-0">
-                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 truncate">New Purchase</p>
+                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 sm:truncate">New purchase</p>
                                 <p className="mt-0.5 text-[13px] text-neutral-600">Supplier bill</p>
                             </div>
                         </div>
@@ -891,7 +907,7 @@ const DashboardTally = () => {
                                 <BookOpen className="h-5 w-5" strokeWidth={2.1} />
                             </span>
                             <div className="min-w-0">
-                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 truncate">Customer Ledger</p>
+                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 sm:truncate">Customer Ledger</p>
                                 <p className="mt-0.5 text-[13px] text-neutral-600">Accounts & bills</p>
                             </div>
                         </div>
@@ -910,7 +926,7 @@ const DashboardTally = () => {
                                 <Database className="h-5 w-5" strokeWidth={2.1} />
                             </span>
                             <div className="min-w-0">
-                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 truncate">Backup Now</p>
+                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 sm:truncate">Backup Now</p>
                                 <p className="mt-0.5 text-[13px] text-neutral-600">Save snapshot</p>
                             </div>
                         </div>
@@ -927,141 +943,13 @@ const DashboardTally = () => {
                                 <Banknote className="h-5 w-5" strokeWidth={2.1} />
                             </span>
                             <div className="min-w-0">
-                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 truncate">Receive Payment</p>
+                                <p className="text-[15px] font-semibold leading-tight text-neutral-900 sm:truncate">Receive Payment</p>
                                 <p className="mt-0.5 text-[13px] text-neutral-600">Record receipt</p>
                             </div>
                         </div>
                     </button>
                 ) : null}
             </section>
-            )}
-
-            {/* Operational & Status Cards — StarPlus 4-card register & alert strip */}
-            {hasFigures && (
-            <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5" aria-label="Operational status">
-                <div
-                    onClick={canOpenSalesLedger ? () => navigate('/sales-ledger') : undefined}
-                    className={`${surfaceClass} flex min-h-[64px] items-center justify-between gap-2 p-3 sm:p-4 ${canOpenSalesLedger ? 'cursor-pointer transition-shadow hover:shadow-md' : ''}`}
-                >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                        <span className={tileClass} style={softTint('#34C759')} aria-hidden>
-                            <FileText className="h-5 w-5" strokeWidth={2.1} />
-                        </span>
-                        <div className="min-w-0">
-                            <p className="text-[13px] font-medium text-neutral-600">Sales Ledger</p>
-                            <p className="truncate text-[15px] font-semibold leading-tight text-neutral-900">Open register</p>
-                        </div>
-                    </div>
-                    <ChevronRight className="h-[18px] w-[18px] shrink-0 text-neutral-400" strokeWidth={2.2} aria-hidden />
-                </div>
-
-                <div
-                    onClick={canOpenExpenses ? () => navigate('/expenses') : undefined}
-                    className={`${surfaceClass} flex min-h-[64px] items-center justify-between gap-2 p-3 sm:p-4 ${canOpenExpenses ? 'cursor-pointer transition-shadow hover:shadow-md' : ''}`}
-                >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                        <span className={tileClass} style={softTint('#FF2D55')} aria-hidden>
-                            <Wallet className="h-5 w-5" strokeWidth={2.1} />
-                        </span>
-                        <div className="min-w-0">
-                            <p className="text-[13px] font-medium text-neutral-600">Expenses</p>
-                            <p className="truncate text-[15px] font-semibold leading-tight text-neutral-900">Spending</p>
-                        </div>
-                    </div>
-                    <ChevronRight className="h-[18px] w-[18px] shrink-0 text-neutral-400" strokeWidth={2.2} aria-hidden />
-                </div>
-
-                <div
-                    onClick={canOpenReports ? () => navigate('/pending-bills') : undefined}
-                    className={`${surfaceClass} flex min-h-[64px] cursor-pointer items-center justify-between gap-2 p-3 transition-shadow hover:shadow-md sm:p-4`}
-                >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                        <span className={tileClass} style={softTint((stats.pendingBills > 0 ? '#FF3B30' : '#34C759'))} aria-hidden>
-                            {stats.pendingBills > 0 ? <AlertTriangle className="h-5 w-5" strokeWidth={2.1} /> : <CheckCircle className="h-5 w-5" strokeWidth={2.1} />}
-                        </span>
-                        <div className="min-w-0">
-                            <p className="text-[13px] font-medium text-neutral-600">Unpaid Bills</p>
-                            <p className="truncate text-[15px] font-bold tabular-nums text-neutral-900">
-                                {stats.pendingBills} <span className="text-[13px] font-normal text-neutral-600">({formatCurrency(stats.pendingBillsAmount)})</span>
-                            </p>
-                        </div>
-                    </div>
-                    <ChevronRight className="h-[18px] w-[18px] shrink-0 text-neutral-400" strokeWidth={2.2} aria-hidden />
-                </div>
-
-                <div
-                    onClick={canOpenProducts ? () => navigate('/products?tab=lowStock') : undefined}
-                    className={`${surfaceClass} flex min-h-[64px] cursor-pointer items-center justify-between gap-2 p-3 transition-shadow hover:shadow-md sm:p-4`}
-                >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                        <span className={tileClass} style={softTint((stats.lowStockCount > 0 ? '#FFCC00' : '#34C759'))} aria-hidden>
-                            {stats.lowStockCount > 0 ? <Package className="h-5 w-5" strokeWidth={2.1} /> : <CheckCircle className="h-5 w-5" strokeWidth={2.1} />}
-                        </span>
-                        <div className="min-w-0">
-                            <p className="text-[13px] font-medium text-neutral-600">Low Stock</p>
-                            <p className="truncate text-[15px] font-bold tabular-nums text-neutral-900">
-                                {stats.lowStockCount} <span className="text-[13px] font-normal text-neutral-600">{stats.lowStockCount === 1 ? 'item' : 'items'}</span>
-                            </p>
-                        </div>
-                    </div>
-                    <ChevronRight className="h-[18px] w-[18px] shrink-0 text-neutral-400" strokeWidth={2.2} aria-hidden />
-                </div>
-            </section>
-            )}
-
-            {/* Compact Secondary Status Strip: Daily Close & VAT */}
-            {(isAdminOrOwner(user) || (isOwner(user) && stats.netVatPayablePeriod !== 0)) && (
-                <div className={`${surfaceClass} flex flex-wrap items-center justify-between gap-2.5 px-4 py-3 text-sm`}>
-                    <div className="flex items-center gap-2 min-w-0">
-                        {isAdminOrOwner(user) && <DailyCloseStatusCard branchId={selectedBranchId} compact />}
-                    </div>
-                    {isOwner(user) && stats.netVatPayablePeriod !== 0 && (
-                        <div className="inline-flex items-center gap-2 shrink-0">
-                            <span>VAT estimate: <strong className="tabular-nums font-semibold">{formatCurrency(stats.netVatPayablePeriod)}</strong></span>
-                            <button
-                                type="button"
-                                onClick={() => navigate('/vat-return')}
-                                className="inline-flex min-h-[36px] items-center rounded-full bg-primary-50 px-3.5 font-semibold text-primary-700 hover:bg-primary-100"
-                            >
-                                Open VAT return
-                            </button>
-                        </div>
-                    )}
-                </div>
-            )}
-
-            {showGetStarted && (
-                <div className={`${surfaceClass} relative p-4 sm:p-5`}>
-                    <button
-                        type="button"
-                        onClick={handleDismissGetStarted}
-                        className={`absolute right-2 top-2 rounded-md p-2 text-[var(--text-tertiary)] hover:bg-[var(--bg-raised)] ${focusClass}`}
-                        aria-label="Dismiss"
-                    >
-                        <X className="h-4 w-4" aria-hidden />
-                    </button>
-                    <h2 className="pr-8 text-sm font-semibold text-[var(--text-primary)]">Get started</h2>
-                    <p className="mb-3 mt-1 text-xs text-[var(--text-secondary)]">
-                        Complete these steps, or open{' '}
-                        <button type="button" className="underline" onClick={() => navigate('/help')}>Help</button>
-                        {' '}for the full workflow.
-                    </p>
-                    <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm">
-                        {setupSteps.map((step) => (
-                            <button
-                                key={step.label}
-                                type="button"
-                                onClick={() => navigate(step.path)}
-                                className={`inline-flex min-h-[44px] items-center gap-1.5 text-[var(--text-primary)] hover:underline ${focusClass}`}
-                            >
-                                {step.done
-                                    ? <CheckCircle className="h-4 w-4 shrink-0 text-[var(--success)]" aria-hidden />
-                                    : <span className="h-4 w-4 shrink-0 rounded-full border-2 border-[var(--border)]" aria-hidden />}
-                                {step.label}
-                            </button>
-                        ))}
-                    </div>
-                </div>
             )}
 
             {(topCustomers.length > 0 || topProducts.length > 0) && (

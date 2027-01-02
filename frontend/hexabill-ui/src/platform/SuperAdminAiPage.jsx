@@ -3,6 +3,8 @@ import { RefreshCw, ArrowUp, ArrowDown, X, Plus, Play, Save, RotateCcw, Search }
 import toast from 'react-hot-toast'
 import { superAdminAPI } from '../services/index'
 import { LoadingCard } from '../components/Loading'
+import LoadingSkeleton from '../components/ui/LoadingSkeleton'
+import EmptyState from '../components/ui/EmptyState'
 
 const apiMessage = (err, fallback) => err?.response?.data?.message || err?.message || fallback
 
@@ -220,7 +222,7 @@ const SuperAdminAiPage = () => {
                 <input aria-label="Filter free models" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filter free models" className="flex-1 rounded border border-neutral-300 px-2 py-1 text-sm" />
                 <button type="button" onClick={() => setCatalogFor(null)} className="text-xs text-neutral-500">Close</button>
               </div>
-              {catalogLoading ? <p className="text-xs text-neutral-500">Loading the current free models…</p> : (
+              {catalogLoading ? <LoadingSkeleton variant="line" count={3} label="Loading the current free models" /> : (
                 <ul className="max-h-60 space-y-1 overflow-auto">
                   {filteredCatalog.map((m) => (
                     <li key={m.id} className="flex items-center justify-between gap-2 text-sm">
@@ -256,7 +258,7 @@ const SuperAdminAiPage = () => {
 
       <section className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
         <h2 className="mb-3 text-sm font-semibold text-neutral-900">Usage (last 7 days, counts only)</h2>
-        {!usage || usage.perTenant.length === 0 ? <p className="text-sm text-neutral-500">No AI use yet.</p> : (
+        {!usage || usage.perTenant.length === 0 ? <EmptyState compact title="No AI use yet." /> : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead><tr className="border-b text-xs text-neutral-500"><th className="py-1 pr-3">Company</th><th className="pr-3">Calls today</th><th className="pr-3">Tokens today</th><th className="pr-3">Calls 7d</th><th>Tokens 7d</th></tr></thead>

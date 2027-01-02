@@ -7,6 +7,7 @@ import fs from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { test, expect } from '@playwright/test'
 import { signIn, feOrigin } from './session.js'
+import { VOICE_UI } from '../src/features/assistant/voice.js'
 
 const SLUG = process.env.HEXABILL_E2E_SLUG || 'gulfharvest'
 const EVIDENCE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../docs/uiux/evidence/2026-11-08')
@@ -301,6 +302,7 @@ test('E04 payment card hands off to Payments and never posts money itself', asyn
 })
 
 test('E05 voice mode: consent, then every state from the scripted mock session, then Switch to text keeps the prepared card', async ({ page }, info) => {
+  test.skip(!VOICE_UI, 'spoken input is switched off (VOICE_UI in voice.js)')
   await mockAssistant(page)
   await boot(page, { storage: { 'hexabill.assistant.voice': 'mock' } })
   const dialog = await openAgent(page)

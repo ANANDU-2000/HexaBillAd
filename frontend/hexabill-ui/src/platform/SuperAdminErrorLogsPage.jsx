@@ -3,6 +3,7 @@ import { RefreshCw, AlertCircle, FileText, CheckCircle } from 'lucide-react'
 import { superAdminAPI } from '../services/index'
 import { LoadingCard } from '../components/Loading'
 import toast from 'react-hot-toast'
+import EmptyState from '../components/ui/EmptyState'
 
 const SuperAdminErrorLogsPage = () => {
   const [loading, setLoading] = useState(true)
@@ -102,7 +103,7 @@ const SuperAdminErrorLogsPage = () => {
 
       <div className="bg-white rounded-2xl shadow-card overflow-hidden">
         <ul className="divide-y divide-black/[0.06] md:hidden" aria-label="Error logs">
-          {logs.length === 0 && !error && <li className="px-4 py-10 text-center text-[14px] text-neutral-500">No error logs in the last batch</li>}
+          {logs.length === 0 && !error && <li><EmptyState compact title="No error logs in the last batch" /></li>}
           {logs.map((log) => (
             <li key={log.id} className="px-4 py-3">
               <div className="flex items-center justify-between gap-2">
@@ -137,9 +138,8 @@ const SuperAdminErrorLogsPage = () => {
             <tbody className="divide-y divide-neutral-200">
               {logs.length === 0 && !error && (
                 <tr>
-                  <td colSpan={9} className="px-4 py-12 text-center text-neutral-500">
-                    <FileText className="h-12 w-12 mx-auto text-slate-500 mb-2" />
-                    <p>No error logs in the last batch</p>
+                  <td colSpan={9} className="px-4">
+                    <EmptyState compact icon={FileText} title="No error logs in the last batch" />
                   </td>
                 </tr>
               )}

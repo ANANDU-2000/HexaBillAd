@@ -116,7 +116,7 @@ const HelpPage = () => {
       <div className="flex flex-col lg:flex-row gap-6 lg:gap-8">
         {/* Sidebar — sticky on desktop */}
         <aside className="hidden flex-shrink-0 lg:block lg:w-56">
-          <nav className="rounded-2xl bg-white p-4 shadow-card lg:sticky lg:top-4">
+          <nav className="rounded-2xl bg-white p-4 shadow-card lg:sticky lg:top-[calc(var(--hb-top)+1rem)]">
             <h2 className="text-sm font-semibold text-neutral-500 mb-3">On this page</h2>
             <ul className="space-y-1">
               {helpSections.map(({ id, label }) => (
@@ -137,14 +137,13 @@ const HelpPage = () => {
         {/* Main content */}
         <div className="flex-1 min-w-0 space-y-6">
         {/* Header */}
-        <div className="rounded-2xl bg-white p-5 shadow-card sm:p-6">
-          <div className="flex items-center space-x-3 mb-4">
-            <div>
-              <h1 data-keep-size className="text-[22px] font-bold leading-7 tracking-[-0.02em] text-text-primary md:text-[28px] md:leading-[34px]">Help and support</h1>
-              <p className="mt-0.5 text-[15px] text-neutral-500">Find answers and get help with {companyName}</p>
-            </div>
+        <div data-page-header>
+          <div className="min-w-0">
+            <h1 data-keep-size className="text-[22px] font-bold leading-7 tracking-[-0.02em] text-text-primary md:text-[28px] md:leading-[34px]">Help & Support</h1>
+            <p className="mt-0.5 text-[15px] text-neutral-500">Find answers and get help with {companyName}</p>
           </div>
-
+        </div>
+        <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
           {/* Search */}
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-slate-500" />

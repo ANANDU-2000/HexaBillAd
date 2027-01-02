@@ -14,7 +14,9 @@
 
   html,
   body {
+    /* clip does not make body a scroll box, so sticky bars work; hidden is the old-Safari fallback. */
     overflow-x: hidden;
+    overflow-x: clip;
     max-width: 100vw;
   }
 
@@ -112,6 +114,46 @@
   *:focus-visible {
     outline: none;
     @apply ring-2 ring-primary-500 ring-offset-2;
+  }
+}
+
+/* List pages: the page's own title row shares one line with the account buttons (Layout sets
+   data-merged-bar). A screen with no title row, such as an entry form, keeps the usual gap instead. */
+@media screen and (min-width: 768px) {
+  #main-content[data-merged-bar='list'] [data-page-header] {
+    order: -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    min-height: 44px;
+    padding-right: calc(var(--hb-actions-w, 0px) + 12px);
+  }
+  #main-content[data-merged-bar='list'] [data-page-header] > div:first-child {
+    display: flex;
+    flex: 1 1 11rem;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 10px;
+    min-width: 0;
+  }
+  #main-content[data-merged-bar='list'] [data-page-header] h1 {
+    font-size: 24px;
+    line-height: 32px;
+  }
+  #main-content[data-merged-bar='list'] [data-page-header] p {
+    margin-top: 0;
+    font-size: 13px;
+  }
+  #main-content[data-merged-bar='list']:not(:has([data-page-header])) {
+    padding-top: 3.5rem;
+  }
+  /* With no title row (an open customer, an entry form) the bar names the page, as it did before. */
+  body:has(#main-content[data-merged-bar='list']):not(:has(#main-content [data-page-header])) [data-shell-crumb] {
+    visibility: visible;
+  }
+  /* Jumping to a form or a row must stop below the bar, not under it. */
+  html:has(#main-content[data-merged-bar]) {
+    scroll-padding-top: 3.5rem;
   }
 }
 
@@ -272,7 +314,9 @@
 
   /* Skeleton block: neutral pulse. Wrap groups in role="status" with an sr-only label. */
   .skeleton {
-    @apply animate-pulse rounded bg-neutral-200;
+    @apply rounded;
+    background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%);
+    background-size: 200% 100%;
   }
 
   .kbd {
@@ -473,7 +517,7 @@ button, a, select, input, textarea, [role="button"], [role="tab"] {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hb-skeleton { animation: hb-shimmer 1.3s linear infinite; }
+  .hb-skeleton, .skeleton { animation: hb-shimmer 1.3s linear infinite; }
   @keyframes hb-shimmer { to { background-position: -200% 0; } }
   @keyframes hb-rise { from { opacity: 0; transform: translateY(8px); } }
   @keyframes hb-fade { from { opacity: 0; } }
@@ -483,6 +527,14 @@ button, a, select, input, textarea, [role="button"], [role="tab"] {
   @keyframes hb-banner-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes hb-route-bar { 0% { transform: scaleX(0); opacity: 1; } 70% { transform: scaleX(0.85); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
   .hb-rise { animation: hb-rise 0.3s var(--hb-ease) both; }
+  /* Empty-screen artwork and the wait panel arrive once. */
+  .hb-art { animation: hb-rise 0.45s var(--hb-ease) both; }
+  /* Saved-message tick draws itself. */
+  @keyframes hb-tick { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  .hb-tick path { stroke-dasharray: 1; animation: hb-tick 0.35s 0.12s var(--hb-ease) both; }
+  /* A row that was just added. */
+  @keyframes hb-row-new { from, 35% { background-color: #DCEBFD; } }
+  .hb-row-new, .hb-row-new > td { animation: hb-row-new 1.8s ease-out; }
   .hb-fade-in { animation: hb-fade 0.22s ease-out both; }
   .hb-stagger > * { animation: hb-rise 0.32s var(--hb-ease) both; }
   .hb-stagger > *:nth-child(2) { animation-delay: 0.05s; }
@@ -510,7 +562,7 @@ button, a, select, input, textarea, [role="button"], [role="tab"] {
 
 /* Toasts sit at the bottom so they never cover a page's header buttons; above the phone bottom nav. */
 .hb-toaster { bottom: 24px !important; z-index: 80 !important; }
-@media (max-width: 1023px) { .hb-toaster { bottom: calc(env(safe-area-inset-bottom, 0px) + 84px) !important; } }
+@media (max-width: 767px) { .hb-toaster { bottom: calc(env(safe-area-inset-bottom, 0px) + 84px) !important; } }
 
 /* Apple-style dialog & header focus: only show focus rings on keyboard navigation, never harsh mouse-click rings */
 [role="dialog"]:focus { outline: none; }
@@ -759,18 +811,28 @@ header button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(0 102 204
 }
 .hb-glass-side { background-color: #F7F7F9; }
 
-/* Sidebar icon tile: calm monochrome glyph by default (no rainbow fatigue), white on active blue pill. */
+/* Only the outer card lifts: a panel inside a card stays flat. */
+#main-content :is(.bg-white.shadow-card, .bg-white.rounded-2xl, .bg-white.rounded-xl) :is(div, section, article, form).bg-white { box-shadow: none !important; }
+
+/* Menu icon tile: white solid glyph on the area's colour (--c, navigation/navTiles.js). */
 .hb-navtile {
   display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-  width: 24px; height: 24px; border-radius: 7px; color: #636366;
-  background: transparent;
-  box-shadow: none;
+  width: 24px; height: 24px; border-radius: 7px; color: #fff;
+  background: var(--c, #8E8E93);
 }
-.hb-navtile-on { color: #fff; background: rgb(255 255 255 / 0.22); box-shadow: none; }
+/* One line weight for every outline icon inside pages. */
+.lucide { stroke-width: 1.75; }
 .hb-tile-lg { width: 30px; height: 30px; border-radius: 8px; }
 /* People avatar (Apple style): initials on the People colour. */
 .hb-avatar { color: #fff; background: linear-gradient(180deg, #C77DEB, #AF52DE); }
 /* iOS zooms into fields under 16px, so touch screens keep 16px text in fields. */
+/* Landscape tablets and touch laptops: period pills, sub-tabs, sort headings and table fields get a finger-sized height. */
+@media (pointer: coarse) and (min-width: 640px) {
+  #main-content:not([data-route='pos']) :is([role='group'], [role='tablist'], [role='radiogroup']) > button { min-height: 40px; }
+  #main-content:not([data-route='pos']) th button { min-height: 36px; }
+  #main-content:not([data-route='pos']) td :is(input:not([type=checkbox]):not([type=radio]), select, textarea) { min-height: 36px; }
+}
+
 @media (pointer: coarse), (max-width: 639px) {
   :is(#main-content:not([data-route='pos']), [role='dialog']) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]), select, textarea):not(td *):not(.hb-seg *):not([data-keep-field]) { font-size: 16px; }
 }
@@ -785,3 +847,56 @@ header button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(0 102 204
 #main-content:is([data-route='pos'], [data-route='dashboard']) .bg-success { background-color: #28A745; }
 #main-content:is([data-route='pos'], [data-route='dashboard']) .text-success { color: #28A745; }
 #main-content:is([data-route='pos'], [data-route='dashboard']) .border-success { border-color: #28A745; }
+
+/* ===== Page scroll: the document scrolls, the top bar stays, toolbars and table headings stick under it. ===== */
+:root { --hb-top: calc(env(safe-area-inset-top, 0px) + 52px); }
+@media (min-width: 768px) { :root { --hb-top: 56px; } }
+.hb-stick { position: sticky; top: calc(var(--hb-top) + var(--hb-imp, 0px)); z-index: 25; background: #fff; }
+.hb-stick-th { top: calc(var(--hb-top) + var(--hb-imp, 0px) + var(--hb-toolbar-h, 0px)); }
+/* A very short screen (phone on its side) keeps the room for rows. */
+@media (max-height: 560px) { .hb-stick { position: static; } }
+
+/* ===== Dark mode: the parts that use their own colours (Tailwind classes are handled in tailwind.dark.cjs). ===== */
+@media screen {
+  html.dark body, html.dark .hb-clarity-bg { background-color: #0E0F12; background-image: none; color: #F3F4F6; }
+  html.dark .hb-frost { background-color: rgb(14 15 18 / 0.82); }
+  html.dark .hb-frost-side, html.dark .hb-glass-side { background-color: #17191E; }
+  html.dark .hb-glass-side [aria-current='page'], html.dark .hb-glass-side [aria-current='page'] :not(.hb-navtile, .hb-navtile *) { background-color: #F3F4F6; color: #0E0F12; }
+  html.dark .hb-seg-on, html.dark .hb-stick { background-color: #2A2E36; }
+  html.dark .hb-skeleton { background-image: linear-gradient(90deg, #22252C 25%, #2A2E36 50%, #22252C 75%); }
+  html.dark .auth-entry { background-color: #0E0F12; }
+
+  html.dark #main-content:not([data-route='pos']) h1:not([data-keep-size]) { color: #F3F4F6; }
+  html.dark #main-content .bg-white:not([data-keep-white]):not([data-keep-white] *):not(.bg-white\/20) { background-color: #17191E !important; }
+  html.dark #main-content:not([data-route='pos']) table:not([data-hb-table]) :is(thead, thead tr, thead th) { background-color: #17191E; }
+  html.dark #main-content:not([data-route='pos']) table:not([data-hb-table]) th { color: #9AA0AA; box-shadow: inset 0 -1px 0 #2A2E36; }
+  html.dark #main-content:not([data-route='pos']) table:not([data-hb-table]) td { box-shadow: inset 0 -1px 0 #24272E; }
+  html.dark #main-content:not([data-route='pos']) table:not([data-hb-table]) tbody tr:hover > td { background-color: rgb(255 255 255 / 0.04); }
+  html.dark :is(#main-content:not([data-route='pos']), [role='dialog']) :is(input, select, textarea):not(td *):not([data-keep-field]):focus { background-color: #22252C; border-color: #8BE04B; box-shadow: 0 0 0 3px rgb(139 224 75 / 0.22); }
+
+  /* Green buttons carry dark text. */
+  html.dark :is(.bg-primary-500, .bg-primary-600, .bg-primary-700, .btn-primary):not([data-keep-white] *),
+  html.dark :is(.bg-primary-500, .bg-primary-600, .bg-primary-700, .btn-primary):not([data-keep-white] *) .text-white { color: #0E0F12; }
+  html.dark #main-content:is([data-route='pos'], [data-route='dashboard']) .bg-primary-600 { background-color: #8BE04B; }
+  html.dark #main-content:is([data-route='pos'], [data-route='dashboard']) .text-primary-600 { color: #9BE863; }
+  html.dark #main-content:is([data-route='pos'], [data-route='dashboard']) .border-primary-600 { border-color: #8BE04B; }
+
+  /* Colours written as hex in a class. */
+  html.dark :is(.bg-\[\#F5F5F7\], .bg-\[\#f7f7f9\], .bg-\[\#F2F2F7\], .bg-\[\#F8FAFC\]):not([data-keep-white] *) { background-color: #101216; }
+  html.dark :is(.bg-\[\#FFFBF2\], .bg-\[\#FFF0DD\]):not([data-keep-white] *) { background-color: #2C2518; }
+  html.dark :is(.bg-\[\#FFF6F5\], .bg-\[\#FEF2F2\]):not([data-keep-white] *) { background-color: #2C1B1C; }
+  html.dark :is(.text-\[\#1D1D1F\], .text-\[\#0F172A\]):not([data-keep-white] *) { color: #F3F4F6; }
+  html.dark :is(.text-\[\#475569\], .text-\[\#6E6E73\]):not([data-keep-white] *) { color: #B4B9C2; }
+  html.dark :is(.text-\[\#964300\], .text-\[\#A05A00\], .text-\[\#8F4700\], .text-\[\#C93400\]):not([data-keep-white] *) { color: #FBBF24; }
+  html.dark :is(.text-\[\#D70015\], .text-\[\#B3140A\]):not([data-keep-white] *) { color: #FF7A72; }
+  html.dark :is(.text-\[\#248A3D\], .text-\[\#17692D\]):not([data-keep-white] *) { color: #5FD07A; }
+  html.dark .border-\[\#E5E7EB\]:not([data-keep-white] *) { border-color: #2A2E36; }
+  html.dark .bg-\[\#E3F6E8\] { background-color: #16301F; }
+  /* plain `border` with no colour class would otherwise stay bright grey */
+  :where(html.dark) *:where(:not([data-keep-white], [data-keep-white] *)), :where(html.dark) ::before, :where(html.dark) ::after { border-color: #2A2D34; }
+  html.dark .hb-empty-tile { background: color-mix(in srgb, currentColor 24%, #17191E) !important; filter: brightness(1.4); }
+  html.dark .hb-art { filter: brightness(0.85); }
+  html.dark :is(.bg-\[\#F5F5F7\]\/70, .bg-\[\#F7F7F8\]\/95):not([data-keep-white] *) { background-color: rgb(16 18 22 / 0.92); }
+  html.dark [class*='from-red-50'], html.dark [class*='from-green-50'], html.dark [class*='to-yellow-50'] { background-color: #1F2228; }
+  html.dark .bg-\[\#FFE9E7\] { background-color: #33191A; }
+}

@@ -55,5 +55,5 @@ export function getInvoicePaymentBadge(sale) {
     return { label: 'Partial', colorClass: 'bg-warning-bg text-warning-fg ring-1 ring-inset ring-warning-border' }
   }
   // Open invoices are routine: neutral, not danger red (reserve red for overdue/errors).
-  return { label: 'Pending', colorClass: 'bg-neutral-100 text-neutral-700 ring-1 ring-inset ring-neutral-200' }
+  return { label: 'Unpaid', colorClass: 'bg-neutral-100 text-neutral-700 ring-1 ring-inset ring-neutral-200' }
 }

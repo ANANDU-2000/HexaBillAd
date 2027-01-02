@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react'
-import { X, Printer, RefreshCw, AlertTriangle, ShieldCheck, ShoppingBag } from 'lucide-react'
+import { X, Printer, AlertTriangle, ShieldCheck, ShoppingBag } from 'lucide-react'
 import { legacyAPI } from '../services/index'
 import { formatCurrency } from '../utils/currency'
+import { LoadingCard } from './Loading'
 
 export default function LegacyPurchaseDetailModal({ purchaseId, isOpen, onClose }) {
   const [loading, setLoading] = useState(false)
@@ -83,10 +84,7 @@ export default function LegacyPurchaseDetailModal({ purchaseId, isOpen, onClose 
         {/* Modal Body */}
         <div className="overflow-y-auto p-5 sm:p-6 space-y-6 flex-1">
           {loading ? (
-            <div className="py-20 text-center">
-              <RefreshCw className="h-8 w-8 animate-spin mx-auto text-primary-600" />
-              <p className="mt-3 text-sm text-neutral-600">Loading historical purchase...</p>
-            </div>
+            <LoadingCard message="Loading historical purchase..." />
           ) : error ? (
             <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-center">
               <AlertTriangle className="h-6 w-6 text-rose-600 mx-auto" />

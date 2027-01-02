@@ -59,6 +59,8 @@ import { useConfirmDialog } from '../hooks/useConfirmDialog'
 import { TabNavigation, RowMenu } from '../components/ui'
 import ErrorState from '../components/ui/ErrorState'
 import { copyText } from '../utils/clipboard.js'
+import LoadingSkeleton from '../components/ui/LoadingSkeleton'
+import EmptyState from '../components/ui/EmptyState'
 
 const SuperAdminTenantDetailPage = () => {
   const { id } = useParams()
@@ -1018,7 +1020,7 @@ const SuperAdminTenantDetailPage = () => {
                 </table>
               </div>
               {((invoicesData.items || []).length === 0) && (
-                <p className="py-6 text-center text-neutral-500">No invoices for this company.</p>
+                <EmptyState compact title="No invoices for this company." />
               )}
               {invoicesData.totalPages > 1 && (
                 <div className="flex items-center justify-between mt-4 pt-4 border-t border-neutral-200">
@@ -1097,7 +1099,7 @@ const SuperAdminTenantDetailPage = () => {
               </table>
             </div>
           ) : (
-            <p className="py-6 text-center text-neutral-500">No subscription or payment history for this company.</p>
+            <EmptyState compact title="No subscription or payment history for this company." />
           )}
         </div>
       )}
@@ -1955,7 +1957,7 @@ const SuperAdminTenantDetailPage = () => {
           </div>
 
           {duplicatePreviewLoading && (
-            <p className="text-sm text-neutral-500">Loading preview…</p>
+            <LoadingSkeleton variant="line" count={3} label="Loading preview" />
           )}
           {!duplicatePreviewLoading && duplicatePreview && (
             <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 space-y-2">
@@ -2369,7 +2371,7 @@ const TenantFeaturesTab = ({ tenantId }) => {
   if (featuresLoading) {
     return (
       <div className="bg-white rounded-2xl shadow-card p-8">
-        <div className="text-center text-neutral-500">Loading features...</div>
+        <LoadingSkeleton variant="line" count={5} label="Loading features" />
       </div>
     )
   }

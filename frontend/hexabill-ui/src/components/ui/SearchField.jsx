@@ -15,7 +15,7 @@ export default function SearchField({ value, onChange, placeholder = 'Search', l
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-10 w-full rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] pl-9 pr-9 text-[15px] text-text-primary placeholder:text-neutral-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/60 max-xl:h-11 [&::-webkit-search-cancel-button]:hidden"
+        className={`h-10 w-full rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] pl-9 ${value ? 'pr-9' : 'pr-3'} text-[15px] text-text-primary placeholder:text-neutral-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary-500/60 max-xl:h-11 [&::-webkit-search-cancel-button]:hidden`}
         {...inputProps}
       />
       {value && (

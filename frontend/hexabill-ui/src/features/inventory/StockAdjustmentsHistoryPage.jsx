@@ -70,7 +70,7 @@ const StockAdjustmentsHistoryPage = () => {
     <div className="flex min-h-0 w-full max-w-full flex-1 flex-col">
       <ListPage
         fill
-        title="Stock adjustments"
+        title="Stock Adjustments"
         count={loading ? 'Loading…' : `${rows.length} manual correction${rows.length === 1 ? '' : 's'} from the product catalog`}
         actions={(
           <>

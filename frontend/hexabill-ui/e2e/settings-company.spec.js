@@ -56,7 +56,7 @@ test('VAT TRN: a value that is not 15 digits is refused next to the field and no
   await trn.fill('12345')
   let puts = 0
   page.on('request', (r) => { if (r.method() === 'PUT' && /\/api\/settings/.test(r.url())) puts += 1 })
-  await page.getByRole('button', { name: 'Save Settings', exact: true }).filter({ visible: true }).first().click()
+  await page.getByRole('button', { name: 'Save settings', exact: true }).filter({ visible: true }).first().click()
   await expect(page.getByText('VAT TRN must contain exactly 15 digits').filter({ visible: true }).first()).toBeVisible()
   expect(puts).toBe(0)
   expect(await settingValue('vat_trn')).toBe(originalTrn)

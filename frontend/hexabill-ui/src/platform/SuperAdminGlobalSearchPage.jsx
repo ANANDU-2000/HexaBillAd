@@ -7,6 +7,7 @@ import { useDebounce } from '../hooks/useDebounce'
 import { formatCurrency } from '../utils/currency'
 import { LoadingCard } from '../components/Loading'
 import toast from 'react-hot-toast'
+import EmptyState from '../components/ui/EmptyState'
 
 const SuperAdminGlobalSearchPage = () => {
   const [query, setQuery] = useState('')
@@ -90,7 +91,7 @@ const SuperAdminGlobalSearchPage = () => {
         {!loading && debouncedQuery.length >= 2 && (
           <>
             {!hasResults && (
-              <p className="text-neutral-500">No invoices or customers found for &quot;{debouncedQuery}&quot;.</p>
+              <EmptyState compact illustration="search" title={`No invoices or customers found for "${debouncedQuery}".`} />
             )}
 
             {hasResults && (

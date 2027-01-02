@@ -1,9 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Search, Users, Package, Building2, CornerDownLeft } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
+import NavTile from './ui/NavTile'
 import { visibleMoreMenu } from '../navigation/moreMenuConfig'
 import { canAccessPage, isAdminOrOwner } from '../utils/roles'
+import { readStored, scopeKey, writeStored } from '../utils/deviceMemory'
+import { pageForPath, pushRecent, splitRecent } from '../utils/recentPages'
 
 /**
  * Ctrl/Cmd+K palette: jump to any page the user may open, or find a
@@ -13,7 +16,9 @@ const SEARCH_DEBOUNCE_MS = 250
 
 const CommandPalette = ({ open, onClose }) => {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const { user, impersonatedTenantId } = useAuth()
+  const recentKey = scopeKey(user, 'recent', impersonatedTenantId)
   const inputRef = useRef(null)
   const listRef = useRef(null)
   const [query, setQuery] = useState('')
@@ -26,9 +31,15 @@ const CommandPalette = ({ open, onClose }) => {
     return groups.flatMap((group) =>
       group.items
         .filter((item) => item.href)
-        .map((item) => ({ key: `page-${item.id}`, kind: 'Page', label: item.label, hint: group.label, href: item.href, icon: item.icon })),
+        .map((item) => ({ key: `page-${item.id}`, id: item.id, kind: 'Page', label: item.label, hint: group.label, href: item.href, icon: item.icon })),
     )
   }, [user, impersonatedTenantId])
+
+  // Remember the last pages visited on this device, open palette or not.
+  useEffect(() => {
+    const page = pageForPath(pages, pathname)
+    if (page) writeStored(recentKey, pushRecent(readStored(recentKey), page.href))
+  }, [pages, pathname, recentKey])
 
   useEffect(() => {
     if (!open) return
@@ -80,9 +91,11 @@ const CommandPalette = ({ open, onClose }) => {
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
-    const matchedPages = q ? pages.filter((p) => p.label.toLowerCase().includes(q)) : pages.slice(0, 8)
-    return [...matchedPages.slice(0, 8), ...records]
-  }, [pages, records, query])
+    if (q) return [...pages.filter((p) => p.label.toLowerCase().includes(q)).slice(0, 8), ...records]
+    // Nothing typed: the pages just used come first, then the others.
+    const { recent, rest } = splitRecent(pages, open ? readStored(recentKey) : [], pageForPath(pages, pathname)?.href)
+    return [...recent.map((p) => ({ ...p, kind: 'Recent' })), ...rest.slice(0, 8 - recent.length), ...records]
+  }, [pages, records, query, open, pathname, recentKey])
 
   useEffect(() => {
     setActive((i) => Math.min(i, Math.max(results.length - 1, 0)))
@@ -135,7 +148,7 @@ const CommandPalette = ({ open, onClose }) => {
             ref={inputRef}
             value={query}
             onChange={(e) => { setQuery(e.target.value); setActive(0) }}
-            placeholder="Search pages, customers, products, suppliers…"
+            placeholder="Go to a page, customer, product…"
             className="h-12 w-full bg-transparent text-base text-text-primary outline-none placeholder:text-slate-500 md:text-sm"
             role="combobox"
             aria-expanded="true"
@@ -160,7 +173,7 @@ const CommandPalette = ({ open, onClose }) => {
                 onClick={() => go(item)}
                 className={`mx-1 flex min-h-[44px] cursor-pointer items-center gap-3 rounded-md px-3 text-sm ${selected ? 'bg-primary-50 text-primary-900' : 'text-text-primary'}`}
               >
-                {Icon && <Icon className="h-[18px] w-[18px] shrink-0 text-neutral-500" aria-hidden />}
+                {item.id ? <NavTile id={item.id} icon={Icon} /> : Icon && <Icon className="h-6 w-6 shrink-0 px-[3px] text-neutral-500" aria-hidden />}
                 <span className="min-w-0 flex-1 truncate">{item.label}</span>
                 {item.hint && <span className="hidden truncate text-xs text-neutral-500 sm:block">{item.hint}</span>}
                 <span className="shrink-0 text-micro text-slate-500">{item.kind}</span>

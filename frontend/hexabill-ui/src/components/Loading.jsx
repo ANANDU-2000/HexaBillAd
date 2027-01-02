@@ -1,3 +1,4 @@
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { Loader2 } from 'lucide-react'
 
 const LoadingSpinner = ({ size = 'md', className = '' }) => {
@@ -13,28 +14,59 @@ const LoadingSpinner = ({ size = 'md', className = '' }) => {
   )
 }
 
-const LoadingOverlay = ({ message = 'Loading...', show = true }) => {
+/**
+ * Full-screen wait. With `keepOpen` it is the "do not close" panel for imports and backups:
+ * the browser asks before closing or refreshing, and keys cannot reach the screen behind.
+ */
+const LoadingOverlay = ({ message = 'Loading...', note = '', keepOpen = false, show = true }) => {
+  const panel = useRef(null)
+
+  useEffect(() => {
+    if (!show || !keepOpen) return undefined
+    const warn = (event) => { event.preventDefault(); event.returnValue = '' }
+    const holdKeys = (event) => {
+      if (['Tab', 'Enter', 'Escape', ' '].includes(event.key)) { event.preventDefault(); event.stopPropagation() }
+    }
+    window.addEventListener('beforeunload', warn)
+    window.addEventListener('keydown', holdKeys, true)
+    panel.current?.focus()
+    return () => {
+      window.removeEventListener('beforeunload', warn)
+      window.removeEventListener('keydown', holdKeys, true)
+    }
+  }, [show, keepOpen])
+
   if (!show) return null
 
   return (
-    <div role="status" aria-live="polite" className="fixed inset-0 z-modal flex items-center justify-center bg-neutral-900/50">
-      <div className="flex flex-col items-center gap-3 rounded-lg border border-surface-border bg-white p-6 shadow-sm">
+    <div role="status" aria-live="polite" className="fixed inset-0 z-[70] flex items-center justify-center bg-neutral-900/50 p-4">
+      <div ref={panel} tabIndex={-1} className="hb-art flex w-full max-w-xs flex-col items-center gap-3 rounded-2xl bg-white p-6 text-center shadow-lg outline-none">
         <LoadingSpinner size="xl" className="text-primary-600" />
-        <p className="text-sm font-medium text-neutral-700">{message}</p>
+        <p className="text-base font-semibold text-neutral-900">{message}</p>
+        {note && <p className="text-sm text-neutral-500">{note}</p>}
       </div>
     </div>
   )
 }
 
-const LoadingButton = ({ loading, children, className = '', ...props }) => {
+const LoadingButton = ({ loading, children, className = '', disabled = false, style, ...props }) => {
+  // The button keeps its width when the label changes to "Saving…", so nothing beside it jumps.
+  const ref = useRef(null)
+  const idleWidth = useRef(0)
+  useLayoutEffect(() => {
+    if (!loading && ref.current) idleWidth.current = ref.current.offsetWidth
+  })
   // A caller's background class replaces the primary fill. Before, both classes applied and the CSS order
   // decided the colour (DC-04): indigo, amber and slate overrides lost to the primary blue.
   const hasBgOverride = /(^|\s)bg-/.test(className)
   const fill = hasBgOverride ? '' : 'bg-primary-600 hover:bg-primary-700'
   return (
     <button
+      ref={ref}
+      aria-busy={loading || undefined}
+      style={loading && idleWidth.current ? { minWidth: idleWidth.current, ...style } : style}
       className={`inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white ${fill} focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] ${className}`}
-      disabled={loading}
+      disabled={loading || disabled}
       {...props}
     >
       {loading && <LoadingSpinner size="sm" className="mr-2" />}

@@ -14,6 +14,7 @@ import ConnectionStatus from '../components/ConnectionStatus'
 import ErrorBoundary from '../components/ErrorBoundary'
 import { PageLoading as RouteFallback } from '../components/Loading'
 import { MaintenanceOverlay } from '../components/MaintenanceOverlay'
+import RememberedList from '../components/RememberedList'
 
 // Route-level code splitting. The initial bundle stays lean; each route chunk
 // loads on first visit. Login/Signup stay eager so the landing screen paints fast.
@@ -261,20 +262,20 @@ function App() {
             {/* All pages including Dashboard use Layout with sidebar - BranchesRoutesProvider caches branches/routes to prevent 429 */}
             <Route element={<BranchesRoutesProvider><Layout /></BranchesRoutesProvider>}>
               <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/products" element={<ProductsPage />} />
+              <Route path="/products" element={<RememberedList key="products" name="products" keys={['tab']}><ProductsPage /></RememberedList>} />
               <Route path="/products/:id" element={<ProductDetailPage />} />
               <Route path="/stock-adjustments" element={<StockAdjustmentsHistoryPage />} />
               <Route path="/pricelist" element={<PriceList />} />
               <Route path="/purchases" element={<PurchasesPage />} />
-              <Route path="/suppliers" element={<SuppliersPage />} />
+              <Route path="/suppliers" element={<RememberedList key="suppliers" name="suppliers" keys={['overdue']}><SuppliersPage /></RememberedList>} />
               <Route path="/suppliers/:name" element={<SupplierDetailPage />} />
               <Route path="/pos" element={<PosPage />} />
               <Route path="/ledger" element={<CustomerLedgerPage />} />
               <Route path="/pending-bills" element={<PendingBillsPage />} />
-              <Route path="/payments" element={canManagePayments(user) ? <PaymentsPage /> : <Navigate to="/dashboard" replace />} />
+              <Route path="/payments" element={canManagePayments(user) ? <RememberedList key="payments" name="payments" keys={['status', 'today']}><PaymentsPage /></RememberedList> : <Navigate to="/dashboard" replace />} />
               <Route path="/expenses" element={<ExpensesPage />} />
               <Route path="/sales-ledger" element={<SalesLedgerPage />} />
-              <Route path="/billing-history" element={<BillingHistoryPage />} />
+              <Route path="/billing-history" element={<RememberedList key="billing" name="billing" keys={['status', 'period']}><BillingHistoryPage /></RememberedList>} />
               <Route path="/recurring-invoices" element={<Navigate to="/dashboard" replace />} />
               <Route path="/returns/create" element={<ReturnCreatePage />} />
               <Route path="/quotations" element={<QuotationsPage />} />
@@ -304,7 +305,7 @@ function App() {
               <Route path="/route-map" element={<RouteMapPage />} />
               <Route path="/my-routes" element={<DriverRoutesPage />} />
               <Route path="/my-routes/:id" element={<DriverRoutePage />} />
-              <Route path="/customers" element={<CustomersPage />} />
+              <Route path="/customers" element={<RememberedList key="customers" name="customers" keys={['tab']}><CustomersPage /></RememberedList>} />
               <Route path="/customers/:id" element={<CustomerDetailPage />} />
               <Route path="/legacy/invoices" element={<LegacyInvoicesPage />} />
               <Route path="/more" element={<MorePage />} />

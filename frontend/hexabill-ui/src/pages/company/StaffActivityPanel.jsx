@@ -4,6 +4,8 @@ import { reportsAPI } from '../../services'
 import Money from '../../components/ui/Money'
 import { describeAppActivity } from '../../utils/appActivity'
 import { STAFF_ACTIVITY_RANGES, staffActivityRange } from '../../utils/staffActivityRange'
+import EmptyState from '../../components/ui/EmptyState'
+import LoadingSkeleton from '../../components/ui/LoadingSkeleton'
 
 /**
  * P1-02: what each person did in HexaBill (Owner/Admin). App activity only — never attendance,
@@ -62,8 +64,8 @@ export default function StaffActivityPanel () {
 
       <div className="px-4 pb-4 pt-3">
         {state.status === 'error' && <p role="alert" className="text-sm text-error-fg">{state.message}</p>}
-        {state.status === 'loading' && !state.data && <p className="text-sm text-neutral-500">Loading staff activity…</p>}
-        {state.status !== 'error' && state.data && rows.length === 0 && <p className="text-sm text-neutral-500">No users yet.</p>}
+        {state.status === 'loading' && !state.data && <LoadingSkeleton variant="line" count={4} label="Loading staff activity" />}
+        {state.status !== 'error' && state.data && rows.length === 0 && <EmptyState compact title="No users yet." />}
         {rows.length > 0 && (
           <ul className="xl:hidden" aria-label="Staff activity by person">
             {rows.map(r => {

@@ -4,6 +4,7 @@
 // assistant-agent-ui.spec.js. /api/assistant/* is mocked. Synthetic local tenant only.
 import { test, expect } from '@playwright/test'
 import { mockAssistant, boot, openAgent } from './assistantHelpers.js'
+import { VOICE_UI } from '../src/features/assistant/voice.js'
 
 const fakeSpeech = ({ transcript = 'find rice', error = null } = {}) => {
   window.__speech = { started: 0, lang: null, transcript, error }
@@ -28,7 +29,19 @@ const noSpeech = () => {
   for (const k of ['SpeechRecognition', 'webkitSpeechRecognition']) Object.defineProperty(window, k, { value: undefined, configurable: true })
 }
 
+test('voice is switched off: no mic and no voice mode button', async ({ page }) => {
+  test.skip(VOICE_UI, 'spoken input is switched on')
+  await mockAssistant(page)
+  await page.addInitScript(fakeSpeech)
+  await boot(page, { storage: { 'hexabill.assistant.voice': 'mock' } })
+  const dialog = await openAgent(page)
+  await expect(dialog.getByLabel('Message the agent')).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Speak your request' })).toHaveCount(0)
+  await expect(dialog.getByRole('button', { name: 'Voice mode' })).toHaveCount(0)
+})
+
 test('the mic fills the box and sends nothing until Send', async ({ page }) => {
+  test.skip(!VOICE_UI, 'spoken input is switched off (VOICE_UI in voice.js)')
   const calls = await mockAssistant(page, { chatReply: { mode: 'reply', text: 'x' } })
   await page.addInitScript(fakeSpeech, { transcript: 'find rice' })
   await boot(page)
@@ -47,6 +60,7 @@ test('the mic fills the box and sends nothing until Send', async ({ page }) => {
 })
 
 test('a denied microphone is explained and typing still works', async ({ page }) => {
+  test.skip(!VOICE_UI, 'spoken input is switched off (VOICE_UI in voice.js)')
   const calls = await mockAssistant(page, { chatReply: { mode: 'reply', text: 'x' } })
   await page.addInitScript(fakeSpeech, { error: 'not-allowed' })
   await boot(page)

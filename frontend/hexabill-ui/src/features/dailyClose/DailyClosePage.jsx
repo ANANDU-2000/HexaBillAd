@@ -243,7 +243,7 @@ const DailyClosePage = () => {
   if (!enabled) {
     return (
       <div className="p-4 max-w-lg">
-        <h1 className="text-xl font-semibold text-neutral-900">Daily close</h1>
+        <h1 className="text-xl font-semibold text-neutral-900">Daily Close</h1>
         <p className="mt-2 text-sm text-neutral-600">Daily close is not enabled for this workspace. Ask your platform admin to turn on the feature after staging verification.</p>
       </div>
     )
@@ -337,7 +337,7 @@ const DailyClosePage = () => {
 
   return (
     <div data-shell-hides-nav className="space-y-5">
-      <div>
+      <div data-page-header>
         {returnTo && (
           <button
             type="button"
@@ -348,16 +348,18 @@ const DailyClosePage = () => {
             Back to {getReturnLabel(returnTo)}
           </button>
         )}
-        <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[28px]">Daily close</h1>
-        <p className="mt-0.5 text-[14px] text-neutral-500 md:text-[15px]">
-          {preview ? (
-            <>
-              <span className="font-semibold tabular-nums text-neutral-900">{moneyText(money(preview.expectedCash))}</span> expected in the drawer
-              {closedForDate && <span className="font-medium text-warning-fg"> · day closed</span>}
-              {!closedForDate && variance != null && Math.abs(variance) > 0.01 && <span className={`font-medium ${variance < 0 ? 'text-error-fg' : 'text-warning-fg'}`}> · {moneyText(money(variance))} difference</span>}
-            </>
-          ) : 'Compare the expected cash to your physical count.'}
-        </p>
+        <div className="min-w-0">
+          <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[28px]">Daily Close</h1>
+          <p className="mt-0.5 text-[14px] text-neutral-500 md:text-[15px]">
+            {preview ? (
+              <>
+                <span className="font-semibold tabular-nums text-neutral-900">{moneyText(money(preview.expectedCash))}</span> expected in the drawer
+                {closedForDate && <span className="font-medium text-warning-fg"> · day closed</span>}
+                {!closedForDate && variance != null && Math.abs(variance) > 0.01 && <span className={`font-medium ${variance < 0 ? 'text-error-fg' : 'text-warning-fg'}`}> · {moneyText(money(variance))} difference</span>}
+              </>
+            ) : 'Compare the expected cash to your physical count.'}
+          </p>
+        </div>
       </div>
 
       <div className="space-y-5 xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] xl:items-start xl:gap-5 xl:space-y-0">

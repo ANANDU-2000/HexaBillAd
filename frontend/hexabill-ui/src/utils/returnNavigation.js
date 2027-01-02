@@ -17,7 +17,7 @@ export function getReturnLabel (path) {
   if (path.startsWith('/suppliers')) return 'Suppliers'
   if (path.startsWith('/purchases')) return 'Purchases'
   if (path.startsWith('/expenses')) return 'Expenses'
-  if (path.startsWith('/daily-close')) return 'Daily close'
+  if (path.startsWith('/daily-close')) return 'Daily Close'
   return 'Previous page'
 }
 

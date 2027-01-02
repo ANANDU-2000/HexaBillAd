@@ -26,6 +26,7 @@ import { useLegacyArchive } from '../../hooks/useLegacyArchive'
 import { archiveTabLabel } from '../../utils/legacyArchive'
 import LegacyPurchaseDetailModal from '../../components/LegacyPurchaseDetailModal'
 import { savePurchaseDraft, loadPurchaseDraft, clearPurchaseDraft } from '../../utils/purchaseDraft'
+import EmptyState from '../../components/ui/EmptyState'
 
 const tallyInputClass = 'w-full max-w-full px-3 py-1.5 min-h-[44px] text-base md:text-sm border border-neutral-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:opacity-50'
 const tallySelectClass = tallyInputClass
@@ -957,7 +958,7 @@ const PurchasesPage = () => {
       mobile: 'title',
       render: (p) => (
         <div className="min-w-0">
-          <div className="font-medium text-text-primary [overflow-wrap:anywhere]">{p.invoiceNo}</div>
+          <div className="font-medium text-text-primary [overflow-wrap:anywhere] lg:min-w-[11rem]">{p.invoiceNo}</div>
           <div className="hidden md:block lg:hidden"><div className="text-[13px] text-neutral-500">{formatDate(p.purchaseDate)}</div></div>
         </div>
       )
@@ -1012,7 +1013,7 @@ const PurchasesPage = () => {
               <div className="min-w-0">
                 <h1 data-keep-size className="sr-only md:not-sr-only md:text-[28px] md:font-bold md:leading-[34px] md:tracking-[-0.022em] md:text-text-primary">Purchases</h1>
                 <p className="text-[15px] tabular-nums text-neutral-500 md:mt-0.5" aria-live="polite">
-                  {loading && purchases.length === 0 ? 'Loading…' : `${totalCount ?? purchases.length} purchase${(totalCount ?? purchases.length) === 1 ? '' : 's'}`}
+                  {listError && purchases.length === 0 ? 'Count not available' : loading && purchases.length === 0 ? 'Loading…' : `${totalCount ?? purchases.length} purchase${(totalCount ?? purchases.length) === 1 ? '' : 's'}`}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -1030,7 +1031,7 @@ const PurchasesPage = () => {
                 />
                 <button type="button" onClick={handleNewPurchase} className="btn btn-primary max-md:min-h-[40px]">
                   <Plus className="h-4 w-4" />
-                  New Purchase
+                  New purchase
                 </button>
               </div>
             </div>
@@ -1091,7 +1092,7 @@ const PurchasesPage = () => {
             {pendingSummary && (
               <StatStrip
                 items={[
-                  { label: 'Pending to pay', value: <Money value={pendingSummary.totalPendingToPay ?? 0} /> },
+                  { label: 'Pending to pay', value: <Money value={pendingSummary.totalPendingToPay ?? 0} />, tone: (pendingSummary.totalPendingToPay ?? 0) > 0.005 ? 'warning' : 'muted' },
                   { label: 'Unpaid bills', value: pendingSummary.unpaidCount ?? 0 },
                   { label: 'Overdue bills', value: pendingSummary.overdueCount ?? 0, tone: (pendingSummary.overdueCount ?? 0) > 0 ? 'danger' : 'muted' },
                 ]}
@@ -1284,7 +1285,7 @@ const PurchasesPage = () => {
                 {/* Mobile + tablet (<1024px): cards keep the full product name above its numbers, no sideways scroll */}
                 <div className="lg:hidden space-y-2 border-2 border-neutral-200 border-t-0 rounded-b-lg p-2">
                   {formData.items.length === 0 ? (
-                    <p className="text-center text-primary-500 text-sm py-4">No items. Search and add products above.</p>
+                    <EmptyState compact title="No items" description="Search and add products above." />
                   ) : (
                     formData.items.map((item, index) => {
                       const qty = typeof item.qty === 'number' ? item.qty : parseFloat(item.qty) || 0
@@ -1416,7 +1417,7 @@ const PurchasesPage = () => {
                             </td>
                             <td className="px-2 py-2 border-r border-neutral-100">
                               <input aria-label="Number"
-                                type="number"
+                                type="number" inputMode="decimal"
                                 min="0"
                                 step="0.01"
                                 ref={(el) => { qtyRefs.current[`${item.productId}:d`] = el }}
@@ -1429,7 +1430,7 @@ const PurchasesPage = () => {
                             </td>
                             <td className="px-2 py-2 border-r border-neutral-100">
                               <input aria-label="Number"
-                                type="number"
+                                type="number" inputMode="decimal"
                                 min="0"
                                 step="0.01"
                                 ref={(el) => { costRefs.current[`${item.productId}:d`] = el }}
@@ -1534,7 +1535,7 @@ const PurchasesPage = () => {
               onPageChange={(n) => setCurrentPage(n)}
               emptyTitle={statusFilter && statusFilter !== 'all' ? `No ${statusFilter} purchases found` : filterPeriod !== 'all' ? 'No purchases in this period' : 'No purchases found'}
               emptyDescription={activeFilterCount > 0 ? 'Try a different filter or clear the filters.' : 'Create your first purchase to get started.'}
-              emptyAction={activeFilterCount > 0 ? { label: 'Clear filters', onClick: clearPurchaseFilters } : { label: 'New Purchase', icon: Plus, onClick: handleNewPurchase }}
+              emptyAction={activeFilterCount > 0 ? { label: 'Clear filters', onClick: clearPurchaseFilters } : { label: 'New purchase', icon: Plus, onClick: handleNewPurchase }}
             />
           )}
 

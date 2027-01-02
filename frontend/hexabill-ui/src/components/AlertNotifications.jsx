@@ -8,6 +8,8 @@ import { useAuth } from '../hooks/useAuth'
 import { isAdminOrOwner } from '../utils/roles'
 import { ALERT_CATEGORIES, alertAction, alertTypeLabel, countByCategory, describeAlert, filterByCategory } from './alertPresentation'
 import { scheduler } from '../services/scheduler'
+import LoadingSkeleton from './ui/LoadingSkeleton'
+import EmptyState from './ui/EmptyState'
 
 // Request browser notification permission and show notification when alerts exist
 const useBrowserNotifications = (unreadCount) => {
@@ -300,14 +302,11 @@ const AlertNotifications = () => {
             {/* Alerts List */}
             <div className="flex-1 overflow-y-auto">
               {loading ? (
-                <div className="flex items-center justify-center py-12">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
+                <div className="p-4">
+                  <LoadingSkeleton variant="line" count={5} label="Loading notifications" />
                 </div>
               ) : alerts.length === 0 ? (
-                <div className="text-center py-12 px-4">
-                  <CheckCircle2 className="h-12 w-12 text-green-500 mx-auto mb-3" />
-                  <p className="text-neutral-500 text-sm">No notifications</p>
-                </div>
+                <EmptyState compact icon={CheckCircle2} title="No notifications" />
               ) : (
                 <div className="divide-y divide-neutral-100">
                   {visibleAlerts.length === 0 && (

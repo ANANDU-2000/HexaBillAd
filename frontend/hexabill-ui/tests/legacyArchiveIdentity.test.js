@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { normalizeArchiveInfo, archiveTabLabel, archiveSourceLabel, EMPTY_ARCHIVE } from '../src/utils/legacyArchive.js'
 
 test('UX-01: a tenant without an archive gets no identity and no counts', () => {
@@ -34,9 +35,9 @@ function walk (dir, out = []) {
 
 test('UX-01: UI source carries no hard-coded archive client identity or counts', () => {
   const offenders = []
-  for (const file of walk(new URL('../src', import.meta.url).pathname)) {
+  for (const file of walk(fileURLToPath(new URL('../src', import.meta.url)))) {
     const text = readFileSync(file, 'utf8')
-    for (const re of FORBIDDEN) if (re.test(text)) offenders.push(`${file.split('/src/')[1]} ${re}`)
+    for (const re of FORBIDDEN) if (re.test(text)) offenders.push(`${file.replace(/\\/g, '/').split('/src/')[1]} ${re}`)
   }
   assert.deepEqual(offenders, [])
 })

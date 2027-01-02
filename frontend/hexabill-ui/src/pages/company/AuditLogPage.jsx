@@ -293,7 +293,7 @@ const AuditLogPage = () => {
     },
     { key: 'phoneTitle', label: 'Record', mobile: 'title', desktop: false, render: (log) => { const v = formatAuditDetails(log.action, log.details); return v.record && v.record !== '—' ? v.record : (v.summary || '—') } },
     { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (log) => [getAuditActionBadge(log.action).label, log.userName, formatAuditDateTime(log.createdAt)].filter(Boolean).join(' · ') },
-    { key: 'summary', label: 'Summary', hideBelow: 'xl', mobile: 'hidden', render: (log) => <div className="max-w-[12rem] truncate text-neutral-600 2xl:max-w-md" title={formatAuditDetails(log.action, log.details).summary || undefined}>{formatAuditDetails(log.action, log.details).summary}</div> },
+    { key: 'summary', label: 'Summary', hideBelow: 'xl', mobile: 'hidden', render: (log) => <div className="line-clamp-2 min-w-[11rem] max-w-[16rem] text-neutral-600 2xl:max-w-md" title={formatAuditDetails(log.action, log.details).summary || undefined}>{formatAuditDetails(log.action, log.details).summary}</div> },
   ]
 
   return (

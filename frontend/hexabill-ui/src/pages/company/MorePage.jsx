@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { ChevronRight, Search } from 'lucide-react'
-import { navTileColor } from '../../navigation/navTiles'
+import NavTile from '../../components/ui/NavTile'
 import { useAuth } from '../../hooks/useAuth'
 import { visibleMoreMenu, isItemActive } from '../../navigation/moreMenuConfig'
+import EmptyState from '../../components/ui/EmptyState'
 
 /** Every tool in one searchable index, grouped like the sidebar, so nothing is hard to find. */
 const MorePage = () => {
@@ -22,8 +23,8 @@ const MorePage = () => {
 
   return (
     <div className="w-full max-w-5xl">
-      <header className="mb-4">
-        <h1 className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary">All tools</h1>
+      <header data-page-header className="mb-4">
+        <h1 className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary">All Tools</h1>
         <p className="mt-0.5 text-[15px] text-neutral-500">Every part of HexaBill in one place. Search or pick a tool.</p>
       </header>
       <label className="relative mb-6 block max-w-md">
@@ -33,7 +34,7 @@ const MorePage = () => {
       </label>
 
       {groups.length === 0 ? (
-        <p className="text-sm text-text-secondary">No tools match your search.</p>
+        <EmptyState compact title="No tools match your search." />
       ) : (
         <div className="space-y-6">
           {groups.map((group) => (
@@ -55,9 +56,7 @@ const MorePage = () => {
                         aria-current={active ? 'page' : undefined}
                         className={`group flex h-full items-center gap-3 rounded-2xl p-3.5 shadow-card transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${active ? 'bg-primary-50' : 'bg-white hover:bg-neutral-50'}`}
                       >
-                        <span className="hb-navtile !h-10 !w-10 !rounded-[11px]" style={{ '--c': navTileColor(item.id) }}>
-                          <Icon className="h-5 w-5" strokeWidth={2.2} aria-hidden />
-                        </span>
+                        <NavTile id={item.id} icon={Icon} className="!h-10 !w-10 !rounded-[11px]" />
                         <span className="min-w-0 flex-1">
                           <span className={`block text-sm font-semibold ${active ? 'text-primary-700' : 'text-text-primary'}`}>
                             {item.label}

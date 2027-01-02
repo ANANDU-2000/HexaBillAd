@@ -1,5 +1,5 @@
 import ReturnSteps from './ReturnSteps'
-﻿/*
+/*
  * Return Create Page – ERP-style sales return from an invoice.
  * Route: /returns/create?saleId=...
  */
@@ -10,6 +10,7 @@ import { salesAPI, returnsAPI } from '../../services/index'
 import Money from '../../components/ui/Money'
 import toast from 'react-hot-toast'
 import ReturnInvoicePicker from './ReturnInvoicePicker'
+import { LoadingCard } from '../../components/Loading'
 
 const CONDITION_OPTIONS = [
   { value: 'resellable', label: 'Resellable' },
@@ -186,7 +187,7 @@ export default function ReturnCreatePage() {
   }
 
   if (loading) {
-    return <p className="p-4 text-sm text-neutral-500">Loading return…</p>
+    return <div className="p-4"><LoadingCard message="Loading return…" /></div>
   }
 
   if (loadError || !sale) {
@@ -204,7 +205,7 @@ export default function ReturnCreatePage() {
 
   return (
     <div className="max-w-5xl space-y-4 py-2">
-      <div>
+      <div data-page-header>
         <button
           type="button"
           onClick={goBack}
@@ -266,7 +267,7 @@ export default function ReturnCreatePage() {
                 </div>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   <label className="text-[13px] text-neutral-500">Return qty{line.alreadyReturned > 0 ? ` (max ${line.maxReturnable})` : ''}
-                    <input type="number" min={0} max={line.maxReturnable} value={line.returnQty} onChange={e => updateLine(idx, 'returnQty', e.target.value)}
+                    <input type="number" inputMode="decimal" min={0} max={line.maxReturnable} value={line.returnQty} onChange={e => updateLine(idx, 'returnQty', e.target.value)}
                       className="mt-1 block w-full min-h-[44px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-right text-[15px] tabular-nums text-text-primary" />
                   </label>
                   <label className="text-[13px] text-neutral-500">Condition
@@ -302,7 +303,7 @@ export default function ReturnCreatePage() {
                     <td className="px-4 py-2 text-sm text-right text-neutral-600">{line.soldQty} {line.unitType}</td>
                     <td className="px-4 py-2">
                       <input aria-label="Number"
-                        type="number"
+                        type="number" inputMode="decimal"
                         min={0}
                         max={line.maxReturnable}
                         value={line.returnQty}

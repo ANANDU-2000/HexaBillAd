@@ -2592,7 +2592,7 @@ const PosPage = () => {
                           {/* Qty */}
                           <td className="px-1 sm:px-1.5 py-0.5 border-r border-neutral-200 align-middle w-28">
                             <input
-                              type="number"
+                              type="number" inputMode="decimal"
                               min="0"
                               step="0.01"
                               ref={(el) => { qtyInputRefs.current[index] = el }}
@@ -2631,7 +2631,7 @@ const PosPage = () => {
                           </td>
                           <td className="px-1 sm:px-1.5 py-0.5 border-r border-neutral-200 align-middle w-32">
                             <input
-                              type="number"
+                              type="number" inputMode="decimal"
                               min="0"
                               step="0.01"
                               ref={(el) => { unitPriceInputRefs.current[index] = el }}
@@ -2652,7 +2652,7 @@ const PosPage = () => {
                           </td>
                           <td className="px-1 sm:px-1.5 py-0.5 border-r border-neutral-200 align-middle w-28">
                             <input
-                              type="number"
+                              type="number" inputMode="decimal"
                               min="0"
                               step="0.01"
                               ref={(el) => { discountInputRefs.current[index] = el }}
@@ -2783,7 +2783,7 @@ const PosPage = () => {
                         <div>
                           <label className="block text-xs font-bold text-neutral-700 mb-1">Quantity</label>
                           <input
-                            type="number"
+                            type="number" inputMode="decimal"
                             min="0"
                             step="0.01"
                             ref={(el) => { qtyInputRefs.current[index] = el }}
@@ -2819,7 +2819,7 @@ const PosPage = () => {
                       <div>
                         <label className="block text-xs font-bold text-neutral-700 mb-1">Unit Price (AED)</label>
                         <input
-                          type="number"
+                          type="number" inputMode="decimal"
                           min="0"
                           step="0.01"
                           ref={(el) => { unitPriceInputRefs.current[index] = el }}
@@ -3085,7 +3085,7 @@ const PosPage = () => {
             </div>
           )}
 
-          <div className="hidden md:block px-2 py-1 shrink-0">
+          <div className="hidden md:[@media(pointer:fine)]:block px-2 py-1 shrink-0">
             <p className="text-micro sm:text-micro text-neutral-600 leading-relaxed" aria-label="Keyboard shortcuts">
               <span className="font-semibold text-neutral-700">Shortcuts:</span>{' '}
               F2 customer · F3/Ctrl+L products · F4 payment · F6 hold · F8 discount · F9/Ctrl+S save · F10 new · Del row
@@ -3233,7 +3233,7 @@ const PosPage = () => {
                   <div>
                     <label className="block text-xs font-medium text-neutral-600 mb-1">Amount</label>
                     <input
-                      type="number"
+                      type="number" inputMode="decimal"
                       min="0"
                       step="0.01"
                       disabled={isFormDisabled}
@@ -3413,7 +3413,7 @@ const PosPage = () => {
                 <div>
                   <label className="block text-xs font-medium text-[#475569] mb-1">Amount (AED)</label>
                   <input
-                    type="number"
+                    type="number" inputMode="decimal"
                     min="0"
                     step="0.01"
                     className="w-full px-3 py-2 border border-[#E5E7EB] rounded-lg text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-primary-500"

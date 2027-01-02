@@ -50,7 +50,7 @@ export function DriverRoutesPage() {
 
   return (
     <div className="w-full max-w-2xl space-y-3">
-      <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[28px]">My routes</h1>
+      <h1 data-page-header data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[28px]">My Routes</h1>
       {state.loading && <LoadingCard />}
       {!state.loading && state.error && <ErrorState title="Your routes could not be loaded" message="Check your connection and try again." onAction={load} />}
       {!state.loading && !state.error && state.routes.length === 0 && (
@@ -258,7 +258,7 @@ export default function DriverRoutePage() {
   if (load.error) {
     return (
       <div className="w-full max-w-2xl">
-        <BackLink to="/my-routes" label="My routes" />
+        <BackLink to="/my-routes" label="My Routes" />
         <ErrorState
           title={load.notFound ? 'This route was not found' : 'The route could not be loaded'}
           message={load.notFound ? 'It may not be assigned to you.' : 'Check your connection and try again.'}
@@ -281,7 +281,7 @@ export default function DriverRoutePage() {
 
   return (
     <div className="w-full max-w-2xl space-y-3">
-      <BackLink to="/my-routes" label="My routes" />
+      <BackLink to="/my-routes" label="My Routes" />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-h2 font-semibold text-text-primary" data-testid="driver-route-title">{route?.name || 'Route'}</h1>
@@ -306,7 +306,7 @@ export default function DriverRoutePage() {
           >
             <Play className="h-5 w-5" aria-hidden="true" /> {phase === 'finished' ? 'Start route again' : 'Start route'}
           </button>
-          {stops.length === 0 && <p className="text-sm text-neutral-600">This route has no stops yet.</p>}
+          {stops.length === 0 && <EmptyState compact icon={RouteIcon} title="This route has no stops yet." />}
         </div>
       )}
       {!canRecordPayment && (

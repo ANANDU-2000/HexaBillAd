@@ -224,11 +224,11 @@ test.describe('Payments', () => {
     await expect(menu.getByRole('menuitem', { name: 'Void payment' })).toBeVisible()
     await expect(menu.getByRole('menuitem', { name: 'Edit payment' })).toBeVisible()
     await page.keyboard.press('Escape')
-    await page.getByRole('button', { name: 'Add Payment' }).click()
+    await page.getByRole('button', { name: 'Add payment' }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(page.getByRole('dialog')).toBeHidden()
-    await page.getByRole('button', { name: 'Bulk Payment' }).click()
+    await page.getByRole('button', { name: 'Bulk payment' }).click()
     await expect(page.getByRole('dialog')).toBeVisible()
   })
 

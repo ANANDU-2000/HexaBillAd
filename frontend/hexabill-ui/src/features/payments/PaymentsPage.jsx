@@ -59,6 +59,7 @@ import { ModernTable, Badge, Money, RowMenu, ListPage, ListToolbar, SearchField,
 import { statusKind } from '../../utils/statusTone'
 import UnconfirmedPaymentsAlert from './UnconfirmedPaymentsAlert'
 import { bulkRowFromSaved, createLedgerPaymentJournal, createPaymentBatchJournal, isDefinitivePaymentRejection, ledgerPaymentAccountPrefix, ledgerPaymentForm, ledgerPaymentScope, paymentBatchScope, paymentRejectionMessage, reconcilePaymentKey, settleAllPendingPayments } from '../../utils/ledgerPaymentIntent'
+import { useRememberChoice } from '../../hooks/useRememberChoice'
 
 // Historical payments come from the old system and are read-only. Their ids live in a different number
 // space, so the page re-keys them ("h-<id>") and they can never be selected or receipted by mistake.
@@ -84,6 +85,7 @@ const PaymentsPage = () => {
   const navigate = useNavigate()
   const returnTo = typeof location.state?.returnTo === 'string' ? location.state.returnTo : null
   const [searchParams, setSearchParams] = useSearchParams()
+  const remember = useRememberChoice('payments')
   const [loading, setLoading] = useState(true)
   const paymentsRequest = useRequestControl()
   const rowAction = useRowAction()
@@ -970,11 +972,15 @@ const PaymentsPage = () => {
   const showSourceFilter = historyKnown && historicalCount > 0
   const tableBusy = loading || listScope !== accountPrefix
   const clearAllFilters = () => {
+    remember({ status: '', today: '' })
     setSearchTerm(''); setFilterMethod(''); setFilterStatus('')
     setFromDate(''); setToDate(''); setPage(1)
   }
+  const todayOnly = fromDate === localDateString() && toDate === fromDate
   const writeBlocked = submitting || Boolean(user?.supportReadOnly) || listScope !== accountPrefix
-  const countLine = tableBusy && !payments.length
+  const countLine = listError && !payments.length
+    ? 'Count not available'
+    : tableBusy && !payments.length
     ? 'Loading...'
     : `${totalCount.toLocaleString()} ${filtersActive ? 'matching ' : ''}payment${totalCount === 1 ? '' : 's'}`
 
@@ -1023,7 +1029,7 @@ const PaymentsPage = () => {
               className="btn btn-secondary disabled:opacity-50"
               title="Add multiple payments at once"
             >
-              Bulk Payment
+              Bulk payment
             </button>
             <button
               type="button"
@@ -1032,7 +1038,7 @@ const PaymentsPage = () => {
               className="btn btn-primary disabled:opacity-50"
             >
               <Plus className="h-4 w-4" aria-hidden />
-              Add Payment
+              Add payment
             </button>
           </>
         )}
@@ -1042,7 +1048,7 @@ const PaymentsPage = () => {
               <Segmented
                 label="Payment status"
                 value={filterStatus}
-                onChange={(v) => { setFilterStatus(v); setPage(1) }}
+                onChange={(v) => { setFilterStatus(v); setPage(1); remember({ status: v }) }}
                 options={[
                   { value: '', label: 'All' },
                   { value: 'completed', label: 'Completed' },
@@ -1061,6 +1067,21 @@ const PaymentsPage = () => {
                   value={searchTerm}
                   onChange={(v) => { setSearchTerm(v); setPage(1) }}
                 />
+              </div>
+            )}
+            chips={(
+              <div className="flex shrink-0 gap-2">
+                <FilterChip
+                  active={todayOnly}
+                  aria-pressed={todayOnly}
+                  onClick={() => {
+                    const day = todayOnly ? '' : localDateString()
+                    setFromDate(day); setToDate(day); setPage(1)
+                    remember({ today: day ? '1' : '' })
+                  }}
+                >
+                  Today
+                </FilterChip>
               </div>
             )}
             filters={(
@@ -1122,7 +1143,7 @@ const PaymentsPage = () => {
               <div className="rounded-2xl bg-white p-3 shadow-card sm:p-4">
                 <DateRangeFilter
                   label="Payment date range" from={fromDate} to={toDate} error={dateRangeError}
-                  onChange={({ from, to }) => { setFromDate(from); setToDate(to); setPage(1) }}
+                  onChange={({ from, to }) => { setFromDate(from); setToDate(to); setPage(1); remember({ today: '' }) }}
                 />
               </div>
             )}
@@ -1478,7 +1499,7 @@ const PaymentsPage = () => {
               Cancel
             </button>
             <LoadingButton type="submit" loading={submitting}>
-              {submitting ? 'Submitting...' : 'Add Payment'}
+              {submitting ? 'Submitting...' : 'Add payment'}
             </LoadingButton>
           </div>
         </form>
@@ -1614,7 +1635,7 @@ const PaymentsPage = () => {
                   )}
                 </div>
                 <div className={cell}>{mini('Amount')}
-                  <input aria-label="Amount" disabled={locked} type="number" step="0.01" placeholder="0.00" value={payment.amount}
+                  <input aria-label="Amount" disabled={locked} type="number" inputMode="decimal" step="0.01" placeholder="0.00" value={payment.amount}
                     onChange={(e) => patch({ amount: e.target.value })}
                     className="block w-full min-h-[44px] rounded-md border border-neutral-300 bg-white px-2 text-sm md:min-h-0 md:h-9 disabled:bg-neutral-50 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30" />
                 </div>

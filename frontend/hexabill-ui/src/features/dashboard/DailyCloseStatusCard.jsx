@@ -12,19 +12,26 @@ const toneClass = {
 }
 
 // Today's Daily Close status for owners/admins. Read-only: closing, variance review and reopening stay in Daily close.
-export default function DailyCloseStatusCard ({ branchId = null, compact = false }) {
-  const navigate = useNavigate()
+export function useDailyCloseStatus (branchId = null, enabled = true) {
   const [view, setView] = useState(null)
 
   useEffect(() => {
+    if (!enabled) return undefined
     let cancelled = false
     dailyCloseAPI.getStatus(localDateString(new Date()), branchId)
       .then((res) => { if (!cancelled) setView(describeDailyClose(res?.success === false ? { error: true } : { current: res?.data?.current ?? res?.data?.Current ?? null })) })
       .catch(() => { if (!cancelled) setView(describeDailyClose({ error: true })) })
     return () => { cancelled = true }
-  }, [branchId])
+  }, [branchId, enabled])
 
-  if (!view) return <div className={compact ? "h-6 w-36 animate-pulse rounded bg-[var(--bg-elevated)]" : "h-[72px] animate-pulse rounded-lg bg-[var(--bg-elevated)]"} aria-hidden />
+  return view
+}
+
+// The caller loads the status once with useDailyCloseStatus and hands it in.
+export default function DailyCloseStatusCard ({ view, compact = false }) {
+  const navigate = useNavigate()
+
+  if (!view) return <div className={compact ? "skeleton h-6 w-36" : "skeleton h-[72px] rounded-lg"} aria-hidden />
   const Icon = view.key === 'closed' ? CheckCircle : view.key === 'unavailable' ? CalendarCheck : AlertTriangle
 
   if (compact) {

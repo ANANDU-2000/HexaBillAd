@@ -19,6 +19,9 @@ import { moveStop, moveStopToTop, orderedStops, locationNeededStops, runSummaryP
 import { describeDrivers, POLL_INTERVAL_MS } from './liveLocation'
 import { scheduler } from '../../services/scheduler'
 import { nearestOrder, sameOrder, moveBefore } from './routeOrder'
+import EmptyState from '../../components/ui/EmptyState'
+import { PageLoading } from '../../components/Loading'
+import LoadingSkeleton from '../../components/ui/LoadingSkeleton'
 
 const EXPENSE_CATEGORIES = ['Fuel', 'Staff', 'Delivery', 'Vehicle Maintenance', 'Toll/Parking', 'Misc']
 const ROUTE_TABS = ['overview', 'customers', 'sales', 'expenses', 'staff', 'performance', 'stops']
@@ -547,9 +550,7 @@ const RouteDetailPage = () => {
 
   if (loading && !route) {
     return (
-      <div className="p-6 flex items-center justify-center min-h-[200px]">
-        <div className="animate-spin rounded-full h-10 w-10 border-2 border-primary-600 border-t-transparent" />
-      </div>
+      <PageLoading />
     )
   }
 
@@ -735,7 +736,7 @@ const RouteDetailPage = () => {
       {activeTab === 'customers' && (
         <div>
           {(!route.customers || route.customers.length === 0) ? (
-            <p className="text-neutral-500 py-6">No customers on this route. Add customers and assign them to this route.</p>
+            <EmptyState compact title="No customers on this route" description="Add customers and assign them to this route." />
           ) : (
             <div className="overflow-x-auto rounded-2xl bg-white shadow-card">
               <table className="min-w-full divide-y divide-neutral-200">
@@ -770,11 +771,11 @@ const RouteDetailPage = () => {
       {activeTab === 'sales' && (
         <div>
           {routeSalesLoading ? (
-            <div className="py-8 flex justify-center"><div className="animate-spin rounded-full h-8 w-8 border-2 border-primary-600 border-t-transparent" /></div>
+            <div className="py-4"><LoadingSkeleton variant="line" count={3} label="Loading invoices" /></div>
           ) : routeSalesFailed ? (
             <ErrorState compact title="Invoices could not be loaded" message="Check your connection and try again. Nothing was changed." onAction={() => setRouteSalesReload(n => n + 1)} />
           ) : routeSales.length === 0 ? (
-            <p className="text-neutral-500 py-6">No invoices for this route yet.</p>
+            <EmptyState compact title="No invoices for this route yet." />
           ) : (
             <>
             {/* Phone: invoice, customer, total and status together with a 44px View action (UX-02) */}
@@ -860,7 +861,7 @@ const RouteDetailPage = () => {
             {routeExpensesFailed ? (
               <ErrorState compact title="Route expenses could not be loaded" message="Check your connection and try again. Nothing was changed." onAction={() => loadExpenses()} />
             ) : expenses.length === 0 ? (
-              <p className="text-neutral-500 text-sm py-2">No route expenses in this date range.</p>
+              <EmptyState compact title="No route expenses in this date range." />
             ) : (
               <ul className="space-y-2">
                 {expenses.map((e) => (
@@ -907,11 +908,11 @@ const RouteDetailPage = () => {
             <div className="mb-6">
               <h3 className="text-md font-medium text-neutral-700 mb-3">Branch-Level Expenses (Rent, Utilities, etc.)</h3>
               {generalExpensesLoading ? (
-                <div className="py-4 flex justify-center"><div className="animate-spin rounded-full h-6 w-6 border-2 border-primary-600 border-t-transparent" /></div>
+                <div className="py-4"><LoadingSkeleton variant="line" count={3} label="Loading branch expenses" /></div>
               ) : generalExpensesFailed ? (
                 <ErrorState compact title="Branch expenses could not be loaded" message="Check your connection and try again. Nothing was changed." onAction={() => setGeneralExpensesReload(n => n + 1)} />
               ) : generalExpenses.length === 0 ? (
-                <p className="text-neutral-500 text-sm py-2">No branch-level expenses allocated to this route's branch.</p>
+                <EmptyState compact title="No branch-level expenses allocated to this route's branch." />
               ) : (
                 <>
                   <ul className="space-y-2">
@@ -976,7 +977,7 @@ const RouteDetailPage = () => {
               </div>
             )}
             {(!route?.staff || route.staff.length === 0) && !route?.assignedStaffName ? (
-              <p className="text-neutral-500 py-6">No staff assigned to this route. Click "Assign Staff" above.</p>
+              <EmptyState compact title="No staff assigned to this route" description={'Click "Assign Staff" above.'} />
             ) : (
               <div className="overflow-x-auto rounded-2xl bg-white shadow-card">
                 <table className="min-w-full divide-y divide-neutral-200">
@@ -1024,8 +1025,8 @@ const RouteDetailPage = () => {
               size="md"
             >
               {routeStaffAssignLoading ? (
-                <div className="py-8 flex justify-center">
-                  <div className="animate-spin rounded-full h-8 w-8 border-2 border-primary-600 border-t-transparent" />
+                <div className="py-4">
+                  <LoadingSkeleton variant="line" count={3} label="Loading staff" />
                 </div>
               ) : routeStaffToAssign.length === 0 ? (
                 <p className="text-neutral-500 py-4">No other staff to assign. All staff are already assigned or there are no Staff users created yet.</p>
@@ -1206,9 +1207,9 @@ const RouteDetailPage = () => {
             </div>
           )}
           <div className="grid gap-4 lg:grid-cols-2 lg:items-start" data-testid="planner-split">
-          <div className="space-y-4 lg:sticky lg:top-4">
+          <div className="space-y-4 lg:sticky lg:top-[calc(var(--hb-top)+1rem)]">
           {stopLocationEnabled && (stopsMapLoading ? (
-            <p className="text-sm text-neutral-500">Loading stops…</p>
+            <LoadingSkeleton variant="chart" label="Loading stops" />
           ) : (
             <StopLocationMap
               stops={stopsMap}
@@ -1329,7 +1330,7 @@ const RouteDetailPage = () => {
                   </tr>
                 ))}
                 {!stopsMapLoading && (!stopsMap || stopsMap.length === 0) && (
-                  <tr><td colSpan={6} className="px-3 py-6 text-center text-neutral-500">No customers on this route.</td></tr>
+                  <tr><td colSpan={6} className="px-4"><EmptyState compact title="No customers on this route." /></td></tr>
                 )}
               </tbody>
             </table>
@@ -1370,7 +1371,7 @@ const RouteDetailPage = () => {
             </div>
             <Input
               label="Amount"
-              type="number"
+              type="number" inputMode="decimal"
               step="0.01"
               min="0"
               value={expenseAmount}

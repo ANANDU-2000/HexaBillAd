@@ -1,4 +1,7 @@
-module.exports = {
+const darkTheme = require('./tailwind.dark.cjs')
+
+const config = {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -162,3 +165,9 @@ module.exports = {
   },
   plugins: [],
 }
+
+const dark = darkTheme(config.theme.extend.colors)
+Object.assign(config.theme.extend, dark.extend)
+config.plugins.push(dark.plugin)
+
+module.exports = config

@@ -4,7 +4,7 @@ import { Mic, Send, Volume2 } from '../../components/ui/icons'
 import { CHAT_MAX_CHARS } from './assistantChat'
 import { CHIPS } from './assistantUi'
 import { ICON_BY_ID } from './AssistantThread'
-import { appendTranscript, describeVoiceError, localeFor, recognitionCtor } from './voice'
+import { appendTranscript, describeVoiceError, localeFor, recognitionCtor, VOICE_UI } from './voice'
 
 /** Existing browser push-to-talk: fills the box only; nothing is sent or acted on until the person presses Send. */
 function PushToTalk ({ language, onTranscript }) {
@@ -84,7 +84,7 @@ export default function AssistantComposer ({ onSend, sending, language, showChip
         </div>
       )}
       <form onSubmit={submit} className="flex items-center gap-2 p-3">
-        <PushToTalk language={language} onTranscript={(spoken) => setText((cur) => appendTranscript(cur, spoken, CHAT_MAX_CHARS))} />
+        {VOICE_UI && <PushToTalk language={language} onTranscript={(spoken) => setText((cur) => appendTranscript(cur, spoken, CHAT_MAX_CHARS))} />}
         <input
           ref={inputRef}
           type="text"
@@ -95,7 +95,7 @@ export default function AssistantComposer ({ onSend, sending, language, showChip
           maxLength={CHAT_MAX_CHARS}
           onChange={(e) => setText(e.target.value)}
         />
-        {onOpenVoice && (
+        {VOICE_UI && onOpenVoice && (
           <button type="button" onClick={onOpenVoice} aria-label={voiceLabel} title={voiceLabel} className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50">
             <Volume2 className="h-4 w-4" aria-hidden="true" />
           </button>

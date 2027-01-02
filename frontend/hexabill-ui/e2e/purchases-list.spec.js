@@ -95,7 +95,7 @@ test('the purchase form hides the bottom nav and its fields are labelled', async
   await openPurchases(page)
   const bottomNav = page.locator('nav[aria-label="Main navigation"]')
   await expect(bottomNav).toBeVisible()
-  await page.getByRole('button', { name: /^New Purchase$/ }).click()
+  await page.getByRole('button', { name: /^New purchase$/ }).click()
   await expect(page.getByText('New Purchase Entry')).toBeVisible()
   await expect(bottomNav).toHaveCount(0)
   await expect(page.getByLabel('Supplier Name *')).toBeVisible()

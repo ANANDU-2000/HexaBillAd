@@ -75,7 +75,6 @@ const StockAdjustmentModal = ({ product, onSave, onCancel }) => {
             name="changeQty"
             required
             step="0.01"
-            inputMode="decimal"
             className="min-h-[42px] w-full rounded-[10px] bg-[rgba(118,118,128,0.12)] px-3.5 py-2 font-semibold text-neutral-900 tabular-nums outline-none transition focus:bg-white focus:ring-2 focus:ring-primary-500/30"
             value={formData.changeQty}
             onChange={handleChange}

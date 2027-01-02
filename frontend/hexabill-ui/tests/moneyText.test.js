@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const src = readFileSync(new URL('../src/components/ui/Money.jsx', import.meta.url), 'utf8')
-const re = new RegExp(src.match(/const MONEY_TEXT = \/(.*)\/\n/)[1])
+const re = new RegExp(src.match(/const MONEY_TEXT = \/(.*)\/\r?\n/)[1])
 const isMoney = (t) => { const m = t.match(re); return Boolean(m) && !m[1] !== !m[4] }
 
 test('currency strings are recognised in both orders', () => {

@@ -48,7 +48,7 @@ async function mount(){await act(async()=>{renderer=create(React.createElement(P
 async function click(name){const b=button(name);assert.ok(b,`button ${name} must be visible`);await act(async()=>{await b.props.onClick()})}
 
 test('Payments page single save preserves key/body after reload and blocks replacing its draft',async()=>{
-  await mount();await click('Add Payment')
+  await mount();await click('Add payment')
   await act(async()=>{await renderer.root.findByType('form').props.onSubmit()})
   assert.equal(calls.length,1)
   globalThis.paymentsPageFixture.form.amount='35'
@@ -62,7 +62,7 @@ test('Payments page single save preserves key/body after reload and blocks repla
 })
 
 test('actual bulk component retains confirmed rows and resumes only original remaining payments after remount',async()=>{
-  await mount();await click('Bulk Payment')
+  await mount();await click('Bulk payment')
   const setRow=async(index,label,value)=>{await act(async()=>{renderer.root.findAll(node=>node.props['aria-label']===label)[index].props.onChange({target:{value}})})}
   await setRow(0,'Customer','1');await setRow(0,'Amount','10')
   await click('Add Another Payment');await setRow(1,'Customer','1');await setRow(1,'Amount','20')
@@ -81,7 +81,7 @@ test('actual bulk component retains confirmed rows and resumes only original rem
 test('pending/credit form choice posts the existing CREDIT mode with a saved key',async()=>{
   globalThis.paymentsPageFixture.form.method='Pending'
   globalThis.paymentsPageFixture.form.amount='7'
-  await mount();await click('Add Payment')
+  await mount();await click('Add payment')
   await act(async()=>{await renderer.root.findByType('form').props.onSubmit()})
   assert.equal(calls.length,1)
   assert.equal(calls[0].body.mode,'CREDIT')
@@ -91,7 +91,7 @@ test('pending/credit form choice posts the existing CREDIT mode with a saved key
 
 test('a payment the server rejects is released: no stuck banner, nothing to retry, the form stays open',async()=>{
   globalThis.paymentsPageFixture.rejectAmounts=[20]
-  await mount();await click('Add Payment')
+  await mount();await click('Add payment')
   await act(async()=>{await renderer.root.findByType('form').props.onSubmit()})
   assert.equal(calls.length,1)
   assert.equal(rows.size,0,'the saved request is released')
@@ -106,7 +106,7 @@ test('a payment the server rejects is released: no stuck banner, nothing to retr
 })
 
 test('a lost response still keeps the retry banner, and names the customer',async()=>{
-  await mount();await click('Add Payment')
+  await mount();await click('Add payment')
   await act(async()=>{await renderer.root.findByType('form').props.onSubmit()})
   assert.match(textOf(renderer.root),/Previous payment of .* for customer Synthetic customer is unconfirmed/)
   assert.ok(button('Retry previous payment'))
@@ -115,7 +115,7 @@ test('a lost response still keeps the retry banner, and names the customer',asyn
 test('server-rejected bulk row is released and editable; confirmed rows stay confirmed',async()=>{
   globalThis.paymentsPageFixture.rejectAmounts=[20]
   globalThis.paymentsPageFixture.loseAt=null
-  await mount();await click('Bulk Payment')
+  await mount();await click('Bulk payment')
   const setRow=async(index,label,value)=>{await act(async()=>{renderer.root.findAll(node=>node.props['aria-label']===label)[index].props.onChange({target:{value}})})}
   await setRow(0,'Customer','1');await setRow(0,'Amount','10')
   await click('Add Another Payment');await setRow(1,'Customer','1');await setRow(1,'Amount','20')

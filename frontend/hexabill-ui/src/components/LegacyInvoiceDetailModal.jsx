@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react'
-import { X, Printer, RefreshCw, AlertTriangle, ShieldCheck, FileText, CheckCircle2, Clock } from 'lucide-react'
+import { X, Printer, AlertTriangle, ShieldCheck, FileText, CheckCircle2, Clock } from 'lucide-react'
 import { legacyAPI, openLegacyInvoicePdf, legacyPdfErrorMessage } from '../services/index'
 import { formatCurrency } from '../utils/currency'
+import { LoadingCard } from './Loading'
 
 export default function LegacyInvoiceDetailModal({ invoiceId, isOpen, onClose }) {
   const [loading, setLoading] = useState(false)
@@ -100,10 +101,7 @@ export default function LegacyInvoiceDetailModal({ invoiceId, isOpen, onClose })
             </div>
           )}
           {loading ? (
-            <div className="py-20 text-center">
-              <RefreshCw className="h-8 w-8 animate-spin mx-auto text-primary-600" />
-              <p className="mt-3 text-sm text-neutral-600">Loading historical invoice...</p>
-            </div>
+            <LoadingCard message="Loading historical invoice..." />
           ) : error ? (
             <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-center">
               <AlertTriangle className="h-6 w-6 text-rose-600 mx-auto" />

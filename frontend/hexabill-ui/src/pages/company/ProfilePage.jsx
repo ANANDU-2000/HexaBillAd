@@ -181,8 +181,8 @@ const ProfilePage = () => {
   return (
     <div className="min-h-0">
       <div className="py-2 w-full">
-        <div className="mb-6 sm:mb-8">
-          <h1 data-keep-size className="text-[22px] font-bold leading-7 tracking-[-0.02em] text-text-primary md:text-[28px] md:leading-[34px] md:tracking-[-0.022em]">My profile</h1>
+        <div data-page-header className="mb-6 sm:mb-8">
+          <h1 data-keep-size className="text-[22px] font-bold leading-7 tracking-[-0.02em] text-text-primary md:text-[28px] md:leading-[34px] md:tracking-[-0.022em]">My Profile</h1>
           <p className="mt-0.5 text-[15px] text-neutral-500">Account details and security</p>
         </div>
 

@@ -4,6 +4,9 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { salesAPI } from '../../services/index'
 import Money from '../../components/ui/Money'
 import { buildInvoiceQuery, pickableInvoices, returnHrefForSale, RECENT_DAYS } from './invoicePickerQuery'
+import { FileText } from 'lucide-react'
+import EmptyState from '../../components/ui/EmptyState'
+import LoadingSkeleton from '../../components/ui/LoadingSkeleton'
 
 /** Shown on /returns/create when no invoice is in the URL: pick one, and the existing return flow opens (UX-A04). */
 export default function ReturnInvoicePicker ({ onBack }) {
@@ -45,7 +48,7 @@ export default function ReturnInvoicePicker ({ onBack }) {
   return (
     <div className="max-w-3xl space-y-4 py-2">
       {/* A return is a three-step job; the steps show where you are. */}
-      <div>
+      <div data-page-header>
         <button type="button" className="-ml-1 mb-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-1 text-[15px] font-medium text-primary-600 hover:text-primary-700" onClick={onBack}>‹ Back</button>
         <h1 data-keep-size className="text-[26px] font-bold leading-tight tracking-[-0.025em] text-text-primary md:text-[30px]">New return</h1>
         <ReturnSteps current={1} />
@@ -68,7 +71,7 @@ export default function ReturnInvoicePicker ({ onBack }) {
       </p>
       </div>
       <div className="divide-y divide-black/[0.06] border-t border-black/[0.06]" aria-busy={loading}>
-        {loading && <p className="p-4 text-sm text-neutral-500">Loading invoices…</p>}
+        {loading && <div className="p-4"><LoadingSkeleton variant="line" count={4} label="Loading invoices" /></div>}
         {!loading && error && (
           <div className="p-4">
             <p className="text-sm text-neutral-800">{error}</p>
@@ -76,7 +79,12 @@ export default function ReturnInvoicePicker ({ onBack }) {
           </div>
         )}
         {!loading && !error && rows.length === 0 && (
-          <p className="p-4 text-sm text-neutral-600">{searching ? 'No invoice matches that search.' : `No invoices in the last ${RECENT_DAYS} days. Type a number or customer to search older ones.`}</p>
+          <EmptyState
+            compact
+            icon={FileText}
+            title={searching ? 'No invoice matches that search.' : `No invoices in the last ${RECENT_DAYS} days`}
+            description={searching ? undefined : 'Type a number or customer to search older ones.'}
+          />
         )}
         {!loading && !error && rows.map((sale, i) => (
           <Fragment key={sale.id}>

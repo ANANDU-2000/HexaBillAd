@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import {
   FileText, Search, Filter, AlertCircle, CheckCircle2, Clock,
-  ChevronLeft, ChevronRight, X, ArrowLeft, RefreshCw, DollarSign,
+  ChevronLeft, ChevronRight, X, ArrowLeft, DollarSign,
   Package, Calendar, ShieldAlert
 } from 'lucide-react'
 import { legacyAPI } from '../../services/index'
@@ -10,6 +10,8 @@ import { formatCurrency } from '../../utils/currency'
 import { useLegacyArchive } from '../../hooks/useLegacyArchive'
 import { archiveSourceLabel } from '../../utils/legacyArchive'
 import toast from 'react-hot-toast'
+import { LoadingCard } from '../../components/Loading'
+import EmptyState from '../../components/ui/EmptyState'
 
 const LegacyInvoicesPage = () => {
   const [invoices, setInvoices] = useState([])
@@ -97,9 +99,8 @@ const LegacyInvoicesPage = () => {
 
   if (archiveLoading) {
     return (
-      <div className="py-16 text-center">
-        <RefreshCw className="h-8 w-8 animate-spin mx-auto text-slate-500" />
-        <p className="mt-2 text-sm text-neutral-500">Loading historical invoices...</p>
+      <div className="p-3">
+        <LoadingCard message="Loading historical invoices..." />
       </div>
     )
   }
@@ -125,7 +126,6 @@ const LegacyInvoicesPage = () => {
   return (
     <div className="space-y-6">
       {/* Top Disclaimer Banner */}
-      {copy.hasArchive && (
       <div className="rounded-xl border border-warning-border bg-warning-bg p-4 shadow-sm">
         <div className="flex items-start gap-3">
           <ShieldAlert className="h-6 w-6 text-warning-fg shrink-0 mt-0.5" />
@@ -140,10 +140,9 @@ const LegacyInvoicesPage = () => {
           </div>
         </div>
       </div>
-      )}
 
       {/* Summary KPI Cards */}
-      {copy.hasArchive && (
+      {reconciliation && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="bg-white rounded-xl border border-neutral-200 p-4 shadow-sm">
             <div className="text-xs font-semibold text-neutral-500 ">Historical Total Sales</div>
@@ -209,7 +208,7 @@ const LegacyInvoicesPage = () => {
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by invoice number, customer name, or notes..."
+            placeholder="Search by invoice number (e.g. 6996, 2158), customer name, or notes..."
             aria-label="Search legacy invoices"
             className="w-full pl-9 pr-4 py-2 border border-neutral-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
           />
@@ -234,15 +233,11 @@ const LegacyInvoicesPage = () => {
       {/* Invoices Table */}
       <div className="bg-white rounded-xl border border-neutral-200 overflow-hidden shadow-sm">
         {loading ? (
-          <div className="py-16 text-center">
-            <RefreshCw className="h-8 w-8 animate-spin mx-auto text-slate-500" />
-            <p className="mt-2 text-sm text-neutral-500">Loading historical invoices from legacy archive...</p>
+          <div className="p-3">
+            <LoadingCard message="Loading historical invoices from legacy archive..." />
           </div>
         ) : invoices.length === 0 ? (
-          <div className="py-16 text-center">
-            <FileText className="h-12 w-12 mx-auto text-slate-500" />
-            <p className="mt-2 text-sm font-medium text-neutral-600">No historical invoices found</p>
-          </div>
+          <EmptyState title="No historical invoices found" />
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-neutral-200 text-sm">
@@ -359,7 +354,7 @@ const LegacyInvoicesPage = () => {
                     Legacy Invoice #{selectedInvoice?.legacyInvoiceNumber}
                   </h2>
                   <span className="px-2 py-0.5 rounded text-xs font-semibold bg-warning-bg text-warning-fg">
-                    HISTORICAL ARCHIVE ONLY
+                    ARCHIVE ONLY
                   </span>
                 </div>
                 <p className="text-xs text-neutral-500 mt-1">
@@ -376,10 +371,7 @@ const LegacyInvoicesPage = () => {
             </div>
 
             {detailLoading ? (
-              <div className="py-12 text-center">
-                <RefreshCw className="h-8 w-8 animate-spin mx-auto text-slate-500" />
-                <p className="mt-2 text-sm text-neutral-500">Loading line items and payment records...</p>
-              </div>
+              <LoadingCard message="Loading line items and payment records..." />
             ) : selectedInvoice && (
               <>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 bg-neutral-50 rounded-xl p-4 text-xs">

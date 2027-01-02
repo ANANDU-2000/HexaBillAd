@@ -20,7 +20,7 @@ async function prepare (page, stamp) {
   expect(product, 'a product must exist').toBeTruthy()
   await signIn(page, SLUG)
   await page.goto(`${feOrigin(SLUG)}/purchases`, { waitUntil: 'networkidle' })
-  await page.getByRole('button', { name: /^New Purchase$/ }).click()
+  await page.getByRole('button', { name: /^New purchase$/ }).click()
   await expect(page.getByText('New Purchase Entry')).toBeVisible()
   await fieldAfter(page, 'Supplier Name').fill(supplier)
   await page.getByPlaceholder('Search products...').fill(product.nameEn)

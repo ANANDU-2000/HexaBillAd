@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom'
 import { Search, X, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useBranding } from '../../../tenant/TenantBrandingContext'
+import EmptyState from '../../../components/ui/EmptyState'
 
 /**
  * Overlay product drawer — does not shrink invoice table width.
@@ -98,7 +99,7 @@ export default function ProductDrawer({
           {loading ? (
             <div className="p-4 text-center text-sm text-neutral-500">Loading…</div>
           ) : flat.length === 0 ? (
-            <div className="p-4 text-center text-sm text-neutral-500">No products found</div>
+            <EmptyState compact icon={Search} title="No products found" />
           ) : (
             (() => {
               let showedRecent = false

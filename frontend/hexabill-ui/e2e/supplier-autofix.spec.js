@@ -7,7 +7,7 @@ test.use({ trace: 'off' })
 async function openForm (page) {
   await signIn(page, SLUG)
   await page.goto(`${feOrigin(SLUG)}/suppliers`, { waitUntil: 'networkidle' })
-  await page.getByRole('button', { name: 'Add Supplier', exact: true }).filter({ visible: true }).click()
+  await page.getByRole('button', { name: 'Add supplier', exact: true }).filter({ visible: true }).click()
   return page.getByRole('dialog').filter({ has: page.getByPlaceholder('e.g. Gulf Frozen Foods') })
 }
 

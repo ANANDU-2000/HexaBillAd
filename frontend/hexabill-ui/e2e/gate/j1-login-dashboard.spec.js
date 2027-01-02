@@ -31,10 +31,10 @@ test('J1 login through the form lands on the Dashboard with KPIs matching the se
   const serverPending = Number(pick(d, 'pendingBillsAmount'))
   const serverSales = Number(pick(d, 'netSalesToday') || pick(d, 'salesToday'))
   expect(Number.isFinite(serverPending) && Number.isFinite(serverSales), `summary exposes pending/sales: ${Object.keys(d).slice(0, 12)}`).toBe(true)
-  const pendingText = await kpis.getByRole('button', { name: /^Pending Amount/ }).innerText()
+  const pendingText = await kpis.getByRole('button', { name: /^Pending Amount/ }).locator('[data-kpi-value]').innerText()
   expect(money(pendingText), 'Pending Amount KPI equals server').toBeCloseTo(serverPending, 2)
-  const salesText = await kpis.getByRole('button', { name: /^(Sales Today|Period Sales)/ }).innerText()
-  expect(money(salesText.split('Gross')[0]), 'Sales KPI equals server net sales').toBeCloseTo(serverSales, 2)
+  const salesText = await kpis.getByRole('button', { name: /^(Sales Today|Period Sales)/ }).locator('[data-kpi-value]').innerText()
+  expect(money(salesText), 'Sales KPI equals server net sales').toBeCloseTo(serverSales, 2)
 
   const bad = errors.filter((e) => !IGNORED.test(e))
   expect(bad, 'console errors on the dashboard').toEqual([])

@@ -39,12 +39,12 @@ test('J4 lost payment answer: banner shows, retry confirms it, no duplicate paym
   })
 
   await page.goto(`${feOrigin(SLUG)}/payments`, { waitUntil: 'networkidle' })
-  await page.getByRole('button', { name: 'Add Payment' }).first().click()
+  await page.getByRole('button', { name: 'Add payment' }).first().click()
   const dialog = page.getByRole('dialog').first()
   await expect(dialog).toBeVisible()
   await pickValue(page, dialog.locator('[name="customerId"]'), customer.id)
   await dialog.locator('input[name="amount"]').fill(amount.toFixed(2))
-  await dialog.getByRole('button', { name: 'Add Payment', exact: true }).click()
+  await dialog.getByRole('button', { name: 'Add payment', exact: true }).click()
 
   // Banner: the payment is unconfirmed (its request reached the server, the answer did not come back).
   const alert = page.getByRole('alert').filter({ hasText: /unconfirmed|not received/ }).first()

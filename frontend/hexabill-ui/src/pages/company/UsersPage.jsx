@@ -44,6 +44,7 @@ import { useBranchesRoutes } from '../../contexts/BranchesRoutesContext'
 import { describeAppActivity, JOB_TITLE_SUGGESTIONS } from '../../utils/appActivity'
 import StaffActivityPanel from './StaffActivityPanel'
 import { copyText } from '../../utils/clipboard.js'
+import EmptyState from '../../components/ui/EmptyState'
 
 /** P1-02: whether the account may sign in. Not presence, not attendance. */
 function AccountBadge ({ enabled, compact = false }) {
@@ -734,7 +735,7 @@ const UsersPage = () => {
             />
             <button type="button" onClick={openAddModal} className="btn btn-primary">
               <UserPlus className="h-4 w-4" aria-hidden />
-              Add User
+              Add user
             </button>
           </>
         )}
@@ -757,7 +758,7 @@ const UsersPage = () => {
           mobileActions={(u) => <RowMenu label={`Actions for ${u.name}`} items={userMenu(u)} />}
           emptyTitle={searchTerm ? 'No users found matching your search' : 'Invite staff and assign them to branches or routes.'}
           emptyDescription={searchTerm ? undefined : 'Add your first user to get started.'}
-          emptyAction={searchTerm ? undefined : { label: 'Add User', icon: UserPlus, onClick: openAddModal }}
+          emptyAction={searchTerm ? undefined : { label: 'Add user', icon: UserPlus, onClick: openAddModal }}
         />
         {isAdminOrOwner(currentUser) && <StaffActivityPanel />}
       </ListPage>
@@ -806,7 +807,7 @@ const UsersPage = () => {
           ) : activityError ? (
             <p role="alert" className="text-sm text-error-fg py-4">{activityError}</p>
           ) : activityLogs.length === 0 ? (
-            <p className="text-sm text-neutral-500 py-4">No activity recorded for this user.</p>
+            <EmptyState compact title="No activity recorded for this user." />
           ) : (
             <table className="min-w-full divide-y divide-neutral-200 text-sm">
               <thead className="bg-neutral-50 sticky top-0">
@@ -843,7 +844,7 @@ const UsersPage = () => {
           ) : sessionsError ? (
             <p role="alert" className="text-sm text-error-fg py-4">{sessionsError}</p>
           ) : sessions.length === 0 ? (
-            <p className="text-sm text-neutral-500 py-4">No sessions found.</p>
+            <EmptyState compact title="No sessions found." />
           ) : (
             <table className="min-w-full divide-y divide-neutral-200 text-sm">
               <thead className="bg-neutral-50 sticky top-0">

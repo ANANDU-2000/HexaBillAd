@@ -661,7 +661,7 @@ export default function QuotationEditorPage() {
     <div className="w-full max-w-full flex flex-col gap-3">
       {unsavedDialog}
       <BackLink to="/quotations" label="Back to quotations" />
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div data-page-header className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 data-keep-size className="text-[22px] font-bold leading-7 tracking-[-0.02em] text-text-primary md:text-[28px] md:leading-[34px] md:tracking-[-0.022em]">{isEdit ? 'Edit quotation' : 'New quotation'}</h1>
           <p className="mt-0.5 text-[15px] text-neutral-500">
@@ -891,7 +891,7 @@ export default function QuotationEditorPage() {
                         <td className="p-1">
                           <input aria-label="Number"
                             data-quote-cell={`${idx}-qty`}
-                            type="number"
+                            type="number" inputMode="decimal"
                             className="w-full border rounded px-1 py-1 text-right"
                             value={row.qty}
                             onChange={(e) => updateItem(idx, { qty: e.target.value })}
@@ -911,7 +911,7 @@ export default function QuotationEditorPage() {
                         <td className="p-1">
                           <input aria-label="Number"
                             data-quote-cell={`${idx}-unitPrice`}
-                            type="number"
+                            type="number" inputMode="decimal"
                             step="0.01"
                             min="0"
                             className={`w-full border rounded px-1 py-1 text-right ${Number(row.unitPrice) > 0 || !row.description?.trim() ? '' : 'border-error'}`}
@@ -923,7 +923,7 @@ export default function QuotationEditorPage() {
                         <td className="p-1">
                           <input aria-label="Number"
                             data-quote-cell={`${idx}-vatRate`}
-                            type="number"
+                            type="number" inputMode="decimal"
                             className="w-full border rounded px-1 py-1 text-right"
                             value={row.vatRate}
                             onChange={(e) => updateItem(idx, { vatRate: e.target.value })}
@@ -936,7 +936,7 @@ export default function QuotationEditorPage() {
                         </td>
                         <td className="p-1 text-right">{calc.lineTotal.toFixed(2)}</td>
                         <td className="p-1">
-                          <button type="button" onClick={() => removeItem(idx)} className="text-error-fg" aria-label="Remove">
+                          <button type="button" onClick={() => removeItem(idx)} className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-error-fg" aria-label="Remove">
                             <Trash2 className="w-4 h-4" />
                           </button>
                         </td>
@@ -950,7 +950,7 @@ export default function QuotationEditorPage() {
 
           <label className="text-xs space-y-1 block max-w-[140px]">
             <span className="text-text-secondary">Discount</span>
-            <input type="number" step="0.01" className="w-full rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1.5 text-sm" value={discount} onChange={(e) => setDiscount(e.target.value)} />
+            <input type="number" inputMode="decimal" step="0.01" className="w-full rounded-lg border-0 bg-[rgba(118,118,128,0.12)] px-2 py-1.5 text-sm" value={discount} onChange={(e) => setDiscount(e.target.value)} />
           </label>
           <label className="text-xs space-y-1 block">
             <span className="flex items-center justify-between text-text-secondary">

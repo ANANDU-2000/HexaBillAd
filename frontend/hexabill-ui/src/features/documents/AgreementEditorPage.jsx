@@ -282,7 +282,7 @@ export default function AgreementEditorPage() {
     <div className="w-full max-w-full flex flex-col gap-3">
       {unsavedDialog}
       <BackLink to="/agreements" label="Back to agreements" />
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div data-page-header className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 data-keep-size className="text-[22px] font-bold leading-7 tracking-[-0.02em] text-text-primary md:text-[28px] md:leading-[34px] md:tracking-[-0.022em]">{isEdit ? 'Edit agreement' : 'New agreement'}</h1>
           <p className="mt-0.5 text-[15px] text-neutral-500">
@@ -384,7 +384,7 @@ export default function AgreementEditorPage() {
           </details>
         </div>
 
-        <div className="border rounded-lg bg-white p-5 md:p-6 max-w-[210mm] mx-auto xl:mx-0 shadow-sm">
+        <div data-keep-white className="border rounded-lg bg-white p-5 md:p-6 max-w-[210mm] mx-auto xl:mx-0 shadow-sm">
           <div className="flex items-start gap-2 mb-4 pb-3">
             {logoSrc ? (
               <img src={logoSrc} alt="" className="h-10 w-10 object-contain shrink-0" onError={(e) => { e.currentTarget.style.display = 'none' }} />

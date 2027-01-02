@@ -4,6 +4,7 @@ import Modal from './Modal'
 import { paymentsAPI } from '../services'
 import { formatCurrency } from '../utils/currency'
 import { useBranding } from '../tenant/TenantBrandingContext'
+import { LoadingCard } from './Loading'
 
 /** Format date as dd-mm-yyyy for receipt and print. */
 function toReceiptDate (d) {
@@ -246,9 +247,7 @@ export default function ReceiptPreviewModal ({ paymentIds = [], isOpen, onClose,
       footer={footer}
     >
       {loading && (
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-slate-700" />
-        </div>
+        <LoadingCard message="Preparing receipt…" />
       )}
       {error && (
         <div role="alert" className="rounded-sm bg-white border border-neutral-200 px-4 py-3 text-neutral-800 text-sm">

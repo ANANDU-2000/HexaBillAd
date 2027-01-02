@@ -10,6 +10,8 @@ import { recurringInvoicesAPI } from '../../services/index'
 import { formatCurrency } from '../../utils/currency'
 import toast from 'react-hot-toast'
 import { FileText, Plus, Trash2 } from 'lucide-react'
+import TableSkeleton from '../../components/ui/TableSkeleton'
+import EmptyState from '../../components/ui/EmptyState'
 
 const FREQ_LABELS = { 0: 'Daily', 1: 'Weekly', 2: 'Monthly', 3: 'Yearly' }
 
@@ -72,12 +74,10 @@ const RecurringInvoicesPage = () => {
       </div>
 
       {loading ? (
-        <div className="py-12 text-center text-neutral-500">Loading...</div>
+        <TableSkeleton rows={4} />
       ) : list.length === 0 ? (
-        <div className="bg-neutral-50 rounded-lg border border-neutral-200 p-12 text-center">
-          <FileText className="h-12 w-12 text-slate-500 mx-auto mb-3" />
-          <p className="text-neutral-600">No recurring invoices yet</p>
-          <p className="text-sm text-neutral-500 mt-1">Create one to automatically generate invoices on a schedule</p>
+        <div className="rounded-lg border border-neutral-200 bg-white">
+          <EmptyState title="No recurring invoices yet" description="Create one to automatically generate invoices on a schedule" />
         </div>
       ) : (
         <div className="overflow-x-auto border border-neutral-200 rounded-lg">

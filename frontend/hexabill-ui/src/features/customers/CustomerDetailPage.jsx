@@ -13,12 +13,16 @@ import OverflowMenu from '../../components/ui/OverflowMenu'
 import { localDateString } from '../../utils/dateFormat'
 import { navigationUrl } from '../../utils/shopLocation'
 import LegacyInvoiceDetailModal from '../../components/LegacyInvoiceDetailModal'
+import EmptyState from '../../components/ui/EmptyState'
+import RemindButton from './RemindButton'
+import { useBranding } from '../../tenant/TenantBrandingContext'
 
 const fcx = (v) => moneyText(formatCurrency(v))
 const fbx = (v) => moneyText(formatBalanceShort(v))
 
 const CustomerDetailPage = () => {
   const { id } = useParams()
+  const { companyName } = useBranding()
   const navigate = useNavigate()
   const location = useLocation()
   const returnTo = location.pathname + location.search
@@ -182,6 +186,7 @@ const CustomerDetailPage = () => {
             <CreditCard className="h-4 w-4 mr-2 shrink-0" aria-hidden />
             Open ledger
           </Link>
+          <RemindButton customer={customer} companyName={companyName} withLabel className="!min-h-[44px] !rounded-full !px-4 !text-sm" />
           <OverflowMenu
             label={`More actions for ${customer.name}`}
             items={[
@@ -195,10 +200,10 @@ const CustomerDetailPage = () => {
       {/* Balance first: what the customer owes leads the page */}
       <StatStrip
         items={[
-          { label: (customer.balance || 0) < 0 ? 'Credit held' : 'Owes you', value: formatBalanceShort(customer.balance || 0) },
-          { label: 'Unpaid bills', value: formatBalanceShort(customer.pendingBalance || 0) },
+          { label: (customer.balance || 0) < 0 ? 'Credit held' : 'Owes you', value: formatBalanceShort(customer.balance || 0), tone: (customer.balance || 0) > 0.005 ? 'warning' : undefined },
+          { label: 'Unpaid bills', value: formatBalanceShort(customer.pendingBalance || 0), tone: (customer.pendingBalance || 0) > 0.005 ? 'warning' : undefined },
           { label: 'Total sales', value: formatCurrency(customer.totalSales || 0) },
-          { label: 'Total payments', value: formatCurrency(customer.totalPayments || 0) },
+          { label: 'Total payments', value: formatCurrency(customer.totalPayments || 0), tone: (customer.totalPayments || 0) > 0.005 ? 'positive' : undefined },
         ]}
       />
 
@@ -220,10 +225,7 @@ const CustomerDetailPage = () => {
         {ledgerLoading ? (
           <TableSkeleton rows={6} className="border-0 rounded-none" />
         ) : ledger.length === 0 ? (
-          <div className="py-8 text-center">
-            <FileText className="h-12 w-12 mx-auto text-slate-500" />
-            <p className="mt-2 text-sm text-neutral-500">No transactions found</p>
-          </div>
+          <EmptyState compact icon={FileText} title="No transactions found" />
         ) : (
           <>
           <div className="md:hidden space-y-3">
@@ -287,7 +289,7 @@ const CustomerDetailPage = () => {
       </div>
 
       {/* Customer Info Card */}
-      <aside className="bg-white rounded-2xl p-5 xl:sticky xl:top-4">
+      <aside className="bg-white rounded-2xl p-5 xl:sticky xl:top-[calc(var(--hb-top)+1rem)]">
         <h2 className="text-[17px] font-semibold text-neutral-900 mb-3">Customer details</h2>
         <div className="grid grid-cols-2 gap-x-4 gap-y-4 xl:grid-cols-1">
           <div>

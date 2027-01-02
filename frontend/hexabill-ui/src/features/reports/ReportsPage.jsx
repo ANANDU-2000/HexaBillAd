@@ -72,6 +72,8 @@ import {
   ResponsiveContainer,
   Legend
 } from 'recharts'
+import EmptyState from '../../components/ui/EmptyState'
+import LoadingSkeleton from '../../components/ui/LoadingSkeleton'
 
 
 // Display helpers: short day labels on chart axes, readable date ranges, compact axis numbers.
@@ -1364,12 +1366,12 @@ const ReportsPage = () => {
 
   // Per-tab loading: show layout always; skeleton only in tab content area (Phase 2)
   const TabContentSkeleton = () => (
-    <div className="animate-pulse space-y-4 rounded-lg border border-[#E5E7EB] bg-white p-6">
-      <div className="h-6 bg-[#E5E7EB] rounded w-1/3" />
-      <div className="h-4 bg-[#E5E7EB] rounded w-full" />
-      <div className="h-4 bg-[#E5E7EB] rounded w-5/6" />
-      <div className="h-32 bg-[#E5E7EB] rounded w-full" />
-      <div className="h-4 bg-[#E5E7EB] rounded w-2/3" />
+    <div className="space-y-4 rounded-lg border border-[#E5E7EB] bg-white p-6" role="status" aria-label="Loading report">
+      <div className="skeleton h-6 w-1/3" aria-hidden="true" />
+      <div className="skeleton h-4 w-full" aria-hidden="true" />
+      <div className="skeleton h-4 w-5/6" aria-hidden="true" />
+      <div className="skeleton h-32 w-full" aria-hidden="true" />
+      <div className="skeleton h-4 w-2/3" aria-hidden="true" />
     </div>
   )
 
@@ -1900,11 +1902,7 @@ const ReportsPage = () => {
                       </div>
                     </div>
                   ) : (
-                    <div className="flex flex-col items-center justify-center h-64 text-neutral-500">
-                      <PieChart className="h-12 w-12 mb-2 text-slate-500" />
-                      <p>No product sales data available</p>
-                      <p className="text-sm mt-1">Try selecting a different date range</p>
-                    </div>
+                    <EmptyState compact icon={PieChart} title="No product sales data available" description="Try selecting a different date range" />
                   )}
                 </div>
 
@@ -1997,15 +1995,14 @@ const ReportsPage = () => {
                     </div>
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center justify-center h-64 text-neutral-500">
-                    <FileText className="h-12 w-12 mb-2 text-slate-500" />
-                    <p>No matching customers found</p>
-                    <p className="text-sm mt-1">
-                      {activeTab === 'overdue'
-                        ? 'No unpaid invoices older than 30 days for these customers.'
-                        : 'Try a different days filter or confirm customers have open balances.'}
-                    </p>
-                  </div>
+                  <EmptyState
+                    compact
+                    icon={FileText}
+                    title="No matching customers found"
+                    description={activeTab === 'overdue'
+                      ? 'No unpaid invoices older than 30 days for these customers.'
+                      : 'Try a different days filter or confirm customers have open balances.'}
+                  />
                 )}
               </div>
             </div>
@@ -2055,13 +2052,12 @@ const ReportsPage = () => {
                       </div>
                     </div>
                   ) : (
-                    <div className="flex flex-col items-center justify-center h-64 text-neutral-500">
-                      <p>No data found for {dateRange.from} to {dateRange.to}</p>
-                      <p className="text-sm mt-1">Try expanding the date range or check that expenses exist in this period.</p>
-                      <button onClick={() => fetchReportData(true)} className="mt-3 px-4 py-2 bg-primary-600 text-white rounded-md text-sm hover:bg-primary-700">
-                        Retry
-                      </button>
-                    </div>
+                    <EmptyState
+                      compact
+                      title={`No data found for ${dateRange.from} to ${dateRange.to}`}
+                      description="Try expanding the date range or check that expenses exist in this period."
+                      primaryAction={{ label: 'Retry', onClick: () => fetchReportData(true) }}
+                    />
                   )}
                 </div>
 
@@ -2079,11 +2075,10 @@ const ReportsPage = () => {
                           cy="50%"
                           labelLine={false}
                           label={(props) => {
-                            const sliceName = String(props?.name ?? '')
-                            const frac = typeof props?.percent === 'number' ? props.percent : Number(props?.percent) || 0
-                            return `${sliceName}: ${(frac * 100).toFixed(0)}%`
+                                                        const frac = typeof props?.percent === 'number' ? props.percent : Number(props?.percent) || 0
+                            return `${(frac * 100).toFixed(0)}%`
                           }}
-                          outerRadius={120}
+                          outerRadius="70%"
                           fill="#8884d8"
                           dataKey="value"
                         >
@@ -2096,13 +2091,12 @@ const ReportsPage = () => {
                       </RechartsPieChart>
                     </ResponsiveContainer>
                   ) : (
-                    <div className="flex flex-col items-center justify-center h-64 text-neutral-500">
-                      <p>No data found for {dateRange.from} to {dateRange.to}</p>
-                      <p className="text-sm mt-1">Try expanding the date range or check that expenses exist in this period.</p>
-                      <button onClick={() => fetchReportData(true)} className="mt-3 px-4 py-2 bg-primary-600 text-white rounded-md text-sm hover:bg-primary-700">
-                        Retry
-                      </button>
-                    </div>
+                    <EmptyState
+                      compact
+                      title={`No data found for ${dateRange.from} to ${dateRange.to}`}
+                      description="Try expanding the date range or check that expenses exist in this period."
+                      primaryAction={{ label: 'Retry', onClick: () => fetchReportData(true) }}
+                    />
                   )}
                 </div>
               </div>
@@ -2126,29 +2120,7 @@ const ReportsPage = () => {
           {/* Branch Report Tab */}
           {activeTab === 'branch' && (
             <div className="space-y-6">
-              {/* FIX: Add export button for Branch Report */}
-              <div className="bg-white border border-neutral-200 rounded-lg p-4 flex items-center justify-between">
-                <p className="text-sm text-neutral-600">Branch comparison with profitability metrics</p>
-                <button
-                  onClick={async () => {
-                    try {
-                      toast.loading('Exporting branch report...')
-                      // TODO: Add export endpoint for branch report
-                      toast.dismiss()
-                      showToast.info('Branch report export coming soon')
-                    } catch (error) {
-                      console.error('Failed to export:', error)
-                      toast.dismiss()
-                      if (!error?._handledByInterceptor) toast.error('Failed to export branch report')
-                    }
-                  }}
-                  className="px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 flex items-center gap-2 transition-colors"
-                  disabled={!reportData.branchComparison || reportData.branchComparison.length === 0}
-                >
-                  <Download className="h-4 w-4" />
-                  <span>Export Excel</span>
-                </button>
-              </div>
+              <p className="text-sm text-neutral-600">Branch comparison with profitability metrics</p>
               {reportData.branchComparison?.length > 0 ? (
                 <>
                   {reportData.branchComparison[0] && (() => {
@@ -2282,9 +2254,9 @@ const ReportsPage = () => {
                   <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
                     <h3 className="mb-3 text-[17px] font-semibold text-neutral-900">Branch Comparison Chart</h3>
                     <ResponsiveContainer width="100%" height={chartHeight(reportData.branchComparison.length)}>
-                      <BarChart data={reportData.branchComparison.map(b => ({ name: b.branchName, sales: Number(b.totalSales || 0), expenses: Number(b.totalExpenses || 0), profit: Number(b.profit || 0) }))} margin={{ top: 20, right: 30, left: 20, bottom: 80 }}>
+                      <BarChart data={reportData.branchComparison.map(b => ({ name: b.branchName, sales: Number(b.totalSales || 0), expenses: Number(b.totalExpenses || 0), profit: Number(b.profit || 0) }))} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
                         <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="name" angle={-45} textAnchor="end" height={80} />
+                        <XAxis dataKey="name" />
                         <YAxis tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
                         <Tooltip formatter={(v) => formatCurrency(v)} />
                         <Legend />
@@ -2297,14 +2269,13 @@ const ReportsPage = () => {
                 </>
               ) : (
                 <div className="bg-white border border-neutral-200 rounded-lg p-12 text-center text-neutral-500">
-                  {loading ? 'Loading branch report...' : (
-                      <>
-                        <p>No data found for {dateRange.from} to {dateRange.to}</p>
-                        <p className="text-sm mt-1">Try expanding the date range or check that transactions exist in this period.</p>
-                        <button onClick={() => fetchReportData(true)} className="mt-3 px-4 py-2 bg-primary-600 text-white rounded-md text-sm hover:bg-primary-700">
-                          Retry
-                        </button>
-                      </>
+                  {loading ? <LoadingSkeleton variant="line" count={4} label="Loading branch report" /> : (
+                      <EmptyState
+                        compact
+                        title={`No data found for ${dateRange.from} to ${dateRange.to}`}
+                        description="Try expanding the date range or check that transactions exist in this period."
+                        primaryAction={{ label: 'Retry', onClick: () => fetchReportData(true) }}
+                      />
                     )}
                 </div>
               )}
@@ -2365,14 +2336,13 @@ const ReportsPage = () => {
                   </>
                 ) : (
                   <div className="bg-white border border-neutral-200 rounded-lg p-12 text-center text-neutral-500">
-                    {loading ? 'Loading route report...' : (
-                      <>
-                        <p>No data found for {dateRange.from} to {dateRange.to}</p>
-                        <p className="text-sm mt-1">Try expanding the date range or check that transactions exist in this period.</p>
-                        <button onClick={() => fetchReportData(true)} className="mt-3 px-4 py-2 bg-primary-600 text-white rounded-md text-sm hover:bg-primary-700">
-                          Retry
-                        </button>
-                      </>
+                    {loading ? <LoadingSkeleton variant="line" count={4} label="Loading route report" /> : (
+                      <EmptyState
+                        compact
+                        title={`No data found for ${dateRange.from} to ${dateRange.to}`}
+                        description="Try expanding the date range or check that transactions exist in this period."
+                        primaryAction={{ label: 'Retry', onClick: () => fetchReportData(true) }}
+                      />
                     )}
                   </div>
                 )
@@ -2490,13 +2460,13 @@ const ReportsPage = () => {
                       </table>
                     </div>
                     {(!reportData.agingReport.invoices || reportData.agingReport.invoices.length === 0) && (
-                      <p className="px-4 py-8 text-center text-neutral-500">No outstanding invoices</p>
+                      <EmptyState compact title="No outstanding invoices" />
                     )}
                   </div>
                 </>
               ) : (
                 <div className="bg-white border border-neutral-200 rounded-lg p-12 text-center text-neutral-500">
-                  {loading ? 'Loading aging report...' : 'No aging data available.'}
+                  {loading ? <LoadingSkeleton variant="line" count={4} label="Loading aging report" /> : <EmptyState compact title="No aging data available." />}
                 </div>
               )}
             </div>
@@ -2586,13 +2556,13 @@ const ReportsPage = () => {
                       </table>
                     </div>
                     {(!reportData.apAgingReport.items || reportData.apAgingReport.items.length === 0) && (
-                      <p className="px-4 py-8 text-center text-neutral-500">No payables outstanding</p>
+                      <EmptyState compact title="No payables outstanding" />
                     )}
                   </div>
                 </>
               ) : (
                 <div className="bg-white border border-neutral-200 rounded-lg p-12 text-center text-neutral-500">
-                  {loading ? 'Loading AP aging report...' : 'No AP aging data available.'}
+                  {loading ? <LoadingSkeleton variant="line" count={4} label="Loading AP aging report" /> : <EmptyState compact title="No AP aging data available." />}
                 </div>
               )}
             </div>
@@ -2729,9 +2699,7 @@ const ReportsPage = () => {
                   ) : (
                     <div className="rounded-2xl bg-white p-4 shadow-card sm:p-5">
                       <h3 className="mb-3 text-[17px] font-semibold text-neutral-900">Daily Profit Trend</h3>
-                      <div className="flex items-center justify-center h-64 text-neutral-500">
-                        <p>No daily profit data available for the selected period</p>
-                      </div>
+                      <EmptyState compact title="No daily profit data available for the selected period" />
                     </div>
                   )}
 
@@ -2765,11 +2733,7 @@ const ReportsPage = () => {
                   </div>
                 </>
               ) : (
-                <div className="flex flex-col items-center justify-center h-64 text-neutral-500">
-                  <TrendingUp className="h-12 w-12 mb-2 text-slate-500" />
-                  <p>No profit & loss data available</p>
-                  <p className="text-sm mt-1">Try selecting a different date range</p>
-                </div>
+                <EmptyState compact icon={TrendingUp} title="No profit & loss data available" description="Try selecting a different date range" />
               )}
             </div>
           )}
@@ -2966,7 +2930,7 @@ const ReportsPage = () => {
  bill.paymentStatus === 'Partial' ? 'bg-yellow-100 text-yellow-800' :
  (bill.daysOverdue ?? 0) > 0 ? 'bg-red-100 text-red-800' : 'bg-neutral-100 text-neutral-700'
  }`}>
-                                {bill.paymentStatus}
+                                {bill.paymentStatus === 'Pending' ? 'Unpaid' : bill.paymentStatus}
                               </span>
                             </td>
                             <td className="px-4 py-3 whitespace-nowrap text-sm text-neutral-600">
@@ -3028,8 +2992,8 @@ const ReportsPage = () => {
                               <p className="font-semibold text-neutral-900 truncate">{bill.invoiceNo}</p>
                               <p className="text-sm text-neutral-600 truncate">{bill.customerName || 'Cash Customer'}</p>
                             </div>
-                            <span className={`shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${bill.paymentStatus === 'Paid' ? 'bg-green-100 text-green-800' : bill.paymentStatus === 'Partial' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800'}`}>
-                              {bill.paymentStatus}
+                            <span className={`shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${bill.paymentStatus === 'Paid' ? 'bg-green-100 text-green-800' : bill.paymentStatus === 'Partial' ? 'bg-yellow-100 text-yellow-800' : 'bg-neutral-100 text-neutral-700'}`}>
+                              {bill.paymentStatus === 'Pending' ? 'Unpaid' : bill.paymentStatus}
                             </span>
                           </div>
                           <p className="text-xs text-neutral-500 mb-2">{new Date(bill.invoiceDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
@@ -3068,11 +3032,7 @@ const ReportsPage = () => {
                   </div>
                   </>
                 ) : (
-                  <div className="flex flex-col items-center justify-center py-12 text-neutral-500">
-                    <DollarSign className="h-12 w-12 mb-2 text-slate-500" />
-                    <p>No outstanding bills found</p>
-                    <p className="text-sm mt-1">All invoices are fully paid</p>
-                  </div>
+                  <EmptyState compact icon={DollarSign} title="No outstanding bills found" description="All invoices are fully paid" />
                 )}
               </div>
             </div>
@@ -3658,11 +3618,7 @@ const ReportsPage = () => {
                     <p className="text-sm mt-1">Refresh to try again.</p>
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center justify-center py-12 text-neutral-500">
-                    <Phone className="h-12 w-12 mb-2 text-slate-500" />
-                    <p>No customers with outstanding balance</p>
-                    <p className="text-sm mt-1">All customer balances are settled</p>
-                  </div>
+                  <EmptyState compact icon={Phone} title="No customers with outstanding balance" description="All customer balances are settled" />
                 )}
               </div>
             </div>
@@ -3789,11 +3745,7 @@ const ReportsPage = () => {
                     </table>
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center justify-center py-12 text-neutral-500">
-                    <ShieldCheck className="h-12 w-12 mb-2 text-slate-500" />
-                    <p>No cheque payments found</p>
-                    <p className="text-sm mt-1">No cheques recorded for the selected period</p>
-                  </div>
+                  <EmptyState compact icon={ShieldCheck} title="No cheque payments found" description="No cheques recorded for the selected period" />
                 )}
               </div>
             </div>
@@ -3858,11 +3810,7 @@ const ReportsPage = () => {
                   )}
                 </div>
               ) : (
-                <div className="flex flex-col items-center justify-center py-12 text-neutral-500">
-                  <Users className="h-12 w-12 mb-2 text-slate-500" />
-                  <p>No staff performance data for this period</p>
-                  <p className="text-sm mt-1">Add Staff users and assign them to routes to see metrics</p>
-                </div>
+                <EmptyState compact icon={Users} title="No staff performance data for this period" description="Add Staff users and assign them to routes to see metrics" />
               )}
             </div>
           )}

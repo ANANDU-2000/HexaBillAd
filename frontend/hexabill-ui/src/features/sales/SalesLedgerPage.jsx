@@ -33,9 +33,11 @@ import { buildSalesLedgerKpis } from '../../utils/salesLedgerKpis'
 import { onPaymentSaved } from '../../utils/paymentEventBus'
 import { patchSalesLedgerAfterPayment } from '../../utils/paymentInvoiceSync'
 import { useRequestControl } from '../../hooks/useRequestControl'
+import { useFitsWidth } from '../../hooks/useStickyTable'
 import LoadStatusNotice from '../../components/LoadStatusNotice'
 import { ListToolbar, SearchField, Segmented, FilterChip, FilterSelect, StatStrip, Money, OverflowMenu, RowMenu } from '../../components/ui'
 import { moneyText } from '../../components/ui/Money'
+import EmptyState from '../../components/ui/EmptyState'
 
 // Literal class names so Tailwind keeps them in the build.
 const SALES_KPI_ACCENT = {
@@ -244,6 +246,7 @@ const SalesLedgerPage = () => {
   const [loading, setLoading] = useState(true)
   const [ledgerLoadFailed, setLedgerLoadFailed] = useState(false)
   const ledgerRequest = useRequestControl()
+  const [ledgerWrapRef, ledgerFits] = useFitsWidth()
   const getDefaultDateRange = () => {
     const today = new Date()
     const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1)
@@ -1049,7 +1052,7 @@ const SalesLedgerPage = () => {
   }
 
   return (
-    <div className={`flex flex-col flex-1 min-h-0 gap-3 md:gap-4 overflow-y-auto overscroll-contain lg:overflow-hidden bg-neutral-50`} data-testid="sales-ledger-scroll">
+    <div className="flex flex-col gap-3 md:gap-4 bg-neutral-50" data-testid="sales-ledger-scroll">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 md:items-end" data-page-header>
         <div className="min-w-0">
           <h1 data-keep-size className="sr-only md:not-sr-only md:text-[28px] md:font-bold md:leading-[34px] md:tracking-[-0.022em] md:text-text-primary">Sales Ledger</h1>
@@ -1075,12 +1078,12 @@ const SalesLedgerPage = () => {
         items={[
           { label: 'Sales', value: <Money value={kpi('sales')} />, hint: 'Billed in this period' },
           { label: 'Received', value: <Money value={kpi('received')} />, hint: 'Payments in this period', tone: Number(kpi('received')) > 0.005 ? 'positive' : 'muted' },
-          { label: 'Still to collect', value: <Money value={kpi('unpaid')} />, hint: 'Unpaid on these invoices' },
+          { label: 'Still to collect', value: <Money value={kpi('unpaid')} />, hint: 'Unpaid on these invoices', tone: Number(kpi('unpaid')) > 0.005 ? 'warning' : undefined },
           Math.abs(kpi('balance') - kpi('unpaid')) > 0.005 ? { label: 'Customer balances', value: <Money value={kpi('balance')} />, hint: 'What customers owe after credits' } : null,
         ]}
       />
 
-      <section aria-label="Ledger entries" className="flex flex-col gap-3 md:gap-0 md:overflow-hidden md:rounded-2xl md:bg-white md:shadow-card lg:min-h-0">
+      <section aria-label="Ledger entries" className="flex flex-col gap-3 min-[700px]:gap-0 min-[700px]:overflow-clip min-[700px]:rounded-2xl min-[700px]:bg-white min-[700px]:shadow-card">
         <div className="shrink-0 md:border-b md:border-black/[0.06] md:px-4 md:pb-3">
           <ListToolbar
             tabs={(
@@ -1176,14 +1179,14 @@ const SalesLedgerPage = () => {
                     )}
                     <div className="text-[13px] text-neutral-500" title="Filter by unpaid invoice amount">Outstanding (min–max)
                       <div className="flex gap-1">
-                        <input type="number" aria-label="Outstanding minimum" placeholder="Min" value={filters.realPendingMin} onChange={(e) => setFilters((prev) => ({ ...prev, realPendingMin: e.target.value }))} className={fieldClass} />
-                        <input type="number" aria-label="Outstanding maximum" placeholder="Max" value={filters.realPendingMax} onChange={(e) => setFilters((prev) => ({ ...prev, realPendingMax: e.target.value }))} className={fieldClass} />
+                        <input type="number" inputMode="decimal" aria-label="Outstanding minimum" placeholder="Min" value={filters.realPendingMin} onChange={(e) => setFilters((prev) => ({ ...prev, realPendingMin: e.target.value }))} className={fieldClass} />
+                        <input type="number" inputMode="decimal" aria-label="Outstanding maximum" placeholder="Max" value={filters.realPendingMax} onChange={(e) => setFilters((prev) => ({ ...prev, realPendingMax: e.target.value }))} className={fieldClass} />
                       </div>
                     </div>
                     <div className="text-[13px] text-neutral-500" title="Filter by payment/received amount">Received (min–max)
                       <div className="flex gap-1">
-                        <input type="number" aria-label="Received minimum" placeholder="Min" value={filters.realGotPaymentMin} onChange={(e) => setFilters((prev) => ({ ...prev, realGotPaymentMin: e.target.value }))} className={fieldClass} />
-                        <input type="number" aria-label="Received maximum" placeholder="Max" value={filters.realGotPaymentMax} onChange={(e) => setFilters((prev) => ({ ...prev, realGotPaymentMax: e.target.value }))} className={fieldClass} />
+                        <input type="number" inputMode="decimal" aria-label="Received minimum" placeholder="Min" value={filters.realGotPaymentMin} onChange={(e) => setFilters((prev) => ({ ...prev, realGotPaymentMin: e.target.value }))} className={fieldClass} />
+                        <input type="number" inputMode="decimal" aria-label="Received maximum" placeholder="Max" value={filters.realGotPaymentMax} onChange={(e) => setFilters((prev) => ({ ...prev, realGotPaymentMax: e.target.value }))} className={fieldClass} />
                       </div>
                     </div>
                   </div>
@@ -1200,12 +1203,12 @@ const SalesLedgerPage = () => {
             <TableSkeleton rows={12} />
           </div>
         ) : (
-          <div className="flex flex-col lg:min-h-0 overflow-hidden bg-white w-full max-md:!overflow-visible max-md:!bg-transparent">
-            {/* Tablet & Desktop Table — crisp scannable table from 640px (portrait tablets) up. */}
-            <div className="hidden md:flex md:flex-col md:min-h-0 w-full">
-              <div className="min-h-0 overflow-x-auto w-full">
-              <table className="w-full min-w-0 xl:min-w-[1040px] text-[13px] lg:text-sm">
-                <thead className="bg-white sticky top-0 z-20">
+          <div className="flex flex-col overflow-clip bg-white w-full max-[699px]:!overflow-visible max-[699px]:!bg-transparent">
+            {/* Tablet & Desktop Table — crisp scannable table from 700px (portrait tablets) up. */}
+            <div className="hidden min-[700px]:flex min-[700px]:flex-col min-[700px]:min-h-0 w-full">
+              <div ref={ledgerWrapRef} className={`w-full ${ledgerFits ? '' : 'overflow-x-auto'}`}>
+              <table className="w-full min-w-0 xl:min-w-[1040px] text-[13px] lg:text-sm min-[768px]:max-[899px]:[&_th]:!px-1 min-[768px]:max-[899px]:[&_td]:!px-1">
+                <thead className={`bg-white sticky z-20 ${ledgerFits ? 'hb-stick-th' : 'top-0'}`}>
                   <tr>
                     <th className="px-2 2xl:px-3 py-2 text-left text-[13px] font-medium text-neutral-500 whitespace-nowrap" aria-sort={sortOrder === 'oldest' ? 'ascending' : 'descending'}>
                       <button type="button" onClick={() => setSortOrderPersist(sortOrder === 'oldest' ? 'newest' : 'oldest')} className="inline-flex items-center gap-1 hover:text-text-primary" title={sortOrder === 'oldest' ? 'Oldest first. Click for newest first.' : 'Newest first. Click for oldest first.'}>
@@ -1253,12 +1256,9 @@ const SalesLedgerPage = () => {
                 <tbody>
                   {filteredLedger.length === 0 ? (
                     <tr>
-                      <td colSpan="14" className="px-4 py-8 text-center text-neutral-500">
+                      <td colSpan="14" className="px-4 text-center text-neutral-500">
                         {ledgerLoadFailed ? ledgerLoadFailedNotice : (
-                          <>
-                            <FileText className="w-12 h-12 mx-auto mb-2 text-slate-500" />
-                            <p>No transactions found matching the filters</p>
-                          </>
+                          <EmptyState compact icon={FileText} title="No transactions found matching the filters" />
                         )}
                       </td>
                     </tr>
@@ -1275,7 +1275,7 @@ const SalesLedgerPage = () => {
                         // If we're starting a new customer, add subtotal for previous customer
                         if (isNewCustomer && currentCustomerEntries.length > 0 && showGroupedSubtotals && (customerGroups.length > 1 || isCustomerFiltered)) {
                           const prevCustomerGroup = customerGroups.find(g => g.customerName === prevCustomer)
-                          if (prevCustomerGroup) {
+                          if (prevCustomerGroup && prevCustomerGroup.entries.length > 1) {
                             // Use full customer totals from customerGroups, not just displayed entries
                             rows.push(
                               <tr key={`subtotal-${prevCustomer}-${idx}`} className="bg-[#f7f7f9]">
@@ -1466,7 +1466,7 @@ const SalesLedgerPage = () => {
                       // Add subtotal for last customer if multiple customers or customer filtered
                       if (currentCustomerEntries.length > 0 && showGroupedSubtotals && (customerGroups.length > 1 || isCustomerFiltered)) {
                         const lastCustomerGroup = customerGroups.find(g => g.customerName === prevCustomer)
-                        if (lastCustomerGroup) {
+                        if (lastCustomerGroup && lastCustomerGroup.entries.length > 1) {
                           // Use full customer totals from customerGroups, not just displayed entries
                           rows.push(
                             <tr key={`subtotal-${prevCustomer}-final`} className="bg-[#f7f7f9]">
@@ -1559,15 +1559,12 @@ const SalesLedgerPage = () => {
               </div>
             </div>
 
-            {/* Card View — phones only (< 640px); portrait tablets get the crisp compact table above. */}
-            <div className="md:hidden space-y-2.5">
+            {/* Cards below 700px: under that the sticky Actions column covers Status. Portrait tablets (752px) keep the table. */}
+            <div className="min-[700px]:hidden space-y-2.5">
               {displayedLedger.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-neutral-500">
                   {ledgerLoadFailed ? ledgerLoadFailedNotice : (
-                    <>
-                      <FileText className="w-12 h-12 mb-2 text-slate-500" />
-                      <p className="text-sm">No transactions found</p>
-                    </>
+                    <EmptyState compact icon={FileText} title="No transactions found" />
                   )}
                 </div>
               ) : (
@@ -1746,7 +1743,7 @@ const SalesLedgerPage = () => {
                       </div>
                       {isLastOfCustomer && showGroupedSubtotals && (customerGroups.length > 1 || isCustomerFiltered) && (() => {
                         const customerGroup = customerGroups.find(g => g.customerName === customerName)
-                        return customerGroup ? (
+                        return customerGroup && customerGroup.entries.length > 1 ? (
                           <div className="rounded-2xl bg-[#F5F5F7] p-3.5 ring-1 ring-inset ring-black/[0.05]">
                             <div className="mb-2 flex items-center justify-between gap-2">
                               <span className="truncate text-[13px] font-semibold text-neutral-800">{customerName} subtotal</span>

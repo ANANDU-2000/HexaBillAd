@@ -129,8 +129,8 @@ export const MORE_MENU_GROUPS = [
       { id: 'products', description: 'Items, prices and stock levels', label: 'Products', href: '/products', icon: Package, pageId: 'products', sidebar: true },
       { id: 'stock-adjustments', description: 'Correct stock counts', label: 'Stock Adjustments', href: '/stock-adjustments', icon: Boxes, pageId: 'products', sidebar: true },
       { id: 'branches', description: 'Branches and delivery routes', label: 'Branches & Routes', href: '/branches', icon: LayoutGrid, adminOnly: true, sidebar: true },
-      { id: 'my-routes', description: 'Your delivery routes and stops for today', label: 'My routes', href: '/my-routes', icon: Navigation, sidebar: true },
-      { id: 'route-map', description: 'Customers, balances and the route on a map', label: 'Route map', href: '/route-map', icon: MapPinned, sidebar: true },
+      { id: 'my-routes', description: 'Your delivery routes and stops for today', label: 'My Routes', href: '/my-routes', icon: Navigation, sidebar: true },
+      { id: 'route-map', description: 'Customers, balances and the route on a map', label: 'Route Map', href: '/route-map', icon: MapPinned, sidebar: true },
     ],
   },
   {
@@ -140,7 +140,7 @@ export const MORE_MENU_GROUPS = [
     defaultOpen: true,
     items: [
       { id: 'reports', description: 'Sales, profit and stock reports', label: 'Reports', href: '/reports', icon: BarChart3, pageId: 'reports', sidebar: true },
-      { id: 'daily-close', description: 'Close the day and reconcile cash', label: 'Daily close', href: '/daily-close', icon: CalendarCheck, adminOnly: true, sidebar: true },
+      { id: 'daily-close', description: 'Close the day and reconcile cash', label: 'Daily Close', href: '/daily-close', icon: CalendarCheck, adminOnly: true, sidebar: true },
       { id: 'vat-return', description: 'Prepare your VAT filing', label: 'VAT Return', href: '/vat-return', icon: Percent, adminOnly: true, sidebar: true },
       { id: 'profit-history', description: 'Profit, margin and product cost by invoice', label: 'Profit History', href: '/profit-history', icon: TrendingUp, adminOnly: true, sidebar: true },
       { id: 'worksheet', description: 'Owner profit worksheet', label: 'Worksheet', href: '/worksheet', icon: Calculator, ownerOnly: true, sidebar: true },

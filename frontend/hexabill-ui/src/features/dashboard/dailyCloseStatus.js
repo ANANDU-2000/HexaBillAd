@@ -15,3 +15,10 @@ export const describeDailyClose = (result) => {
   if (current.reopenedAt) return { key: 'reopened', tone: 'warning', title: 'Reopened', detail: current.reopenReason ? `Reason: ${current.reopenReason}` : 'Needs to be closed again.' }
   return { key: 'draft', tone: 'warning', title: 'Draft saved', detail: 'Cash count saved but not closed.' }
 }
+
+// The dashboard's Today list row for a day that is still open. A failed or unfinished load adds nothing.
+export const dayCloseAttention = (view) => {
+  if (!view || !['not-started', 'draft', 'reopened'].includes(view.key)) return null
+  const unit = { 'not-started': 'No cash count today', draft: 'Draft saved, not closed', reopened: 'Reopened today' }[view.key]
+  return { key: 'dayclose', label: 'Day not closed', unit, action: 'Close day', tone: 'warning' }
+}

@@ -11,6 +11,8 @@ import { Input } from '../../components/Form'
 import ConfirmDangerModal from '../../components/ConfirmDangerModal'
 import { isAdminOrOwner } from '../../utils/roles'
 import { ModernTable, RowMenu, ListPage, ListToolbar, Segmented, FilterSelect } from '../../components/ui'
+import EmptyState from '../../components/ui/EmptyState'
+import { PageLoading } from '../../components/Loading'
 
 const BranchesPage = () => {
   const { user } = useAuth()
@@ -234,9 +236,7 @@ const BranchesPage = () => {
 
   if (loading && branches.length === 0 && routes.length === 0) {
     return (
-      <div className="p-6 flex items-center justify-center min-h-[200px]">
-        <div className="animate-spin rounded-full h-10 w-10 border-2 border-primary-600 border-t-transparent" />
-      </div>
+      <PageLoading />
     )
   }
 
@@ -276,9 +276,9 @@ const BranchesPage = () => {
         count={activeTab === 'branches' ? `${branches.length} branch${branches.length === 1 ? '' : 'es'}` : `${routes.length} route${routes.length === 1 ? '' : 's'}`}
         actions={canManage ? (
           activeTab === 'branches' ? (
-            <button type="button" onClick={() => setShowBranchModal(true)} className="btn btn-primary"><Plus className="h-4 w-4" aria-hidden />Add Branch</button>
+            <button type="button" onClick={() => setShowBranchModal(true)} className="btn btn-primary"><Plus className="h-4 w-4" aria-hidden />Add branch</button>
           ) : (
-            <button type="button" onClick={openAddRouteModal} className="btn btn-primary"><Plus className="h-4 w-4" aria-hidden />Add Route</button>
+            <button type="button" onClick={openAddRouteModal} className="btn btn-primary"><Plus className="h-4 w-4" aria-hidden />Add route</button>
           )
         ) : null}
         toolbar={(
@@ -336,7 +336,7 @@ const BranchesPage = () => {
               <label className="block text-sm font-medium text-neutral-700 mb-2">Assign Staff</label>
               <div className="border border-neutral-300 rounded-lg max-h-48 overflow-y-auto p-2 bg-neutral-50">
                 {staffUsers.length === 0 ? (
-                  <p className="text-sm text-neutral-500 text-center py-2">No staff users found.</p>
+                  <EmptyState compact title="No staff users found." />
                 ) : (
                   <div className="space-y-2">
                     {staffUsers.map(staff => (
@@ -414,7 +414,7 @@ const BranchesPage = () => {
               <label className="block text-sm font-medium text-neutral-700 mb-2">Assign Staff</label>
               <div className="border border-neutral-300 rounded-lg max-h-48 overflow-y-auto p-2 bg-neutral-50">
                 {staffUsers.length === 0 ? (
-                  <p className="text-sm text-neutral-500 text-center py-2">No staff users found.</p>
+                  <EmptyState compact title="No staff users found." />
                 ) : (
                   <div className="space-y-2">
                     {staffUsers.map(staff => (

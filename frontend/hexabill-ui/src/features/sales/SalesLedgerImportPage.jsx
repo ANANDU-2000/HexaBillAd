@@ -2,6 +2,7 @@
  * Import Sales Ledger from Excel/CSV (ZAYOGA-style: Invoice No, Customer, Payment Type, Date, Net Sales, VAT, etc.)
  */
 import { useState, useCallback } from 'react'
+import { LoadingOverlay } from '../../components/Loading'
 import { useNavigate } from 'react-router-dom'
 import { Upload, FileSpreadsheet, ArrowRight, CheckCircle2, AlertCircle, Loader2, Table2 } from 'lucide-react'
 import { importAPI } from '../../services/index'
@@ -123,6 +124,7 @@ export default function SalesLedgerImportPage() {
 
   return (
     <div className="min-h-screen bg-neutral-50 overflow-x-hidden max-w-full">
+      <LoadingOverlay show={applying} keepOpen message="Importing rows…" note="Keep this page open until it finishes." />
       <div className="w-full px-4 py-6 sm:py-8">
         <div className="mb-6">
           <button

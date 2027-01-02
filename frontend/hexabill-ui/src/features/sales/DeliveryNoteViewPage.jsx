@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Download, Package, Printer } from 'lucide-react'
 import { salesAPI } from '../../services/index'
 import toast from 'react-hot-toast'
+import { LoadingCard } from '../../components/Loading'
 
 function openPdfBlob(blob) {
   const url = window.URL.createObjectURL(blob)
@@ -71,7 +72,7 @@ export default function DeliveryNoteViewPage() {
   }
 
   if (loading) {
-    return <div className="p-4 text-sm text-text-secondary">Loading delivery note…</div>
+    return <div className="p-4"><LoadingCard message="Loading delivery note…" /></div>
   }
 
   if (!sale) {

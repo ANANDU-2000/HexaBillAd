@@ -380,7 +380,7 @@ export default function SalaryCertificateEditorPage() {
     <div className="w-full max-w-full flex flex-col gap-3">
       {unsavedDialog}
       <BackLink to="/salary-certificates" label="Back to salary certificates" />
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div data-page-header className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 data-keep-size className="text-[22px] font-bold leading-7 tracking-[-0.02em] text-text-primary md:text-[28px] md:leading-[34px] md:tracking-[-0.022em]">
             {isEdit ? 'Edit salary certificate' : 'New salary certificate'}
@@ -508,7 +508,7 @@ export default function SalaryCertificateEditorPage() {
               <span className="text-text-secondary">Monthly Salary</span>
               <input
                 data-sc-field="salary"
-                type="number"
+                type="number" inputMode="decimal"
                 min="0"
                 step="1"
                 className="w-full min-h-[40px] rounded-[10px] border-0 bg-[rgba(118,118,128,0.12)] px-3 text-[15px] text-text-primary"
@@ -575,7 +575,7 @@ export default function SalaryCertificateEditorPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white p-5 md:p-6 max-w-[210mm] mx-auto xl:mx-0 shadow-card xl:sticky xl:top-4">
+        <div data-keep-white className="rounded-2xl bg-white p-5 md:p-6 max-w-[210mm] mx-auto xl:mx-0 shadow-card xl:sticky xl:top-[calc(var(--hb-top)+1rem)]">
           <div className="flex items-start gap-3 mb-5 pb-3 border-b border-slate-200">
             {logoSrc ? (
               <img

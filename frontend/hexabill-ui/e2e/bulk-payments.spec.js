@@ -32,7 +32,7 @@ async function owingCustomers () {
 
 async function openBulk (page) {
   await page.goto(`${feOrigin(SLUG)}/payments`, { waitUntil: 'networkidle' })
-  await page.getByRole('button', { name: 'Bulk Payment', exact: true }).filter({ visible: true }).first().click()
+  await page.getByRole('button', { name: 'Bulk payment', exact: true }).filter({ visible: true }).first().click()
   const dialog = page.getByRole('dialog').filter({ hasText: 'Bulk Payment Entry' }).first()
   await expect(dialog).toBeVisible()
   return dialog

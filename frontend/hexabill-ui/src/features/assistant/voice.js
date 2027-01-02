@@ -3,6 +3,9 @@
 
 export const VOICE_OPT_OUT_KEY = 'hexabill.voice'
 
+/** Every mic and read-aloud button is hidden (owner's choice, 2027-01-02). Set true to show them again. */
+export const VOICE_UI = false
+
 export const VOICE_LANGUAGES = [
   { id: 'en', label: 'English', locale: 'en-GB' },
   { id: 'ml', label: 'Malayalam (മലയാളം)', locale: 'ml-IN' },

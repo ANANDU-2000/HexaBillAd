@@ -3,6 +3,8 @@ import { Check, Copy, Plug, Trash2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import api from '../../services/api'
 import { copyText } from '../../utils/clipboard.js'
+import LoadingSkeleton from '../../components/ui/LoadingSkeleton'
+import EmptyState from '../../components/ui/EmptyState'
 
 // Owner-only. Lets an AI tool (Claude, ChatGPT, Gemini or any MCP client) read THIS company's data through a secure token.
 // The token is shown once. It only opens the MCP address, with the Owner's own access: lookups and drafts, never approvals.
@@ -186,9 +188,9 @@ export default function McpConnectionsPanel() {
 
       <div className="rounded-lg border border-neutral-200 bg-white shadow-sm">
         <div className="border-b border-neutral-200 px-4 py-3 sm:px-6"><h3 className="text-base font-semibold text-neutral-900">Your connections</h3></div>
-        {loading ? <p className="p-4 text-sm text-neutral-500">Loading…</p>
+        {loading ? <div className="p-4"><LoadingSkeleton variant="line" count={3} label="Loading connections" /></div>
           : error ? <p className="p-4 text-sm text-error-fg">{error} <button type="button" onClick={load} className="underline">Retry</button></p>
-          : rows.length === 0 ? <p className="p-4 text-sm text-neutral-500">No connections yet.</p>
+          : rows.length === 0 ? <EmptyState compact title="No connections yet." />
           : (
             <table className="w-full text-sm">
               <thead className="bg-neutral-50 text-xs text-neutral-600">

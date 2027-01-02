@@ -2,6 +2,8 @@ import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Search, X } from 'lucide-react'
 import { useBranding } from '../tenant/TenantBrandingContext'
+import EmptyState from './ui/EmptyState'
+import LoadingSkeleton from './ui/LoadingSkeleton'
 
 /**
  * Right-side product search for quotation line items (lighter than POS drawer).
@@ -78,9 +80,9 @@ export default function QuotationProductDrawer({
         ) : null}
         <div className="flex-1 overflow-y-auto min-h-0">
           {loading ? (
-            <div className="p-4 text-center text-sm text-neutral-500">Loading…</div>
+            <div className="p-4"><LoadingSkeleton variant="line" count={5} label="Loading products" /></div>
           ) : products.length === 0 ? (
-            <div className="p-4 text-center text-sm text-neutral-500">No products found</div>
+            <EmptyState compact title="No products found" />
           ) : (
             products.map((product) => (
               <button

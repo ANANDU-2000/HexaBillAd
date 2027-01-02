@@ -4,7 +4,17 @@
  * zero cartoon clutter or neon gradients.
  */
 
-function CardShell({ children, width = 132, height = 104 }) {
+// One soft colour block per area, so an empty screen still says where you are.
+export const EMPTY_TINTS = {
+  documents: { block: '#E8F1FD', ink: '#0066CC' },
+  payments: { block: '#E6F6EB', ink: '#1E8E3E' },
+  people: { block: '#F3EAFB', ink: '#8944AB' },
+  products: { block: '#FFF3D1', ink: '#9A6700' },
+  search: { block: '#EDF0F5', ink: '#4B5563' },
+  delivery: { block: '#E3F5F3', ink: '#0F766E' },
+}
+
+function CardShell({ children, kind = 'documents', width = 176, height = 120 }) {
   return (
     <svg
       width={width}
@@ -24,9 +34,12 @@ function CardShell({ children, width = 132, height = 104 }) {
           <stop offset="100%" stopColor="#0066CC" />
         </linearGradient>
       </defs>
-      {/* Subtle grounded oval shadow */}
-      <ellipse cx={width / 2} cy={height - 8} rx="44" ry="6" fill="#1D1D1F" fillOpacity="0.05" />
-      {children}
+      <rect x="0" y="4" width={width} height={height - 8} rx="24" fill={EMPTY_TINTS[kind].block} />
+      {/* The drawings below are laid out on 132 x 104 */}
+      <g transform="translate(22 8)">
+        <ellipse cx="66" cy="96" rx="44" ry="6" fill="#1D1D1F" fillOpacity="0.05" />
+        {children}
+      </g>
     </svg>
   )
 }
@@ -58,7 +71,7 @@ export function DocumentsIllustration() {
 
 export function PaymentsIllustration() {
   return (
-    <CardShell>
+    <CardShell kind="payments">
       {/* Back slate card */}
       <rect x="20" y="32" width="76" height="48" rx="10" transform="rotate(-6 20 32)" fill="#E5EBF5" />
       {/* Front card */}
@@ -79,7 +92,7 @@ export function PaymentsIllustration() {
 
 export function PeopleIllustration() {
   return (
-    <CardShell>
+    <CardShell kind="people">
       <rect x="24" y="26" width="84" height="26" rx="9" fill="#E9EEF6" />
       <g filter="url(#hb-es-shadow)">
         <rect x="28" y="42" width="76" height="34" rx="10" fill="#FFFFFF" stroke="#000000" strokeOpacity="0.05" strokeWidth="1" />
@@ -95,7 +108,7 @@ export function PeopleIllustration() {
 
 export function ProductsIllustration() {
   return (
-    <CardShell>
+    <CardShell kind="products">
       <g filter="url(#hb-es-shadow)">
         <path d="M66 16l30 16v36L66 84 36 68V32l30-16z" fill="#FFFFFF" stroke="#000000" strokeOpacity="0.06" strokeWidth="1" />
       </g>
@@ -111,7 +124,7 @@ export function ProductsIllustration() {
 
 export function SearchIllustration() {
   return (
-    <CardShell>
+    <CardShell kind="search">
       <g filter="url(#hb-es-shadow)">
         <rect x="26" y="18" width="66" height="62" rx="10" fill="#FFFFFF" stroke="#000000" strokeOpacity="0.05" strokeWidth="1" />
       </g>
@@ -125,14 +138,33 @@ export function SearchIllustration() {
   )
 }
 
+export function DeliveryIllustration() {
+  return (
+    <CardShell kind="delivery">
+      <g filter="url(#hb-es-shadow)">
+        <rect x="24" y="30" width="56" height="42" rx="8" fill="#FFFFFF" stroke="#000000" strokeOpacity="0.05" strokeWidth="1" />
+        <path d="M82 44h16l12 14v14H82V44z" fill="#FFFFFF" stroke="#000000" strokeOpacity="0.05" strokeWidth="1" />
+      </g>
+      <rect x="34" y="42" width="30" height="5" rx="2.5" fill="#0F766E" fillOpacity="0.8" />
+      <rect x="34" y="53" width="22" height="4" rx="2" fill="#E3E6EC" />
+      <path d="M88 50h8l7 9H88v-9z" fill="#CDEDE9" />
+      <circle cx="42" cy="74" r="9" fill="#374151" />
+      <circle cx="42" cy="74" r="3.5" fill="#FFFFFF" />
+      <circle cx="94" cy="74" r="9" fill="#374151" />
+      <circle cx="94" cy="74" r="3.5" fill="#FFFFFF" />
+    </CardShell>
+  )
+}
+
 export function resolveEmptyIllustration(kind, title = '') {
   if (kind) return kind
   const t = String(title || '').toLowerCase()
   if (/match|filter|search|result/.test(t)) return 'search'
   if (/payment|receipt|collection/.test(t)) return 'payments'
+  if (/deliver|route|driver|vehicle/.test(t)) return 'delivery'
   if (/customer|supplier|user|contact|staff/.test(t)) return 'people'
   if (/product|stock|item|inventory/.test(t)) return 'products'
-  if (/quotation|quote|invoice|agreement|certificate|document|delivery|purchase|bill|return/.test(t)) return 'documents'
+  if (/quotation|quote|invoice|agreement|certificate|document|purchase|bill|return/.test(t)) return 'documents'
   return 'documents'
 }
 
@@ -142,6 +174,7 @@ export default function EmptyStateIllustration({ kind = 'documents' }) {
     case 'people': return <PeopleIllustration />
     case 'products': return <ProductsIllustration />
     case 'search': return <SearchIllustration />
+    case 'delivery': return <DeliveryIllustration />
     case 'documents':
     default:
       return <DocumentsIllustration />

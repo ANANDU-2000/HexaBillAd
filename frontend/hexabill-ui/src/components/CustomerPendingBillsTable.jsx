@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom'
 import { AlertCircle, ChevronDown, ChevronRight, RefreshCw, Search } from 'lucide-react'
 import { formatCurrency } from '../utils/currency'
 import { billKey, filterPendingRows, isLiveBill, overdueLabel, paySelectedPath, receivePaymentPath, selectedBillsTotal, totalOutstanding } from '../utils/pendingBills'
+import LoadingSkeleton from './ui/LoadingSkeleton'
+import EmptyState from './ui/EmptyState'
 
 // Customers with open bills. Dense rows so a full screen of customers is visible, and every action stays on screen
 // (no sideways scroll). "Pay" opens the customer ledger on the Payments tab with Receive Payment open, which runs the
@@ -27,11 +29,11 @@ const CustomerPendingBillsTable = ({ rows = [], loading = false, error = null, o
   const overdueCount = visible.filter((row) => row.overdueDays > 0).length
   const toolbar = (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div data-page-header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           {leading}
           <p className="mt-0.5 text-[14px] text-neutral-500 md:text-[15px]">
-            <span className="font-semibold tabular-nums text-neutral-900">{formatCurrency(totalOutstanding(visible))}</span> due from {visible.length} customers
+            <span className="font-semibold tabular-nums text-neutral-900">{formatCurrency(totalOutstanding(visible))}</span> due from {visible.length} {visible.length === 1 ? 'customer' : 'customers'}
             {overdueCount > 0 && <span className="text-error-fg"> · {overdueCount} overdue</span>}
           </p>
         </div>
@@ -51,7 +53,7 @@ const CustomerPendingBillsTable = ({ rows = [], loading = false, error = null, o
     </div>
   )
 
-  if (loading) return <div className="space-y-2">{toolbar}<p className="p-3 text-sm text-neutral-500">Loading pending bills…</p></div>
+  if (loading) return <div className="space-y-2">{toolbar}<div className="p-3"><LoadingSkeleton variant="line" count={4} label="Loading pending bills" /></div></div>
   if (error) {
     return (
       <div className="space-y-2">
@@ -91,7 +93,7 @@ const CustomerPendingBillsTable = ({ rows = [], loading = false, error = null, o
           </thead>
           <tbody>
             {visible.length === 0 && (
-              <tr><td colSpan={6} className="px-3 py-6 text-center text-neutral-500">No customers with pending bills.</td></tr>
+              <tr><td colSpan={6} className="px-4"><EmptyState compact title="No customers with pending bills." /></td></tr>
             )}
             {visible.map((row) => {
               const open = openId === row.customerId

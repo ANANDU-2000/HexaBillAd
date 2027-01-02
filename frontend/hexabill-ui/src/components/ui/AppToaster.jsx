@@ -8,12 +8,22 @@ const TOAST_LIMIT = 3
 // react-hot-toast types -> notice tone. Plain toast() and custom toasts read as information.
 const toneOf = (type) => (type === 'success' || type === 'error' ? type : 'info')
 
-// Apple-style frosted floating notification pill/card: neutral ink, subtle semantic icon circle, soft shadow.
+// Icon circle per tone, dark enough for a white glyph.
+const chipColour = { success: 'bg-[#1E9E46]', error: 'bg-[#D92D20]', info: 'bg-[#0066CC]' }
+
+// The tick draws itself once; with reduced motion it is simply there.
+const Tick = () => (
+  <svg viewBox="0 0 16 16" className="hb-tick h-4 w-4" fill="none" aria-hidden>
+    <path d="M3.5 8.4l3 3 6-6.4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" pathLength="1" />
+  </svg>
+)
+
+// Dark floating pill: reads the same over any screen.
 const toastStyle = {
-  background: 'rgba(255, 255, 255, 0.92)',
-  color: '#1D1D1F',
-  borderRadius: '18px',
-  border: '0.5px solid rgba(0, 0, 0, 0.06)',
+  background: 'rgba(28, 28, 30, 0.94)',
+  color: '#FFFFFF',
+  borderRadius: '24px',
+  border: '0.5px solid rgba(255, 255, 255, 0.12)',
   padding: '10px 10px 10px 12px',
   boxShadow: '0 0 0 0.5px rgba(0,0,0,0.04), 0 16px 38px -12px rgba(0, 0, 0, 0.22), 0 4px 12px -4px rgba(0, 0, 0, 0.08)',
   backdropFilter: 'saturate(180%) blur(24px)',
@@ -42,7 +52,8 @@ export default function AppToaster() {
       gutter={8}
     >
       {(t) => {
-        const { chip, Icon } = NOTICE_TONES[toneOf(t.type)]
+        const tone = toneOf(t.type)
+        const { Icon } = NOTICE_TONES[tone]
         const loading = t.type === 'loading'
         return (
           <ToastBar
@@ -57,11 +68,13 @@ export default function AppToaster() {
             {() => (
               <div className="flex w-full items-center gap-3">
                 <span
-                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${loading ? 'bg-[rgba(118,118,128,0.12)] text-neutral-600' : chip}`}
+                  className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white ${loading ? 'bg-white/15' : chipColour[tone]}`}
                   aria-hidden
                 >
                   {loading ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : tone === 'success' ? (
+                    <Tick />
                   ) : (
                     <Icon className="h-4 w-4" strokeWidth={2.2} />
                   )}
@@ -69,7 +82,7 @@ export default function AppToaster() {
                 <div
                   role={t.type === 'error' ? 'alert' : 'status'}
                   aria-live={t.type === 'error' ? 'assertive' : 'polite'}
-                  className="min-w-0 flex-1 break-words text-[13.5px] font-medium tracking-[-0.01em] text-neutral-900"
+                  className="min-w-0 flex-1 break-words text-[13.5px] font-medium tracking-[-0.01em] text-white"
                 >
                   {resolveValue(t.message, t)}
                 </div>
@@ -77,7 +90,7 @@ export default function AppToaster() {
                   <button
                     type="button"
                     onClick={() => toast.dismiss(t.id)}
-                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-[rgba(118,118,128,0.12)] hover:text-neutral-900"
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-white/10 hover:text-white"
                     aria-label="Dismiss notification"
                   >
                     <X className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden />

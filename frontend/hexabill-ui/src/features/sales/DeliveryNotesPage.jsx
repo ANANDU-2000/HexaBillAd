@@ -138,8 +138,8 @@ export default function DeliveryNotesPage() {
             currentPage={currentPage}
             totalPages={totalPages}
             onPageChange={setCurrentPage}
-            emptyTitle="No delivery notes yet"
-            emptyDescription="Create invoices in POS — each sale can print a delivery note."
+            emptyTitle={debouncedSearch.trim() ? 'No delivery notes match your search' : 'No delivery notes yet'}
+            emptyDescription={debouncedSearch.trim() ? 'Try another invoice number or customer.' : 'Create invoices in POS — each sale can print a delivery note.'}
           />
         )}
       </ListPage>

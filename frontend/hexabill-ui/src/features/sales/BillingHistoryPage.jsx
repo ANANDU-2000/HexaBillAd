@@ -12,7 +12,7 @@ import {
   Edit,
   Lock
 } from 'lucide-react'
-import { TableSkeleton, ModernTable, Badge, Money, RowMenu, ListPage, ListToolbar, SearchField, Segmented, FilterSelect, ErrorState } from '../../components/ui'
+import { TableSkeleton, ModernTable, Badge, Money, RowMenu, ListPage, ListToolbar, SearchField, Segmented, FilterSelect, FilterChip, ErrorState } from '../../components/ui'
 import { useAuth } from '../../hooks/useAuth'
 import { salesAPI, paymentsAPI, legacyAPI, settingsAPI } from '../../services/index'
 import { canDeleteInvoices } from '../../utils/roles'
@@ -34,6 +34,7 @@ import { PERIOD_PRESETS, resolvePeriod } from '../../utils/businessDateRange'
 import { buildCustomerLedgerHref } from '../../utils/customerLedgerUrl'
 import { onPaymentSaved } from '../../utils/paymentEventBus'
 import { patchBillingHistoryAfterPayment } from '../../utils/paymentInvoiceSync'
+import { useRememberChoice } from '../../hooks/useRememberChoice'
 
 const STATUS_OPTIONS = [
   { id: 'all', label: 'Any status' },
@@ -76,6 +77,7 @@ const BillingHistoryPage = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
+  const remember = useRememberChoice('billing')
   const initial = useMemo(() => readBillingHistorySearchParams(searchParams), []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const [loading, setLoading] = useState(true)
@@ -240,6 +242,7 @@ const BillingHistoryPage = () => {
     }
     setPeriod(id)
     setCurrentPage(1)
+    remember({ period: id === 'custom' || id === 'all' ? '' : id })
   }
 
   const setCustomDate = (key, value) => {
@@ -249,6 +252,7 @@ const BillingHistoryPage = () => {
   }
 
   const clearFilters = () => {
+    remember({ status: '', period: '' })
     setSearchTerm('')
     setPeriod('all')
     setCustomRange({ from: '', to: '' })
@@ -450,7 +454,7 @@ const BillingHistoryPage = () => {
     },
     { key: 'phoneMeta', label: 'Details', mobile: 'meta', desktop: false, render: (inv) => [inv.customerName || 'Cash customer', formatDate(inv.invoiceDate)].join(' · ') },
     { key: 'invoiceDate', label: 'Date', mobile: 'hidden', hideBelow: 'xl', width: '8.5rem', render: (inv) => <span className="whitespace-nowrap text-neutral-600">{formatDate(inv.invoiceDate)}</span> },
-    { key: 'customerName', label: 'Customer', mobile: 'hidden', render: (inv) => <div className="max-w-[8rem] truncate whitespace-nowrap lg:max-w-[10rem] xl:max-w-[16rem]" title={inv.customerName || 'Cash customer'}>{inv.customerName || <span className="text-neutral-500">Cash customer</span>}</div> },
+    { key: 'customerName', label: 'Customer', mobile: 'hidden', render: (inv) => <div className="max-w-[8rem] truncate whitespace-nowrap lg:max-w-[14rem] xl:max-w-[18rem] 2xl:max-w-[26rem]" title={inv.customerName || 'Cash customer'}>{inv.customerName || <span className="text-neutral-500">Cash customer</span>}</div> },
     { key: 'subtotal', label: 'Subtotal', align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (inv) => <span className="text-neutral-600">{money(inv.subtotal)}</span> },
     { key: 'vatTotal', label: 'VAT', align: 'right', hideBelow: '2xl', mobile: 'hidden', render: (inv) => <span className="text-neutral-600">{money(inv.vatTotal)}</span> },
     { key: 'grandTotal', label: 'Total', align: 'right', mobile: 'trailing', render: (inv) => <span className="font-semibold">{money(inv.grandTotal)}</span> },
@@ -518,11 +522,17 @@ const BillingHistoryPage = () => {
                 <Segmented
                   label="Payment status"
                   value={status}
-                  onChange={(v) => { setStatus(v); setCurrentPage(1) }}
+                  onChange={(v) => { setStatus(v); setCurrentPage(1); remember({ status: v === 'all' ? '' : v }) }}
                   options={STATUS_OPTIONS.map((o) => ({ value: o.id, label: o.id === 'all' ? 'All' : o.label }))}
                 />
               )}
               search={<SearchField label="Search invoices" placeholder="Search invoice or customer" value={searchTerm} onChange={setSearchTerm} />}
+              chips={(
+                /* Phones fold the period menu away; from tablet width it is on screen, so the chip would repeat it. */
+                <div className="flex shrink-0 gap-2 md:hidden">
+                  <FilterChip active={period === 'today'} aria-pressed={period === 'today'} onClick={() => choosePeriod(period === 'today' ? 'all' : 'today')}>Today</FilterChip>
+                </div>
+              )}
               filters={(
                 <>
                   <FilterSelect
@@ -574,6 +584,7 @@ const BillingHistoryPage = () => {
           <TableSkeleton rows={10} />
         ) : (
           <ModernTable
+            highlightNew={false}
             fill
             stickyHeader
             mobileCards

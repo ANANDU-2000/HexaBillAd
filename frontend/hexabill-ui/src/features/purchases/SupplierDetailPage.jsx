@@ -13,6 +13,10 @@ import Modal from '../../components/Modal'
 import { mobilePageShellClass } from '../../components/tallyFormClasses'
 import { localDateString } from '../../utils/dateFormat'
 import { getReturnLabel, showReturnToPrompt } from '../../utils/returnNavigation'
+import EmptyState from '../../components/ui/EmptyState'
+import TableSkeleton from '../../components/ui/TableSkeleton'
+import ListSkeleton from '../../components/mobile/ListSkeleton'
+import { TableRowSkeleton } from '../../components/ui/LoadingSkeleton'
 
 const DISCOUNT_TYPES = ['Cash Discount', 'Free Products', 'Promotional Offer', 'Negotiated Discount']
 const tabs = [
@@ -469,9 +473,7 @@ const SupplierDetailPage = () => {
       </div>
 
       {loading && !balance ? (
-        <div className="space-y-2" aria-busy="true">
-          {Array.from({ length: 5 }).map((_, i) => <div key={i} className="h-10 animate-pulse bg-neutral-100 rounded" />)}
-        </div>
+        <TableSkeleton rows={5} />
       ) : loadError && !balance ? (
         <div className="py-8 text-center">
           <p className="text-sm text-neutral-700 mb-3">{loadError}</p>
@@ -498,7 +500,7 @@ const SupplierDetailPage = () => {
                   <>
                     <div>
                       <label className="block text-xs font-medium text-neutral-700 mb-1">Amount *</label>
-                      <input aria-label="Amount" type="number" step="0.01" min="0.01" required value={paymentForm.amount} onChange={e => setPaymentForm({ ...paymentForm, amount: e.target.value })} className={fieldClass} />
+                      <input aria-label="Amount" type="number" inputMode="decimal" step="0.01" min="0.01" required value={paymentForm.amount} onChange={e => setPaymentForm({ ...paymentForm, amount: e.target.value })} className={fieldClass} />
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-neutral-700 mb-1">Date *</label>
@@ -525,7 +527,7 @@ const SupplierDetailPage = () => {
                   <>
                     <div>
                       <label className="block text-xs font-medium text-neutral-700 mb-1">Amount *</label>
-                      <input aria-label="Amount" type="number" step="0.01" min="0.01" required value={ledgerCreditForm.amount} onChange={e => setLedgerCreditForm({ ...ledgerCreditForm, amount: e.target.value })} className={fieldClass} />
+                      <input aria-label="Amount" type="number" inputMode="decimal" step="0.01" min="0.01" required value={ledgerCreditForm.amount} onChange={e => setLedgerCreditForm({ ...ledgerCreditForm, amount: e.target.value })} className={fieldClass} />
                     </div>
                     <div>
                       <label className="block text-xs font-medium text-neutral-700 mb-1">Date *</label>
@@ -601,9 +603,9 @@ const SupplierDetailPage = () => {
               </div>
               <div className="md:hidden divide-y divide-neutral-100">
                 {loading ? (
-                  <div className="p-3 space-y-2">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-10 animate-pulse bg-neutral-100 rounded" />)}</div>
+                  <div className="p-3"><ListSkeleton count={3} /></div>
                 ) : transactions.length === 0 ? (
-                  <p className="text-sm text-center text-neutral-500 py-8">No ledger activity for this period.</p>
+                  <EmptyState compact title="No ledger activity for this period." />
                 ) : transactions.map((t, i) => (
                   <div key={`${t.date}-${t.type}-${t.reference}-${i}`} className="p-3 text-sm">
                     <div className="flex justify-between gap-2">
@@ -633,9 +635,9 @@ const SupplierDetailPage = () => {
                   </thead>
                   <tbody>
                     {loading ? (
-                      <tr><td colSpan={6} className="p-4"><div className="h-10 animate-pulse bg-neutral-100 rounded" /></td></tr>
+                      [0, 1, 2].map((i) => <TableRowSkeleton key={i} cols={6} />)
                     ) : transactions.length === 0 ? (
-                      <tr><td colSpan={6} className="p-8 text-center text-neutral-500">No ledger activity for this period.</td></tr>
+                      <tr><td colSpan={6} className="px-4"><EmptyState compact title="No ledger activity for this period." /></td></tr>
                     ) : transactions.map((t, i) => (
                       <tr key={`${t.date}-${t.type}-${i}`} className="border-t border-neutral-100">
                         <td className="px-2 h-10">{formatDate(t.date)}</td>
@@ -656,7 +658,7 @@ const SupplierDetailPage = () => {
             <div className="bg-white border border-neutral-200 rounded-lg overflow-hidden">
               <div className="md:hidden divide-y divide-neutral-100">
                 {outstandingBills.length === 0 ? (
-                  <p className="text-sm text-center text-neutral-500 py-8">No outstanding bills.</p>
+                  <EmptyState compact title="No outstanding bills." />
                 ) : outstandingBills.map((p) => (
                   <div key={p.id} className="p-3 text-sm">
                     <div className="flex justify-between gap-2">
@@ -692,7 +694,7 @@ const SupplierDetailPage = () => {
                   </thead>
                   <tbody>
                     {outstandingBills.length === 0 ? (
-                      <tr><td colSpan={canPay ? 7 : 6} className="p-8 text-center text-neutral-500">No outstanding bills.</td></tr>
+                      <tr><td colSpan={canPay ? 7 : 6} className="px-4"><EmptyState compact title="No outstanding bills." /></td></tr>
                     ) : outstandingBills.map(p => (
                       <tr key={p.id} className="border-t border-neutral-100">
                         <td className="px-2 h-10 font-medium">{p.invoiceNo}</td>
@@ -718,7 +720,7 @@ const SupplierDetailPage = () => {
             <div className="bg-white border border-neutral-200 rounded-lg overflow-hidden">
               <div className="md:hidden divide-y divide-neutral-100">
                 {payments.length === 0 ? (
-                  <p className="text-sm text-center text-neutral-500 py-8">No payment history.</p>
+                  <EmptyState compact title="No payment history." />
                 ) : payments.map((t, i) => (
                   <div key={t.paymentId ?? i} className="p-3 text-sm">
                     <div className="flex justify-between">
@@ -750,7 +752,7 @@ const SupplierDetailPage = () => {
                   </thead>
                   <tbody>
                     {payments.length === 0 ? (
-                      <tr><td colSpan={canPay ? 6 : 5} className="p-8 text-center text-neutral-500">No payment history.</td></tr>
+                      <tr><td colSpan={canPay ? 6 : 5} className="px-4"><EmptyState compact title="No payment history." /></td></tr>
                     ) : payments.map((t, i) => (
                       <tr key={t.paymentId ?? i} className="border-t border-neutral-100">
                         <td className="px-2 h-10">{formatDate(t.date)}</td>
@@ -791,7 +793,7 @@ const SupplierDetailPage = () => {
         <form onSubmit={saveEditPayment} className="space-y-3">
           <div>
             <label className="block text-xs font-medium text-neutral-700 mb-1">Amount *</label>
-            <input aria-label="Amount" type="number" step="0.01" min="0.01" required value={editPaymentForm.amount} onChange={e => setEditPaymentForm(f => ({ ...f, amount: e.target.value }))} className={fieldClass} />
+            <input aria-label="Amount" type="number" inputMode="decimal" step="0.01" min="0.01" required value={editPaymentForm.amount} onChange={e => setEditPaymentForm(f => ({ ...f, amount: e.target.value }))} className={fieldClass} />
           </div>
           <div>
             <label className="block text-xs font-medium text-neutral-700 mb-1">Date *</label>

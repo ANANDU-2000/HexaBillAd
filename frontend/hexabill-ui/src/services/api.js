@@ -603,6 +603,19 @@ api.interceptors.request.use(
     }
     config._sessionScope = requestSession.current()
 
+    // No internet: a save cannot reach the server, so say so at once instead of leaving it spinning.
+    if (typeof navigator !== 'undefined' && navigator.onLine === false && !config._isRetry && !shouldBlockWhileDisconnected(config.method)) {
+      // Background calls are not a person saving something, so they fail quietly.
+      const background = config.silent || /me\/ping|error-logs\/client/.test(config.url || '')
+      if (!background) toast.error('No internet. Nothing was saved.', { id: 'offline-write' })
+      const error = new Error('No internet. Nothing was saved.')
+      error.config = config
+      error.isConnectionBlocked = true
+      error.notSent = true
+      error._handledByInterceptor = true
+      return Promise.reject(error)
+    }
+
     // Check if we should allow this request
     // Money-confirmation reads (and a few other explicitly opted-in requests) bypass the disconnected gate: a payment
     // whose response was lost must still be looked up by its idempotency key, otherwise a saved payment shows as
@@ -902,7 +915,8 @@ api.interceptors.response.use(
         }
         if (!serverMsg) serverMsg = extractErrorMessageFromResponse(error)
         const msg = serverMsg || 'Request failed after multiple attempts. Please refresh the page.'
-        reportError(msg, false)
+        // Offline, the bar at the top already explains it.
+        if (typeof navigator === 'undefined' || navigator.onLine !== false) reportError(msg, false)
       }
       return Promise.reject(error)
     }

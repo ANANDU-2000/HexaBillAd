@@ -1,4 +1,5 @@
-import { useState, isValidElement, cloneElement } from 'react'
+import { useState, useEffect, useRef, isValidElement, cloneElement } from 'react'
+import { useFitsWidth } from '../../hooks/useStickyTable'
 import { moneyText } from './Money'
 
 const MONEYISH = /AED/
@@ -30,7 +31,8 @@ import { TableSkeleton } from './TableSkeleton'
  *   'trailingSub' (right, under the amount, e.g. a status), 'leading' (before the title, e.g. a
  *   checkbox), 'hidden'. Columns with no role are shown
  *   as "Label value" pairs (older pages). `mobileActions(row)` renders a compact control at the row's
- *   end (e.g. a RowMenu); without it `actions(row)` sits under the row.
+ *   end (e.g. a RowMenu); without it `actions(row)` sits under the row. `mobileFooter(row)` adds buttons
+ *   under a row that also has `mobileActions`.
  * Pagination: `currentPage`, `totalPages`, `onPageChange`, plus optional `totalCount`, `pageSize`,
  * `pageSizeOptions`, `onPageSizeChange` for the "Showing 1-25 of 5,330" bar.
  */
@@ -63,7 +65,25 @@ const compare = (a, b) => {
   return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' })
 }
 
+// A row that has just been added is tinted once, so people can see where it landed.
+const useNewRows = (keys) => {
+  const seen = useRef(null)
+  const [fresh, setFresh] = useState(() => new Set())
+  const signature = keys ? keys.join('|') : null
+  useEffect(() => {
+    if (!keys) return // still loading: keep what was there before
+    const before = seen.current
+    seen.current = new Set(keys)
+    if (!before?.size) return
+    const added = keys.filter((key) => !before.has(key))
+    // One or two new rows among mostly the same ones is a save; a search or a page change is not.
+    if (added.length > 0 && added.length <= 2 && keys.length - added.length >= Math.max(1, before.size - 2)) setFresh(new Set(added))
+  }, [signature]) // eslint-disable-line react-hooks/exhaustive-deps
+  return fresh
+}
+
 const ModernTable = ({
+  highlightNew = true,
   data = [],
   columns = [],
   loading = false,
@@ -95,7 +115,9 @@ const ModernTable = ({
   footer = null,
   caption,
   mobileActions = null,
+  mobileFooter = null,
 }) => {
+  const [wrapRef, fits] = useFitsWidth()
   const currentPage = propCurrentPage || pagination?.currentPage || 1
   const totalPages = propTotalPages || pagination?.totalPages || 1
   const onPageChange = propOnPageChange || pagination?.onPageChange
@@ -115,6 +137,7 @@ const ModernTable = ({
     : data
 
   const keyOf = (row, index) => (typeof rowKey === 'function' ? rowKey(row) : row[rowKey]) ?? index
+  const newRows = useNewRows(loading || !highlightNew ? null : data.map((row) => (typeof rowKey === 'function' ? rowKey(row) : row[rowKey])).filter((key) => key != null))
   // Currency text in a cell ("88.46 AED") gets the shared figure style: small grey AED, tabular digits.
   const cell = (column, row) => {
     const v = column.render ? column.render(row) : row[column.key]
@@ -150,7 +173,7 @@ const ModernTable = ({
     `${column.hideBelow ? HIDE_BELOW[column.hideBelow] : ''} ${column.sticky === 'start' ? 'sticky left-0 z-10 bg-white' : ''} first:ps-5 last:pe-5 ${extra}`
 
   return (
-    <div className={`overflow-hidden rounded-2xl bg-white shadow-card ${fill ? 'flex min-h-0 flex-col' : ''} ${busy ? 'opacity-70 transition-opacity' : ''}`} aria-busy={busy || undefined}>
+    <div className={`overflow-clip rounded-2xl bg-white shadow-card ${fill ? 'flex min-h-0 flex-col' : ''} ${busy ? 'opacity-70 transition-opacity' : ''}`} aria-busy={busy || undefined}>
       {header && <div className="shrink-0 border-b border-black/[0.06] px-3 sm:px-4">{header}</div>}
       {mobileCards && (
         <ul className={`md:hidden ${fill ? 'min-h-0 flex-1 overflow-auto' : ''}`}>
@@ -162,7 +185,7 @@ const ModernTable = ({
               const meta = [subtitleCol, ...metaCols].filter(Boolean).map((c) => ({ key: c.key, node: cell(c, row) }))
                 .filter((m) => m.node !== null && m.node !== undefined && m.node !== '' && m.node !== false)
               return (
-                <li key={keyOf(row, index)} className="relative ps-4 after:absolute after:bottom-0 after:end-0 after:start-4 after:h-px after:bg-black/[0.06] last:after:hidden">
+                <li key={keyOf(row, index)} className={`${newRows.has(keyOf(row, index)) ? 'hb-row-new ' : ''}relative ps-4 after:absolute after:bottom-0 after:end-0 after:start-4 after:h-px after:bg-black/[0.06] last:after:hidden`}>
                   <div className="flex items-center gap-2 py-3 pe-2">
                     {leadingCol && <div className="-ms-1 flex shrink-0 items-center" onClick={(e) => e.stopPropagation()}>{cell(leadingCol, row)}</div>}
                     <Body
@@ -204,6 +227,7 @@ const ModernTable = ({
                       ))}
                     </dl>
                   )}
+                  {mobileFooter && mobileFooter(row)}
                   {actions && !mobileActions && <div className="-mt-1 flex flex-wrap justify-end gap-1.5 pb-3 pe-4 [&_button]:min-h-9 [&_a]:min-h-9">{actions(row)}</div>}
                 </li>
               )
@@ -214,7 +238,7 @@ const ModernTable = ({
 
       {/* relative: keeps absolutely positioned content (e.g. the sr-only Actions label) inside the
           scroll box; without it that label escaped the clip and widened the whole page. */}
-      <div className={`${mobileCards ? 'hidden md:block' : ''} relative overflow-auto ${fill ? 'min-h-0 flex-1' : ''}`} style={scrollStyle}>
+      <div ref={wrapRef} className={`${mobileCards ? 'hidden md:block' : ''} relative ${fits && !maxHeight ? '' : 'overflow-auto'} ${fill ? 'min-h-0 flex-1' : ''}`} style={scrollStyle}>
         <table data-hb-table className="min-w-full border-separate border-spacing-0">
           {caption && <caption className="sr-only">{caption}</caption>}
           <thead>
@@ -227,7 +251,7 @@ const ModernTable = ({
                     scope="col"
                     aria-sort={active ? (activeSort.direction === 'asc' ? 'ascending' : 'descending') : undefined}
                     style={column.width ? { width: column.width } : undefined}
-                    className={`${colClass(column, stickyHeader ? '!z-20' : '')} ${stickyHeader ? 'sticky top-0 z-sticky' : ''} whitespace-nowrap border-b border-black/[0.07] bg-white/70 backdrop-blur-xl px-4 py-2.5 text-[13px] font-medium text-neutral-500 ${column.align === 'right' ? 'text-right' : 'text-left'}`}
+                    className={`${colClass(column, stickyHeader ? '!z-20' : '')} ${stickyHeader ? `sticky z-sticky ${fits && !maxHeight ? 'hb-stick-th' : 'top-0'}` : ''} whitespace-nowrap border-b border-black/[0.07] bg-white/70 backdrop-blur-xl px-4 py-2.5 text-[13px] font-medium text-neutral-500 ${column.align === 'right' ? 'text-right' : 'text-left'}`}
                   >
                     {column.sortable ? (
                       <button
@@ -252,7 +276,7 @@ const ModernTable = ({
               {actions && (
                 <th
                   scope="col"
-                  className={`${stickyHeader ? 'sticky top-0 z-sticky' : ''} whitespace-nowrap border-b border-black/[0.07] bg-white px-4 py-2.5 pe-5 text-right text-[13px] font-medium text-neutral-500`}
+                  className={`${stickyHeader ? `sticky z-sticky ${fits && !maxHeight ? 'hb-stick-th' : 'top-0'}` : ''} whitespace-nowrap border-b border-black/[0.07] bg-white px-4 py-2.5 pe-5 text-right text-[13px] font-medium text-neutral-500`}
                 >
                   <span className={actionsLabel === 'Actions' ? 'sr-only' : ''}>{actionsLabel}</span>
                 </th>
@@ -269,7 +293,7 @@ const ModernTable = ({
                 <tr
                   key={keyOf(row, index)}
                   tabIndex={onRowClick ? 0 : undefined}
-                  className={`group transition-colors duration-150 hover:bg-black/[0.02] focus-visible:bg-primary-50 focus-visible:outline-none ${onRowClick ? 'cursor-pointer' : ''} ${rowClassName ? rowClassName(row) || '' : ''}`}
+                  className={`group transition-colors duration-150 hover:bg-black/[0.02] focus-visible:bg-primary-50 focus-visible:outline-none ${onRowClick ? 'cursor-pointer' : ''} ${rowClassName ? rowClassName(row) || '' : ''} ${newRows.has(keyOf(row, index)) ? 'hb-row-new' : ''}`}
                   onClick={onRowClick ? () => onRowClick(row) : undefined}
                   onKeyDown={onRowClick ? (e) => { if (e.key === 'Enter' && e.target === e.currentTarget) onRowClick(row) } : undefined}
                 >

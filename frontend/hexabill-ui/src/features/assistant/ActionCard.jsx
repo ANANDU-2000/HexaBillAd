@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { CheckCircle2, Check, RefreshCw, Volume2 } from '../../components/ui/icons'
-import { ttsSupported } from './voice'
+import { ttsSupported, VOICE_UI } from './voice'
 
 const inputClass = 'block w-full min-h-10 rounded-md border border-neutral-300 bg-white px-3 text-sm text-neutral-900 focus:border-primary-600 focus:outline-none focus:ring-1 focus:ring-primary-500'
 
@@ -45,7 +45,7 @@ export default function ActionCard ({
           {Icon && <Icon className="h-4 w-4 text-neutral-600" aria-hidden="true" />}
           <span>{title}</span>
         </div>
-        {onReadAloud && ttsSupported(globalThis) && (
+        {VOICE_UI && onReadAloud && ttsSupported(globalThis) && (
           <button type="button" onClick={onReadAloud} className="inline-flex min-h-8 items-center gap-1 rounded px-1.5 text-xs text-neutral-600 hover:bg-neutral-100" title="Read the details aloud">
             <Volume2 className="h-3.5 w-3.5" aria-hidden="true" /> Read
           </button>

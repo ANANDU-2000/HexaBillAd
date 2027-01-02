@@ -83,6 +83,7 @@ import { normalizeLedgerTab, syncLedgerTabSearchParam } from '../../utils/custom
 import { getReturnLabel, showReturnToPrompt } from '../../utils/returnNavigation'
 import { customerLedgerScrollKey, readCustomerLedgerScroll, writeCustomerLedgerScroll } from '../../utils/customerLedgerScroll'
 import { copyText } from '../../utils/clipboard.js'
+import LoadingSkeleton from '../../components/ui/LoadingSkeleton'
 
 // CRITICAL: Define status property name constants at top level to prevent minifier from creating 'st' variable
 // These must be defined before any component code to avoid TDZ errors
@@ -117,6 +118,7 @@ const CustomerLedgerPage = () => {
   const [settlementAdjustmentsEnabled, setSettlementAdjustmentsEnabled] = useState(false)
   const [customers, setCustomers] = useState([])
   const [customersTotal, setCustomersTotal] = useState(0) // P-04: server total; the list itself is only a first page
+  const [customersLoadFailed, setCustomersLoadFailed] = useState(false)
   const [filteredCustomers, setFilteredCustomers] = useState([]) // Kept for backwards compat; search uses searchDropdownResults
   const [searchDropdownResults, setSearchDropdownResults] = useState([])
   const [searchDropdownLoading, setSearchDropdownLoading] = useState(false)
@@ -914,8 +916,12 @@ const CustomerLedgerPage = () => {
       if (response.success && response.data) {
         setCustomers(response.data.items || [])
         setCustomersTotal(response.data.totalCount ?? (response.data.items || []).length)
+        setCustomersLoadFailed(false)
+      } else {
+        setCustomersLoadFailed(true)
       }
     } catch (error) {
+      setCustomersLoadFailed(true)
       console.error('Failed to load customers:', error)
       if (!error?._handledByInterceptor) toast.error('Failed to load customers')
     } finally {
@@ -2652,7 +2658,8 @@ const CustomerLedgerPage = () => {
       {/* TOP BAR (UX-L01): back + title; record actions live in one menu once a customer is open.
           Phones show it only for an open customer — the shell top bar already names the page. */}
       <div className={`${selectedCustomer ? 'hidden' : 'hidden md:block'} shrink-0 pb-1`}>
-        <div className="flex items-center gap-2">
+        {/* With a customer open this row is hidden, so it must not count as the page's title row. */}
+        <div data-page-header={selectedCustomer ? undefined : true} className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => {
@@ -2676,7 +2683,7 @@ const CustomerLedgerPage = () => {
           <div className="min-w-0 flex-1">
             <h1 data-keep-size className="text-[28px] font-bold leading-[34px] tracking-[-0.022em] text-text-primary">Customer Ledger</h1>
             <p className="text-[15px] tabular-nums text-neutral-500" aria-live="polite">
-              {searchDropdownLoading ? 'Searching…' : (searchTerm ? `${searchDropdownTotal} matching customers` : `${customersTotal || customers.length} customers · pick one to open the statement`)}
+              {customersLoadFailed && !searchTerm ? <span role="alert">Customers did not load. <button type="button" onClick={() => fetchCustomers()} className="font-semibold text-primary-700 underline">Retry</button></span> : searchDropdownLoading ? 'Searching…' : (searchTerm ? `${searchDropdownTotal} matching customers` : `${customersTotal || customers.length} customers · pick one to open the statement`)}
             </p>
           </div>
           {returnTo && (
@@ -2971,7 +2978,7 @@ const CustomerLedgerPage = () => {
                     <div>
                       <span className="block text-[13px] leading-none text-neutral-500">Balance due</span>
                       {balanceRefreshSkeleton ? (
-                        <span className="text-sm text-neutral-500 animate-pulse">Refreshing…</span>
+                        <span className="skeleton mt-1 block h-6 w-28" role="status" aria-label="Refreshing balance" />
                       ) : (
                         <span className="mt-1 flex items-baseline gap-2">
                           <span className="text-[20px] font-semibold tabular-nums tracking-[-0.02em] text-text-primary sm:text-[24px]"><Money value={Math.abs(selectedCustomer.balance ?? 0)} /></span>
@@ -3845,7 +3852,7 @@ const CustomerLedgerPage = () => {
             <div>
               <label className="block text-sm font-medium text-neutral-700 mb-1">Credit Limit (AED)</label>
               <input aria-label="0 = unlimited"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 min="0"
                 placeholder="0 = unlimited"
@@ -4081,7 +4088,7 @@ const CustomerLedgerPage = () => {
             <div>
               <label className="block text-sm font-medium text-neutral-700 mb-1">Credit Limit (AED)</label>
               <input aria-label="0 = unlimited"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 min="0"
                 placeholder="0 = unlimited"
@@ -4295,7 +4302,7 @@ const SettleCreditModal = ({ isOpen, onClose, entry, customerId, customerName, o
     <>
     <Modal isOpen={isOpen} onClose={onClose} title="Settle Credit" size="md">
       {loading ? (
-        <p className="text-sm text-neutral-500">Loading...</p>
+        <LoadingSkeleton variant="line" count={3} label="Loading credit note" />
       ) : creditNote ? (
         <div className="space-y-4">
           <p className="text-sm text-neutral-600">
@@ -4321,7 +4328,7 @@ const SettleCreditModal = ({ isOpen, onClose, entry, customerId, customerName, o
               </p>
             )}
             <input aria-label="Amount to apply"
-              type="number"
+              type="number" inputMode="decimal"
               min="0.01"
               step="0.01"
               max={remaining}
@@ -4478,7 +4485,7 @@ const LedgerStatementTab = ({ ledgerEntries, customer, onExportExcel, onGenerate
       <StatStrip
         items={[
           { label: 'Total billed', value: <Money value={Number(totalDebit) || 0} /> },
-          { label: 'Total received', value: <Money value={Number(totalCredit) || 0} /> },
+          { label: 'Total received', value: <Money value={Number(totalCredit) || 0} />, tone: Number(totalCredit) > 0.005 ? 'positive' : undefined },
           { label: 'Period net', value: <Money value={(Number(totalDebit) || 0) - (Number(totalCredit) || 0)} /> },
           { label: (Number(closingBalance) || 0) > 0 ? 'Closing balance · owes' : (Number(closingBalance) || 0) < 0 ? 'Closing balance · we owe' : 'Closing balance', value: <Money value={Math.abs(Number(closingBalance) || 0)} /> },
         ]}

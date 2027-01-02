@@ -56,7 +56,8 @@ export function QuickCreateSheet ({ open, onClose }) {
 }
 
 /** Tablet/desktop: "New" menu in the top bar. */
-export function QuickCreateMenu () {
+// quiet: a plain "+" for pages that already have their own main button on the same line.
+export function QuickCreateMenu ({ quiet = false }) {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
@@ -78,11 +79,15 @@ export function QuickCreateMenu () {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="btn btn-primary h-9 min-h-[36px] gap-1.5 rounded-full px-3.5 text-[13.5px] font-semibold"
+        className={quiet
+          ? 'flex h-9 w-9 items-center justify-center rounded-full bg-[rgba(118,118,128,0.14)] text-neutral-800 transition-colors hover:bg-[rgba(118,118,128,0.22)]'
+          : 'btn btn-primary h-9 min-h-[36px] gap-1.5 rounded-full px-3.5 text-[13.5px] font-semibold'}
+        aria-label={quiet ? 'New' : undefined}
+        title={quiet ? 'New' : undefined}
         aria-haspopup="menu"
         aria-expanded={open}
       >
-        <Plus className="h-4 w-4" strokeWidth={2.2} aria-hidden /> New <ChevronDown className="h-3.5 w-3.5 opacity-80" aria-hidden />
+        <Plus className="h-4 w-4" strokeWidth={2.2} aria-hidden />{!quiet && <> New <ChevronDown className="h-3.5 w-3.5 opacity-80" aria-hidden /></>}
       </button>
       {open && (
         <div role="menu" aria-label="Create" className="absolute right-0 z-50 mt-2 w-72 overflow-hidden rounded-2xl bg-white/95 p-1.5 shadow-lg backdrop-blur-xl">

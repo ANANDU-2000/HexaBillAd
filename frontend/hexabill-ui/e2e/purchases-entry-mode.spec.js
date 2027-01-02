@@ -10,7 +10,7 @@ test('entry mode hides history and analytics; save bar is reachable; cancel rest
   await page.goto(`${feOrigin(SLUG)}/purchases`, { waitUntil: 'networkidle' })
   await expect(page.getByRole('heading', { name: 'Purchase List' })).toBeVisible()
 
-  await page.getByRole('button', { name: /^New Purchase$/ }).click()
+  await page.getByRole('button', { name: /^New purchase$/ }).click()
   await expect(page.getByText('New Purchase Entry')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Purchase List' })).toHaveCount(0)
   await expect(page.getByRole('heading', { name: 'This period' })).toHaveCount(0)

@@ -24,7 +24,7 @@ test('UIX003: document editors load tenant logos through the authed hook', () =>
 
 test('UIX004: branding skips the platform host unless impersonating', () => {
   const branding = src('tenant', 'TenantBrandingContext.jsx')
-  assert.match(branding, /getTenantHost\(\)\.mode === 'platform' && impersonatedTenantId == null/)
+  assert.match(branding, /\(getTenantHost\(\)\.mode === 'platform' \|\| path\.startsWith\('\/superadmin'\)\) && impersonatedTenantId == null/)
 })
 
 test('UIX006: super admin layout shows a banner while maintenance mode is on', () => {

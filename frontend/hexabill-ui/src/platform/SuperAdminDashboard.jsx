@@ -22,6 +22,8 @@ import { superAdminAPI } from '../services/index'
 import { formatCurrency } from '../utils/currency'
 import { LoadingCard } from '../components/Loading'
 import toast from 'react-hot-toast'
+import EmptyState from '../components/ui/EmptyState'
+import LoadingSkeleton from '../components/ui/LoadingSkeleton'
 
 /**
  * Platform overview – 6 metrics only (enterprise structure).
@@ -300,9 +302,9 @@ const SuperAdminDashboard = () => {
           </h3>
           <p className="text-xs text-neutral-500 mb-3">Activity resets on server restart.</p>
           {activityLoading && tenantActivity.length === 0 ? (
-            <p className="text-sm text-neutral-500">Loading…</p>
+            <LoadingSkeleton variant="line" count={3} label="Loading" />
           ) : tenantActivity.length === 0 ? (
-            <p className="text-sm text-neutral-500">No tenant activity in the last hour</p>
+            <EmptyState compact title="No tenant activity in the last hour" />
           ) : (
             <ul className="space-y-2">
               {tenantActivity.map((t, idx) => (
@@ -376,7 +378,7 @@ const SuperAdminDashboard = () => {
             Platform & connection
           </h3>
           {platformHealth == null ? (
-            <p className="text-sm text-neutral-500">Loading…</p>
+            <LoadingSkeleton variant="line" count={3} label="Loading" />
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
@@ -519,7 +521,7 @@ const SuperAdminDashboard = () => {
             <span className="text-sm text-neutral-700">Show incomplete only (stuck)</span>
           </label>
           {onboardingLoading ? (
-            <p className="text-sm text-neutral-500">Loading…</p>
+            <LoadingSkeleton variant="line" count={3} label="Loading" />
           ) : onboardingReport ? (
             <>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
@@ -587,9 +589,7 @@ const SuperAdminDashboard = () => {
                 </table>
               </div>
               {(onboardingReport.tenants || []).length === 0 && (
-                <p className="text-sm text-neutral-500 py-4">
-                  {onboardingIncompleteOnly ? 'No incomplete tenants.' : 'No tenants to show.'}
-                </p>
+                <EmptyState compact title={onboardingIncompleteOnly ? 'No incomplete tenants.' : 'No tenants to show.'} />
               )}
             </>
           ) : (

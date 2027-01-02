@@ -51,7 +51,7 @@ test('purchase create -> persisted -> edit totals -> persisted -> delete -> gone
   expect(product, 'a product must exist on the local tenant').toBeTruthy()
 
   // CREATE
-  await page.getByRole('button', { name: /^New Purchase$/ }).click()
+  await page.getByRole('button', { name: /^New purchase$/ }).click()
   await expect(page.getByText('New Purchase Entry')).toBeVisible()
   await fieldAfter(page, 'Supplier Name').fill(SUPPLIER)
   await fieldAfter(page, 'Invoice No').fill(INVOICE)

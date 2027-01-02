@@ -47,7 +47,7 @@ test('owner creates a staff user through the form, and removes it when it has no
   await signIn(page, SLUG)
   await page.goto(`${feOrigin(SLUG)}/users`, { waitUntil: 'networkidle' })
 
-  await page.getByRole('button', { name: /^Add User$/ }).filter({ visible: true }).first().click()
+  await page.getByRole('button', { name: /^Add user$/ }).filter({ visible: true }).first().click()
   const dialog = page.getByRole('dialog').filter({ hasText: 'Add User' }).first()
   await expect(dialog).toBeVisible()
   await dialog.locator('input[name="name"]').fill(name)
@@ -107,7 +107,7 @@ test('a staff login cannot reach user management', async ({ page }) => {
     await page.evaluate((s) => { localStorage.setItem('token', s.token); localStorage.setItem('user', JSON.stringify(s.user)) }, staffSession)
     await page.goto(`${feOrigin(SLUG)}/users`, { waitUntil: 'networkidle' })
     // The page must not offer user management to a staff login.
-    await expect(page.getByRole('button', { name: /^Add User$/ })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: /^Add user$/ })).toHaveCount(0)
     await expect(page.getByRole('heading', { name: /^Users$/ })).toHaveCount(0)
   } finally {
     if (id) await api(`/api/users/${id}`, { method: 'DELETE' })

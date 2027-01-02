@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback, lazy, Suspense } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import RouteContent from './RouteContent'
 import { useAuth } from '../hooks/useAuth'
 import {
@@ -12,7 +12,7 @@ import {
   Menu,
   HelpCircle,
   Keyboard,
-  MoreHorizontal,
+ 
   Search, Sparkles, ArrowLeft, X
 } from 'lucide-react'
 import BottomNav from './BottomNav'
@@ -27,6 +27,7 @@ const AssistantPanel = lazy(() => import('../features/assistant/AssistantPanel')
 import { isAssistantEnabled } from '../features/assistant/assistantDraft'
 import ShortcutHelp from './ShortcutHelp'
 import AlertNotifications from './AlertNotifications'
+import ThemeSwitch from './ui/ThemeSwitch'
 import CloudHostingCostReminder from './CloudHostingCostReminder'
 import { SubscriptionGraceBanner } from './SubscriptionGraceBanner'
 import { connectionManager } from '../services/connectionManager'
@@ -34,7 +35,7 @@ import { isAdminOrOwner } from '../utils/roles'
 import { isSystemAdmin } from '../utils/superAdmin'  // Super Admin checking
 import { useBranding } from '../tenant/TenantBrandingContext'
 import { visibleSidebar, isItemActive, MORE_MENU_GROUPS } from '../navigation/moreMenuConfig'
-import { navTileColor } from '../navigation/navTiles'
+import NavTile from './ui/NavTile'
 import { scheduler } from '../services/scheduler'
 
 // One width drives the rail, the content padding and the top-bar offset, so the three can never drift apart.
@@ -46,10 +47,19 @@ const SHELL_NO_BACK = new Set(['/', '/login', '/more', ...MORE_MENU_GROUPS.flatM
 // Detail and editor pages draw their own labelled back link at the top of the page.
 const OWN_BACK_LINK = /^\/(quotations|agreements|salary-certificates)\/(new|\d+)(\/|$)|^\/returns\/create|^\/(customers|products|suppliers|branches|routes|delivery-notes)\/[^/]+\/?$/
 
+// Billing History and POS keep the layout staff already know.
+const MERGED_LIST_ROUTES = new Set([
+  '/customers', '/payments', '/sales-ledger', '/purchases', '/expenses', '/products', '/suppliers', '/quotations',
+  '/delivery-notes', '/pricelist', '/stock-adjustments', '/users', '/audit', '/agreements', '/salary-certificates', '/branches',
+  '/ledger', '/reports', '/daily-close', '/vat-return', '/settings', '/worksheet', '/documents', '/profit-history', '/backup',
+  '/profile', '/help', '/feedback',
+])
+
 const Layout = () => {
   const { user, logout, impersonatedTenantId, stopImpersonation } = useAuth()
   const { companyName } = useBranding()
   const location = useLocation()
+  const navigationType = useNavigationType()
   const navigate = useNavigate()
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => {
     // v3 key: values saved by the icon-rail redesign are ignored once, so everyone lands on the labelled menu.
@@ -72,6 +82,14 @@ const Layout = () => {
   const [isDesktopNav, setIsDesktopNav] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches
   )
+  // From 768px (portrait tablets) a labelled side rail replaces the bottom bar, so there is only one set of tabs.
+  const [isRailWidth, setIsRailWidth] = useState(() => typeof window !== 'undefined' && window.matchMedia('(min-width: 768px)').matches)
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)')
+    const on = () => setIsRailWidth(mq.matches)
+    mq.addEventListener('change', on)
+    return () => mq.removeEventListener('change', on)
+  }, [])
   // Below 1280 the sidebar is a drawer opened from the header menu button (tablet) or the More tab (phone).
   const [sidebarDrawerOpen, setSidebarDrawerOpen] = useState(false)
   const closeSidebarDrawer = useCallback(() => setSidebarDrawerOpen(false), [])
@@ -95,7 +113,36 @@ const Layout = () => {
   const [showProfileDropdown, setShowProfileDropdown] = useState(false)
   // Clarity: pages show their own large title, so the top bar title fades in only after the page scrolls (iOS large-title pattern).
   const [shellScrolled, setShellScrolled] = useState(false)
-  useEffect(() => { setShellScrolled(false) }, [location.pathname])
+  // The page is the scroller. The top bar stays put and takes over the title once the large one scrolls away.
+  useEffect(() => {
+    // Where the title row shares the top line, the bar needs its background as soon as anything moves under it.
+    // Phones keep the large-title timing.
+    const merged = location.pathname === '/dashboard' || MERGED_LIST_ROUTES.has(location.pathname)
+    const onScroll = () => setShellScrolled(window.scrollY > (merged && window.innerWidth >= 768 ? 4 : 56))
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [location.pathname])
+  // Sticky toolbars sit right under the top bar, so take its real height (it differs by screen size and notch).
+  useEffect(() => {
+    if (typeof ResizeObserver === 'undefined') return undefined
+    const bars = [...document.querySelectorAll('[data-shell-header]')]
+    const root = document.documentElement
+    // Pages that share the top line leave room for the account buttons.
+    const actions = document.querySelector('[data-shell-actions]')
+    const measure = () => {
+      const bar = bars.find((b) => b.offsetHeight)
+      root.style.setProperty('--hb-top', `${bar ? bar.getBoundingClientRect().height : 0}px`)
+      root.style.setProperty('--hb-actions-w', `${actions?.offsetWidth || 0}px`)
+    }
+    const observer = new ResizeObserver(measure)
+    bars.forEach((b) => observer.observe(b))
+    if (actions) observer.observe(actions)
+    measure()
+    return () => { observer.disconnect(); root.style.removeProperty('--hb-top'); root.style.removeProperty('--hb-actions-w') }
+  }, [location.pathname])
+  // A new page starts at its top; going back keeps the browser's own position.
+  useEffect(() => { if (navigationType !== 'POP') window.scrollTo(0, 0) }, [location.pathname]) // eslint-disable-line react-hooks/exhaustive-deps
   // POS and Billing History keep their original density (owner decision: staff already use them), so they keep the 14px desktop root.
   useEffect(() => {
     const onPos = location.pathname === '/pos' || location.pathname.startsWith('/billing-history')
@@ -276,7 +323,9 @@ const Layout = () => {
   const sidebarCollapsed = isSidebarCollapsed || posCompact
   // The drawer always shows labels: on a phone/tablet the rail icons alone are unreadable.
   // Clarity: tablets (640-1279px) keep a labelled icon rail on screen instead of hiding the menu in a drawer.
-  const tabletRail = isDesktopNav && isNarrowPos && !posCompact
+  const tabletRail = isRailWidth && isNarrowPos && !posCompact
+  // POS below 1280px has no side menu, so it keeps the phone header under 1024px (that header holds the menu button).
+  const railShell = isRailWidth && !posCompact
   const labelsVisible = sidebarDrawerOpen || (isDesktopNav && !sidebarCollapsed && !isNarrowPos)
   const railLabels = !labelsVisible && (isTabletWidth || tabletRail) && !posCompact
   const navWidthPx = (sidebarCollapsed || isNarrowPos) ? (railLabels ? NAV_TABLET_RAIL_PX : NAV_RAIL_PX) : NAV_EXPANDED_PX
@@ -318,13 +367,13 @@ const Layout = () => {
     '/salary-certificates': 'Salary Certificates',
     '/delivery-notes': 'Delivery Notes',
     '/reports': 'Reports',
-    '/daily-close': 'Daily close',
+    '/daily-close': 'Daily Close',
     '/vat-return': 'VAT Return',
     '/worksheet': 'Worksheet',
     '/branches': 'Branches & Routes',
     '/routes': 'Branches & Routes',
-    '/my-routes': 'My routes',
-    '/route-map': 'Route map',
+    '/my-routes': 'My Routes',
+    '/route-map': 'Route Map',
     '/documents': 'Documents',
     '/customers': 'Customers',
     '/more': 'More',
@@ -367,6 +416,10 @@ const Layout = () => {
   // history arrow there could jump anywhere. Editors and New return show their own labelled link
   // ("Back to quotations"), so the shell arrow would be a second back control doing the same job.
   const showShellBack = !SHELL_NO_BACK.has(location.pathname) && !OWN_BACK_LINK.test(location.pathname)
+  // The Dashboard and the list pages put their title and controls on the same line as the account buttons.
+  const mergedTopBar = userIsSystemAdmin && selectedTenantId ? null
+    : location.pathname === '/dashboard' ? 'dashboard'
+      : MERGED_LIST_ROUTES.has(location.pathname) && !showShellBack ? 'list' : null
   const goBack = () => {
     if (window.history.state && window.history.state.idx > 0) {
       navigate(-1)
@@ -377,47 +430,15 @@ const Layout = () => {
   }
   const backButtonClass = 'flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-full text-neutral-700 transition-colors hover:bg-black/[0.05] active:bg-black/[0.08] touch-manipulation xl:min-h-10 xl:min-w-10'
 
-  const isSalesLedger = location.pathname === '/sales-ledger'
-  const isExpensesLedger = location.pathname === '/expenses'
   const isPosRoute = location.pathname === '/pos'
   // Adaptive phone navigation (UX-S01). Route visibility drives layout padding; the keyboard and
   // open dialogs only hide the bar, so page content does not reflow underneath a sheet.
   const routeShowsBottomNav = shouldShowBottomNav({ pathname: location.pathname })
-  const bottomNavVisible = routeShowsBottomNav && !keyboardOpen && !overlayOpen
-  // Data-heavy pages: fill viewport height, internal scroll (no airy document scroll)
-  // Clarity (Dec 26): on phones these list pages scroll as one page, so the list is not squeezed into a small inner box.
-  const phonePageScroll = !isDesktopNav && ['/payments', '/expenses', '/customers', '/billing-history', '/products', '/purchases', '/audit', '/stock-adjustments', '/users', '/reports', '/suppliers', '/branches', '/routes', '/quotations', '/agreements', '/salary-certificates', '/delivery-notes'].includes(location.pathname)
-  const isViewportShellRoute = !phonePageScroll && (
-    isSalesLedger ||
-    isExpensesLedger ||
-    isPosRoute ||
-    location.pathname === '/billing-history' ||
-    location.pathname === '/payments' ||
-    location.pathname === '/audit' ||
-    location.pathname === '/stock-adjustments' ||
-    location.pathname === '/products' ||
-    location.pathname.startsWith('/products/') ||
-    location.pathname === '/worksheet' ||
-    location.pathname === '/customers' ||
-    location.pathname.startsWith('/customers/') ||
-    location.pathname === '/purchases' ||
-    location.pathname === '/branches' ||
-    location.pathname.startsWith('/branches/') ||
-    location.pathname === '/routes' ||
-    location.pathname === '/route-map' ||
-    location.pathname.startsWith('/routes/') ||
-    location.pathname === '/users' ||
-    location.pathname === '/reports' ||
-    location.pathname === '/suppliers' ||
-    location.pathname.startsWith('/suppliers/') ||
-    location.pathname.startsWith('/quotations') ||
-    location.pathname.startsWith('/agreements') ||
-    location.pathname.startsWith('/salary-certificates') ||
-    location.pathname.startsWith('/delivery-notes'))
-
-  // List pages whose header/filters stay put while only the list scrolls: the shell is capped at the screen
-  // height (instead of growing with the content) so the page's own scroll area is the one that scrolls.
-  const isBoundedListRoute = !phonePageScroll && ['/payments', '/audit', '/stock-adjustments', '/billing-history', '/sales-ledger', '/customers', '/products', '/purchases'].includes(location.pathname)
+  const bottomNavVisible = routeShowsBottomNav && !railShell && !keyboardOpen && !overlayOpen
+  // One scroll rule: every page scrolls as one whole page, on every screen size. Only the register and the
+  // route map fill the screen and scroll their own lists. Do not wrap page content in a scroll container:
+  // an inner box squeezes lists on tablets and breaks sticky toolbars.
+  const isViewportShellRoute = isPosRoute || location.pathname === '/route-map'
 
   const showNavTip = (event, label) => {
     if (labelsVisible) return
@@ -426,7 +447,7 @@ const Layout = () => {
   }
 
   return (
-    <div className="hb-clarity-bg min-h-screen overflow-x-hidden" style={{ '--hb-bottom-nav-h': bottomNavVisible ? 'calc(5.25rem + env(safe-area-inset-bottom, 0px))' : '0px', '--hb-nav-w': `${navWidthPx}px` }}>
+    <div className="hb-clarity-bg min-h-screen overflow-x-clip" style={{ '--hb-bottom-nav-h': bottomNavVisible ? 'calc(5.25rem + env(safe-area-inset-bottom, 0px))' : '0px', '--hb-nav-w': `${navWidthPx}px`, '--hb-imp': userIsSystemAdmin && selectedTenantId ? '2.5rem' : '0px' }}>
       <div key={location.pathname} aria-hidden="true" className="hb-route-bar pointer-events-none fixed inset-x-0 top-0 z-[70] h-0.5 bg-primary-600" />
       {/* Skip Link */}
       <a
@@ -451,7 +472,7 @@ const Layout = () => {
 
       {/* Mobile & portrait tablet top bar (< 1024px) — always accessible Menu trigger, subtle context, zero dead white strip. */}
       {(
-      <header data-shell-header="mobile" className={`lg:hidden absolute left-0 right-0 z-50 hb-frost hb-hairline-b text-text-primary safe-area-top ${userIsSystemAdmin && selectedTenantId ? 'top-10' : 'top-0'}`}>
+      <header data-shell-header="mobile" className={`${railShell ? 'hidden' : 'lg:hidden'} fixed left-0 right-0 z-50 hb-frost hb-hairline-b text-text-primary safe-area-top ${userIsSystemAdmin && selectedTenantId ? 'top-10' : 'top-0'}`}>
         <div className="flex h-13 min-h-[52px] items-center gap-2 px-2.5 sm:px-4">
           <button
             type="button"
@@ -470,9 +491,15 @@ const Layout = () => {
           )}
           <div className="min-w-0 flex-1">
             {shellOwnsTitle && !shellScrolled ? (
-              <p className="hidden truncate text-[14px] font-medium text-neutral-500 sm:block">
-                {companyName}
-              </p>
+              <>
+                {/* Phones hide the in-page h1 on list routes, so the bar has to name the page. */}
+                <p className="truncate px-1 text-[16.5px] font-semibold tracking-tight text-neutral-900 sm:hidden">
+                  {mobilePageTitle}
+                </p>
+                <p className="hidden truncate text-[14px] font-medium text-neutral-500 sm:block">
+                  {companyName}
+                </p>
+              </>
             ) : (
               <p className="truncate px-1 text-[16.5px] font-semibold tracking-tight text-neutral-900">
                 {mobilePageTitle || companyName}
@@ -490,15 +517,16 @@ const Layout = () => {
               <Sparkles className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden />
             </button>
           )}
+          <ThemeSwitch className="h-10 w-10" />
           {isAdminOrOwner(user) && <AlertNotifications />}
           <button
             type="button"
             onClick={() => setPaletteOpen(true)}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-neutral-600 transition-colors hover:bg-black/[0.05] touch-manipulation"
-            aria-label="Search"
-            title="Search"
+            className="flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[rgba(118,118,128,0.1)] px-3 text-[14px] font-medium text-neutral-500 transition-colors active:bg-[rgba(118,118,128,0.22)] touch-manipulation max-[429px]:w-10 max-[429px]:justify-center max-[429px]:px-0 sm:w-56"
+            aria-label="Search or go to…"
           >
-            <Search className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden />
+            <Search className="h-4 w-4 shrink-0" aria-hidden />
+            <span className="whitespace-nowrap max-[429px]:hidden">Go to…</span>
           </button>
         </div>
       </header>
@@ -508,7 +536,7 @@ const Layout = () => {
       {!posCompact && sidebarDrawerOpen && (
         <div className="fixed inset-0 z-[75] bg-black/30 backdrop-blur-[2px] xl:hidden" onClick={closeSidebarDrawer} aria-hidden />
       )}
-      <div className={`no-print ${posCompact ? 'hidden xl:flex' : 'flex'} fixed inset-y-0 left-0 z-[80] flex-col transition-transform duration-200 ease-out motion-reduce:transition-none ${sidebarDrawerOpen ? 'translate-x-0 w-72' : `-translate-x-full ${posCompact ? '' : 'w-72 lg:w-[var(--hb-nav-w)] lg:translate-x-0'}`} xl:w-[var(--hb-nav-w)] xl:translate-x-0 xl:transition-[width] xl:duration-150 ${userIsSystemAdmin && selectedTenantId ? 'top-10' : ''} xl:min-h-0`}>
+      <div className={`no-print ${posCompact ? 'hidden xl:flex' : 'flex'} fixed inset-y-0 left-0 z-[80] flex-col transition-transform duration-200 ease-out motion-reduce:transition-none ${sidebarDrawerOpen ? 'translate-x-0 w-72' : `-translate-x-full ${posCompact ? '' : 'w-72 min-[768px]:w-[var(--hb-nav-w)] min-[768px]:translate-x-0'}`} xl:w-[var(--hb-nav-w)] xl:translate-x-0 xl:transition-[width] xl:duration-150 ${userIsSystemAdmin && selectedTenantId ? 'top-10' : ''} xl:min-h-0`}>
         <div className={`hb-hairline-r flex h-full min-h-0 w-full flex-col overflow-hidden text-neutral-900 ${sidebarDrawerOpen ? 'bg-[#F7F7F8]/95 backdrop-blur-2xl' : 'hb-glass-side'}`}>
           {/* Brand + collapse/expand header */}
           <div className={`flex shrink-0 items-center ${labelsVisible ? 'h-14 justify-between gap-2 px-3' : 'flex-col justify-center gap-1.5 px-1.5 py-2.5'}`}>
@@ -553,7 +581,7 @@ const Layout = () => {
               <Search className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />
               {labelsVisible && (
                 <>
-                  <span className="flex-1 truncate text-left">Search…</span>
+                  <span className="flex-1 truncate text-left">Go to…</span>
                   <kbd className="rounded bg-white/80 px-1.5 py-0.5 font-sans text-[11px] font-medium text-neutral-500 ring-1 ring-inset ring-black/[0.06]">⌘K</kbd>
                 </>
               )}
@@ -592,7 +620,7 @@ const Layout = () => {
                               ? 'mx-auto h-10 w-10 items-center justify-center rounded-[12px]'
                               : 'flex-col items-center justify-center gap-0.5 rounded-[10px] px-1 py-1 min-h-[54px]'
                         } ${
-                          active ? 'bg-primary-600 font-semibold text-white shadow-[0_1px_3px_rgba(0,102,204,0.28)]' : 'font-medium text-text-primary hover:bg-black/[0.045]'
+                          active ? 'bg-primary-600/10 font-semibold text-primary-700' : 'font-medium text-text-primary hover:bg-black/[0.045]'
                         }`}
                         aria-label={item.label}
                         title={item.label}
@@ -602,11 +630,9 @@ const Layout = () => {
                         onFocus={(event) => showNavTip(event, item.label)}
                         onBlur={() => setNavTip(null)}
                       >
-                        <span className={`hb-navtile ${labelsVisible ? 'mr-2.5' : isSlimRail ? '' : 'mb-0.5'} ${active ? 'hb-navtile-on' : ''}`} style={{ '--c': navTileColor(item.id) }} aria-hidden>
-                          <Icon className="h-[62%] w-[62%]" strokeWidth={2.2} />
-                        </span>
+                        <NavTile id={item.id} icon={Icon} className={labelsVisible ? 'mr-2.5' : isSlimRail ? '' : 'mb-0.5'} />
                         {labelsVisible && <span className="truncate">{item.label}</span>}
-                        {!labelsVisible && (railLabels ? <span className="w-full text-center text-[11.5px] font-medium leading-tight line-clamp-2 [overflow-wrap:normal] [word-break:keep-all] [hyphens:none]">{item.label}</span> : <span className="sr-only">{item.label}</span>)}
+                        {!labelsVisible && (railLabels ? <span className="w-full text-center text-[10.5px] font-medium leading-tight line-clamp-2 [overflow-wrap:normal] [word-break:keep-all] [hyphens:none]">{item.label}</span> : <span className="sr-only">{item.label}</span>)}
                       </Link>
                     )
                   })}
@@ -623,7 +649,7 @@ const Layout = () => {
                       ? 'mx-auto h-10 w-10 items-center justify-center rounded-[12px]'
                       : 'flex-col items-center justify-center gap-0.5 rounded-[10px] px-1 py-1 min-h-[54px]'
                 } ${
-                  location.pathname === '/more' ? 'bg-primary-600 font-semibold text-white shadow-[0_1px_3px_rgba(0,102,204,0.28)]' : 'font-medium text-text-primary hover:bg-black/[0.045]'
+                  location.pathname === '/more' ? 'bg-primary-600/10 font-semibold text-primary-700' : 'font-medium text-text-primary hover:bg-black/[0.045]'
                 }`}
                 aria-label="More"
                 title="More tools"
@@ -633,9 +659,7 @@ const Layout = () => {
                 onFocus={(event) => showNavTip(event, 'More')}
                 onBlur={() => setNavTip(null)}
               >
-                <span className={`hb-navtile ${labelsVisible ? 'mr-2.5' : isSlimRail ? '' : 'mb-0.5'} ${location.pathname === '/more' ? 'hb-navtile-on' : ''}`} style={{ '--c': '#8E8E93' }} aria-hidden>
-                  <MoreHorizontal className="h-[62%] w-[62%]" strokeWidth={2.2} />
-                </span>
+                <NavTile id="more" className={labelsVisible ? 'mr-2.5' : isSlimRail ? '' : 'mb-0.5'} />
                 {labelsVisible && <span className="truncate">More tools</span>}
                 {!labelsVisible && (railLabels ? <span className="w-full text-center text-[11.5px] font-medium leading-tight">More</span> : <span className="sr-only">More</span>)}
               </Link>
@@ -645,7 +669,7 @@ const Layout = () => {
       </div>
 
       {/* Main content - Full viewport on phones & portrait tablets; offset for sidebar on >= 1024px */}
-      <div className={`flex ${isBoundedListRoute ? 'h-[100dvh]' : 'min-h-screen'} w-full min-w-0 flex-col transition-all duration-150 motion-reduce:transition-none ${posCompact ? '' : 'lg:pl-[var(--hb-nav-w)]'} xl:pl-[var(--hb-nav-w)] ${userIsSystemAdmin && selectedTenantId ? 'pt-10' : ''}`}>
+      <div className={`flex min-h-screen w-full min-w-0 flex-col transition-all duration-150 motion-reduce:transition-none ${posCompact ? '' : 'min-[768px]:pl-[var(--hb-nav-w)]'} xl:pl-[var(--hb-nav-w)] ${userIsSystemAdmin && selectedTenantId ? 'pt-10' : ''}`}>
         {backendUnavailable && (
           <div className="px-4 py-2 bg-warning-bg border-b border-warning-border text-warning-fg text-sm">
             Service temporarily unavailable. Try again in a moment, or contact your company administrator.
@@ -655,7 +679,7 @@ const Layout = () => {
         <CloudHostingCostReminder />
         {/* Desktop top bar (>= 1024px) — subtle context on left, compact action cluster on right (search lives in sidebar). */}
         {!isPosRoute && (
-        <header data-shell-header="desktop" className={`absolute right-0 z-30 hidden h-14 hb-frost hb-hairline-b text-text-primary transition-all duration-150 motion-reduce:transition-none lg:left-[var(--hb-nav-w)] lg:block xl:left-[var(--hb-nav-w)] ${userIsSystemAdmin && selectedTenantId ? 'top-10' : 'top-0'}`}>
+        <header data-shell-header="desktop" className={`fixed right-0 z-30 h-14 ${mergedTopBar && !shellScrolled ? 'pointer-events-none' : 'hb-frost hb-hairline-b'} text-text-primary transition-all duration-150 motion-reduce:transition-none ${railShell ? 'block left-[var(--hb-nav-w)]' : 'hidden lg:block lg:left-[var(--hb-nav-w)]'} xl:left-[var(--hb-nav-w)] ${userIsSystemAdmin && selectedTenantId ? 'top-10' : 'top-0'}`}>
           <div className="flex h-full items-center gap-3 px-4 lg:px-5">
             <button
               type="button"
@@ -671,7 +695,7 @@ const Layout = () => {
                 <ArrowLeft className="h-5 w-5" strokeWidth={1.75} aria-hidden />
               </button>
             )}
-            <div className="min-w-0 flex-1">
+            <div data-shell-crumb className={`min-w-0 flex-1 ${mergedTopBar && !shellScrolled ? 'invisible' : ''}`}>
               {shellScrolled ? (
                 <p className="truncate text-[16px] font-semibold tracking-[-0.015em] text-neutral-900">
                   {mobilePageTitle || companyName}
@@ -688,7 +712,7 @@ const Layout = () => {
                 </p>
               )}
             </div>
-            <div className="ml-auto flex shrink-0 items-center gap-1.5 text-neutral-600">
+            <div data-shell-actions className="pointer-events-auto ml-auto flex shrink-0 items-center gap-1.5 text-neutral-600">
               {assistantEnabled && (
                 <button
                   type="button"
@@ -700,7 +724,8 @@ const Layout = () => {
                   <Sparkles className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden />
                 </button>
               )}
-              <QuickCreateMenu />
+              <ThemeSwitch className="h-9 w-9" />
+              <QuickCreateMenu quiet={mergedTopBar === 'list'} />
               {isAdminOrOwner(user) && <AlertNotifications />}
               <div className="relative" ref={profileDropdownRef}>
                 <button
@@ -757,12 +782,12 @@ const Layout = () => {
         </header>
         )}
         {/* Page content — POS has no top header padding for full viewport */}
-        <main id="main-content" data-route={isPosRoute ? 'pos' : location.pathname === '/dashboard' ? 'dashboard' : undefined} data-shell-title={shellOwnsTitle ? 'page' : undefined} data-comfort={!isPosRoute && location.pathname !== '/dashboard' && !location.pathname.startsWith('/billing-history') ? 'on' : undefined} className={`flex min-h-0 w-full min-w-0 flex-1 flex-col overflow-hidden bg-transparent ${routeShowsBottomNav ? 'pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:pb-6' : 'pb-[env(safe-area-inset-bottom,0px)] lg:pb-6'} ${userIsSystemAdmin && selectedTenantId
+        <main id="main-content" data-merged-bar={mergedTopBar || undefined} data-route={isPosRoute ? 'pos' : location.pathname === '/dashboard' ? 'dashboard' : undefined} data-shell-title={shellOwnsTitle ? 'page' : undefined} data-comfort={!isPosRoute && location.pathname !== '/dashboard' && !location.pathname.startsWith('/billing-history') ? 'on' : undefined} className={`flex min-h-0 w-full min-w-0 flex-1 flex-col ${isViewportShellRoute ? 'overflow-hidden' : 'overflow-x-clip'} bg-transparent ${routeShowsBottomNav && !railShell ? 'pb-[calc(5.25rem+env(safe-area-inset-bottom,0px))] lg:pb-6' : 'pb-[env(safe-area-inset-bottom,0px)] lg:pb-6'} ${userIsSystemAdmin && selectedTenantId
  ? (isPosRoute ? 'pt-24 lg:pt-10' : 'pt-[5.75rem] lg:pt-24')
- : (isPosRoute ? 'pt-[calc(env(safe-area-inset-top,0px)+3.25rem)] lg:pt-0' : 'pt-[calc(env(safe-area-inset-top,0px)+3.25rem)] lg:pt-14')
+ : railShell ? (isPosRoute || mergedTopBar ? 'pt-0' : 'pt-14') : (isPosRoute ? 'pt-[calc(env(safe-area-inset-top,0px)+3.25rem)] lg:pt-0' : mergedTopBar ? 'pt-[calc(env(safe-area-inset-top,0px)+3.25rem)] lg:pt-0' : 'pt-[calc(env(safe-area-inset-top,0px)+3.25rem)] lg:pt-14')
           }`}>
-          <div onScroll={isViewportShellRoute ? undefined : (e) => { const on = e.currentTarget.scrollTop > 56; if (on !== shellScrolled) setShellScrolled(on) }} className={`flex-1 min-h-0 ${isViewportShellRoute ? 'overflow-hidden flex flex-col' : 'overflow-auto'}`}>
-            <div className={`w-full max-w-[1880px] mx-auto px-4 sm:px-5 xl:px-5 ${isViewportShellRoute ? 'py-3 lg:py-5 min-h-0 flex-1 flex flex-col' : 'min-h-full py-3 lg:py-5'}`}>
+          <div className={`flex-1 min-h-0 ${isViewportShellRoute ? 'overflow-hidden flex flex-col' : ''}`}>
+            <div className={`w-full max-w-[1880px] mx-auto px-4 sm:px-5 xl:px-5 ${isViewportShellRoute ? 'py-3 lg:py-5 min-h-0 flex-1 flex flex-col' : mergedTopBar ? (railShell ? 'min-h-full pb-5 pt-1.5' : 'min-h-full py-3 lg:pb-5 lg:pt-1.5') : 'min-h-full py-3 lg:py-5'}`}>
               <div key={location.pathname} className="hb-page-in flex min-h-0 flex-1 flex-col"><RouteContent /></div>
             </div>
           </div>

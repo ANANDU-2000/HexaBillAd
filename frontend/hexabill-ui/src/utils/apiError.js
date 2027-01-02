@@ -63,6 +63,8 @@ export const readApiErrorReason = (error, fallback = '') => {
 
 /** True when the server may have saved the record even though the client saw a failure. */
 export const saveOutcomeIsUncertain = (error) => {
+  // Refused before it left this device (no internet): certainly not saved.
+  if (error?.notSent) return false
   const status = error?.response?.status
   return !status || status >= 500
 }

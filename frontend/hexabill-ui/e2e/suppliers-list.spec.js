@@ -47,7 +47,7 @@ test('add supplier -> persisted -> deactivate -> hidden by default', async ({ pa
   const name = `UX Supplier ${Date.now()}`
   await openSuppliers(page)
 
-  await page.getByRole('button', { name: 'Add Supplier' }).click()
+  await page.getByRole('button', { name: 'Add supplier' }).click()
   await page.locator('#create-name').fill(name)
   await page.locator('#create-phone').fill('+971500000002')
   const created = page.waitForResponse((r) => r.request().method() === 'POST' && /\/api\/suppliers$/.test(r.url()))
